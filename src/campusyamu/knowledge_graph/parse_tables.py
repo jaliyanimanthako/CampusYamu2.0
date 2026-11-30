@@ -19,10 +19,11 @@ from .name_normalization import (
     stable_slug,
 )
 from .source_registry import (
-    ACADEMIC_YEAR,
-    DATASET_ID,
+    ACADEMIC_YEAR,  # noqa: F401  (re-exported for older imports; the parser reads the registry's year)
+    DATASET_ID,  # noqa: F401
     PROJECT_ROOT,
     SourceRegistrationError,
+    dataset_id,
     file_sha256,
 )
 
@@ -268,16 +269,17 @@ def build_graph_data(
     """Parse all registered tables and return deterministic graph-ready data."""
 
     root = Path(project_root).expanduser().resolve()
-    if registry.get("dataset", {}).get("id") != DATASET_ID:
+    academic_year = str(registry.get("dataset", {}).get("academic_year") or "")
+    if not re.fullmatch(r"\d{4}/\d{4}", academic_year):
+        raise TableParseError(f"Registry has no academic year: {academic_year!r}")
+    if registry.get("dataset", {}).get("id") != dataset_id(academic_year):
         raise TableParseError(
             f"Unexpected registry dataset: {registry.get('dataset', {}).get('id')!r}"
         )
-    if registry.get("dataset", {}).get("academic_year") != ACADEMIC_YEAR:
-        raise TableParseError("Registry academic year does not match the parser")
 
     sources = _registered_sources(registry)
     paths = _verify_registry_files(root, registry)
-    year_key = _year_key(ACADEMIC_YEAR)
+    year_key = _year_key(academic_year)
 
     uni_source = sources[UNI_CODE_SOURCE_ID]
     requirement_source = sources[REQUIREMENTS_SOURCE_ID]
@@ -693,6 +695,7 @@ def build_graph_data(
         "dataset": registry["dataset"],
         "source_registry": {
             "schema_version": registry["schema_version"],
+            "expected_page_count": registry.get("original_document", {}).get("expected_page_count"),
             "registered_checksums": {
                 source["id"]: source["checksum"]["value"]
                 for source in registry["sources"]
@@ -710,7 +713,7 @@ def build_graph_data(
         "academic_years": [
             {
                 "id": f"academic-year:{year_key}",
-                "name": ACADEMIC_YEAR,
+                "name": academic_year,
             }
         ],
         "institutions": institutions,

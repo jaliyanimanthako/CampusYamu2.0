@@ -20,15 +20,18 @@ from campusyamu.knowledge_graph.source_registry import PROJECT_ROOT, build_regis
 def student(*subjects, stream="Commerce"):
     return Student(tuple((name, "S") for name in subjects), stream, 30)
 
+# Frozen 2024/25 handbook inputs: these tests check the parsers on known text, whatever edition is live.
+FIXTURE = Path(__file__).parent / "fixtures" / "handbook_2024_2025"
+
 
 class ProgrammeRequirementTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        registry = build_registry(PROJECT_ROOT)
+        registry = build_registry(FIXTURE)
         graph, _ = normalize_graph_data(
-            build_graph_data(PROJECT_ROOT, registry), load_name_mappings()
+            build_graph_data(FIXTURE, registry), load_name_mappings(FIXTURE / "name_mappings.json")
         )
-        path = PROJECT_ROOT / "data/raw/handbook/student_handbook_english_structured.md"
+        path = FIXTURE / "data/raw/handbook/student_handbook_english_structured.md"
         _, requests = parse_handbook_structure(
             path.read_text(encoding="utf-8"),
             graph,

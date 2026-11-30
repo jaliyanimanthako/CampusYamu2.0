@@ -7,7 +7,7 @@ Interactive docs: /docs  ·  OpenAPI spec: /openapi.json
     uv run python -m campusyamu.api --host 0.0.0.0 --port 8780
 
 GET  /v1/health                   liveness + whether the language model (llm.provider) is configured
-GET  /v1/options                  form values: streams, subjects, grades, districts, DS divisions
+GET  /v1/options                  form values: streams, subjects, grades, districts, towns
 GET  /v1/courses                  every course name (for the career-outlook endpoints)
 POST /v1/recommendations          run the student pipeline; returns the report
 POST /v1/recommendations/stream   the same, as server-sent events: each pipeline step as it finishes, then the report
@@ -45,7 +45,7 @@ from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from campusyamu.core import settings, tracing
+from campusyamu.core import edition, settings, tracing
 
 from . import schemas as s
 from .auth import AccountExistsError, AuthError, LocalAuthStore, SupabaseAuth
@@ -163,7 +163,7 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         title="CampusYamu API",
         version=VERSION,
         summary="Course recommendations, course chat and career outlooks for Sri Lankan state universities "
-                "(UGC 2024/2025 handbook).",
+                f"(UGC {edition.academic_year()} handbook).",
         lifespan=lifespan,
         responses=ERRORS,
     )

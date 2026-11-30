@@ -299,7 +299,7 @@ def _section_number(title: str) -> str | None:
     return match.group(1) if match else None
 
 
-def _page_map(lines: Sequence[str]) -> tuple[list[dict[str, int]], list[int | None]]:
+def _page_map(lines: Sequence[str], expected_pages: int | None = None) -> tuple[list[dict[str, int]], list[int | None]]:
     markers: list[dict[str, int]] = []
     pages: list[int | None] = [None] * (len(lines) + 1)
     current_page: int | None = None
@@ -309,11 +309,15 @@ def _page_map(lines: Sequence[str]) -> tuple[list[dict[str, int]], list[int | No
             current_page = int(match.group(1))
             markers.append({"pdf_page": current_page, "markdown_line": line_number})
         pages[line_number] = current_page
-    expected = list(range(1, 209))
+    if expected_pages is None:
+        from campusyamu.core import edition
+
+        expected_pages = edition.pdf_pages()
+    expected = list(range(1, expected_pages + 1))
     actual = [marker["pdf_page"] for marker in markers]
     if actual != expected:
         raise HandbookProseError(
-            "Structured handbook must contain sequential PDF page markers 1-208"
+            f"Structured handbook must contain sequential PDF page markers 1-{expected_pages}"
         )
     return markers, pages
 
@@ -638,7 +642,8 @@ def parse_handbook_structure(
     if graph_data.get("generation_stage") != "name_normalization":
         raise HandbookProseError("Expected normalized graph data as input")
     lines = markdown_text.splitlines()
-    page_markers, pages = _page_map(lines)
+    page_markers, pages = _page_map(
+        lines, graph_data.get("source_registry", {}).get("expected_page_count"))
     headings = _parse_headings(lines, pages)
     course_headings = _course_section_headings(headings)
     boundaries = _course_boundaries(headings)
@@ -647,7 +652,8 @@ def parse_handbook_structure(
     courses_by_code = {str(course["code"]): course for course in courses}
     course_names = {str(course["id"]): course["name"] for course in courses}
     course_lookup = graph_data.get("entity_resolution", {}).get("courses", {})
-    if len(courses_by_code) != 126 or not isinstance(course_lookup, dict):
+    expected_courses = graph_data.get("validation_summary", {}).get("counts", {}).get("courses")
+    if not courses or len(courses_by_code) != expected_courses or not isinstance(course_lookup, dict):
         raise HandbookProseError("Normalized course entities are incomplete")
 
     stream_records: list[dict[str, Any]] = []
@@ -2655,6 +2661,13 @@ def _run_guarded_extraction(
         )
         try:
             validated = validate_proposal(request, raw)
+            if raw.get("extraction_status") == "rules_found":
+                # a valid-looking rule can still be impossible (e.g. grade counts for 5 subjects)
+                from .rule_sanity import sanity_errors
+
+                problems = sanity_errors(validated)
+                if problems:
+                    raise HandbookProseError("Semantic check failed: " + " ".join(problems))
         except (KeyError, TypeError, ValueError, HandbookProseError) as exc:
             entry = {
                 "attempt": attempt_number,

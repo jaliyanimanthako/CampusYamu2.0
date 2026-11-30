@@ -87,18 +87,57 @@ export const BackIcon = () => (
   </svg>
 );
 
+const PNG_FIGS = new Set([
+  "area-agriculture",
+  "area-architecture",
+  "area-it-hd",
+  "area-law",
+  "how-results",
+  "how-checks",
+  "how-ask",
+]);
+
+const FIGS_WITH_DARK = new Set([
+  "analysing",
+  "area-agriculture",
+  "area-architecture",
+  "area-engineering",
+  "area-it",
+  "area-it-hd",
+  "area-law",
+  "area-management",
+  "area-medicine",
+  "empty-chats",
+  "hero-drama",
+  "hero-sports",
+  "signin",
+  "stats-graduate",
+]);
+
 export function FigureImg({
   name,
   lazy = false,
+  darkVariant = true,
 }: {
   name: string;
   lazy?: boolean;
+  darkVariant?: boolean;
 }) {
   const loading = lazy ? "lazy" : undefined;
+  const ext = PNG_FIGS.has(name) ? "png" : "webp";
+  const hasDark = darkVariant && FIGS_WITH_DARK.has(name);
+
+  if (hasDark) {
+    return (
+      <div className="fig has-dark">
+        <img className="fig-l" src={`/figures/${name}.${ext}`} alt="" loading={loading} />
+        <img className="fig-d" src={`/figures/${name}.dark.${ext}`} alt="" loading={loading} />
+      </div>
+    );
+  }
   return (
-    <div className="fig has-dark">
-      <img className="fig-l" src={`/figures/${name}.webp`} alt="" loading={loading} />
-      <img className="fig-d" src={`/figures/${name}.dark.webp`} alt="" loading={loading} />
+    <div className="fig">
+      <img src={`/figures/${name}.${ext}`} alt="" loading={loading} />
     </div>
   );
 }

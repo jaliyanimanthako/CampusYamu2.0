@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from campusyamu.core import edition
 import json
 import tempfile
 import unittest
@@ -20,25 +21,25 @@ class SourceRegistryTests(unittest.TestCase):
 
         self.assertEqual(registry["schema_version"], 1)
         self.assertEqual(registry["dataset"]["id"], DATASET_ID)
-        self.assertEqual(registry["original_document"]["expected_page_count"], 208)
+        self.assertEqual(registry["original_document"]["expected_page_count"], edition.pdf_pages())
         self.assertEqual(len(registry["sources"]), 4)
 
         sources = {source["id"]: source for source in registry["sources"]}
         offerings = sources["uni-code-assignments"]["logical_datasets"][0]
-        self.assertEqual(offerings["expected_records"], 261)
+        self.assertEqual(offerings["expected_records"], edition.records("course-offerings"))
 
         requirement_sets = sources["ol-and-aptitude-requirements"][
             "logical_datasets"
         ]
         self.assertEqual(
             [dataset["expected_records"] for dataset in requirement_sets],
-            [31, 24],
+            [edition.records("ol-requirements"), edition.records("aptitude-test-requirements")],
         )
 
         intake_sets = sources["intake-distribution"]["logical_datasets"]
         self.assertEqual(
             [dataset["expected_records"] for dataset in intake_sets],
-            [126, 261, 1],
+            [edition.records(d) for d in ("course-intake", "offering-intake", "additional-intake")],
         )
 
         for source in registry["sources"]:

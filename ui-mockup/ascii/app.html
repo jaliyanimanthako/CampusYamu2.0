@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CampusYamu · poster edition app</title>
+<meta name="theme-color" content="#0B0E2B" />
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
+<script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("cy.theme") || "dark"; } catch { return "dark"; } })();</script>
+<!--
+  The ASCII edition, inside the app: sign-in → results form → analysing → courses → order → course + chat → account.
+  A backup UI idea with its own theme, separate from the main mockup (index.html / app.js / styles.css).
+  It loads nothing from the network and calls no API: the report is a saved real one (assets/data.js) and
+  answers are canned. Classic scripts, so it also opens straight from disk.
+-->
+<link rel="stylesheet" href="assets/app.css" />
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<script src="assets/data.js"></script>
+<script src="assets/figs.js"></script>
+<script src="assets/engine.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

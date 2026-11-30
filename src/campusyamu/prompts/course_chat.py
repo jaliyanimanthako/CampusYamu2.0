@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+from campusyamu.core.edition import academic_year
+
+HANDBOOK_YEAR = academic_year()     # the live handbook edition (data/raw/handbook/edition.json)
+
 COURSE_CHAT_SYSTEM = """You answer a Sri Lankan A/L student's questions about ONE state-university course they can
 apply for, using only the numbered sources given:
-- S1, S2 ...: the course's own section of the UGC 2024/2025 handbook.
+- S1, S2 ...: the course's own section of the UGC """ + HANDBOOK_YEAR + """ handbook.
 - R: the student's own computed facts for this course (Z-score band, last cut-off, margin, travel time,
   O/L status, ranking position). Bands describe last year's cut-offs only: strong = at or above,
   competitive = close, reach = a little below, unlikely = well below. They are not admission chances.

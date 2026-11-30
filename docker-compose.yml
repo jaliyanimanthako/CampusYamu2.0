@@ -3,6 +3,8 @@
 #   make docker-backend     load your Neo4j from data/, start the API, wait until healthy
 #                           -> API http://127.0.0.1:8780 (docs /docs, OpenAPI /openapi.json)
 #   make docker-demo        the same plus the built-in web page on http://127.0.0.1:8770
+#   make docker-admin       the admin API (handbook update, review, editions, usage) on http://127.0.0.1:8790/docs
+#                           (needs ADMIN_TOKEN or SUPABASE_URL in .env; see docs/ADMIN_API.md)
 #
 # Without make (same steps):
 #   docker compose build api
@@ -30,8 +32,9 @@ x-app: &app
     - "host.docker.internal:host-gateway"   # Linux; Docker Desktop (Mac, Windows) has it already
   volumes:
     - ./config:/app/config:ro            # edit settings.yaml without rebuilding (restart the container)
-    - ./data/cache:/app/data/cache        # career and university research survives restarts
-    - ./data/memory:/app/data/memory      # chat memory when SUPABASE_DB_URL is not set
+    - ./data:/app/data                    # the project's data, shared: a handbook update or edition switch by the
+                                          # admin API is what the student API reads after `docker compose restart api`
+                                          # (also keeps career research, the cache and chat memory across restarts)
     - ./outputs:/app/outputs
 
 services:
@@ -64,6 +67,25 @@ services:
       interval: 5s
       timeout: 5s
       start_period: 10s
+      retries: 12
+    restart: unless-stopped
+
+  admin-api:                              # the admin API: docker compose up -d admin-api (make docker-admin)
+    <<: *app
+    profiles: ["admin"]                   # not started by a plain `docker compose up`; naming it starts it
+    command: ["uv", "run", "--no-sync", "python", "-m", "campusyamu.admin_api", "--host", "0.0.0.0", "--port", "8790"]
+    volumes:
+      - ./config:/app/config:ro
+      - ./data:/app/data                  # the update writes here (staging, archive, live edition, uploaded PDFs)
+      - ./tests:/app/tests:ro             # the update runs the test suite on the staged build
+      - ./outputs:/app/outputs
+    ports:
+      - "127.0.0.1:8790:8790"             # this machine only; put a VPN or SSH tunnel in front, never the internet
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8790/admin/v1/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      start_period: 15s
       retries: 12
     restart: unless-stopped
 

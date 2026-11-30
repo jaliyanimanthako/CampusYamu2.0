@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import unittest
 
+from campusyamu.core import edition
 from campusyamu.knowledge_graph.build_graph import DEFAULT_OUTPUT, load_graph
 from campusyamu.knowledge_graph.neo4j_export import (
     SHARED_LABEL,
@@ -62,7 +63,9 @@ class Neo4jExportTests(unittest.TestCase):
     def test_physical_science_can_apply_for_edges(self) -> None:
         rows = [r for r in stream_eligibility(self.graph) if r["source"] == "stream:physical-science"]
         names = {self.graph.nodes[r["target"]]["name"]: r["props"]["lowest_grades"] for r in rows}
-        self.assertEqual(len(names), 55)
+        expected = edition.checks().get("physical_science_courses")                    # recorded at publish
+        self.assertIsNotNone(expected, "not recorded for this edition: make handbook-publish YEAR=… FINISH=1")
+        self.assertEqual(len(names), expected)
         self.assertEqual(names["Engineering"], "S S S")
         self.assertEqual(names["Architecture"], "S S S")          # owner reading of §2.2.8.6
         self.assertEqual(names["Computer Science"], "C C C")

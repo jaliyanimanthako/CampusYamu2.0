@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from campusyamu.core import edition
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -26,15 +27,18 @@ def force_llm_path():
         return_value=None,
     )
 
+# Frozen 2024/25 handbook inputs: these tests check the parsers on known text, whatever edition is live.
+FIXTURE = Path(__file__).parent / "fixtures" / "handbook_2024_2025"
+
 
 class HandbookProseTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        registry = build_registry(PROJECT_ROOT)
-        table_data = build_graph_data(PROJECT_ROOT, registry)
-        graph_data, _ = normalize_graph_data(table_data, load_name_mappings())
+        registry = build_registry(FIXTURE)
+        table_data = build_graph_data(FIXTURE, registry)
+        graph_data, _ = normalize_graph_data(table_data, load_name_mappings(FIXTURE / "name_mappings.json"))
         cls.source_path = Path("data/raw/handbook/student_handbook_english_structured.md")
-        absolute_source = PROJECT_ROOT / cls.source_path
+        absolute_source = FIXTURE / cls.source_path
         cls.structure, cls.requests = parse_handbook_structure(
             absolute_source.read_text(encoding="utf-8"),
             graph_data,

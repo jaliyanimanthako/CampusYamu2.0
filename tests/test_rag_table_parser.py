@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from campusyamu.core import edition
 import json
 import tempfile
 import unittest
@@ -20,29 +21,12 @@ class GraphTableParserTests(unittest.TestCase):
 
     def test_expected_entity_counts(self) -> None:
         counts = self.data["validation_summary"]["counts"]
-        self.assertEqual(
-            counts,
-            {
-                "academic_years": 1,
-                "institutions": 20,
-                "courses": 126,
-                "course_offerings": 261,
-                "uni_codes": 261,
-                "subjects": 5,
-                "ol_requirements": 85,
-                "aptitude_tests": 24,
-                "intake_records": 388,
-            },
-        )
+        self.assertEqual(counts, edition.checks()["graph_counts"])     # the live edition's expected counts
 
     def test_intake_totals_reconcile(self) -> None:
         self.assertEqual(
             self.data["validation_summary"]["intake_totals"],
-            {
-                "course_total": 43_237,
-                "offering_total": 42_337,
-                "additional_total": 900,
-            },
+            edition.checks()["intake_totals"],
         )
 
     def test_every_offering_has_unicode_and_intake(self) -> None:

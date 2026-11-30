@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from campusyamu.core import edition
 import json
 import os
 import threading
@@ -14,7 +15,8 @@ from campusyamu.api.auth import SupabaseAuth
 FORM = {"stream": "Physical Science",
         "al": [{"subject": "Combined Mathematics", "grade": "A"}, {"subject": "Physics", "grade": "B"},
                {"subject": "Chemistry", "grade": "C"}],
-        "cgt": 40, "z_score": 1.56, "admission_district": "Kandy", "ds_division": "Gangawata Korale",
+        "cgt": 40, "z_score": 1.56, "admission_district": "Kandy",
+        "home_district": "Kandy", "home_town": "Katugastota",
         "ol": [{"subject": "Science", "grade": "B"}, {"subject": "English", "grade": "B"},
                {"subject": "Mathematics", "grade": ""}],
         "preferences": "engineering, design", "use_llm": False, "suggestions": 8}
@@ -57,7 +59,7 @@ class RealServiceTests(unittest.TestCase):
     def test_options(self) -> None:
         o = self.client.get("/v1/options").json()
         self.assertEqual(len(o["districts"]), 25)
-        self.assertIn("Gangawata Korale", o["ds_divisions"]["Kandy"])
+        self.assertIn("Katugastota", o["towns"]["Kandy"])
         self.assertIn("Physical Science", o["streams"])
 
     def test_courses(self) -> None:
@@ -75,7 +77,7 @@ class RealServiceTests(unittest.TestCase):
         self.assertEqual(kinds.count("result"), 1)
         progress = [d for k, d in events if k == "progress"]
         eligibility = next(d for d in progress if d["step"] == "eligibility")
-        self.assertEqual((eligibility["status"], eligibility["courses_checked"]), ("done", 126))
+        self.assertEqual((eligibility["status"], eligibility["courses_checked"]), ("done", edition.records("course-intake")))
         self.assertGreater(eligibility["eligible"], 0)
         zscore = [d for d in progress if d["step"] == "zscore"]
         self.assertEqual(zscore[0]["done"], 0)
@@ -134,7 +136,7 @@ class RealServiceTests(unittest.TestCase):
 class FakeWeb:
     def __init__(self) -> None:
         self.options = {"streams": [], "stream_hints": {}, "al_subjects": [], "al_grades": [], "ol_subjects": [],
-                        "ol_grades": [], "districts": [], "ds_divisions": {}, "llm_available": True}
+                        "ol_grades": [], "districts": [], "towns": {}, "llm_available": True}
         self.course_names = {"Law"}
         self.threads: set[int] = set()
         self.closed = False

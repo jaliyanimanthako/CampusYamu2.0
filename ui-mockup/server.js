@@ -6,13 +6,16 @@
 // Live mode: set CAMPUSYAMU_API=http://127.0.0.1:8780 and every /v1 call is forwarded
 // to the real FastAPI backend (run it with sign-in off for local testing).
 
-import { createServer } from "node:http";
+import { createServer, request as httpRequest } from "node:http";
+import { request as httpsRequest } from "node:https";
+import { readFileSync } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC = join(ROOT, "public");
+const ASCII = join(ROOT, "ascii");
 const PORT = Number(process.env.PORT || 5173);
 const LIVE = process.env.CAMPUSYAMU_API?.replace(/\/$/, "");
 
@@ -44,12 +47,12 @@ const DISTRICTS = ["Ampara", "Anuradhapura", "Badulla", "Batticaloa", "Colombo",
   "Hambantota", "Jaffna", "Kalutara", "Kandy", "Kegalle", "Kilinochchi", "Kurunegala", "Mannar",
   "Matale", "Matara", "Monaragala", "Mullaitivu", "Nuwara Eliya", "Polonnaruwa", "Puttalam",
   "Ratnapura", "Trincomalee", "Vavuniya"];
-const DS = {
-  Gampaha: ["Attanagalla", "Biyagama", "Divulapitiya", "Dompe", "Gampaha", "Ja-Ela", "Kelaniya",
-    "Mahara", "Minuwangoda", "Mirigama", "Negombo", "Wattala"],
-  Colombo: ["Colombo", "Dehiwala", "Homagama", "Kaduwela", "Kesbewa", "Maharagama", "Moratuwa",
-    "Ratmalana", "Sri Jayawardanapura Kotte"],
-  Kandy: ["Akurana", "Deltota", "Doluwa", "Gangawata Korale", "Harispattuwa", "Kundasale", "Pathadumbara"],
+const TOWNS = {
+  Gampaha: ["Divulapitiya", "Ekala", "Gampaha", "Ganemulla", "Ja-ela", "Katunayake", "Kelaniya", "Kotugoda",
+    "Minuwangoda", "Mirigama", "Negombo", "Raddolugama", "Udugampola", "Wattala"],
+  Colombo: ["Battaramulla", "Colombo", "Dehiwala", "Homagama", "Kaduwela", "Maharagama", "Malabe", "Moratuwa", "Nugegoda",
+    "Ratmalana", "Sri Jayewardenepura Kotte"],
+  Kandy: ["Akurana", "Deltota", "Doluwa", "Gampola", "Kandy", "Katugastota", "Pilimatalawa"],
 };
 const options = {
   streams: ["Arts", "Commerce", "Biological Science", "Physical Science", "Engineering Technology",
@@ -70,7 +73,7 @@ const options = {
   ol_subjects: ["Science", "English", "Mathematics"],
   ol_grades: ["A", "B", "C", "S", "W"],
   districts: DISTRICTS,
-  ds_divisions: Object.fromEntries(DISTRICTS.map((d) => [d, DS[d] || [d]])),
+  towns: Object.fromEntries(DISTRICTS.map((d) => [d, TOWNS[d] || [d]])),
   llm_available: true,
 };
 
@@ -141,7 +144,7 @@ function cannedAnswer(question, row) {
     };
   }
   return {
-    answer: `${row.course_name} at ${row.university} is taught at ${row.site || "the main campus"}${row.proposed_intake ? `, with ${row.proposed_intake} places this year` : ""} [S1]. ${row.aptitude_test ? "An aptitude test is required before selection." : "There is no aptitude test for this course."} By car it is about ${Math.round(row.car_min)} minutes from your home in ${report.origin.ds_division} (${Math.round(row.bus_min_est)} by bus) [S2].`,
+    answer: `${row.course_name} at ${row.university} is taught at ${row.site || "the main campus"}${row.proposed_intake ? `, with ${row.proposed_intake} places this year` : ""} [S1]. ${row.aptitude_test ? "An aptitude test is required before selection." : "There is no aptitude test for this course."} By car it is about ${Math.round(row.car_min)} minutes from your home in ${report.origin.town ?? report.origin.ds_division} (${Math.round(row.bus_min_est)} by bus) [S2].`,
     status: "answered", sources: [s1, s2],
   };
 }
@@ -211,6 +214,20 @@ async function proxy(req, res, url) {
 }
 
 async function serveStatic(res, pathname) {
+  // the ASCII poster edition lives in its own folder (ui-mockup/ascii) and is served at /ascii/
+  if (pathname === "/ascii") { res.writeHead(301, { location: "/ascii/" }); return res.end(); }
+  if (pathname.startsWith("/ascii/")) {
+    const relA = normalize(pathname.slice("/ascii".length) === "/" ? "/index.html" : pathname.slice("/ascii".length)).replace(/^(\.\.[/\\])+/, "");
+    const fileA = join(ASCII, relA);
+    if (!fileA.startsWith(ASCII)) return json(res, 403, { detail: "Forbidden" });
+    try {
+      const data = await readFile(fileA);
+      res.writeHead(200, { "content-type": TYPES[extname(fileA)] || "application/octet-stream" });
+      return res.end(data);
+    } catch {
+      return json(res, 404, { detail: "Not found" });
+    }
+  }
   const rel = normalize(pathname === "/" ? "/index.html" : pathname).replace(/^(\.\.[/\\])+/, "");
   const file = join(PUBLIC, rel);
   if (!file.startsWith(PUBLIC)) return json(res, 403, { detail: "Forbidden" });
@@ -227,9 +244,46 @@ async function serveStatic(res, pathname) {
   }
 }
 
+// ---------- admin: forwards /admin/v1/* to the admin API (this machine only) ----------
+// The page at /admin talks to the admin API (campusyamu.admin_api: make admin-api, http://127.0.0.1:8790).
+// This server only passes requests through and adds `Authorization: Bearer <ADMIN_TOKEN>` here, so the token
+// never reaches the browser. ADMIN_TOKEN comes from the environment or the project's .env (read per request, so
+// a new token works without a restart). Responses stream through (the run output is server-sent events).
+const PROJECT = join(ROOT, "..");
+const ADMIN_API = (process.env.CAMPUSYAMU_ADMIN_API || "http://127.0.0.1:8790").replace(/\/$/, "");
+const LOCAL = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
+
+function adminToken() {
+  if (process.env.ADMIN_TOKEN) return process.env.ADMIN_TOKEN.trim();
+  try {
+    const line = readFileSync(join(PROJECT, ".env"), "utf8").split(/\r?\n/).find((l) => /^\s*(export\s+)?ADMIN_TOKEN\s*=/.test(l));
+    return line ? line.split("=").slice(1).join("=").trim().replace(/^["']|["']$/g, "") : "";
+  } catch { return ""; }
+}
+
+function adminProxy(req, res, url) {
+  if (!LOCAL.has(req.socket.remoteAddress)) return json(res, 403, { errors: ["The admin page works only on this machine."] });
+  const target = new URL(ADMIN_API + url.pathname + url.search);
+  const headers = { accept: req.headers.accept || "application/json" };
+  if (req.headers["content-type"]) headers["content-type"] = req.headers["content-type"];
+  if (req.headers["last-event-id"]) headers["last-event-id"] = req.headers["last-event-id"];
+  const token = adminToken();
+  if (token) headers.authorization = `Bearer ${token}`;
+  const upstream = (target.protocol === "https:" ? httpsRequest : httpRequest)(target, { method: req.method, headers }, (r) => {
+    res.writeHead(r.statusCode, { "content-type": r.headers["content-type"] || "application/json",
+      ...(r.headers["cache-control"] ? { "cache-control": r.headers["cache-control"] } : {}) });
+    r.pipe(res);
+  });
+  upstream.on("error", () => json(res, 502, { errors: [`The admin API is not running at ${ADMIN_API}: start it with make admin-api`] }));
+  res.on("close", () => upstream.destroy());           // the page closed the stream: stop reading it
+  req.pipe(upstream);
+}
+
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   try {
+    if (url.pathname.startsWith("/admin/v1/")) return adminProxy(req, res, url);
+    if (url.pathname === "/admin" || url.pathname === "/admin/") return serveStatic(res, "/admin.html");
     if (url.pathname.startsWith("/v1/")) return LIVE ? proxy(req, res, url) : mockApi(req, res, url);
     if (url.pathname === "/figures.json") {
       // which illustrations exist, so the page only requests files that are there
@@ -249,4 +303,5 @@ createServer(async (req, res) => {
 }).listen(PORT, () => {
   console.log(`CampusYamu UI mockup → http://localhost:${PORT}`);
   console.log(LIVE ? `  /v1 forwarded to ${LIVE}` : "  /v1 served from mock data (set CAMPUSYAMU_API to use the real backend)");
+  console.log(`  admin (yearly handbook update) → http://localhost:${PORT}/admin   (this machine only; admin API: ${ADMIN_API}${adminToken() ? ", ADMIN_TOKEN set" : ", no ADMIN_TOKEN"})`);
 });

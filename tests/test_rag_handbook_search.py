@@ -10,11 +10,14 @@ from campusyamu.handbook_search.retriever import HybridRetriever, reciprocal_ran
 from campusyamu.handbook_search.store import lucene_query
 from campusyamu.knowledge_graph.source_registry import PROJECT_ROOT
 
+# Frozen 2024/25 handbook inputs: these tests check the parsers on known text, whatever edition is live.
+FIXTURE = Path(__file__).parent / "fixtures" / "handbook_2024_2025"
+
 
 class ChunkingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.markdown = (PROJECT_ROOT / chunking.HANDBOOK).read_text(encoding="utf-8")
+        cls.markdown = (FIXTURE / chunking.HANDBOOK).read_text(encoding="utf-8")
         cls.parents, cls.children = chunking.build_chunks(cls.markdown)
 
     def test_sections_follow_numbering_not_heading_levels(self) -> None:

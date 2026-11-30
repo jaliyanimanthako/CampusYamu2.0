@@ -248,6 +248,50 @@ def _text_of(content: Any) -> str:
     return "" if content is None else str(content)
 
 
+def _has_image(content: Any) -> bool:
+    return isinstance(content, list) and any(isinstance(p, dict) and p.get("type") == "input_image" for p in content)
+
+
+def _data_url(url: str) -> tuple[str, str]:
+    """'data:image/png;base64,AAAA' -> ('image/png', 'AAAA')."""
+
+    head, _, data = url.partition(",")
+    if not head.startswith("data:") or ";base64" not in head:
+        raise ValueError("images must be sent as base64 data URLs")
+    return head[5:].split(";")[0], data
+
+
+def _gemini_parts(content: Any) -> list[dict[str, Any]]:
+    """Responses content (a string, or input_text / input_image parts) -> Gemini parts."""
+
+    if not _has_image(content):
+        text = _text_of(content)
+        return [{"text": text}] if text else []
+    parts: list[dict[str, Any]] = []
+    for part in content:
+        if part.get("type") == "input_image":
+            mime, data = _data_url(str(part.get("image_url") or ""))
+            parts.append({"inlineData": {"mimeType": mime, "data": data}})
+        elif part.get("text"):
+            parts.append({"text": str(part["text"])})
+    return parts
+
+
+def _chat_content(content: Any) -> Any:
+    """Responses content -> Chat Completions content (a string, or text / image_url parts)."""
+
+    if not _has_image(content):
+        return _text_of(content)
+    out: list[dict[str, Any]] = []
+    for part in content:
+        if part.get("type") == "input_image":
+            out.append({"type": "image_url", "image_url": {"url": part.get("image_url"),
+                                                           "detail": part.get("detail") or "auto"}})
+        elif part.get("text"):
+            out.append({"type": "text", "text": str(part["text"])})
+    return out
+
+
 def gemini_request(payload: dict[str, Any]) -> dict[str, Any]:
     """Translate a Responses API payload into a Gemini generateContent body."""
 
@@ -293,11 +337,11 @@ def gemini_request(payload: dict[str, Any]) -> dict[str, Any]:
                 **({"id": gemini_id} if gemini_id else {})}})
         else:
             role = item.get("role", "user")
-            text = _text_of(item.get("content"))
             if role in ("system", "developer"):
-                system.append(text)
-            elif text:
-                add("model" if role == "assistant" else "user", {"text": text})
+                system.append(_text_of(item.get("content")))
+            else:
+                for part in _gemini_parts(item.get("content")):
+                    add("model" if role == "assistant" else "user", part)
 
     config: dict[str, Any] = {}
     fmt = (payload.get("text") or {}).get("format") or {}
@@ -392,7 +436,7 @@ def chat_request(payload: dict[str, Any], name: str = "openrouter") -> dict[str,
         else:
             role = item.get("role", "user")
             messages.append({"role": "system" if role == "developer" else role,
-                             "content": _text_of(item.get("content"))})
+                             "content": _chat_content(item.get("content"))})
 
     body: dict[str, Any] = {"model": payload.get("model") or settings.model("chat"), "messages": messages}
     fmt = (payload.get("text") or {}).get("format") or {}
