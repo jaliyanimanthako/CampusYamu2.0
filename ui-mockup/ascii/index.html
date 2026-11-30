@@ -41,7 +41,7 @@
   .sticker li::before { content: "✓ "; }
 
   /* 3 · how it works: one stage, pinned; the drawing fills it, the text sits on it, the preview is a tilted card */
-  .how { position: relative; height: calc(4 * 80svh + 100svh); }
+  .how { position: relative; height: calc(4 * 50svh + 100svh); }
   .how-pin { position: sticky; top: 72px; height: calc(100svh - 88px); }
   .how-stage { height: 100%; }
   .how-bars { position: absolute; z-index: 3; left: 34px; right: 34px; top: 58px; display: flex; gap: 6px; }
@@ -62,7 +62,8 @@
   .pv b { font-weight: 700; }
 
   /* 4 · courses: no frame at all, an index on the left and the drawing straight on the page */
-  .area-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 30px; align-items: stretch; }
+  .area-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 34px; align-items: start; }
+  .aside { display: grid; gap: 26px; }
   .aindex { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; }
   .aindex button { width: 100%; display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: baseline; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 13px 0; cursor: pointer; color: var(--dim); font: 800 21px/1.1 var(--sans); letter-spacing: -.025em; transition: color .2s, padding .25s; }
   .aindex li:last-child button { border-bottom: 1px solid var(--line); }
@@ -71,27 +72,27 @@
   .aindex button:hover { color: var(--ink); }
   .aindex button[aria-pressed="true"] { color: var(--hd); padding-left: 10px; }
   .aindex button[aria-pressed="true"] i { opacity: 1; }
-  .astage { position: relative; min-height: 600px; }
+  .astage { position: relative; height: 100%; min-height: 540px; }
   .astage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .aname { position: absolute; z-index: 2; left: 0; bottom: 0; max-width: 72%; pointer-events: none; }
   .aname .cap { color: var(--dim); }
-  .afacts { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 34px; border-top: 1px solid var(--line); }
-  .afacts div { padding: 20px 20px 0 0; display: grid; gap: 6px; }
-  .afacts div + div { padding-left: 20px; border-left: 1px solid var(--line); }
-  .afacts b { font: 800 clamp(48px, 5vw, 84px)/.9 var(--sans); letter-spacing: -.055em; color: var(--hd); }
+  .afacts { display: grid; grid-template-columns: 1fr 1fr; }
+  .afacts div { padding: 14px 14px 14px 0; display: grid; gap: 4px; border-top: 1px solid var(--line); }
+  .afacts div:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--line); }
+  .afacts b { font: 800 clamp(38px, 3.4vw, 54px)/.9 var(--sans); letter-spacing: -.05em; color: var(--hd); }
   .afacts div:nth-child(2) b, .afacts div:nth-child(4) b { color: var(--mus); }
 
   /* 5 · the assistant: the conversation itself, as type on the page */
-  .convo { position: relative; min-height: 560px; padding: 10px 0 0; }
-  .convo canvas { position: absolute; right: -4%; top: -40px; width: 46%; height: calc(100% + 40px); pointer-events: none; opacity: .9; }
-  .convo-log { position: relative; z-index: 2; width: min(64%, 860px); display: grid; gap: 22px; min-height: 380px; align-content: start; }
+  .convo { position: relative; min-height: 440px; padding: 4px 0 0; }
+  .convo canvas { position: absolute; right: -2%; top: -20px; width: 40%; height: calc(100% + 20px); pointer-events: none; opacity: .9; }
+  .convo-log { position: relative; z-index: 2; width: min(62%, 860px); display: grid; gap: 18px; min-height: 270px; align-content: start; }
   .q { display: grid; gap: 10px; }
   .q .disp { font-size: clamp(34px, 4vw, 60px); }
   .a { display: grid; gap: 10px; font: 16px/1.65 var(--mono); color: color-mix(in srgb, var(--hd) 86%, transparent); max-width: 62ch; }
   .a .cite { color: var(--mus); }
   .a .srcs .chip { --fg: var(--hd); --rule: var(--line); }
-  .convo .suggest { position: relative; z-index: 2; padding: 26px 0 0; --fg: var(--hd); --rule: var(--line); }
-  .promises { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+  .convo .suggest { position: relative; z-index: 2; padding: 14px 0 0; --fg: var(--hd); --rule: var(--line); }
+  .promises { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
   .promises li { padding: 22px 24px 0 0; display: grid; gap: 8px; }
   .promises li + li { padding-left: 24px; border-left: 1px solid var(--line); }
   .promises .split { font: 800 54px/.9 var(--sans); letter-spacing: -.06em; }
@@ -110,7 +111,7 @@
   .faq details p { margin: -8px 4px 24px; max-width: 60ch; color: var(--text); }
 
   /* 7 · the ending: the page turns mustard, edge to edge */
-  .finale { position: relative; margin-top: 120px; min-height: min(940px, 100svh); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+  .finale { position: relative; margin-top: 72px; min-height: min(860px, 100svh); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
   .finale > canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: none; }
   .finale-in { position: relative; z-index: 2; width: 100%; max-width: 1320px; margin: 0 auto; padding: 0 28px; pointer-events: none; }
   .finale-in a, .finale-in button { pointer-events: auto; }
@@ -123,12 +124,12 @@
   @media (max-width: 1100px) {
     .hero-copy { width: calc(100% - 68px); }
     .stage-hero canvas { opacity: .55; }
-    .area-grid { grid-template-columns: 1fr; }
+    .area-grid { grid-template-columns: 1fr; gap: 22px; }
     .aindex { display: flex; flex-wrap: wrap; gap: 6px; }
     .aindex button { border: 1px solid var(--line) !important; border-radius: 999px; padding: 8px 14px !important; font: 12px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; grid-template-columns: auto auto; }
     .aindex button i { display: none; }
     .aindex button[aria-pressed="true"] { background: var(--mus); color: var(--navy); border-color: var(--mus) !important; }
-    .astage { min-height: 460px; }
+    .astage { min-height: 0; height: auto; aspect-ratio: 1 / .9; }
     .convo canvas { width: 60%; opacity: .35; }
     .convo-log { width: 100%; }
     .faq-grid { grid-template-columns: 1fr; gap: 0; } .faq-grid .sec-h { position: static; }
@@ -140,19 +141,19 @@
     .sticker { position: relative; right: auto; bottom: auto; margin: -36px 0 0 auto; width: 230px; }
     .how { height: auto; }
     .how-pin { position: static; height: auto; }
-    .how-stage { height: auto; padding: 22px 18px 28px; }
+    .how-stage { height: auto; padding: 58px 18px 28px; }
+    #how .sec-h > .lbl { display: none; }
     .how-stage > canvas, .how-bars, .how-n { display: none; }
     .hsteps, .pvs { position: static; width: auto; }
     .hsteps { display: grid; gap: 30px; }
     .hstep { display: grid; animation: none !important; }
     .hstep + .hstep { padding-top: 26px; border-top: 1px solid color-mix(in srgb, var(--hd) 14%, transparent); }
     .pvs { display: none; }
-    .afacts { grid-template-columns: 1fr 1fr; }
-    .afacts div:nth-child(3) { padding-left: 0; border-left: 0; }
     .aname { max-width: 100%; }
     .promises { grid-template-columns: 1fr; }
     .promises li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
-    .finale { min-height: 720px; }
+    .finale { min-height: 640px; margin-top: 48px; }
+    .convo { min-height: 0; } .convo-log { min-height: 230px; }
     .stage-hero .tr { display: none; }
     .convo canvas { right: 0; }
   }
@@ -208,15 +209,15 @@
   <section class="sec" id="areas">
     <div class="sec-h rv"><div><span class="lbl">02 — courses</span><h2 class="disp md split" style="margin-top:14px">every field, every university,<br />in one place.</h2></div><span class="lbl" id="aIdx">area 01 / 09</span></div>
     <div class="area-grid">
-      <ol class="aindex rv" id="aindex" aria-label="Course areas"></ol>
+      <div class="aside rv"><ol class="aindex" id="aindex" aria-label="Course areas"></ol>
+        <div class="afacts">
+          <div><span class="k">courses</span><b class="num" data-k="0">0</b></div>
+          <div><span class="k">universities</span><b class="num" data-k="1">0</b></div>
+          <div><span class="k">course offerings</span><b class="num" data-k="2">0</b></div>
+          <div><span class="k">places, 2024/25</span><b class="num" data-k="3">0</b></div>
+        </div></div>
       <div class="astage rv" style="--i:1"><canvas id="afig" role="img" aria-label="The chosen course area, drawn in stretched lines"></canvas>
         <div class="aname"><span class="disp md split" id="aName">Engineering</span><span class="cap" id="aDesc">&nbsp;</span></div></div>
-    </div>
-    <div class="afacts rv">
-      <div><span class="k">courses</span><b class="num" data-k="0">0</b></div>
-      <div><span class="k">universities offering them</span><b class="num" data-k="1">0</b></div>
-      <div><span class="k">course offerings</span><b class="num" data-k="2">0</b></div>
-      <div><span class="k">student places, 2024/25</span><b class="num" data-k="3">0</b></div>
     </div>
   </section>
 
