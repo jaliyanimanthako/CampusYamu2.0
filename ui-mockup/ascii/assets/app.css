@@ -108,7 +108,7 @@ textarea.input:focus { border-color: var(--fg); }
 .view-in { animation: viewIn .5s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes viewIn { from { transform: translateY(12px); } }
 .gap { display: grid; gap: 16px; }
-.sec { margin-top: 64px; }
+.sec { margin-top: 56px; }
 .sec-h { display: flex; align-items: end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; color: var(--hd); --fg: var(--hd); --sub: var(--dim); --rule: var(--line); --hi: var(--mus); --on-hi: var(--navy); }
 
 /* ================= sign in ================= */
@@ -164,7 +164,7 @@ textarea.input:focus { border-color: var(--fg); }
 .status { margin-top: 18px; min-height: 22px; }
 
 /* ================= courses ================= */
-.hero { min-height: 470px; }
+.hero { min-height: 430px; }
 .hero .bl { right: 46%; }
 .hero .br { display: flex; gap: 8px; }
 .prof { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 16px; font: 11.5px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
@@ -235,13 +235,13 @@ textarea.input:focus { border-color: var(--fg); }
 .backlink { background: none; border: 0; color: var(--dim); cursor: pointer; padding: 0; margin: 0 0 14px; font: 11.5px var(--mono); letter-spacing: .07em; text-transform: uppercase; }
 .backlink:hover { color: var(--ink); }
 .d-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 16px; }
-.d-title { padding: 30px 32px 28px; display: flex; flex-direction: column; gap: 16px; min-height: 520px; }
+.d-title { padding: 30px 32px 28px; display: flex; flex-direction: column; gap: 16px; min-height: 440px; }
 .d-title .tags { gap: 6px; }
 .d-title .disp { margin-top: auto; }
 .facts { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1.5px solid var(--rule); }
 .facts div { padding: 14px 12px 0 0; display: grid; gap: 4px; }
 .facts b { font: 800 30px/1 var(--sans); letter-spacing: -.04em; }
-.certainty { min-height: 520px; }
+.certainty { min-height: 440px; }
 .d-grid { display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 16px; margin-top: 16px; align-items: start; }
 .panel-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 24px 0; }
 .chart pre { padding: 18px 24px 6px; font-size: 12px; line-height: 1.5; overflow-x: auto; }
@@ -254,7 +254,7 @@ textarea.input:focus { border-color: var(--fg); }
 .md ul, .md ol { margin: 0 0 10px; padding-left: 20px; }
 .chatbox { display: flex; flex-direction: column; max-height: calc(100svh - 96px); position: sticky; top: 80px; }
 .chat-h { display: flex; align-items: center; gap: 12px; padding: 22px 22px 14px; border-bottom: 1.5px solid var(--rule); }
-.chat-body { flex: 1; overflow: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 16px; min-height: 280px; }
+.chat-body { flex: 1; overflow: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 16px; min-height: 150px; }
 .msg { white-space: pre-wrap; font-size: 13px; }
 .msg .who { display: block; font-size: 10.5px; color: var(--sub); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .07em; }
 .msg.me { align-self: flex-end; max-width: 85%; background: var(--mus); color: var(--navy); border-radius: 18px 18px 4px 18px; padding: 10px 14px; }
@@ -272,7 +272,7 @@ textarea.input:focus { border-color: var(--fg); }
 .cmeta { display: flex; justify-content: space-between; padding: 0 22px 18px; }
 
 /* ================= account ================= */
-.me-hero { min-height: 420px; }
+.me-hero { min-height: 340px; }
 .me-hero .bl { right: 42%; }
 .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .meter { min-height: 230px; }
