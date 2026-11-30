@@ -74,4 +74,8 @@ handbook block, chat with citations and career-research progress) → account (d
   The wordmark in the SVGs is live text in Plus Jakarta Sans ExtraBold; convert it to outlines
   in a design tool before using the files outside the app.
 
+ASCII poster edition (a backup UI idea, separate from this mockup): `ui-mockup/ascii/`, served at
+`http://localhost:5173/ascii/` (home) and `http://localhost:5173/ascii/app.html` (the app), or open the files from
+disk. See `ascii/README.md`.
+
 Sign-in is faked here. The real app signs in with Supabase and sends `Authorization: Bearer <token>`.

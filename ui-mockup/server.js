@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC = join(ROOT, "public");
+const ASCII = join(ROOT, "ascii");
 const PORT = Number(process.env.PORT || 5173);
 const LIVE = process.env.CAMPUSYAMU_API?.replace(/\/$/, "");
 
@@ -213,6 +214,20 @@ async function proxy(req, res, url) {
 }
 
 async function serveStatic(res, pathname) {
+  // the ASCII poster edition lives in its own folder (ui-mockup/ascii) and is served at /ascii/
+  if (pathname === "/ascii") { res.writeHead(301, { location: "/ascii/" }); return res.end(); }
+  if (pathname.startsWith("/ascii/")) {
+    const relA = normalize(pathname.slice("/ascii".length) === "/" ? "/index.html" : pathname.slice("/ascii".length)).replace(/^(\.\.[/\\])+/, "");
+    const fileA = join(ASCII, relA);
+    if (!fileA.startsWith(ASCII)) return json(res, 403, { detail: "Forbidden" });
+    try {
+      const data = await readFile(fileA);
+      res.writeHead(200, { "content-type": TYPES[extname(fileA)] || "application/octet-stream" });
+      return res.end(data);
+    } catch {
+      return json(res, 404, { detail: "Not found" });
+    }
+  }
   const rel = normalize(pathname === "/" ? "/index.html" : pathname).replace(/^(\.\.[/\\])+/, "");
   const file = join(PUBLIC, rel);
   if (!file.startsWith(PUBLIC)) return json(res, 403, { detail: "Forbidden" });

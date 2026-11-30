@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CampusYamu · poster edition</title>
+<meta name="theme-color" content="#0B0D2A" />
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
+<script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("cy.theme") || "dark"; } catch { return "dark"; } })();</script>
+<!--
+  The home page of the poster edition (backup UI idea). The same sections as the main mockup's home page
+  (hero, how it works, course areas, the assistant, questions), each laid out a different
+  way: one wide poster with a sticker, a pinned stage, frameless sections on the page itself,
+  and a full-bleed mustard ending. Loads nothing from the network and calls no API.
+-->
+<link rel="stylesheet" href="assets/app.css" />
+<style>
+  .bar { --fg: var(--hd); --hi: var(--mus); --on-hi: var(--navy); --rule: var(--line); }
+  .bar .right { display: flex; align-items: center; gap: 12px; }
+  .bar .seg button { padding: 6px 10px; min-width: 0; font-size: 11px; }
+  .page { padding-top: 10px; padding-bottom: 0; overflow-x: clip; }
+  .bleed { width: 100vw; margin-left: calc(50% - 50vw); }
+  .rv { opacity: 0; transform: translateY(26px); transition: opacity .8s cubic-bezier(.2, .8, .2, 1), transform .8s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--i, 0) * 90ms); }
+  .rv.in { opacity: 1; transform: none; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .lede { margin: 0; font: 15px/1.6 var(--mono); max-width: 46ch; color: color-mix(in srgb, var(--hd) 78%, transparent); }
+  .k { font: 11px/1.4 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--dim); }
+
+  /* 1 · hero: one wide poster, a mustard sticker stuck over its corner */
+  .hero { position: relative; }
+  .stage-hero { min-height: min(820px, calc(100svh - 92px)); }
+  .hero-copy { position: absolute; z-index: 2; left: 34px; bottom: 34px; width: min(62%, 820px); display: grid; gap: 22px; }
+  .hero-copy .disp { font-size: clamp(60px, 8.4vw, 150px); }
+  .hero-copy .btn { --fg: var(--hd); }
+  .sticker { position: absolute; z-index: 4; right: 5%; bottom: -54px; width: 250px; padding: 22px 22px 20px; border-radius: 24px; transform: rotate(-6deg); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .6); display: grid; gap: 10px; transition: transform .4s cubic-bezier(.34, 1.4, .64, 1); }
+  .sticker:hover { transform: rotate(-2deg) scale(1.04); }
+  .sticker .star { position: absolute; top: -16px; right: -12px; font: 40px/1 var(--sans); color: var(--navy); animation: spin 9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sticker b { font: 800 26px/.95 var(--sans); letter-spacing: -.04em; }
+  .sticker ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 12px; }
+  .sticker li::before { content: "✓ "; }
+
+  /* 3 · how it works: one stage, pinned; the drawing fills it, the text sits on it, the preview is a tilted card */
+  .how { position: relative; height: calc(4 * 80svh + 100svh); }
+  .how-pin { position: sticky; top: 72px; height: calc(100svh - 88px); }
+  .how-stage { height: 100%; }
+  .how-bars { position: absolute; z-index: 3; left: 34px; right: 34px; top: 58px; display: flex; gap: 6px; }
+  .how-bars i { flex: 1; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--hd) 18%, transparent); overflow: hidden; }
+  .how-bars b { display: block; height: 100%; width: 0; background: var(--mus); }
+  .hsteps { position: absolute; z-index: 2; left: 34px; top: 96px; width: min(42%, 520px); }
+  .hstep { display: none; gap: 16px; }
+  .hstep.on { display: grid; animation: stepIn .55s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes stepIn { from { opacity: 0; transform: translateY(22px); } }
+  .hstep p { margin: 0; color: color-mix(in srgb, var(--hd) 75%, transparent); }
+  .hstep ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 13px; color: color-mix(in srgb, var(--hd) 75%, transparent); }
+  .hstep li::before { content: "✓  "; color: var(--mus); }
+  .how-n { position: absolute; z-index: 2; left: 28px; bottom: 6px; font: 800 clamp(140px, 17vw, 280px)/.8 var(--sans); letter-spacing: -.07em; }
+  .pvs { position: absolute; z-index: 3; right: 6%; bottom: 8%; width: min(330px, 34%); }
+  .pv { display: none; margin: 0; padding: 18px 20px; border-radius: 20px; font: 12.5px/1.65 var(--mono); white-space: pre; overflow: hidden; transform: rotate(3deg); box-shadow: 0 30px 70px -25px rgba(0, 0, 0, .7); }
+  .pv.on { display: block; animation: pvIn .6s cubic-bezier(.34, 1.4, .64, 1) both; }
+  @keyframes pvIn { from { opacity: 0; transform: rotate(9deg) translateY(40px); } }
+  .pv b { font-weight: 700; }
+
+  /* 4 · courses: no frame at all, an index on the left and the drawing straight on the page */
+  .area-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 30px; align-items: stretch; }
+  .aindex { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; }
+  .aindex button { width: 100%; display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: baseline; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 13px 0; cursor: pointer; color: var(--dim); font: 800 21px/1.1 var(--sans); letter-spacing: -.025em; transition: color .2s, padding .25s; }
+  .aindex li:last-child button { border-bottom: 1px solid var(--line); }
+  .aindex button b { font: 11px var(--mono); font-weight: 400; letter-spacing: .05em; }
+  .aindex button i { font-style: normal; color: var(--mus); opacity: 0; transition: opacity .2s; }
+  .aindex button:hover { color: var(--ink); }
+  .aindex button[aria-pressed="true"] { color: var(--hd); padding-left: 10px; }
+  .aindex button[aria-pressed="true"] i { opacity: 1; }
+  .astage { position: relative; min-height: 600px; }
+  .astage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .aname { position: absolute; z-index: 2; left: 0; bottom: 0; max-width: 72%; pointer-events: none; }
+  .aname .cap { color: var(--dim); }
+  .afacts { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 34px; border-top: 1px solid var(--line); }
+  .afacts div { padding: 20px 20px 0 0; display: grid; gap: 6px; }
+  .afacts div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+  .afacts b { font: 800 clamp(48px, 5vw, 84px)/.9 var(--sans); letter-spacing: -.055em; color: var(--hd); }
+  .afacts div:nth-child(2) b, .afacts div:nth-child(4) b { color: var(--mus); }
+
+  /* 5 · the assistant: the conversation itself, as type on the page */
+  .convo { position: relative; min-height: 560px; padding: 10px 0 0; }
+  .convo canvas { position: absolute; right: -4%; top: -40px; width: 46%; height: calc(100% + 40px); pointer-events: none; opacity: .9; }
+  .convo-log { position: relative; z-index: 2; width: min(64%, 860px); display: grid; gap: 22px; min-height: 380px; align-content: start; }
+  .q { display: grid; gap: 10px; }
+  .q .disp { font-size: clamp(34px, 4vw, 60px); }
+  .a { display: grid; gap: 10px; font: 16px/1.65 var(--mono); color: color-mix(in srgb, var(--hd) 86%, transparent); max-width: 62ch; }
+  .a .cite { color: var(--mus); }
+  .a .srcs .chip { --fg: var(--hd); --rule: var(--line); }
+  .convo .suggest { position: relative; z-index: 2; padding: 26px 0 0; --fg: var(--hd); --rule: var(--line); }
+  .promises { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+  .promises li { padding: 22px 24px 0 0; display: grid; gap: 8px; }
+  .promises li + li { padding-left: 24px; border-left: 1px solid var(--line); }
+  .promises .split { font: 800 54px/.9 var(--sans); letter-spacing: -.06em; }
+  .promises b { font: 800 22px/1.05 var(--sans); letter-spacing: -.025em; color: var(--hd); }
+  .promises div { color: var(--dim); font-size: 13px; }
+
+  /* 6 · questions */
+  .faq-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 40px; align-items: start; }
+  .faq-grid .sec-h { position: sticky; top: 90px; }
+  .faq details { border-top: 1px solid var(--line); }
+  .faq details:last-child { border-bottom: 1px solid var(--line); }
+  .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 18px; padding: 24px 4px; font: 800 clamp(20px, 2.1vw, 28px)/1.1 var(--sans); letter-spacing: -.03em; color: var(--hd); }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font: 400 24px/1 var(--mono); color: var(--mus); transition: transform .25s; }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq details p { margin: -8px 4px 24px; max-width: 60ch; color: var(--text); }
+
+  /* 7 · the ending: the page turns mustard, edge to edge */
+  .finale { position: relative; margin-top: 120px; min-height: min(940px, 100svh); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+  .finale > canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: none; }
+  .finale-in { position: relative; z-index: 2; width: 100%; max-width: 1320px; margin: 0 auto; padding: 0 28px; pointer-events: none; }
+  .finale-in a, .finale-in button { pointer-events: auto; }
+  .finale .giant { margin: 0; font: 800 clamp(110px, 20vw, 330px)/.78 var(--sans); letter-spacing: -.07em; color: var(--navy); }
+  .finale .tagline { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; margin: 26px 0 0; }
+  .finale footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 46px; padding: 18px 0 26px; border-top: 1.5px solid var(--rule); font-size: 11.5px; color: var(--sub); }
+  .finale footer nav { display: flex; gap: 14px; letter-spacing: .06em; text-transform: uppercase; }
+  .finale footer a { color: var(--navy); text-decoration: none; }
+
+  @media (max-width: 1100px) {
+    .hero-copy { width: calc(100% - 68px); }
+    .stage-hero canvas { opacity: .55; }
+    .area-grid { grid-template-columns: 1fr; }
+    .aindex { display: flex; flex-wrap: wrap; gap: 6px; }
+    .aindex button { border: 1px solid var(--line) !important; border-radius: 999px; padding: 8px 14px !important; font: 12px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; grid-template-columns: auto auto; }
+    .aindex button i { display: none; }
+    .aindex button[aria-pressed="true"] { background: var(--mus); color: var(--navy); border-color: var(--mus) !important; }
+    .astage { min-height: 460px; }
+    .convo canvas { width: 60%; opacity: .35; }
+    .convo-log { width: 100%; }
+    .faq-grid { grid-template-columns: 1fr; gap: 0; } .faq-grid .sec-h { position: static; }
+  }
+  @media (max-width: 900px) {
+    .bar .right .clock, .bar .right .seg { display: none; }
+    .stage-hero { min-height: 640px; }
+    .hero-copy { left: 18px; bottom: 22px; width: calc(100% - 36px); }
+    .sticker { position: relative; right: auto; bottom: auto; margin: -36px 0 0 auto; width: 230px; }
+    .how { height: auto; }
+    .how-pin { position: static; height: auto; }
+    .how-stage { height: auto; padding: 22px 18px 28px; }
+    .how-stage > canvas, .how-bars, .how-n { display: none; }
+    .hsteps, .pvs { position: static; width: auto; }
+    .hsteps { display: grid; gap: 30px; }
+    .hstep { display: grid; animation: none !important; }
+    .hstep + .hstep { padding-top: 26px; border-top: 1px solid color-mix(in srgb, var(--hd) 14%, transparent); }
+    .pvs { display: none; }
+    .afacts { grid-template-columns: 1fr 1fr; }
+    .afacts div:nth-child(3) { padding-left: 0; border-left: 0; }
+    .aname { max-width: 100%; }
+    .promises { grid-template-columns: 1fr; }
+    .promises li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+    .finale { min-height: 720px; }
+    .stage-hero .tr { display: none; }
+    .convo canvas { right: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rv { opacity: 1; transform: none; transition: none; }
+    .sticker .star { animation: none; } .hstep.on, .pv.on { animation: none; }
+  }
+
+  html[data-theme="light"] .a .cite { color: var(--mus-t); }
+  html[data-theme="light"] .aindex button i, html[data-theme="light"] .hstep li::before, html[data-theme="light"] .faq summary::after { color: var(--mus-t); }
+  html[data-theme="light"] .finale { box-shadow: none; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#top"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="26" fill="#4F6FE8"/><path d="M50 80 V54 M50 54 L31 30 M50 54 L64 37" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M72 15 L75.5 25.5 L86 29 L75.5 32.5 L72 43 L68.5 32.5 L58 29 L68.5 25.5 Z" fill="#F2B84B"/></svg><span>campusyamu<small>poster edition</small></span></a>
+  <nav class="pills" aria-label="Sections"><a href="#how" data-nav="how"><b>01</b>how it works</a><a href="#areas" data-nav="areas"><b>02</b>courses</a><a href="#ask" data-nav="ask"><b>03</b>ask</a><a href="#faq" data-nav="faq"><b>04</b>questions</a></nav>
+  <div class="right"><div class="seg" role="group" aria-label="Language" id="lang"><button type="button" aria-pressed="false" lang="si">සිං</button><button type="button" aria-pressed="false" lang="ta">த</button><button type="button" aria-pressed="true">EN</button></div>
+    <span class="clock" data-clock>colombo --:--:--</span><span id="tb"></span><a class="btn fill sm" href="app.html#/signin">sign in</a></div>
+</header>
+
+<main class="page" id="top">
+  <!-- 1 · hero -->
+  <section class="hero">
+    <figure class="pc night stage-hero" style="margin:0"><canvas id="hfig" role="img" aria-label="A graduating student drawn in stretched vertical lines with a blue and mustard colour split"></canvas>
+      <span class="o tl">cy/00 — built on the ugc handbook 2024/25</span><span class="o tr">intake<br />2025/2026</span>
+      <div class="hero-copy">
+        <h1 class="disp">find the course<br />that fits you.</h1>
+        <p class="lede">Enter your A/L results once. See every university course you can apply for, your chance of getting in, and how far each campus is from home.</p>
+        <div class="row"><a class="btn fill" href="app.html#/signin">get started ↗</a><a class="btn" href="#how">see how it works ↓</a></div>
+      </div></figure>
+    <aside class="sticker mus" aria-label="What you get"><span class="star" aria-hidden="true">✳</span><b>free,<br />forever.</b>
+      <ul><li>sinhala, tamil and english</li><li>answers cite the handbook</li><li>your results stay yours</li></ul></aside>
+  </section>
+
+  <!-- 3 · how it works -->
+  <section class="sec" id="how">
+    <div class="sec-h rv"><div><span class="lbl">01 — how it works</span><h2 class="disp md split" style="margin-top:14px">four steps to<br />your shortlist.</h2></div><span class="lbl">keep scrolling</span></div>
+    <div class="how" id="howTrack">
+      <div class="how-pin">
+        <div class="pc night how-stage"><canvas id="howfig" role="img" aria-label="The current step, drawn in stretched lines"></canvas>
+          <div class="how-bars" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+          <span class="o tl">cy/— step</span><span class="o tr" id="howName">enter your results</span>
+          <div class="hsteps" id="hsteps"></div>
+          <span class="how-n split num" id="howN" aria-hidden="true">01</span>
+          <div class="pvs" id="pvs" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · courses -->
+  <section class="sec" id="areas">
+    <div class="sec-h rv"><div><span class="lbl">02 — courses</span><h2 class="disp md split" style="margin-top:14px">every field, every university,<br />in one place.</h2></div><span class="lbl" id="aIdx">area 01 / 09</span></div>
+    <div class="area-grid">
+      <ol class="aindex rv" id="aindex" aria-label="Course areas"></ol>
+      <div class="astage rv" style="--i:1"><canvas id="afig" role="img" aria-label="The chosen course area, drawn in stretched lines"></canvas>
+        <div class="aname"><span class="disp md split" id="aName">Engineering</span><span class="cap" id="aDesc">&nbsp;</span></div></div>
+    </div>
+    <div class="afacts rv">
+      <div><span class="k">courses</span><b class="num" data-k="0">0</b></div>
+      <div><span class="k">universities offering them</span><b class="num" data-k="1">0</b></div>
+      <div><span class="k">course offerings</span><b class="num" data-k="2">0</b></div>
+      <div><span class="k">student places, 2024/25</span><b class="num" data-k="3">0</b></div>
+    </div>
+  </section>
+
+  <!-- 5 · the assistant -->
+  <section class="sec" id="ask">
+    <div class="sec-h rv"><div><span class="lbl">03 — ai assistant · architecture, moratuwa</span><h2 class="disp md split" style="margin-top:14px">ask anything about<br />a course.</h2></div></div>
+    <div class="convo">
+      <canvas id="cfig" aria-hidden="true"></canvas>
+      <div class="convo-log" id="demoBody" aria-live="polite"></div>
+      <div class="suggest" id="demoAsk"></div>
+    </div>
+    <ol class="promises rv">
+      <li><span class="split">01</span><b>Shows its sources.</b><div>Every answer points to the handbook section or the results it used.</div></li>
+      <li><span class="split">02</span><b>Your results stay yours.</b><div>Your marks are only used to find your courses.</div></li>
+      <li><span class="split">03</span><b>Free questions every day.</b><div>40 chat questions a day, plus career research.</div></li>
+    </ol>
+  </section>
+
+  <!-- 6 · questions -->
+  <section class="sec" id="faq">
+    <div class="faq-grid">
+      <div class="sec-h rv"><div><span class="lbl">04 — questions</span><h2 class="disp md split" style="margin-top:14px">questions<br />students ask.</h2></div></div>
+      <div class="faq" id="faqList"></div>
+    </div>
+  </section>
+
+  <!-- 7 · the ending -->
+  <section class="finale mus bleed">
+    <canvas id="flens" role="img" aria-label="An astronaut student drawn in navy characters, with a lens on the original"></canvas>
+    <div class="finale-in">
+      <span class="lbl">cy/04 — about two minutes</span>
+      <h2 class="giant">ready?<br />yamu.</h2>
+      <div class="tagline"><span class="lbl">your results are saved for next time</span><a class="btn fill" href="app.html#/signin">get started ↗</a></div>
+      <footer><span>An independent guide built on the UGC Handbook 2024/25. Not affiliated with the University Grants Commission. Offline mockup: nothing here talks to a server.</span></footer>
+    </div>
+  </section>
+</main>
+
+<script src="assets/figs.js"></script>
+<script src="assets/figs-home.js"></script>
+<script src="assets/engine.js"></script>
+<script>
+(() => {
+  "use strict";
+  const { $, $$, esc, pad2, clamp } = CY;
+  const F = window.CY_FIGS, H = window.CY_HOME, reduce = CY.reduce;
+
+  // ---------- clock, reveal on scroll, the bar's current section, language ----------
+  const clockFmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Colombo", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+  const tick = () => $$("[data-clock]").forEach((el) => (el.textContent = "colombo " + clockFmt.format(new Date())));
+  tick(); setInterval(tick, 1000);
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
+  const watch = () => $$(".rv:not(.in)").forEach((el) => io.observe(el));
+  const navIo = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) $$("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === e.target.id));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  ["how", "areas", "ask", "faq"].forEach((id) => navIo.observe($("#" + id)));
+  $$("#lang button").forEach((b) => b.addEventListener("click", () => {
+    $$("#lang button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    if (b.lang) CY.toast("This mockup is in English only. The real app has Sinhala and Tamil too.");
+  }));
+
+  $("#tb").outerHTML = CY.themeBtn();
+
+  // ---------- 1 · hero ----------
+  CY.stretch($("#hfig"), F.graduate, { sure: 0.6, box: [0.46, 0.05, 0.52, 0.9] });
+
+  // ---------- 3 · how it works: scroll picks the step ----------
+  const row = (a, b, w = 30) => a.padEnd(w - String(b).length) + b;
+  const HOW = [
+    { fig: H.how_results, k: "Enter your A/L results", d: "Pick your stream and subjects, then add your Z-score and where you live.",
+      need: ["What you'll need", ["Subject grades", "Z-score, if available", "Home district"]],
+      pv: [row("stream", "Physical Science"), "─".repeat(30), row("Combined Mathematics", "A"), row("Physics", "B"), row("Chemistry", "C"), "─".repeat(30), row("z-score", "<b>1.5600</b>", 37)].join("\n") },
+    { fig: H.how_checks, k: "We check every course", d: "Each course's subject rules, plus six years of cut-offs for your district.",
+      need: ["What we compare", ["Subject requirements", "District cut-offs", "Six years of history"]],
+      pv: [row("● analysing", "<b>126</b>", 37), "─".repeat(30), "✓ Eligibility   subject rules", "✓ Z-score       past cut-offs", "✓ Travel        from home", "⠋ Interests     what you like"].join("\n") },
+    { fig: H.engineering, k: "See your chances", d: "Courses sorted by chance of admission, with travel time from home and a suggested order.",
+      need: ["Your shortlist includes", ["Admission chances", "Travel time", "Suggested order"]],
+      pv: [["Engineering", "strong", 0.86], ["Computer Science", "competitive", 0.58], ["Architecture", "reach", 0.32]].map(([c, b, p]) => `${row("<b>" + c + "</b>", b, 37)}\n${CY.bar(p, 26, "█", "·")} ${String(Math.round(p * 100)).padStart(3)}%`).join("\n") },
+    { fig: H.how_ask, k: "Ask about any course", d: "Chat about entry rules, aptitude tests or careers. Every answer shows where it came from.",
+      need: ["Explore with your assistant", ["Entry requirements", "Aptitude tests", "Career options"]],
+      pv: ["you   Is there an aptitude test", "      for Architecture?", "", "yamu  Yes. Architecture needs a", "      practical aptitude test", "      before selection <b>[S1]</b>."].join("\n") },
+  ];
+  $("#hsteps").innerHTML = HOW.map((s, i) => `<article class="hstep ${i ? "" : "on"}">
+      <span class="lbl">step ${pad2(i + 1)} / 04 · ${esc(s.need[0].toLowerCase())}</span>
+      <h3 class="disp sm">${esc(s.k)}.</h3><p>${esc(s.d)}</p>
+      <ul>${s.need[1].map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      ${i === 3 ? `<div class="row"><a class="btn fill" href="app.html#/signin">get started ↗</a></div>` : ""}</article>`).join("");
+  $("#pvs").innerHTML = HOW.map((s, i) => `<pre class="pv mus ${i ? "" : "on"}">${s.pv}</pre>`).join("");
+  let swapAt = -1e9, cur = 0;
+  const howArt = CY.stretch($("#howfig"), HOW[0].fig, { box: [0.42, 0.1, 0.56, 0.62], sure: () => 0.72 - Math.max(0, 1 - (performance.now() - swapAt) / 750) * 0.7 });
+  const track = $("#howTrack"), steps = $$(".hstep"), pvs = $$(".pv"), bars = $$(".how-bars b");
+  const onScroll = () => {
+    if (matchMedia("(max-width: 900px)").matches) return;
+    const r = track.getBoundingClientRect(), total = Math.max(1, r.height - innerHeight + 88);
+    const x = clamp(-r.top / total, 0, 1) * HOW.length, n = Math.min(HOW.length - 1, Math.floor(x));
+    bars.forEach((b, i) => (b.style.width = i < n ? "100%" : i === n ? `${Math.max(4, (x - n) * 100)}%` : "0"));
+    if (n === cur) return;
+    cur = n; swapAt = performance.now();
+    steps.forEach((el, i) => el.classList.toggle("on", i === n));
+    pvs.forEach((el, i) => el.classList.toggle("on", i === n));
+    howArt.setSrc(HOW[n].fig);
+    $("#howN").textContent = pad2(n + 1); $("#howName").textContent = HOW[n].k.toLowerCase();
+  };
+  addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); onScroll();
+
+  // ---------- 4 · course areas (real counts from the knowledge graph, as on the main home page) ----------
+  const AREAS = [
+    ["engineering", "Engineering", "Engineering and engineering technology.", [7, 12, 20, 4021]],
+    ["architecture", "Architecture & Built Environment", "Architecture, landscape architecture, quantity surveying and planning.", [8, 4, 8, 812]],
+    ["medicine", "Medicine & health", "Medicine, dental surgery, nursing, pharmacy and allied health.", [22, 14, 50, 5187]],
+    ["it", "Computing & IT", "Computer science, information technology and data science.", [17, 14, 36, 3876]],
+    ["management", "Management", "Management, commerce, accounting, tourism and hospitality.", [17, 16, 33, 8076]],
+    ["agriculture", "Agriculture, Food & Environment", "Agriculture, food science, nutrition, fisheries and environmental studies.", [18, 12, 34, 4250]],
+    ["arts", "Arts & Design", "Arts, design, languages, media and performing arts.", [25, 17, 46, 9925]],
+    ["law", "Law", "Law and legal studies.", [1, 3, 3, 495]],
+    ["science", "Science", "Physical, biological and applied sciences.", [11, 14, 31, 5695]],
+  ];
+  const short = { architecture: "Architecture", agriculture: "Agriculture", medicine: "Medicine", it: "Computing", management: "Management", arts: "Arts & Design" };
+  $("#aindex").innerHTML = AREAS.map(([id, name], i) => `<li><button type="button" data-i="${i}" aria-pressed="${!i}"><b>${pad2(i + 1)}</b>${esc(short[id] || name)}<i>→</i></button></li>`).join("");
+  let swapA = -1e9;
+  const areaArt = CY.stretch($("#afig"), H[AREAS[0][0]], { bg: false, box: [0.06, 0, 0.94, 0.8], colPx: 5, sure: () => 0.8 - Math.max(0, 1 - (performance.now() - swapA) / 700) * 0.75 });
+  let ai = 0, picked = false, areasInView = false;
+  const showArea = (i) => {
+    ai = i; swapA = performance.now(); const [id, name, desc, nums] = AREAS[i];
+    $$("#aindex button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.i === i)));
+    areaArt.setSrc(H[id]);
+    $("#aName").textContent = name; $("#aDesc").textContent = desc; $("#aIdx").textContent = `area ${pad2(i + 1)} / 09`;
+    $$(".afacts [data-k]").forEach((el) => {
+      const to = nums[+el.dataset.k], from = Number(el.textContent.replace(/,/g, "")) || 0;
+      CY.over(650, (p) => (el.textContent = Math.round(from + (to - from) * CY.ease(p)).toLocaleString("en")), () => el.isConnected);
+    });
+  };
+  $$("#aindex button").forEach((b) => b.addEventListener("click", () => { picked = true; showArea(+b.dataset.i); }));
+  new IntersectionObserver(([e]) => { areasInView = e.isIntersecting; }, { threshold: 0.35 }).observe($("#areas"));
+  showArea(0);
+  if (!reduce) setInterval(() => { if (!picked && areasInView && !document.hidden) showArea((ai + 1) % AREAS.length); }, 3800);
+
+  // ---------- 5 · the assistant: one question at a time, as big type ----------
+  const QA = [
+    { q: "Is there an aptitude test for Architecture?", a: "Yes. Architecture needs a practical aptitude test before selection [S1]. Your Z-score is 0.08 above this year's estimated cut-off for your district [S2].", src: [["S1", "Handbook · Architecture"], ["S2", "Your saved search"]] },
+    { q: "How far is it from home?", a: "The University of Moratuwa is about 1h 05m from Minuwangoda by car, or around 1h 50m by bus [S2].", src: [["S2", "Your saved search"]] },
+    { q: "What jobs can I get after it?", a: "Architecture graduates work in design practices, construction firms and planning offices, with the most openings in Colombo [S3]. I can research this course in more depth while you keep asking.", src: [["S3", "Career research"]] },
+  ];
+  const log = $("#demoBody"), fmt = (s) => esc(s).replace(/\[(S\d)\]/g, '<span class="cite">[$1]</span>');
+  $("#demoAsk").innerHTML = QA.map((x, i) => `<button type="button" class="tagbtn" data-q="${i}">${esc(x.q)}</button>`).join("");
+  let chatInView = false, playing = false, next = 0;
+  const play = async (i) => {
+    if (playing) return; playing = true;
+    const x = QA[i];
+    $$("#demoAsk button").forEach((b) => (b.style.opacity = +b.dataset.q === i ? "1" : ".5"));
+    log.innerHTML = `<div class="q"><span class="k">you —</span><span class="disp split"></span></div><div class="a"><span class="k">campusyamu —</span><span class="t"></span></div>`;
+    const qEl = $(".q .disp", log), t = $(".a .t", log);
+    await CY.over(x.q.length * 22, (p) => (qEl.textContent = x.q.slice(0, Math.round(x.q.length * p))));
+    await CY.over(800, () => (t.innerHTML = `${CY.spin()} <span class="c-dm">reading the handbook…</span>`));
+    await CY.over(x.a.length * 14, (p) => (t.innerHTML = fmt(x.a.slice(0, Math.round(x.a.length * p))) + (p < 1 ? '<span class="c-mu">▌</span>' : "")));
+    t.parentElement.insertAdjacentHTML("beforeend", `<div class="srcs">${x.src.map(([k, v]) => `<span class="chip"><b>${k}</b> ${esc(v)}</span>`).join("")}</div>`);
+    next = (i + 1) % QA.length; playing = false;
+  };
+  $$("#demoAsk button").forEach((b) => b.addEventListener("click", () => play(+b.dataset.q)));
+  new IntersectionObserver(([e]) => { chatInView = e.isIntersecting; if (chatInView && !log.children.length) play(0); }, { threshold: 0.3 }).observe($(".convo"));
+  if (!reduce) setInterval(() => { if (chatInView && !playing && !document.hidden) play(next); }, 8000);
+  CY.stretch($("#cfig"), H.companion, { bg: false, sure: 0.7, box: [0.05, 0.02, 0.9, 0.96], colPx: 5 });
+
+  // ---------- 6 · questions ----------
+  const FAQ = [
+    ["Is CampusYamu free?", "Yes. Searching courses and a set number of chat questions every day cost nothing."],
+    ["Is this the official UGC website?", "No. CampusYamu is an independent guide built on the UGC Handbook 2024/25. Always apply through the official UGC process."],
+    ["My Z-score isn't out yet. Can I still use it?", "Yes. Leave the Z-score empty to see every course you are eligible for, then add it later to see your chances."],
+    ["How accurate are the chances?", "They compare your Z-score with six years of past cut-offs for your district. Cut-offs change every year, so treat them as a guide, not a guarantee."],
+    ["Which languages can I use?", "The app is in Sinhala, Tamil and English. Course names and handbook text stay in English, as in the official handbook."],
+  ];
+  $("#faqList").innerHTML = FAQ.map(([q, a], i) => `<details class="rv" style="--i:${i}" ${i ? "" : "open"}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+
+  // ---------- 7 · the ending ----------
+  CY.lens($("#flens"), H.astronaut, { pad: 0.78, anchor: 0.12, R: 0.17, fs: 8 });
+  watch();
+})();
+</script>
+</body>
+</html>
