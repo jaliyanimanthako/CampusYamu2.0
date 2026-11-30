@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
 
 from campusyamu.agents.course_details import HandbookCourseIndex
 from campusyamu.agents.course_finder.finder import CourseFinder
@@ -8,7 +9,13 @@ from campusyamu.knowledge_graph.build_graph import load_graph
 from campusyamu.pipeline.graph import build_pipeline, run_pipeline
 
 
+# Frozen 2024/25 handbook text for the card-field tests (the live handbook changes every year).
+FIXTURE_MD = Path(__file__).parent / "fixtures/handbook_2024_2025/data/raw/handbook/student_handbook_english_structured.md"
+
+
 class HandbookIndexTests(unittest.TestCase):
+    """The live handbook: every course in the live graph has its block, with pages and search passages."""
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.index = HandbookCourseIndex()
@@ -22,6 +29,15 @@ class HandbookIndexTests(unittest.TestCase):
                 self.assertIn(code, block.codes)
                 self.assertTrue(block.section.startswith("2.2"), (code, block.section))
                 self.assertTrue(block.pages and block.passage_ids, code)        # citation + vector-DB passages
+
+
+
+class HandbookCardFieldTests(unittest.TestCase):
+    """What the cards read from known 2024/25 text."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.index = HandbookCourseIndex(FIXTURE_MD, chunks=None)
 
     def test_card_fields(self) -> None:
         ai = self.index.blocks_for("117")[0]

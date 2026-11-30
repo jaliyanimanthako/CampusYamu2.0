@@ -32,6 +32,7 @@ PROCESSED_DIR = DATA_DIR / "processed"
 KG_DIR = PROCESSED_DIR / "knowledge_graph"
 TRAVEL_DIR = PROCESSED_DIR / "travel"
 CACHE_DIR = DATA_DIR / "cache"
+STAGING_DIR = DATA_DIR / "staging"           # admin panel: a new handbook converted, before review
 
 HANDBOOK_PDF = HANDBOOK_DIR / "student_handbook_english.pdf"
 HANDBOOK_MD = HANDBOOK_DIR / "student_handbook_english_structured.md"

@@ -20,9 +20,12 @@ class CourseTagTests(unittest.TestCase):
         tags = load_course_tags()
         graph = load_graph()
         courses = {a["code"]: a["name"] for _, a in graph.nodes(data=True) if a["type"] == "Course"}
-        self.assertEqual(set(tags), set(courses))
+        # every course of the live edition has marks; courses not offered this year (e.g. suspended ones that
+        # may come back) keep theirs
+        self.assertLessEqual(set(courses), set(tags))
         for code, tag in tags.items():
-            self.assertEqual(tag.name, courses[code])
+            if code in courses:
+                self.assertEqual(tag.name, courses[code])
             self.assertTrue(set(tag.marks) <= set(CATEGORY_BY_ID))
             self.assertTrue(all(1 <= m <= 10 for m in tag.marks.values()))
             self.assertGreaterEqual(tag.marks[tag.primary], 7, tag.name)       # every course is clearly about something

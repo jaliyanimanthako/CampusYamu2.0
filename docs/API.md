@@ -3,6 +3,9 @@
 This guide is for developers building a client (mobile app, web app, or anything else) on the
 CampusYamu API. Follow the sections in order the first time through. Later, use them as a reference.
 
+The admin's side (the yearly handbook update, its review, editions, usage and costs) is a separate API with its own
+sign-in: see [ADMIN_API.md](ADMIN_API.md).
+
 **Contents**
 
 1. [What the API does](#1-what-the-api-does)

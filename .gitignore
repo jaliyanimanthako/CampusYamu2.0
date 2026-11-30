@@ -23,6 +23,9 @@ dist/
 outputs/*
 !outputs/README.md
 
+# Admin panel: handbook conversions waiting for review (rebuilt from the PDF)
+data/staging/
+
 # Caches rebuilt by the agents
 data/cache/career_paths_cache.json
 *_evidence*.json
@@ -47,3 +50,7 @@ data/memory/
 *.db-shm
 *.sqlite
 *.sqlite3
+data/archive/
+data/processed/knowledge_graph/rule_check_cache.json
+data/admin_audit.log
+data/incoming/

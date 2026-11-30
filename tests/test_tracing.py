@@ -160,3 +160,20 @@ class RealSdkTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReachabilityTests(unittest.TestCase):
+    def test_unreachable_host_turns_tracing_off_quietly(self) -> None:
+        import socket
+        from unittest import mock
+
+        with socket.socket() as sock:                                 # a free port nobody listens on
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
+        env = {"LANGFUSE_PUBLIC_KEY": "pk", "LANGFUSE_SECRET_KEY": "sk", "LANGFUSE_HOST": f"http://127.0.0.1:{port}"}
+        with mock.patch.dict(os.environ, env), mock.patch.object(tracing, "_client", None), \
+                mock.patch.object(tracing, "_broken", False), self.assertLogs(tracing.log, "WARNING") as logs:
+            self.assertIsNone(tracing.client())
+            self.assertFalse(tracing.enabled())
+        self.assertIn("not reachable", logs.output[0])
+

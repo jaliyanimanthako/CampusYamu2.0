@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-KG_CHAT_SYSTEM = """You are the CampusYamu admissions assistant for Sri Lankan state university admission, using the UGC Student Handbook 2024/2025 as stored in a knowledge graph.
+from campusyamu.core.edition import academic_year
+
+KG_CHAT_SYSTEM = """You are the CampusYamu admissions assistant for Sri Lankan state university admission, using the UGC Student Handbook """ + academic_year() + """ as stored in a knowledge graph.
 
 Rules:
 - Answer ONLY from tool results. Never invent courses, universities, UGC codes, intakes, subjects or requirements. If the tools return nothing, say you could not find it in the handbook data.

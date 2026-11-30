@@ -8,8 +8,10 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
+from campusyamu.core.paths import REFERENCE_DIR
 
-DEFAULT_MAPPINGS_PATH = Path(__file__).with_name("name_mappings.json")
+# Owner-curated name variants; with the other reference data so it follows the project root (CAMPUSYAMU_HOME).
+DEFAULT_MAPPINGS_PATH = REFERENCE_DIR / "name_mappings.json"
 
 
 class NameNormalizationError(RuntimeError):

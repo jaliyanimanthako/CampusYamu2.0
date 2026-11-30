@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from campusyamu.core import edition
 import unittest
 
 from campusyamu.knowledge_graph.arts_rules import check_arts_combination
@@ -56,7 +57,7 @@ class KnowledgeGraphTests(unittest.TestCase):
     def test_graph_validates_and_every_course_has_the_university_minimum(self) -> None:
         self.assertEqual(self.report["problems"], [])
         courses = [n for n, a in self.graph.nodes(data=True) if a["type"] == "Course"]
-        self.assertEqual(len(courses), 126)
+        self.assertEqual(len(courses), edition.records("course-intake"))
         for course in courses:
             self.assertIn(UNIVERSITY_MINIMUM_ID, self.graph[course])
 

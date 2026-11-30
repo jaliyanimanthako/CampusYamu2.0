@@ -57,6 +57,8 @@ models:                        # every model the app uses (set here only, not in
     career_discovery: gpt-4o-mini  # career research: job titles from web pages (can be a cheaper model)
     career_agent: gpt-4o-mini  # career research: the tool-calling research agent
     handbook_extraction: gpt-4o-mini   # offline handbook rule extraction (paid runs, not the API)
+    handbook_verify: gpt-4o       # admin: AI second reader of a converted handbook (page images;
+                               #   make handbook-verify). make handbook-calibrate shows if it is good enough
     kg_chat: gpt-4o-mini       # graph-viewer chatbot (make kg-chat, not the API)
     embedding: text-embedding-3-small  # handbook search vectors (make search-embed)
   gemini:                      # used when llm.provider is gemini (GEMINI_API_KEY); same roles
@@ -69,6 +71,7 @@ models:                        # every model the app uses (set here only, not in
     career_discovery: gemini-3.5-flash-lite
     career_agent: gemini-3.5-flash-lite
     handbook_extraction: gemini-3.5-flash
+    handbook_verify: gemini-3.5-flash
     kg_chat: gemini-3.5-flash
     embedding: gemini-embedding-001
   openrouter:                  # used when llm.provider is openrouter (OPENROUTER_API_KEY); same roles.
@@ -85,6 +88,7 @@ models:                        # every model the app uses (set here only, not in
     career_discovery: nvidia/nemotron-3.5-super-vl:free
     career_agent: nvidia/nemotron-3.5-super-vl:free
     handbook_extraction: nvidia/nemotron-3.5-super-vl:free
+    handbook_verify: nvidia/nemotron-3.5-super-vl:free
     kg_chat: nvidia/nemotron-3.5-super-vl:free
     embedding: nvidia/nemotron-3.5-embed-1b:free
   groq:                        # used when llm.provider is groq (GROQ_API_KEY); same roles, no embedding.
@@ -98,10 +102,22 @@ models:                        # every model the app uses (set here only, not in
     career_discovery: openai/gpt-oss-20b
     career_agent: openai/gpt-oss-20b
     handbook_extraction: openai/gpt-oss-20b
+    handbook_verify: ""           # gpt-oss reads no images: run make handbook-verify PROVIDER=openai|gemini
     kg_chat: openai/gpt-oss-20b
   # Gemini Decision (GEMINI_API_KEY), whatever llm.provider is:
   preference_decision: gemini-decision-1   # reads the interests (preferences.engine: gemini_decision)
   guardrail: gemini-decision-1 # course chat scope check
+
+handbook_update:               # admin: the yearly handbook update (make handbook-update; admin_panel/workflow.py)
+  spend_limit_usd: 5           # paid steps run on their own while the update's estimated total stays under this;
+                               #   a step that would go over it stops and asks first
+  extraction_model: gpt-6.1-terra   # writes the A/L rules for sections whose wording is new
+  verifier_model: gpt-5.5           # second, independent model: a rule is accepted only when both agree
+  prices_usd_per_million_tokens:    # [input, output] for the estimates when Langfuse is off (when it runs, its
+    gpt-4o: [2.50, 10.00]           #   own price list is used: the same prices as its actual costs). A model
+    text-embedding-3-small: [0.02, 0.0]   #   with no price anywhere cannot be estimated, so the workflow asks.
+    gpt-6.1-terra: [1.00, 5.00]     # Langfuse 4.83 price list
+    gpt-5.5: [5.00, 30.00]          # Langfuse 4.83 price list
 
 chat:
   website:                     # university website research for the course chat (sources W, D); web/course_research.py
@@ -163,3 +179,9 @@ api:                           # FastAPI service for the mobile app and other cl
   host: 127.0.0.1
   port: 8780
   cors_origins: ["*"]         # browser origins allowed to call it; API_CORS_ORIGINS in .env wins
+
+admin_api:                     # the admin's API, its own process (make admin-api); never inside the student API
+  host: 127.0.0.1              # this machine only until admin sign-in is set up
+  port: 8790
+  cors_origins: []             # browser origins allowed to call it (none); ADMIN_API_CORS_ORIGINS in .env wins
+  max_upload_mb: 100           # largest handbook PDF the admin UI may upload (POST /admin/v1/books)

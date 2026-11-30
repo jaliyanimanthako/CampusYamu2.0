@@ -46,6 +46,23 @@ def _warn(exc: BaseException) -> None:
     _broken = True
 
 
+def _reachable(url: str, timeout: float = 1.5) -> bool:
+    """Can a TCP connection be opened to the Langfuse host? (checked once, when the client is created)"""
+
+    import socket
+    from urllib.parse import urlparse
+
+    parts = urlparse(url)
+    if not parts.hostname:
+        return True
+    port = parts.port or (443 if parts.scheme == "https" else 80)
+    try:
+        with socket.create_connection((parts.hostname, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
 def client() -> Any:
     """The Langfuse client, created on first use; None when tracing is off."""
 
@@ -58,10 +75,15 @@ def client() -> Any:
                 try:
                     from langfuse import Langfuse
 
+                    base_url = os.getenv("LANGFUSE_HOST") or os.getenv("LANGFUSE_BASE_URL") or None
+                    if base_url and not _reachable(base_url):
+                        # one line instead of a retry warning per span batch for the whole run
+                        _warn(RuntimeError(f"{base_url} is not reachable (is Langfuse running?)"))
+                        return None
                     rate = settings.get("tracing.sample_rate", 1.0)
                     _client = Langfuse(
                         public_key=os.environ["LANGFUSE_PUBLIC_KEY"], secret_key=os.environ["LANGFUSE_SECRET_KEY"],
-                        base_url=os.getenv("LANGFUSE_HOST") or os.getenv("LANGFUSE_BASE_URL") or None,
+                        base_url=base_url,
                         environment=settings.get("tracing.environment") or None,
                         sample_rate=float(rate) if rate is not None else None)
                     atexit.register(flush)
@@ -214,8 +236,24 @@ class Generation:
                         cost_details=cost(self.model, counts or {}, body), **fields)
 
 
+def _without_images(items: Any) -> Any:
+    """Input items with each base64 image replaced by a short note (traces stay small)."""
+
+    if not isinstance(items, list):
+        return items
+    out = []
+    for item in items:
+        content = item.get("content") if isinstance(item, dict) else None
+        if isinstance(content, list) and any(isinstance(p, dict) and p.get("type") == "input_image" for p in content):
+            item = {**item, "content": [
+                {"type": "input_image", "image_url": f"[image, {len(str(p.get('image_url') or '')) * 3 // 4 // 1024} KB]"}
+                if isinstance(p, dict) and p.get("type") == "input_image" else p for p in content]}
+        out.append(item)
+    return out
+
+
 def responses_input(payload: dict[str, Any]) -> Any:
-    items = payload.get("input")
+    items = _without_images(payload.get("input"))
     if payload.get("instructions"):
         return {"instructions": payload["instructions"], "input": items}
     return items

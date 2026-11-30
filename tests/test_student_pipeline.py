@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import unittest
 
+from campusyamu.core import edition
 from campusyamu.agents.course_finder.finder import CourseFinder
 from campusyamu.pipeline.graph import BAND_ORDER, build_pipeline, match_reports, run_pipeline
 
@@ -38,7 +39,8 @@ class StudentPipelineTests(unittest.TestCase):
         rows = self.rows()
         self.assertEqual(len(rows), len(self.state["candidates"]))
         self.assertEqual(len({r["uni_code"] for r in rows}), len(rows))          # no duplicates from branches
-        self.assertEqual(sum(r["band"] == "no_history" for r in rows), 0)      # every option has cut-offs
+        no_history = {r["uni_code"][:3] for r in rows if r["band"] == "no_history"}
+        self.assertLessEqual(no_history, set(edition.new_courses()))       # only courses new this year lack cut-offs
 
     def test_uses_admission_district_cutoffs(self) -> None:
         engineering = next(r for r in self.rows() if r["uni_code"] == "008C")

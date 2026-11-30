@@ -25,6 +25,8 @@ career.py         CAREER_EXTRACTION         career research: job titles from web
                   FUTURE_REVISION           career research: fix a SWOT that failed the checks
 handbook.py       rule_extraction_prompt()  offline handbook rule extraction (paid runs, not the API)
 kg_chat.py        KG_CHAT_SYSTEM            graph-viewer chatbot (`make kg-chat`, not the API)
+handbook_verify.py TABLE_CHECK, BODY_CHECK, admin: AI second reader of a converted handbook
+                  CUTOFF_READ               (`make handbook-verify`, paid runs, not the API)
 
 Prompts are plain Python strings (or small functions where values are filled in),
 so a test or a debugger can import and print them.
@@ -100,6 +102,9 @@ PROMPTS: dict[str, tuple[str, Callable[[], str]]] = {
     "future_revision": ("career research: fix a SWOT that failed the checks", _attr("career", "FUTURE_REVISION")),
     "handbook_extraction": ("offline handbook rule extraction (filled in)", _handbook),
     "kg_chat": ("graph-viewer chatbot, make kg-chat", _attr("kg_chat", "KG_CHAT_SYSTEM")),
+    "handbook_verify_table": ("admin: handbook verifier, one table page", _attr("handbook_verify", "TABLE_CHECK")),
+    "handbook_verify_body": ("admin: handbook verifier, one course section", _attr("handbook_verify", "BODY_CHECK")),
+    "handbook_verify_cutoffs": ("admin: handbook verifier, cut-off row strips", _attr("handbook_verify", "CUTOFF_READ")),
 }
 
 
