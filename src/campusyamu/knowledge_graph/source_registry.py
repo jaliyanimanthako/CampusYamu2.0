@@ -12,9 +12,19 @@ from typing import Any, Sequence
 
 
 SCHEMA_VERSION = 1
-DATASET_ID = "ugc-handbook-2024-2025"
-ACADEMIC_YEAR = "2024/2025"
+from campusyamu.core import edition  # noqa: E402
 from campusyamu.core.paths import PROJECT_ROOT  # noqa: E402  (re-exported: other modules import it from here)
+
+
+def dataset_id(academic_year: str) -> str:
+    """'2024/2025' -> 'ugc-handbook-2024-2025'."""
+
+    return "ugc-handbook-" + academic_year.replace("/", "-")
+
+
+# The live edition (data/raw/handbook/edition.json); a registry for another root reads that root's edition.
+ACADEMIC_YEAR = edition.academic_year()
+DATASET_ID = dataset_id(ACADEMIC_YEAR)
 DEFAULT_OUTPUT = Path("data/processed/knowledge_graph/source_registry.json")
 
 
@@ -58,113 +68,81 @@ class SourceSpec:
     logical_datasets: tuple[LogicalDataset, ...]
 
 
-SOURCE_SPECS: tuple[SourceSpec, ...] = (
-    SourceSpec(
-        source_id="structured-handbook",
-        relative_path="data/raw/handbook/student_handbook_english_structured.md",
-        role="narrative_evidence",
-        description=(
-            "Cleaned handbook prose, section hierarchy, admission policies, "
-            "course descriptions, and PDF page markers."
+def source_specs(root: str | Path | None = None) -> tuple[SourceSpec, ...]:
+    """The registration contract for the edition under `root`: its file names, page ranges and row counts
+    (data/raw/handbook/edition.json)."""
+
+    key = edition.file_key(root)
+
+    def ds(dataset: str, description: str) -> LogicalDataset:
+        info = edition.dataset(dataset, root)
+        start, end = info.get("pages") or [1, edition.pdf_pages(root)]
+        return LogicalDataset(dataset_id=dataset, description=description, pdf_page_start=int(start),
+                              pdf_page_end=int(end), expected_records=info.get("records"))
+
+    return (
+        SourceSpec(
+            source_id="structured-handbook",
+            relative_path="data/raw/handbook/student_handbook_english_structured.md",
+            role="narrative_evidence",
+            description=(
+                "Cleaned handbook prose, section hierarchy, admission policies, "
+                "course descriptions, and PDF page markers."
+            ),
+            required_markers=(
+                "# Admission to Undergraduate Courses of the Universities in Sri Lanka",
+                "## Section 1 — Policies and Principles",
+                "## Section 2 — Essential information",
+            ),
+            logical_datasets=(ds("handbook-narrative", "Narrative evidence and admission rules"),),
         ),
-        required_markers=(
-            "# Admission to Undergraduate Courses of the Universities in Sri Lanka",
-            "## Section 1 — Policies and Principles",
-            "## Section 2 — Essential information",
+        SourceSpec(
+            source_id="uni-code-assignments",
+            relative_path=f"data/raw/handbook/ugc_uni_codes_{key}.md",
+            role="course_offerings",
+            description="Course, institution, and Uni-Code assignments.",
+            required_markers=(
+                "## “Uni-Codes” Assigned for Each Course of Study of University",
+                "| Course of Study | University / Campus / Institute | Uni-Code |",
+            ),
+            logical_datasets=(ds("course-offerings", "Course offerings and their Uni-Codes"),),
         ),
-        logical_datasets=(
-            LogicalDataset(
-                dataset_id="handbook-narrative",
-                description="Narrative evidence and admission rules",
-                pdf_page_start=1,
-                pdf_page_end=208,
+        SourceSpec(
+            source_id="ol-and-aptitude-requirements",
+            relative_path=f"data/raw/handbook/ugc_ol_requirements_and_aptitude_tests_{key}.md",
+            role="eligibility_requirements",
+            description="O/L subject-grade requirements and aptitude-test mappings.",
+            required_markers=(
+                "### O/L Requirement Mapping",
+                "### Practical / Aptitude Test Mapping",
+            ),
+            logical_datasets=(
+                ds("ol-requirements", "O/L requirement table rows before Uni-Code expansion"),
+                ds("aptitude-test-requirements", "Course offerings requiring an aptitude test"),
             ),
         ),
-    ),
-    SourceSpec(
-        source_id="uni-code-assignments",
-        relative_path="data/raw/handbook/ugc_uni_codes_2024_2025.md",
-        role="course_offerings",
-        description="Course, institution, and Uni-Code assignments.",
-        required_markers=(
-            "## “Uni-Codes” Assigned for Each Course of Study of University",
-            "| Course of Study | University / Campus / Institute | Uni-Code |",
-        ),
-        logical_datasets=(
-            LogicalDataset(
-                dataset_id="course-offerings",
-                description="Course offerings and their Uni-Codes",
-                pdf_page_start=150,
-                pdf_page_end=156,
-                expected_records=261,
+        SourceSpec(
+            source_id="intake-distribution",
+            relative_path=f"data/raw/handbook/ugc_annex_a_b_intake_distribution_{key}.md",
+            role="intake_records",
+            description="Course-level and institution-level proposed intake records.",
+            required_markers=(
+                "## Annex (a) — Places Available for Admission",
+                (
+                    "## Annex (b) — Distribution of the Total Number of Places "
+                    "Proposed for University Admission"
+                ),
+            ),
+            logical_datasets=(
+                ds("course-intake", "Aggregate intake by course"),
+                ds("offering-intake", "Institution-specific intake by course offering"),
+                ds("additional-intake", "Additional Arts intake not assigned to one offering"),
             ),
         ),
-    ),
-    SourceSpec(
-        source_id="ol-and-aptitude-requirements",
-        relative_path=(
-            "data/raw/handbook/ugc_ol_requirements_and_aptitude_tests_2024_2025.md"
-        ),
-        role="eligibility_requirements",
-        description="O/L subject-grade requirements and aptitude-test mappings.",
-        required_markers=(
-            "### O/L Requirement Mapping",
-            "### Practical / Aptitude Test Mapping",
-        ),
-        logical_datasets=(
-            LogicalDataset(
-                dataset_id="ol-requirements",
-                description="O/L requirement table rows before Uni-Code expansion",
-                pdf_page_start=157,
-                pdf_page_end=158,
-                expected_records=31,
-            ),
-            LogicalDataset(
-                dataset_id="aptitude-test-requirements",
-                description="Course offerings requiring an aptitude test",
-                pdf_page_start=159,
-                pdf_page_end=159,
-                expected_records=24,
-            ),
-        ),
-    ),
-    SourceSpec(
-        source_id="intake-distribution",
-        relative_path="data/raw/handbook/ugc_annex_a_b_intake_distribution_2024_2025.md",
-        role="intake_records",
-        description="Course-level and institution-level proposed intake records.",
-        required_markers=(
-            "## Annex (a) — Places Available for Admission",
-            (
-                "## Annex (b) — Distribution of the Total Number of Places "
-                "Proposed for University Admission"
-            ),
-        ),
-        logical_datasets=(
-            LogicalDataset(
-                dataset_id="course-intake",
-                description="Aggregate intake by course",
-                pdf_page_start=198,
-                pdf_page_end=201,
-                expected_records=126,
-            ),
-            LogicalDataset(
-                dataset_id="offering-intake",
-                description="Institution-specific intake by course offering",
-                pdf_page_start=202,
-                pdf_page_end=205,
-                expected_records=261,
-            ),
-            LogicalDataset(
-                dataset_id="additional-intake",
-                description="Additional Arts intake not assigned to one offering",
-                pdf_page_start=205,
-                pdf_page_end=205,
-                expected_records=1,
-            ),
-        ),
-    ),
-)
+    )
+
+
+SOURCE_SPECS: tuple[SourceSpec, ...] = source_specs()       # the live edition
 
 
 def file_sha256(path: Path) -> str:
@@ -209,7 +187,7 @@ def _file_record(path: Path, project_root: Path, media_type: str) -> dict[str, A
     return record
 
 
-def _register_markdown(spec: SourceSpec, project_root: Path) -> dict[str, Any]:
+def _register_markdown(spec: SourceSpec, project_root: Path, academic_year: str = ACADEMIC_YEAR) -> dict[str, Any]:
     path = project_root / spec.relative_path
     _require_file(path, f"required Markdown source '{spec.source_id}'")
     text = path.read_text(encoding="utf-8")
@@ -224,7 +202,7 @@ def _register_markdown(spec: SourceSpec, project_root: Path) -> dict[str, Any]:
         "id": spec.source_id,
         "role": spec.role,
         "description": spec.description,
-        "academic_year": ACADEMIC_YEAR,
+        "academic_year": academic_year,
         "required": True,
         **_file_record(path, project_root, "text/markdown"),
         "logical_datasets": [item.to_dict() for item in spec.logical_datasets],
@@ -238,27 +216,28 @@ def build_registry(project_root: str | Path = PROJECT_ROOT) -> dict[str, Any]:
     if not root.is_dir():
         raise SourceRegistrationError(f"Project root does not exist: {root}")
 
+    year = edition.academic_year(root)
     pdf_path = root / "data/raw/handbook/student_handbook_english.pdf"
     original_document = {
         "id": "ugc-handbook-original-pdf",
         "title": "Admission to Undergraduate Courses of the Universities in Sri Lanka",
         "publisher": "University Grants Commission, Sri Lanka",
-        "academic_year": ACADEMIC_YEAR,
-        "expected_page_count": 208,
+        "academic_year": year,
+        "expected_page_count": edition.pdf_pages(root),
         **_file_record(pdf_path, root, "application/pdf"),
     }
 
     return {
         "schema_version": SCHEMA_VERSION,
         "dataset": {
-            "id": DATASET_ID,
-            "academic_year": ACADEMIC_YEAR,
+            "id": dataset_id(year),
+            "academic_year": year,
             "description": (
                 "Non-cutoff handbook sources for the CampusYamu knowledge graph."
             ),
         },
         "original_document": original_document,
-        "sources": [_register_markdown(spec, root) for spec in SOURCE_SPECS],
+        "sources": [_register_markdown(spec, root, year) for spec in source_specs(root)],
         "excluded_sources": [
             {
                 "path": "data/raw/zscores/z_scores.db",

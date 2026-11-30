@@ -1,0 +1,390 @@
+"""CampusYamu admin API (FastAPI): the admin's side of the app, separate from the student API.
+
+It runs as its own process (default http://127.0.0.1:8790), never inside the student API: its actions spend
+money (OpenAI), put a new handbook live and switch editions, and a handbook update runs for minutes while it
+rewrites the files the student API reads. The logic lives in campusyamu.admin_panel (workflow, publish, review,
+usage); these routes only call it. Same conventions as the student API: errors are {"errors": ["..."]},
+interactive docs at /docs, the spec at /admin/v1/openapi.json.
+
+    uv run python -m campusyamu.admin_api            # make admin-api  ->  http://127.0.0.1:8790/docs
+
+GET /admin/v1/health    up, version, live edition, how admins sign in (no sign-in needed)
+GET /admin/v1/me        the signed-in admin
+GET /admin/v1/status    where a yearly update is (?year=2025_2026; default: the newest)
+GET /admin/v1/review    everything waiting for your decision (?year=2025_2026)
+POST /admin/v1/review/findings/{id}      {verdict: real|ok, note}       (id URL-encoded: it contains '#')
+POST /admin/v1/review/rules/{id}         {decision: approved|rejected, note}
+POST /admin/v1/review/categories/{code}  confirm a new course's drafted interest marks
+POST /admin/v1/books?name=x.pdf          upload a handbook PDF (the body is the file; 201)
+GET  /admin/v1/books                     the uploaded PDFs, newest first
+POST /admin/v1/runs                      start | continue | go_live an update (202, one run at a time)
+GET  /admin/v1/runs/current              the running or last run
+GET  /admin/v1/runs/{id}?since=0         one run, with its output lines from `since`
+GET  /admin/v1/runs/{id}/events          its output live (server-sent events: line ... then done)
+GET  /admin/v1/editions                  the live edition and the saved ones
+POST /admin/v1/editions/{name}/switch    put a saved edition live (a run; the live one is saved first)
+GET  /admin/v1/usage?days=30&year=       usage & costs from Langfuse
+GET  /admin/v1/audit?limit=100           what admins did, newest first
+Every change is written to data/admin_audit.log (audit.py).
+
+Every endpoint but /health needs an admin: `Authorization: Bearer <ADMIN_TOKEN or a Supabase token of an account
+with app_metadata.role "admin">`; without either set up, only requests from this machine (admin_api/auth.py).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import traceback
+from pathlib import Path
+from typing import Any
+
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from starlette.concurrency import run_in_threadpool
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from campusyamu.core import edition, settings
+
+from . import audit, books
+from . import schemas as s
+from .auth import Admin, AdminAuth, AdminAuthError
+from .runs import Runs
+
+try:
+    from importlib.metadata import PackageNotFoundError, version
+
+    VERSION = version("campusyamu")
+except PackageNotFoundError:  # running from a source checkout without install
+    VERSION = "0.0.0"
+
+PREFIX = "/admin/v1"
+ERRORS = {code: {"model": s.ErrorResponse} for code in (400, 401, 403, 404, 409, 422, 500)}
+YEAR = r"^\d{4}_\d{4}$"
+EDITION = r"^\d{4}_\d{4}__\d{8}-\d{6}(-\d+)?$"
+_bearer = HTTPBearer(auto_error=False, description="ADMIN_TOKEN, or the Supabase access token of an admin account")
+
+
+def current_admin(request: Request, credentials: HTTPAuthorizationCredentials | None = Depends(_bearer)) -> Admin:
+    """The admin making the request; 401 when not signed in, 403 when signed in but not an admin."""
+
+    auth: AdminAuth = request.app.state.auth
+    try:
+        return auth.check(credentials.credentials if credentials else None, request.client.host if request.client else None)
+    except AdminAuthError as exc:
+        headers = {"WWW-Authenticate": "Bearer"} if exc.status == 401 else None
+        raise HTTPException(status_code=exc.status, detail=exc.message, headers=headers) from exc
+
+
+def cors_origins() -> list[str]:
+    """Browser origins allowed to call the admin API: none unless set (ADMIN_API_CORS_ORIGINS in .env wins)."""
+
+    env = os.getenv("ADMIN_API_CORS_ORIGINS")
+    if env:
+        return [o.strip() for o in env.split(",") if o.strip()]
+    return list(settings.get("admin_api.cors_origins", []) or [])
+
+
+def create_app(auth: AdminAuth | None = None, runs: Runs | None = None) -> FastAPI:
+    app = FastAPI(
+        title="CampusYamu admin API",
+        version=VERSION,
+        summary="The yearly handbook update (PDF to live), its review, saved editions and usage & costs.",
+        responses=ERRORS,
+        docs_url="/docs",
+        openapi_url=f"{PREFIX}/openapi.json",
+    )
+    app.state.auth = auth or AdminAuth()
+    app.state.runs = manager = runs or Runs()
+    origins = cors_origins()
+    if origins:
+        app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST", "OPTIONS"],
+                           allow_headers=["Content-Type", "Authorization"])
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
+        return JSONResponse(status_code=exc.status_code, content={"errors": [str(exc.detail)]},
+                            headers=getattr(exc, "headers", None))
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
+        errors = []
+        for err in exc.errors():
+            loc = ".".join(str(p) for p in err.get("loc", ()) if p not in ("body", "query"))
+            errors.append(f"{loc}: {err.get('msg')}" if loc else str(err.get("msg")))
+        return JSONResponse(status_code=422, content={"errors": errors})
+
+    @app.exception_handler(Exception)
+    async def server_error(_: Request, exc: Exception) -> JSONResponse:
+        traceback.print_exc()
+        return JSONResponse(status_code=500, content={"errors": [f"Request failed: {exc}"]})
+
+    @app.get("/", include_in_schema=False)
+    async def root() -> RedirectResponse:
+        return RedirectResponse("/docs")
+
+    meta = APIRouter(prefix=PREFIX, tags=["meta"])
+    signed_in = [Depends(current_admin)]
+    account = APIRouter(prefix=PREFIX, tags=["meta"], dependencies=signed_in)
+    update = APIRouter(prefix=PREFIX, tags=["handbook update"], dependencies=signed_in)
+
+    @meta.get("/health", response_model=s.Health)
+    def health() -> dict[str, Any]:
+        return {"ok": True, "version": VERSION, "live_year": edition.academic_year(), "sign_in": app.state.auth.mode}
+
+    @account.get("/me", response_model=s.AdminUser)
+    def me(admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        return {"id": admin.id, "via": admin.via, "email": admin.email}
+
+    @update.get("/status", response_model=s.Status, response_model_exclude_none=False)
+    def status(year: str | None = Query(None, description="The update, e.g. 2025_2026 (default: the newest)",
+                                        pattern=r"^\d{4}_\d{4}$")) -> dict[str, Any]:
+        from campusyamu.admin_panel import ui_api
+
+        return ui_api.status(year)
+
+    review = APIRouter(prefix=f"{PREFIX}/review", tags=["review"], dependencies=signed_in)
+    year_q = Query(description="The update, e.g. 2025_2026", pattern=YEAR)
+
+    def call(fn, *args):
+        """Run an admin_panel action: unknown things are 404, refusals (e.g. a rule that fails a check) 409."""
+
+        from campusyamu.admin_panel import ui_api
+
+        reason = manager.busy()
+        if reason and fn is not ui_api._state:                    # no decisions while a step changes the build
+            raise HTTPException(status_code=409, detail=f"{reason}. Decide when it has finished.")
+        try:
+            return fn(*args)
+        except ui_api.NotFound as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @review.get("", response_model=s.Review)
+    def get_review(year: str = year_q) -> dict[str, Any]:
+        """The AI-reader findings to tick, the rules written by the AI to approve, and new courses' interest
+        categories to confirm. The first call after a build can take about half a minute (cached after)."""
+
+        from campusyamu.admin_panel import ui_api
+
+        call(ui_api._state, year)
+        return ui_api.review(year)
+
+    @review.post("/findings/{finding_id:path}", response_model=s.Done)
+    def tick_finding(finding_id: str, body: s.FindingDecision, year: str = year_q,
+                     admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        from campusyamu.admin_panel import ui_api
+
+        out = call(ui_api.ack, year, finding_id, body.verdict, body.note)
+        audit.record(admin, "finding.tick", {"year": year, "id": finding_id, "verdict": body.verdict, "note": body.note})
+        return out
+
+    @review.post("/rules/{rule_id}", response_model=s.Done)
+    def decide_rule(rule_id: str, body: s.RuleDecision, year: str = year_q,
+                    admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Approve a rule (it goes live with the update) or reject it (back to the AI when the update continues).
+        A rule that fails an automatic check cannot be approved: 409."""
+
+        from campusyamu.admin_panel import ui_api
+
+        out = call(ui_api.decide, year, rule_id, body.decision, body.note)
+        audit.record(admin, "rule.decide", {"year": year, "id": rule_id, "decision": body.decision, "note": body.note})
+        return out
+
+    @review.post("/categories/{code}", response_model=s.Done)
+    def confirm_category(code: str, year: str = year_q, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Save the drafted interest marks for a new course (data/reference/course_categories.json)."""
+
+        from campusyamu.admin_panel import ui_api
+
+        out = call(ui_api.category, year, code)
+        audit.record(admin, "category.confirm", {"year": year, "code": code})
+        return out
+
+    runs_r = APIRouter(prefix=f"{PREFIX}/runs", tags=["runs"], dependencies=signed_in)
+
+    def found(run_id: str):
+        run = manager.get(run_id)
+        if run is None:
+            raise HTTPException(status_code=404, detail=f"no run {run_id}")
+        return run
+
+    @runs_r.post("", response_model=s.Run, status_code=202)
+    def start_run(body: s.RunRequest, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Start a new handbook, continue an update from where it waits, or put the build live. Answers at once
+        (202); follow the output with GET /runs/{id}/events. 409 while another handbook job runs (from here or
+        from make handbook-update)."""
+
+        from campusyamu.admin_panel import lock, ui_api
+
+        args = ["update"]
+        if body.action == "start":
+            if not body.book:
+                raise HTTPException(status_code=400, detail="start needs `book`: the name of an uploaded PDF "
+                                    "(POST /books) or its path on the server")
+            pdf = books.resolve(body.book)
+            if not pdf.is_file():
+                raise HTTPException(status_code=400, detail=f"no uploaded book or PDF called {body.book}")
+            args += ["--book", str(pdf)] + (["--year", body.year] if body.year else [])
+        else:
+            if not body.year:
+                raise HTTPException(status_code=400, detail=f"{body.action} needs `year`, e.g. 2026_2027")
+            call(ui_api._state, body.year)
+            args += ["--year", body.year] + (["--go-live"] if body.action == "go_live" else [])
+        args += [flag for flag, on in (("--yes", body.yes), ("--no-neo4j", body.no_neo4j), ("--force", body.force),
+                                       ("--reverify", body.reverify)) if on]
+        try:
+            run = manager.start("update", args, admin.id)
+        except lock.Busy as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        audit.record(admin, f"run.{body.action}", {"run": run.id, "args": args})
+        return run.public()
+
+    books_r = APIRouter(prefix=f"{PREFIX}/books", tags=["handbook update"], dependencies=signed_in)
+
+    @books_r.post("", response_model=s.Book, status_code=201, openapi_extra={"requestBody": {
+        "required": True, "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
+    async def upload_book(request: Request, name: str = Query(max_length=200, description="The file's name, "
+                          "e.g. student_handbook_2026.pdf (cleaned; an existing file is never overwritten)"),
+                          admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Upload the new handbook: the request body is the PDF itself (Content-Type: application/pdf), for
+        example `fetch(url, {method: "POST", body: file, headers: {"Content-Type": "application/pdf"}})`.
+        Checked to be a PDF, at most admin_api.max_upload_mb (100 MB; 413 above). Answers with the year read from
+        the book, so the admin can confirm it before starting the update with its `name`."""
+
+        limit = books.max_bytes()
+        declared = request.headers.get("content-length", "")
+        if declared.isdigit() and int(declared) > limit:
+            raise HTTPException(status_code=413, detail=f"the PDF is larger than {limit // (1024 * 1024)} MB")
+        chunks, size = [], 0
+        async for chunk in request.stream():
+            size += len(chunk)
+            if size > limit:
+                raise HTTPException(status_code=413, detail=f"the PDF is larger than {limit // (1024 * 1024)} MB")
+            chunks.append(chunk)
+        try:
+            out = await run_in_threadpool(books.save, name, chunks)
+        except books.BadBook as exc:
+            raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+        audit.record(admin, "book.upload", {"name": out["name"], "size": out["size"], "year": out["year"]})
+        return out
+
+    @books_r.get("", response_model=list[s.Book])
+    def list_books() -> list[dict[str, Any]]:
+        """The uploaded handbook PDFs (data/incoming), newest first."""
+
+        return books.listing()
+
+    @runs_r.get("/current", response_model=s.Run | None)
+    def current_run() -> dict[str, Any] | None:
+        """The running run, or the last one (null when there has been none)."""
+
+        run = manager.latest()
+        return run.public() if run else None
+
+    @runs_r.get("/{run_id}", response_model=s.Run)
+    def get_run(run_id: str, since: int | None = Query(None, ge=0, description="Include output lines from here")) -> dict[str, Any]:
+        return found(run_id).public(since)
+
+    @runs_r.get("/{run_id}/events", responses={200: {"content": {"text/event-stream": {}}}})
+    async def run_events(run_id: str, request: Request, since: int = Query(0, ge=0),
+                         last_event_id: str | None = Header(None)) -> StreamingResponse:
+        """The run's output as server-sent events, from line `since` (or after Last-Event-ID on reconnect):
+
+            id: 12
+            event: line
+            data: {"n": 12, "text": "  ✓ rules: 120 sections"}
+
+        and when it ends:
+
+            event: done
+            data: {"state": "finished", "code": 0}
+        """
+
+        run = found(run_id)
+        start = int(last_event_id) + 1 if (last_event_id or "").isdigit() else since
+
+        async def events():
+            n = start
+            while True:
+                while n < len(run.lines):
+                    yield f"id: {n}\nevent: line\ndata: {json.dumps({'n': n, 'text': run.lines[n]}, ensure_ascii=False)}\n\n"
+                    n += 1
+                if run.state != "running":
+                    yield f"event: done\ndata: {json.dumps({'state': run.state, 'code': run.code})}\n\n"
+                    return
+                if await request.is_disconnected():
+                    return
+                await asyncio.sleep(0.4)
+
+        return StreamingResponse(events(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+    safety = APIRouter(prefix=PREFIX, tags=["editions"], dependencies=signed_in)
+
+    @safety.get("/editions", response_model=s.Editions)
+    def editions() -> dict[str, Any]:
+        """The edition students use now, and every saved edition you can switch to (data/archive, newest first).
+        Every publish and every switch saves the live edition first; saved editions are never deleted."""
+
+        from campusyamu.admin_panel import ui_api
+
+        return ui_api.editions()
+
+    @safety.post("/editions/{name}/switch", response_model=s.Run, status_code=202)
+    def switch_edition(name: str, body: s.SwitchRequest | None = None,
+                       admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Put a saved edition live, exactly as it was saved: handbook text, knowledge graph and rules, name
+        mappings, travel data and cut-offs (interest categories stay). The live edition is saved first, so this
+        can be undone the same way. Runs like an update: follow it with GET /runs/{id}/events; restart the
+        student API afterwards."""
+
+        import re
+
+        from campusyamu.admin_panel import lock, publish
+
+        if not re.match(EDITION, name) or not (publish.ARCHIVE_DIR / name / "manifest.json").is_file():
+            raise HTTPException(status_code=404, detail=f"no saved edition {name}")
+        reload_neo4j = body.reload_neo4j if body else True
+        args = ["rollback", "--backup", str(publish.ARCHIVE_DIR / name)] + (["--reload"] if reload_neo4j else [])
+        try:
+            run = manager.start("switch", args, admin.id)
+        except lock.Busy as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        audit.record(admin, "edition.switch", {"edition": name, "reload_neo4j": reload_neo4j, "run": run.id})
+        return run.public()
+
+    @safety.get("/audit", response_model=list[s.AuditEntry], tags=["meta"])
+    def audit_log(limit: int = Query(100, ge=1, le=1000)) -> list[dict[str, Any]]:
+        """What admins did (decisions, runs, switches), newest first."""
+
+        return audit.recent(limit)
+
+    usage_r = APIRouter(prefix=PREFIX, tags=["usage & costs"], dependencies=signed_in)
+
+    @usage_r.get("/usage", response_model=s.Usage, response_model_exclude_none=True)
+    def usage(days: int = Query(30, ge=1, le=365),
+              year: str | None = Query(None, pattern=YEAR, description="Add this update's estimate next to what "
+                                       "Langfuse recorded")) -> dict[str, Any]:
+        """Every AI call while Langfuse runs: students' recommendations, course chat and career research (by
+        student id), and the admin's handbook update. Read from the Langfuse API on this server; the Langfuse keys
+        never leave it. 200 with `unavailable` when Langfuse is off or refuses the keys."""
+
+        from campusyamu.admin_panel import ui_api
+
+        return ui_api.usage_view(days, year)
+
+    app.include_router(meta)
+    app.include_router(account)
+    app.include_router(update)
+    app.include_router(review)
+    app.include_router(runs_r)
+    app.include_router(books_r)
+    app.include_router(safety)
+    app.include_router(usage_r)
+    return app

@@ -72,6 +72,62 @@ config/           settings.yaml — weights, thresholds, default models, web por
 path and SHA-256; the build refuses to use a changed source until it is
 re-registered (`make kg`).
 
+`data/raw/handbook/edition.json` says which handbook edition is live: academic
+year, PDF page count, the row count each table must have, and the expected
+parser and reference-student results (the tests compare against these). Without
+it the 2024/25 edition is assumed. The registry, the parsers, the prompts and the
+tests read it instead of hard-coding a year (`core/edition.py`). Parser tests that
+check known handbook text use the frozen copy in `tests/fixtures/handbook_2024_2025/`.
+
+### Yearly handbook update (`admin_panel/`)
+
+Each year's UGC book (published before applications) holds that year's courses
+and the previous year's cut-offs. One resumable workflow (`admin_panel/workflow.py`)
+takes it from PDF to live; each run goes as far as it can and says why it stopped:
+(the same workflow is behind the admin API, `admin_api/`, `make admin-api`, for the admin UI: see
+[ADMIN_API.md](ADMIN_API.md); one handbook job runs at a time, shared lock in `admin_panel/lock.py`)
+
+```
+make handbook-update BOOK=~/Downloads/new_book.pdf   # start
+make handbook-review YEAR=2026_2027                  # you: AI-reader findings, AI rules, new courses' categories
+make handbook-update YEAR=2026_2027                  # continue (GO_LIVE=1 at the end; YES=1 for a paid step over the limit)
+make handbook-status YEAR=2026_2027                  # where it is, what it waits for
+make handbook-rollback RELOAD=1                      # restore the previous edition (and reload Neo4j)
+```
+
+Stages: preflight (keys, Neo4j, disk) → convert → AI second reader (paid) → rules
+(code parsers + last year's rule where the text is unchanged) → AI rules for changed
+sections (paid; failing rules go back to the AI) → **your review** → build (graph,
+viewer, travel, search chunks, embeddings) → tests on the build → **go live?** (what
+changes for students) → backup + swap → Neo4j load. Everything before the swap runs
+with `CAMPUSYAMU_HOME` set to `data/staging/<year>/build/`, so the live app never sees
+a half-updated edition. Paid steps run on their own while the estimate stays under
+`handbook_update.spend_limit_usd` (settings.yaml, with a price list); above it, or for
+a model without a price, they ask. The single steps (`handbook-convert`, `-verify`,
+`-publish`, …) remain for debugging.
+
+* **Convert** — tables are read from the PDF's table layout, the body through
+  pymupdf4llm plus deterministic clean-up, the cut-offs from the rotated pages.
+  On the live year it doubles as an answer key against the hand-made files
+  (tables, rule sections, search sections, course cards: `make handbook-test`).
+* **Verify** — gpt-4o compares page images with the staged data and must quote
+  the page; claims the PDF text or the staged data contradict are dropped.
+  `make handbook-calibrate` plants errors in the live year to measure it.
+* **Publish** — refuses when the converter found problems; runs the whole free
+  pipeline in a temporary copy first, then backs up everything it changes,
+  installs the staged files and `edition.json`, drops name-mapping aliases of
+  courses that are gone and imports cut-offs for a year not yet in
+  `z_scores.db`. Finish lists what needs a person: interest categories for new
+  courses, offerings without a confirmed campus, a changed Arts section.
+* **A/L rules written by the AI** (`admin_panel/rules_review.py`, `knowledge_graph/rule_sanity.py`) —
+  two models agreeing is not enough (in 2025/26 both accepted a Law rule nobody could satisfy). A
+  section whose requirement text is word for word last year's reuses last year's accepted rule
+  (carry-over, re-validated on the new lines). Every AI rule must pass behavioural checks — its grade
+  counts fit three subjects, at least one student qualifies (per course) — inside the extraction loop
+  (a failure goes back to the model) and again at finish (a failure is sent back to the AI). Then the
+  owner approves each remaining AI rule; approvals are in `rule_approvals.json` and stop counting when
+  the rule changes. Code-parsed and carried-over rules need no approval.
+
 ## Rules and provenance
 
 * **A/L eligibility** — handbook prose is parsed deterministically where possible;

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from campusyamu.core import edition
 import csv
 import shutil
 import tempfile
@@ -55,7 +56,7 @@ class TravelDatabaseTests(unittest.TestCase):
 
     def test_offerings_are_placed_at_their_teaching_site(self) -> None:
         sites = {r["uni_code"]: r for r in self.repo._all("SELECT * FROM offering_sites")}
-        self.assertEqual(len(sites), 261)
+        self.assertEqual(len(sites), edition.records("course-offerings"))
         expected = {
             "008F": "UOR-ENG",            # Ruhuna Engineering, Hapugala
             "001G": "UOM-MED",            # Moratuwa Medicine, Kalutara

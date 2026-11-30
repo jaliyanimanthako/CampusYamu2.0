@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from campusyamu.core import edition
 import json
 import os
 import threading
@@ -76,7 +77,7 @@ class RealServiceTests(unittest.TestCase):
         self.assertEqual(kinds.count("result"), 1)
         progress = [d for k, d in events if k == "progress"]
         eligibility = next(d for d in progress if d["step"] == "eligibility")
-        self.assertEqual((eligibility["status"], eligibility["courses_checked"]), ("done", 126))
+        self.assertEqual((eligibility["status"], eligibility["courses_checked"]), ("done", edition.records("course-intake")))
         self.assertGreater(eligibility["eligible"], 0)
         zscore = [d for d in progress if d["step"] == "zscore"]
         self.assertEqual(zscore[0]["done"], 0)

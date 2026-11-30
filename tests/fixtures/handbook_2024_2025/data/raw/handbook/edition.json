@@ -1,0 +1,72 @@
+{
+  "academic_year": "2024/2025",
+  "pdf_pages": 208,
+  "datasets": {
+    "handbook-narrative": {
+      "pages": [
+        1,
+        208
+      ]
+    },
+    "course-offerings": {
+      "pages": [
+        150,
+        156
+      ],
+      "records": 261
+    },
+    "ol-requirements": {
+      "pages": [
+        157,
+        158
+      ],
+      "records": 31
+    },
+    "aptitude-test-requirements": {
+      "pages": [
+        159,
+        159
+      ],
+      "records": 24
+    },
+    "course-intake": {
+      "pages": [
+        198,
+        201
+      ],
+      "records": 126
+    },
+    "offering-intake": {
+      "pages": [
+        202,
+        205
+      ],
+      "records": 261
+    },
+    "additional-intake": {
+      "pages": [
+        205,
+        205
+      ],
+      "records": 1
+    }
+  },
+  "checks": {
+    "graph_counts": {
+      "academic_years": 1,
+      "institutions": 20,
+      "courses": 126,
+      "course_offerings": 261,
+      "uni_codes": 261,
+      "subjects": 5,
+      "ol_requirements": 85,
+      "aptitude_tests": 24,
+      "intake_records": 388
+    },
+    "intake_totals": {
+      "course_total": 43237,
+      "offering_total": 42337,
+      "additional_total": 900
+    }
+  }
+}

@@ -9,9 +9,12 @@ from campusyamu.agents.course_finder.cli import interactive_profile, main
 from campusyamu.agents.course_finder.finder import (APTITUDE, BLOCKED_OL, CHECK_OL, OPEN, CourseFinder, ProfileError,
                                   StudentProfile)
 
-STUDENT = dict(stream="Physical Science", al=["Combined Mathematics:A", "Physics:B", "Chemistry:C"],
-               cgt=40, admission_district="Gampaha", home="Minuwangoda",
-               ol=["Science:B", "English:B", "Maths:A"], z_score=1.56)
+from campusyamu.admin_panel.publish import REFERENCE_STUDENT
+from campusyamu.core import edition
+
+STUDENT = REFERENCE_STUDENT
+# recorded for the live edition when it was published (make handbook-publish … FINISH=1)
+EXPECTED = edition.checks().get("reference_student")
 
 
 class CourseFinderTests(unittest.TestCase):
@@ -32,8 +35,9 @@ class CourseFinderTests(unittest.TestCase):
     def test_reference_student(self) -> None:
         result = self.find()
         groups = result.by_group()
-        self.assertEqual(len(groups["can_apply"]) + len(groups["with_conditions"]), 55)
-        self.assertEqual(len(groups["not_eligible"]), 71)
+        self.assertIsNotNone(EXPECTED, "not recorded for this edition: make handbook-publish YEAR=… FINISH=1")
+        self.assertEqual(len(groups["can_apply"]) + len(groups["with_conditions"]), EXPECTED["eligible"])
+        self.assertEqual(len(groups["not_eligible"]), EXPECTED["not_eligible"])
         self.assertEqual(result.origin["town"], "Minuwangoda")
         architecture = self.course(result, "023").offerings[0]
         self.assertEqual((architecture.uni_code, architecture.status), ("023G", APTITUDE))
@@ -106,8 +110,9 @@ class CourseFinderTests(unittest.TestCase):
                   "--al", "Chemistry:C", "--cgt", "40", "--admission-district", "Gampaha", "--home", "Minuwangoda",
                   "--ol", "Science:B", "--ol", "English:B", "--ol", "Maths:A", "--json"])
         data = json.loads(out.getvalue())
-        self.assertEqual(data["counts"]["not_eligible"], 71)
-        self.assertEqual(data["counts"]["can_apply"] + data["counts"]["with_conditions"], 55)
+        self.assertIsNotNone(EXPECTED, "not recorded for this edition: make handbook-publish YEAR=… FINISH=1")
+        self.assertEqual(data["counts"]["not_eligible"], EXPECTED["not_eligible"])
+        self.assertEqual(data["counts"]["can_apply"] + data["counts"]["with_conditions"], EXPECTED["eligible"])
 
 
 if __name__ == "__main__":

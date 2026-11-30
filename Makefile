@@ -10,7 +10,7 @@ API_PORT ?= 8780
 COMPOSE ?= docker compose
 
 .DEFAULT_GOAL := help
-.PHONY: llm-check help install install-rerank frontend-install frontend-build test web web-react api student kg kg-refresh kg-viewer kg-chat neo4j-push \
+.PHONY: llm-check handbook-update handbook-status handbook-convert handbook-test handbook-verify handbook-calibrate handbook-publish handbook-review handbook-rollback admin-api docker-admin help install install-rerank frontend-install frontend-build test web web-react api student kg kg-refresh kg-viewer kg-chat neo4j-push \
         search-chunk search-embed search-load travel-db career research clean docker-build docker-up docker-down docker-logs \
         neo4j-seed docker-demo docker-seed docker-backend
 
@@ -20,6 +20,8 @@ help:
 	@echo "  make install-rerank   also install the local cross-encoder reranker (large)"
 	@echo "Run"
 	@echo "  make api              the API on http://127.0.0.1:$(API_PORT)/docs (used by the web page and the mobile app)"
+	@echo "  make admin-api        the admin API on http://127.0.0.1:8790/docs (handbook update, review, editions, usage)"
+	@echo "  make docker-admin     the same admin API in Docker (shares data/ with the student API container)"
 	@echo "  make web              built-in web page on http://127.0.0.1:$(PORT) (API: make api or make docker-backend)"
 	@echo "  make web-react        build the React frontend, then serve it on http://127.0.0.1:$(PORT)"
 	@echo "  make student          student pipeline in the terminal (asks the questions)"
@@ -36,6 +38,22 @@ help:
 	@echo "  make search-chunk     parent/child chunks from the handbook"
 	@echo "  make search-embed     embed the chunks for llm.provider (paid, cents; cached; PROVIDER=all for every key set)"
 	@echo "  make search-load      load chunks + embeddings into Neo4j"
+	@echo "Admin: yearly handbook update (docs/ARCHITECTURE.md)"
+	@echo "  make handbook-update BOOK=new_book.pdf   the whole update, PDF to live; stops for your review and go-live"
+	@echo "  make handbook-update YEAR=2026_2027      continue (YES=1 approve a paid step over the limit, GO_LIVE=1)"
+	@echo "  make handbook-status YEAR=2026_2027      where it is and what it waits for"
+	@echo "  make handbook-review YEAR=2026_2027      your review: AI-reader findings, AI rules, new courses' categories"
+	@echo "  The single steps (used by handbook-update):"
+	@echo "  make handbook-convert BOOK=~/Downloads/student_handbook_english.pdf   convert a new book + report"
+	@echo "  make handbook-test    convert the live 2024/25 book and check it against the hand-made files"
+	@echo "  make handbook-verify YEAR=2025_2026   AI second reader: PDF page images vs the staged data (paid;"
+	@echo "                       SCOPE=all every section + cut-off row, PROVIDER=gemini, LIMIT=5 trial, DRY=1 estimate,"
+	@echo "                       RESCORE=1 re-apply the checks to the saved answers, free)"
+	@echo "  make handbook-calibrate   plant errors in the live year and measure what the AI catches (paid; DRY=1)"
+	@echo "  make handbook-publish YEAR=2025_2026   put a checked year live: backup, install, free rules (DRY=1 rehearse)"
+	@echo "  make handbook-publish YEAR=2025_2026 FINISH=1   after the paid rule extraction: graph, travel, search"
+	@echo "  make handbook-review YEAR=2025_2026   approve or reject each A/L rule written by the AI (before FINISH)"
+	@echo "  make handbook-rollback   switch to a saved edition (latest, or BACKUP=data/archive/<folder>; RELOAD=1 for Neo4j); saves the live one first"
 	@echo "Data"
 	@echo "  make travel-db        rebuild data/processed/travel/travel_times.db from the CSVs"
 	@echo "  make career COURSE=\"Quantity Surveying\"   web career research for one course (paid)"
@@ -60,8 +78,43 @@ frontend-install:
 frontend-build:
 	cd frontend && (test -x node_modules/.bin/tsc || npm ci) && npm run build
 
-test:
-	$(RUN) python -m unittest discover -s tests
+test:                                 # tracing off: test calls never reach Langfuse
+	LANGFUSE_PUBLIC_KEY= LANGFUSE_SECRET_KEY= $(RUN) python -m unittest discover -s tests
+
+handbook-convert:
+	@test -n "$(BOOK)" || (echo 'usage: make handbook-convert BOOK=path/to/handbook.pdf' && exit 2)
+	$(RUN) python -m campusyamu.admin_panel convert --book "$(BOOK)"
+
+handbook-test:
+	HANDBOOK_TESTS=1 $(RUN) python -m unittest tests.test_admin_handbook tests.test_admin_publish -v
+
+VERIFY_FLAGS = $(if $(PROVIDER),--provider $(PROVIDER)) $(if $(DRY),--dry-run)
+
+handbook-verify:
+	@test -n "$(YEAR)" || (echo 'usage: make handbook-verify YEAR=2025_2026 [SCOPE=all] [PROVIDER=gemini] [LIMIT=5] [DRY=1]' && exit 2)
+	$(RUN) python -m campusyamu.admin_panel verify --year $(YEAR) $(if $(SCOPE),--scope $(SCOPE)) $(if $(LIMIT),--limit $(LIMIT)) $(if $(RESCORE),--rescore) $(VERIFY_FLAGS)
+
+handbook-calibrate:
+	$(RUN) python -m campusyamu.admin_panel calibrate $(VERIFY_FLAGS)
+
+handbook-publish:
+	@test -n "$(YEAR)" || (echo 'usage: make handbook-publish YEAR=2025_2026 [DRY=1] [FINISH=1] [FORCE=1]' && exit 2)
+	$(RUN) python -m campusyamu.admin_panel publish --year $(YEAR) $(if $(DRY),--dry-run) $(if $(FINISH),--finish) $(if $(FORCE),--force)
+
+handbook-review:
+	@test -n "$(YEAR)" || (echo 'usage: make handbook-review YEAR=2025_2026' && exit 2)
+	$(RUN) python -m campusyamu.admin_panel review --year $(YEAR)
+
+handbook-rollback:
+	$(RUN) python -m campusyamu.admin_panel rollback $(if $(BACKUP),--backup $(BACKUP)) $(if $(RELOAD),--reload)
+
+handbook-update:
+	@test -n "$(BOOK)$(YEAR)" || (echo 'usage: make handbook-update BOOK=new_book.pdf   (or YEAR=2026_2027 to continue) [YES=1] [GO_LIVE=1] [NO_NEO4J=1]' && exit 2)
+	$(RUN) python -m campusyamu.admin_panel update $(if $(BOOK),--book "$(BOOK)") $(if $(YEAR),--year $(YEAR)) $(if $(YES),--yes) $(if $(GO_LIVE),--go-live) $(if $(FORCE),--force) $(if $(REVERIFY),--reverify) $(if $(NO_NEO4J),--no-neo4j)
+
+handbook-status:
+	@test -n "$(YEAR)" || (echo 'usage: make handbook-status YEAR=2026_2027' && exit 2)
+	$(RUN) python -m campusyamu.admin_panel status --year $(YEAR)
 
 llm-check:
 	$(RUN) python -m campusyamu.core.llm --check
@@ -74,6 +127,9 @@ web-react: frontend-build
 
 api:
 	$(RUN) python -m campusyamu.api --port $(API_PORT)
+
+admin-api:                            # the admin API (http://127.0.0.1:8790/docs), this machine only
+	$(RUN) python -m campusyamu.admin_api
 
 student:
 	$(RUN) python -m campusyamu.pipeline
@@ -131,6 +187,11 @@ docker-backend:
 	$(COMPOSE) run --rm seed
 	$(COMPOSE) up -d --wait api
 	@echo "backend ready: http://127.0.0.1:8780   docs: http://127.0.0.1:8780/docs   OpenAPI: /openapi.json"
+
+docker-admin:                         # the admin API in Docker (needs ADMIN_TOKEN or SUPABASE_URL in .env)
+	$(COMPOSE) build admin-api
+	$(COMPOSE) up -d --wait admin-api
+	@echo "admin API ready: http://127.0.0.1:8790/docs   (this machine only; docs/ADMIN_API.md)"
 
 docker-demo: docker-backend
 	$(COMPOSE) up -d --wait web

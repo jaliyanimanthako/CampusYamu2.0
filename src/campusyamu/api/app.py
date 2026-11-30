@@ -45,7 +45,7 @@ from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from campusyamu.core import settings, tracing
+from campusyamu.core import edition, settings, tracing
 
 from . import schemas as s
 from .auth import AccountExistsError, AuthError, LocalAuthStore, SupabaseAuth
@@ -163,7 +163,7 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         title="CampusYamu API",
         version=VERSION,
         summary="Course recommendations, course chat and career outlooks for Sri Lankan state universities "
-                "(UGC 2024/2025 handbook).",
+                f"(UGC {edition.academic_year()} handbook).",
         lifespan=lifespan,
         responses=ERRORS,
     )
