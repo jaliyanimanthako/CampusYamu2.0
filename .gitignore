@@ -54,3 +54,6 @@ data/archive/
 data/processed/knowledge_graph/rule_check_cache.json
 data/admin_audit.log
 data/incoming/
+
+#settings
+config/settings.yaml
