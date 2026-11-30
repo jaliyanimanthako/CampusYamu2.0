@@ -11,6 +11,30 @@ npm start                 # http://localhost:5173, mock /v1 data (from a real sa
 npm run live              # forwards /v1 to the real API on :8780 (run `make api` with sign-in off)
 ```
 
+Admin (desktop): `http://localhost:5173/admin` — the yearly handbook update, for checking it on this machine
+(the final admin UI is built separately against the same API). It needs the **admin API** running too:
+`make admin-api`, or `make docker-admin` (http://127.0.0.1:8790/docs, `src/campusyamu/admin_api/`). This server only forwards
+`/admin/v1/*` to it and adds `Authorization: Bearer <ADMIN_TOKEN>` on the server side, with ADMIN_TOKEN from the
+environment or the project `.env`, so the token never reaches the browser. It answers only requests from this
+machine; `CAMPUSYAMU_ADMIN_API` points it at another admin API. The page shows the stages and the money spent and
+lets you do the review in the browser: tick the AI-reader findings, approve or reject each rule written by the AI
+(handbook text, the rule in plain English, example students, automatic-check warnings) and confirm new courses'
+interest categories. **Start another book** uploads the PDF (`POST /admin/v1/books`) and shows its year first. **Continue** and **Go live** start a run (`POST /admin/v1/runs`) and show its output live
+(`EventSource` on `/admin/v1/runs/{id}/events`). Files: `public/admin.html`, `public/admin.js` (a working example
+of every admin API call), `public/admin.css` (on top of `styles.css`).
+
+Editions (bottom of the update page): the saved editions in `data/archive`; **Switch to this edition** puts one
+back live (`POST /admin/v1/editions/{name}/switch`, a run streamed like Continue). The live
+edition is saved first, so every switch can be undone the same way; saved editions are never deleted.
+
+Usage & costs (`/admin#usage`): what the AI calls cost and how students use the app, read from the local
+Langfuse (`LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST` in the project `.env`; the keys stay in
+the Python bridge and never reach the page). It shows cost today / 7 days / the period, active students,
+chats, recommendations and career research, a cost-per-day chart by feature, tables by feature, model and
+student (top 10, short ids), errors and warnings, and the handbook update's own estimate next to what Langfuse
+recorded. Numbers come from Langfuse's v2 metrics API (`observations` view) via
+`GET /admin/v1/usage?days=N` (`src/campusyamu/admin_panel/usage.py`).
+
 Screens: language (සිංහල / தமிழ் / English, first visit only) → landing page (what CampusYamu is,
 with Sign in as a button) → sign-in (split card with figure) → results form (4 steps, live Z-score dial) →
 analysing (live checklist of the five backend steps) → courses by admission band →
