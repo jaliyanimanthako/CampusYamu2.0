@@ -32,5 +32,10 @@ COPY --from=frontend-build /frontend/dist ./frontend/dist
 COPY config ./config
 COPY data ./data
 
+RUN groupadd --system app && useradd --system --gid app --create-home app \
+    && mkdir -p /app/outputs && chown -R app:app /app
+
+USER app
+
 EXPOSE 8770 8780
 CMD ["uv", "run", "--no-sync", "python", "-m", "campusyamu.web", "--host", "0.0.0.0", "--port", "8770"]

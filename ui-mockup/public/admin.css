@@ -132,3 +132,5 @@
 .tabs .show-decided { margin-left: auto; }
 .start-row .book-box { flex: 1 1 340px; }
 .warn-text { color: #B42318; font-weight: 600; }
+:root[data-theme="dark"] .warn-text { color: #FDA29B; }            /* readable on the dark cards */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .warn-text { color: #FDA29B; } }

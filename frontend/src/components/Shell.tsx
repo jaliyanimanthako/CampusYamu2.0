@@ -15,7 +15,8 @@ export type AppRoute =
   | "results"
   | "rankings"
   | "course"
-  | "me";
+  | "me"
+  | "ctrl";
 
 interface ShellProps {
   active: AppRoute;

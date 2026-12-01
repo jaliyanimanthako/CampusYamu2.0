@@ -13,14 +13,17 @@ npm run live              # forwards /v1 to the real API on :8780 (run `make api
 
 Admin (desktop): `http://localhost:5173/admin` — the yearly handbook update, for checking it on this machine
 (the final admin UI is built separately against the same API). It needs the **admin API** running too:
-`make admin-api`, or `make docker-admin` (http://127.0.0.1:8790/docs, `src/campusyamu/admin_api/`). This server only forwards
-`/admin/v1/*` to it and adds `Authorization: Bearer <ADMIN_TOKEN>` on the server side, with ADMIN_TOKEN from the
-environment or the project `.env`, so the token never reaches the browser. It answers only requests from this
-machine; `CAMPUSYAMU_ADMIN_API` points it at another admin API. The page shows the stages and the money spent and
+`make admin-api`, or `make docker-admin` (http://127.0.0.1:8790/docs, `src/campusyamu/admin_api/`). This server forwards
+`/admin/v1/*` to it, answers only requests from this machine, and `CAMPUSYAMU_ADMIN_API` points it at another admin API.
+**Sign-in:** with `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the project `.env`, the page opens on a sign-in
+screen: email and password of a Supabase account made an admin (SQL in `docs/ADMIN_API.md`, section 2), with the
+admin's email and **Sign out** in the top bar; an account that is not an admin is turned away. Without them it is in
+**test mode** (no sign-in screen): this server adds `Authorization: Bearer <ADMIN_TOKEN>` from `.env` on its side, so
+the token never reaches the browser. The page shows the stages and the money spent and
 lets you do the review in the browser: tick the AI-reader findings, approve or reject each rule written by the AI
 (handbook text, the rule in plain English, example students, automatic-check warnings) and confirm new courses'
 interest categories. **Start another book** uploads the PDF (`POST /admin/v1/books`) and shows its year first. **Continue** and **Go live** start a run (`POST /admin/v1/runs`) and show its output live
-(`EventSource` on `/admin/v1/runs/{id}/events`). Files: `public/admin.html`, `public/admin.js` (a working example
+(`/admin/v1/runs/{id}/events`, read with `fetch` so the sign-in header goes with it). Files: `public/admin.html`, `public/admin.js` (a working example
 of every admin API call), `public/admin.css` (on top of `styles.css`).
 
 Editions (bottom of the update page): the saved editions in `data/archive`; **Switch to this edition** puts one

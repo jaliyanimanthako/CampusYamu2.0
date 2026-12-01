@@ -31,7 +31,8 @@ used only by admins, and is never on the public internet.
 
 ```bash
 cp .env.example .env           # then fill it in (ask the backend owner for the values)
-# add a machine key for local work:  ADMIN_TOKEN=<output of: python3 -c "import secrets; print(secrets.token_urlsafe(32))">
+# sign-in page: SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (same Supabase project as the student app)
+# scripts / curl: ADMIN_TOKEN=<output of: python3 -c "import secrets; print(secrets.token_urlsafe(32))">
 make docker-admin              # or: docker compose up -d --wait admin-api
 #   -> http://127.0.0.1:8790/docs   (logs: docker compose logs -f admin-api;  stop: docker compose stop admin-api)
 ```
@@ -63,7 +64,7 @@ Settings live in `config/settings.yaml`, under `admin_api:` (`host`, `port`, `co
 
 ## 2. Sign-in
 
-Every endpoint except `GET /admin/v1/health` needs an admin:
+Every endpoint except `GET /admin/v1/health` and `GET /admin/v1/auth/config` needs an admin:
 
 ```
 Authorization: Bearer <token>
@@ -71,8 +72,52 @@ Authorization: Bearer <token>
 
 | Who | Token | Notes |
 |---|---|---|
-| **People** (the admin UI) | The Supabase access token of a signed-in account with `app_metadata.role = "admin"` | Same Supabase project and SDK as the student app. The SDK keeps the token fresh: always send the current `session.access_token`. |
-| **Machines** (scripts, the mockup server) | `ADMIN_TOKEN` from `.env` | Never put it in browser code. |
+| **People** (the admin UI) | The Supabase access token of a signed-in account with `app_metadata.role = "admin"` | They sign in on the admin UI's sign-in page (below). Same Supabase project and SDK as the student app. The SDK keeps the token fresh: always send the current `session.access_token`. |
+| **Machines** (scripts, `curl`, the mockup in test mode) | `ADMIN_TOKEN` from `.env` | Never put it in browser code. |
+
+### The sign-in page
+
+Admins sign in with the **email and password** of their Supabase account. There is no "create an account" on the admin
+side: a person becomes an admin only through the SQL below.
+
+`GET /admin/v1/auth/config` needs no token and gives the page what it needs to sign in (public values only: the
+publishable key is made for browsers):
+
+```json
+{"sign_in": "supabase+token", "methods": ["password"],
+ "supabase_url": "https://abcd1234.supabase.co", "supabase_key": "sb_publishable_..."}
+```
+
+`methods` is `[]` when the server has no Supabase sign-in set up (`SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in its
+`.env`). Then there is nothing to sign in with, and only `ADMIN_TOKEN` works.
+
+```ts
+import { createClient } from "@supabase/supabase-js";
+
+const cfg = await (await fetch(`${BASE}/admin/v1/auth/config`)).json();
+// its own storageKey, so the admin session is kept apart from a student session in the same browser
+const sb = createClient(cfg.supabase_url, cfg.supabase_key, { auth: { storageKey: "cy.admin.auth" } });
+
+async function signIn(email: string, password: string) {
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) throw new Error(/invalid login credentials/i.test(error.message) ? "Wrong email or password." : error.message);
+  const me = await adminFetch("/me");                   // 403: signed in, but not an admin
+  if (me.status === 403) { await sb.auth.signOut({ scope: "local" }); throw new Error("This account is not an admin."); }
+  return me.json();                                     // {id, via: "supabase", email}
+}
+
+async function adminFetch(path: string, init: RequestInit = {}) {
+  const { data } = await sb.auth.getSession();          // refreshed by the SDK before it runs out
+  const res = await fetch(`${BASE}/admin/v1${path}`, { ...init, headers: { ...init.headers,
+    Authorization: `Bearer ${data.session?.access_token ?? ""}` } });
+  if (res.status === 401) await sb.auth.signOut({ scope: "local" });   // expired or removed: back to sign-in
+  return res;
+}
+// Sign out button: sb.auth.signOut({ scope: "local" })  (this browser only; "global" would end every session)
+// On page load: sb.auth.getSession(); no session -> sign-in page; a session -> GET /me, then the admin UI.
+```
+
+The mockup admin page ([ui-mockup/public/admin.js](../ui-mockup/public/admin.js)) does exactly this, in plain JS.
 
 **Making someone an admin.** The backend owner runs this in the Supabase SQL editor:
 
@@ -94,7 +139,7 @@ Only `app_metadata` counts: users can edit their own `user_metadata`, so a role 
 **Checking access after sign-in:** `GET /admin/v1/me` gives `{"id": "<user id>", "via": "supabase", "email": "…"}`.
 It returns 403 for non-admins, so call it once after sign-in to decide whether to show the admin UI.
 
-`GET /admin/v1/health` needs no token and tells you how sign-in is set up: `"sign_in": "supabase" | "token" |
+`GET /admin/v1/health` also needs no token and tells you how sign-in is set up: `"sign_in": "supabase" | "token" |
 "supabase+token" | "local-only"`.
 
 ## 3. Conventions
@@ -122,6 +167,7 @@ It returns 403 for non-admins, so call it once after sign-in to decide whether t
 | Method and path | Purpose | Answer |
 |---|---|---|
 | `GET /health` | up, version, live edition, sign-in mode (no token) | `Health` |
+| `GET /auth/config` | what the sign-in page needs: Supabase URL and publishable key (no token) | `AuthConfig` |
 | `GET /me` | the signed-in admin | `AdminUser` |
 | `GET /status?year=` | where an update is (default: the newest) | `Status` |
 | `GET /review?year=` | everything waiting for a decision (`year` is required) | `Review` |
@@ -251,8 +297,8 @@ An update or a switch runs for minutes or hours, so it is a **run**: a separate 
 3. On `done`, read `GET /status` again: the run has moved the update on, or it stopped with a new `waiting`.
 
 ```js
-// fetch-based SSE (EventSource can't send an Authorization header; with a same-origin proxy that adds it,
-// plain `new EventSource(url)` works, as in ui-mockup)
+// fetch-based SSE: EventSource can't send an Authorization header (and a token in the URL would end up in logs).
+// The mockup page reads it the same way (follow() in ui-mockup/public/admin.js).
 async function follow(runId, token, onLine) {
   let since = 0;
   for (;;) {                                         // reconnect until "done"
@@ -277,7 +323,7 @@ async function follow(runId, token, onLine) {
 }
 ```
 
-**Reconnecting:** pass `?since=<next line>`, or send `Last-Event-ID` (EventSource does this by itself). Lines already
+**Reconnecting:** pass `?since=<next line>`, or send `Last-Event-ID`. Lines already
 shown aren't sent again. **Polling** works too: `GET /runs/{id}?since=n` returns `lines` from `n`, plus `state`.
 
 **Run fields:**

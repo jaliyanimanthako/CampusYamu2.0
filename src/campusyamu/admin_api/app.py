@@ -9,6 +9,7 @@ interactive docs at /docs, the spec at /admin/v1/openapi.json.
     uv run python -m campusyamu.admin_api            # make admin-api  ->  http://127.0.0.1:8790/docs
 
 GET /admin/v1/health    up, version, live edition, how admins sign in (no sign-in needed)
+GET /admin/v1/auth/config  what a sign-in page needs: Supabase URL + publishable key (no sign-in needed)
 GET /admin/v1/me        the signed-in admin
 GET /admin/v1/status    where a yearly update is (?year=2025_2026; default: the newest)
 GET /admin/v1/review    everything waiting for your decision (?year=2025_2026)
@@ -27,7 +28,7 @@ GET  /admin/v1/usage?days=30&year=       usage & costs from Langfuse
 GET  /admin/v1/audit?limit=100           what admins did, newest first
 Every change is written to data/admin_audit.log (audit.py).
 
-Every endpoint but /health needs an admin: `Authorization: Bearer <ADMIN_TOKEN or a Supabase token of an account
+Every endpoint but /health and /auth/config needs an admin: `Authorization: Bearer <ADMIN_TOKEN or a Supabase token of an account
 with app_metadata.role "admin">`; without either set up, only requests from this machine (admin_api/auth.py).
 """
 
@@ -121,7 +122,7 @@ def create_app(auth: AdminAuth | None = None, runs: Runs | None = None) -> FastA
     @app.exception_handler(Exception)
     async def server_error(_: Request, exc: Exception) -> JSONResponse:
         traceback.print_exc()
-        return JSONResponse(status_code=500, content={"errors": [f"Request failed: {exc}"]})
+        return JSONResponse(status_code=500, content={"errors": ["Internal server error"]})
 
     @app.get("/", include_in_schema=False)
     async def root() -> RedirectResponse:
@@ -135,6 +136,14 @@ def create_app(auth: AdminAuth | None = None, runs: Runs | None = None) -> FastA
     @meta.get("/health", response_model=s.Health)
     def health() -> dict[str, Any]:
         return {"ok": True, "version": VERSION, "live_year": edition.academic_year(), "sign_in": app.state.auth.mode}
+
+    @meta.get("/auth/config", response_model=s.AuthConfig)
+    def auth_config() -> dict[str, Any]:
+        """For the admin sign-in page: sign in with `supabase.createClient(supabase_url, supabase_key)` and
+        `auth.signInWithPassword({email, password})`, then send `Authorization: Bearer <session.access_token>`
+        on every call. Then call GET /me: 403 means the account is not an admin. Public values only."""
+
+        return app.state.auth.page_config()
 
     @account.get("/me", response_model=s.AdminUser)
     def me(admin: Admin = Depends(current_admin)) -> dict[str, Any]:

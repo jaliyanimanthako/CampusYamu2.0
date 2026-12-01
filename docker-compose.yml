@@ -42,7 +42,7 @@ services:
     <<: *app
     command: ["uv", "run", "--no-sync", "python", "-m", "campusyamu.api", "--host", "0.0.0.0", "--port", "8780"]
     ports:
-      - "8780:8780"
+      - "127.0.0.1:8780:8780"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8780/v1/health', timeout=3)"]
       interval: 5s
@@ -60,8 +60,10 @@ services:
       CAMPUSYAMU_HOME: /app
       NEO4J_URI: ${NEO4J_URI_DOCKER:-bolt://host.docker.internal:7687}
       CAMPUSYAMU_API_BASE_URL: ${CAMPUSYAMU_API_BASE_URL:-http://127.0.0.1:8780}
+      CAMPUSYAMU_ADMIN_API: ${CAMPUSYAMU_ADMIN_API:-http://admin-api:8790}
+      CAMPUSYAMU_ADMIN_PROXY_INJECT_TOKEN: "1"
     ports:
-      - "8770:8770"
+      - "127.0.0.1:8770:8770"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8770/config.js', timeout=3)"]
       interval: 5s
@@ -70,9 +72,8 @@ services:
       retries: 12
     restart: unless-stopped
 
-  admin-api:                              # the admin API: docker compose up -d admin-api (make docker-admin)
+  admin-api:                              # the admin API: http://127.0.0.1:8790/docs
     <<: *app
-    profiles: ["admin"]                   # not started by a plain `docker compose up`; naming it starts it
     command: ["uv", "run", "--no-sync", "python", "-m", "campusyamu.admin_api", "--host", "0.0.0.0", "--port", "8790"]
     volumes:
       - ./config:/app/config:ro

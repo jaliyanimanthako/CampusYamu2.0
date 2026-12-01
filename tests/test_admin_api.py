@@ -151,6 +151,22 @@ class SignInTests(unittest.TestCase):
         for t in (TOKEN, supabase_token("admin")):
             self.assertEqual(client.get(f"{PREFIX}/me", headers={"Authorization": f"Bearer {t}"}).status_code, 200)
 
+    def test_sign_in_page_config(self) -> None:
+        """Public, no sign-in needed; Supabase details only when a page can really sign in; never ADMIN_TOKEN."""
+
+        both = AdminAuth(supabase=SupabaseAuth(url=URL, jwt_secret=SECRET), token=TOKEN, publishable_key="sb_publishable_x")
+        r = self.client(both, ELSEWHERE).get(f"{PREFIX}/auth/config")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json(), {"sign_in": "supabase+token", "methods": ["password"],
+                                    "supabase_url": URL, "supabase_key": "sb_publishable_x"})
+        self.assertNotIn(TOKEN, r.text)
+        no_key = AdminAuth(supabase=SupabaseAuth(url=URL, jwt_secret=SECRET), token=TOKEN, publishable_key="")
+        self.assertEqual(self.client(no_key).get(f"{PREFIX}/auth/config").json(),
+                         {"sign_in": "supabase+token", "methods": [], "supabase_url": None, "supabase_key": None})
+        token_only = AdminAuth(supabase=SupabaseAuth(url=""), token=TOKEN, publishable_key="sb_publishable_x")
+        self.assertEqual(self.client(token_only).get(f"{PREFIX}/auth/config").json()["methods"], [])
+        self.assertEqual(self.client(local_only()).get(f"{PREFIX}/auth/config").json()["sign_in"], "local-only")
+
     def test_admin_role_forms(self) -> None:
         self.assertTrue(is_admin({"app_metadata": {"role": "admin"}}))
         self.assertTrue(is_admin({"app_metadata": {"roles": ["editor", "admin"]}}))
