@@ -134,3 +134,18 @@
 .warn-text { color: #B42318; font-weight: 600; }
 :root[data-theme="dark"] .warn-text { color: #FDA29B; }            /* readable on the dark cards */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .warn-text { color: #FDA29B; } }
+
+/* admin sign-in: fit within viewport below topbar without scrolling */
+.admin main.auth-page { padding: 16px 0 20px; min-height: calc(100dvh - 68px); align-content: center; gap: 0; }
+.admin .auth { min-height: 0; padding: 0; gap: 0; }
+.admin .auth .split { min-height: 0; }
+.admin .auth .split > .side { padding: clamp(20px, 2.5vw, 34px) clamp(20px, 3vw, 38px); }
+.admin .auth .split > .fig-side { padding: 0; }
+.admin .auth h1 { font-size: clamp(28px, 3.2vw, 40px); margin: 4px 0 2px; }
+.admin .auth .sub { margin: 8px 0 0; font-size: 15px; }
+.admin .auth form { gap: 12px; margin-top: 16px; }
+.admin .auth .fig img { max-height: calc(100dvh - 140px); }
+@media (max-width: 860px) {
+  .admin main.auth-page { padding: 12px 0 20px; align-content: start; }
+  .admin .auth .split > .fig-side .fig { height: 150px; min-height: 150px; }
+}
