@@ -135,6 +135,45 @@
 :root[data-theme="dark"] .warn-text { color: #FDA29B; }            /* readable on the dark cards */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .warn-text { color: #FDA29B; } }
 
+/* admin topbar & file input alignment */
+.admin .nav-inner { gap: 12px; padding: 0 12px 0 16px; }
+.admin .brand { flex-shrink: 0; }
+.admin .brand .admin-tag { margin-left: 2px; flex-shrink: 0; }
+.admin .nav { gap: 2px; flex-shrink: 0; }
+.admin .nav a { padding: 8px 12px; white-space: nowrap; }
+.admin .nav-right { margin-left: auto; gap: 8px; min-width: 0; flex-shrink: 1; }
+.admin .nav-right .chip { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; }
+.admin .nav-right .btn.sm { padding: 0 12px; white-space: nowrap; flex-shrink: 0; }
+.admin .nav-right .theme-btn { flex-shrink: 0; }
+@media (max-width: 1060px) {
+  .admin .nav-inner { height: auto; min-height: 60px; flex-wrap: wrap; padding: 8px 12px; gap: 8px 12px; }
+}
+
+.admin input[type="file"].input {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.admin input[type="file"].input::file-selector-button {
+  height: 34px;
+  padding: 0 14px;
+  margin-right: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--lilac-2);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s;
+}
+.admin input[type="file"].input::file-selector-button:hover {
+  background: var(--lav-2);
+}
+
 /* admin sign-in: fit within viewport below topbar without scrolling */
 .admin main.auth-page { padding: 16px 0 20px; min-height: calc(100dvh - 68px); align-content: center; gap: 0; }
 .admin .auth { min-height: 0; padding: 0; gap: 0; }

@@ -498,23 +498,18 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
             </nav>
           )}
           <div className="nav-right">
-            {status?.live_year && <span className="chip plain">Live: {status.live_year}</span>}
             {authUser &&
               (authUser.via === "supabase" ? (
-                <>
-                  <span className="chip plain" title="Signed in as an admin">
-                    {authUser.email || "Admin"}
-                  </span>
-                  <button
-                    type="button"
-                    className="btn outline sm"
-                    onClick={() => void handleAuthFailure("")}
-                  >
-                    Sign out
-                  </button>
-                </>
+                <button
+                  type="button"
+                  className="btn outline sm"
+                  title={`Signed in as ${authUser.email || "Admin"}`}
+                  onClick={() => void handleAuthFailure("")}
+                >
+                  Sign out
+                </button>
               ) : (
-                <span className="chip plain">Test mode · no sign-in</span>
+                <span className="chip plain">Test mode</span>
               ))}
             <button type="button" className="btn outline sm" onClick={onExitAdmin}>
               Student app
@@ -584,9 +579,22 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
                           type="button"
                           className="pw-toggle"
                           aria-label={showPassword ? "Hide password" : "Show password"}
+                          aria-pressed={showPassword}
                           onClick={() => setShowPassword((v) => !v)}
                         >
-                          {showPassword ? "Hide" : "Show"}
+                          {showPassword ? (
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94" />
+                              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19" />
+                              <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                              <path d="M1 1l22 22" />
+                            </svg>
+                          ) : (
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                              <circle cx="12" cy="12" r="3" />
+                            </svg>
+                          )}
                         </button>
                       </div>
                     </div>
@@ -706,6 +714,14 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
         <section className="card">
           <span className="label">Yearly handbook update</span>
           <h1>No update in progress</h1>
+          {(status.live_year || authUser?.email) && (
+            <div className="hero-meta">
+              {status.live_year && <span className="chip plain">Live edition: {status.live_year}</span>}
+              {authUser?.via === "supabase" && authUser.email && (
+                <span className="chip plain">Signed in: {authUser.email}</span>
+              )}
+            </div>
+          )}
           <p className="muted">
             Give the new UGC handbook PDF. The update runs until it needs you (your review, then
             &ldquo;go live?&rdquo;), and nothing live changes before you say go.
@@ -772,6 +788,7 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
               <span className="chip">
                 {STAGES.find(([id]) => id === status.stage)?.[1] ?? status.stage}
               </span>
+              {status.live_year && <span className="chip plain">Live: {status.live_year}</span>}
               {status.book && (
                 <span className="chip plain" title={status.book}>
                   {status.book.split("/").pop()}
