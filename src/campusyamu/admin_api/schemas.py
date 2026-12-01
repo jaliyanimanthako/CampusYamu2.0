@@ -25,6 +25,20 @@ class AdminUser(BaseModel):
     email: str | None = Field(None, examples=["admin@example.com"])
 
 
+class AuthConfig(BaseModel):
+    """What an admin sign-in page needs. Public values only: the publishable key is made for browsers."""
+
+    sign_in: str = Field(description="As in /health: 'supabase', 'token', 'supabase+token' or 'local-only'",
+                         examples=["supabase+token"])
+    methods: list[str] = Field(description="How a person signs in on a page: ['password'] (Supabase email and "
+                               "password), or [] when there is no sign-in page (token or local-only)",
+                               examples=[["password"]])
+    supabase_url: str | None = Field(description="For supabase.createClient(url, key)",
+                                     examples=["https://abcd1234.supabase.co"])
+    supabase_key: str | None = Field(description="The Supabase publishable key (public)",
+                                     examples=["sb_publishable_..."])
+
+
 class UpdateYear(BaseModel):
     key: str = Field(examples=["2025_2026"])
     year: str = Field(examples=["2025/2026"])

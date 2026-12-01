@@ -246,20 +246,25 @@ async function serveStatic(res, pathname) {
 
 // ---------- admin: forwards /admin/v1/* to the admin API (this machine only) ----------
 // The page at /admin talks to the admin API (campusyamu.admin_api: make admin-api, http://127.0.0.1:8790).
-// This server only passes requests through and adds `Authorization: Bearer <ADMIN_TOKEN>` here, so the token
-// never reaches the browser. ADMIN_TOKEN comes from the environment or the project's .env (read per request, so
-// a new token works without a restart). Responses stream through (the run output is server-sent events).
+// Sign-in: with SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY set (environment or the project's .env), the page has a
+// sign-in screen and sends the admin's own Supabase token; this server passes it through and never adds anything.
+// Without them (test mode, no sign-in screen) it adds `Authorization: Bearer <ADMIN_TOKEN>` here, so the token
+// never reaches the browser. Both are read per request, so a change in .env works without a restart.
+// Responses stream through (the run output is server-sent events).
 const PROJECT = join(ROOT, "..");
 const ADMIN_API = (process.env.CAMPUSYAMU_ADMIN_API || "http://127.0.0.1:8790").replace(/\/$/, "");
 const LOCAL = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 
-function adminToken() {
-  if (process.env.ADMIN_TOKEN) return process.env.ADMIN_TOKEN.trim();
+function envValue(name) {                           // the environment first (even empty), then the project's .env
+  if (name in process.env) return process.env[name].trim();
   try {
-    const line = readFileSync(join(PROJECT, ".env"), "utf8").split(/\r?\n/).find((l) => /^\s*(export\s+)?ADMIN_TOKEN\s*=/.test(l));
+    const re = new RegExp(`^\\s*(export\\s+)?${name}\\s*=`);
+    const line = readFileSync(join(PROJECT, ".env"), "utf8").split(/\r?\n/).find((l) => re.test(l));
     return line ? line.split("=").slice(1).join("=").trim().replace(/^["']|["']$/g, "") : "";
   } catch { return ""; }
 }
+const adminToken = () => envValue("ADMIN_TOKEN");
+const supabaseSignIn = () => Boolean(envValue("SUPABASE_URL") && (envValue("SUPABASE_PUBLISHABLE_KEY") || envValue("SUPABASE_ANON_KEY")));
 
 function adminProxy(req, res, url) {
   if (!LOCAL.has(req.socket.remoteAddress)) return json(res, 403, { errors: ["The admin page works only on this machine."] });
@@ -267,8 +272,8 @@ function adminProxy(req, res, url) {
   const headers = { accept: req.headers.accept || "application/json" };
   if (req.headers["content-type"]) headers["content-type"] = req.headers["content-type"];
   if (req.headers["last-event-id"]) headers["last-event-id"] = req.headers["last-event-id"];
-  const token = adminToken();
-  if (token) headers.authorization = `Bearer ${token}`;
+  if (req.headers.authorization) headers.authorization = req.headers.authorization;   // the signed-in admin
+  else if (!supabaseSignIn() && adminToken()) headers.authorization = `Bearer ${adminToken()}`;   // test mode only
   const upstream = (target.protocol === "https:" ? httpsRequest : httpRequest)(target, { method: req.method, headers }, (r) => {
     res.writeHead(r.statusCode, { "content-type": r.headers["content-type"] || "application/json",
       ...(r.headers["cache-control"] ? { "cache-control": r.headers["cache-control"] } : {}) });
@@ -303,5 +308,7 @@ createServer(async (req, res) => {
 }).listen(PORT, () => {
   console.log(`CampusYamu UI mockup → http://localhost:${PORT}`);
   console.log(LIVE ? `  /v1 forwarded to ${LIVE}` : "  /v1 served from mock data (set CAMPUSYAMU_API to use the real backend)");
-  console.log(`  admin (yearly handbook update) → http://localhost:${PORT}/admin   (this machine only; admin API: ${ADMIN_API}${adminToken() ? ", ADMIN_TOKEN set" : ", no ADMIN_TOKEN"})`);
+  const signIn = supabaseSignIn() ? "sign in with a Supabase admin account"
+    : adminToken() ? "test mode: no sign-in, ADMIN_TOKEN added here" : "test mode: no sign-in, no ADMIN_TOKEN";
+  console.log(`  admin (yearly handbook update) → http://localhost:${PORT}/admin   (this machine only; admin API: ${ADMIN_API}; ${signIn})`);
 });

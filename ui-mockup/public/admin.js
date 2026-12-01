@@ -1,19 +1,110 @@
 // CampusYamu admin: the yearly handbook update (PDF -> checked knowledge base -> live).
 // Talks to the admin API (campusyamu.admin_api, make admin-api) through the mockup server, which forwards
-// /admin/v1/* to it and adds ADMIN_TOKEN on the server side (the token never reaches this page).
-// A working example of the admin API for the final admin UI. Same look as the student app (styles.css).
+// /admin/v1/* to it. A working example of the admin API for the final admin UI. Same look as the student app.
+//
+// Sign-in (GET /auth/config says which): with Supabase set up, admins sign in here with their Supabase email and
+// password (supabase-js, loaded in admin.html), every call sends `Authorization: Bearer <access token>`, and
+// GET /me answers 403 for an account that is not an admin. Without it ("test mode"), there is no sign-in screen
+// and the mockup server adds ADMIN_TOKEN on its side (the token never reaches this page).
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const API = "/admin/v1";
 
+// ---------------------------------------------------------------- sign-in
+// auth.sb: the Supabase client when admins sign in here (null in test mode). auth.user: GET /me once signed in.
+// auth.round: +1 at every sign-out, so answers to requests sent before it are ignored.
+const auth = { config: null, problem: "", sb: null, user: null, error: "", email: "", round: 0 };
+const signInPage = () => Boolean(auth.sb);
+
+// The signed-in admin's access token (supabase-js refreshes it before it runs out).
+async function authHeaders() {
+  if (!auth.sb) return {};
+  const { data } = await auth.sb.auth.getSession();
+  return data.session?.access_token ? { authorization: `Bearer ${data.session.access_token}` } : {};
+}
+
+// Every request to the admin API goes through here. 401 (sign-in ended) or 403 (not an admin) -> sign-in screen.
+async function call(path, init = {}) {
+  const round = auth.round;
+  const res = await fetch(API + path, { ...init, headers: { ...(await authHeaders()), ...(init.headers || {}) } });
+  if (signInPage() && round === auth.round && (res.status === 401 || res.status === 403)) {
+    const data = await res.clone().json().catch(() => ({}));
+    signOut(res.status === 401 ? "Your sign-in has ended. Sign in again." : (data.errors || []).join("; "));
+  }
+  return res;
+}
+
 // One call to the admin API. Errors come back as {"errors": ["..."]} (401/403 sign-in, 404, 409 busy, 422 input).
 async function api(path, body) {
-  const res = await fetch(API + path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
+  const res = await call(path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error((data.errors || []).join("; ") || res.statusText);
   return data;
+}
+
+// Start: how admins sign in (GET /auth/config, no sign-in needed), then the sign-in screen or the panel.
+async function boot() {
+  try {
+    const res = await fetch(`${API}/auth/config`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error((data.errors || []).join("; ") || res.statusText);
+    auth.config = data;
+  } catch (err) {
+    auth.problem = err.message;
+    return render();
+  }
+  if ((auth.config.methods || []).includes("password")) {
+    if (!window.supabase) { auth.problem = "The sign-in library did not load (no internet?). Reload the page."; return render(); }
+    auth.sb = window.supabase.createClient(auth.config.supabase_url, auth.config.supabase_key,
+      { auth: { storageKey: "cy.admin.auth", persistSession: true, autoRefreshToken: true } });   // apart from the student app's
+    auth.sb.auth.onAuthStateChange((event) => {                   // signed out in another tab, or the session ran out
+      if (event === "SIGNED_OUT" && auth.user) { auth.user = null; clearPanel(); render(); }
+    });
+    const { data } = await auth.sb.auth.getSession();
+    if (!data.session) return render();                         // the sign-in screen
+  }
+  await enter();
+}
+
+// Signed in (or test mode): check the account with GET /me, then load the panel.
+async function enter() {
+  try {
+    auth.user = await api("/me");
+  } catch (err) {
+    if (signInPage()) return render();                          // call() has signed out and kept the reason
+    auth.user = { id: "", via: "test" };                         // test mode: the panel shows the error itself
+  }
+  await refresh();
+  if (ui.view === "usage") loadUsage();
+}
+
+async function signIn(email, password) {
+  const { error } = await auth.sb.auth.signInWithPassword({ email, password });
+  if (error) {
+    auth.error = /invalid login credentials/i.test(error.message) ? "Wrong email or password." : error.message;
+    return render();
+  }
+  auth.error = "";
+  await enter();
+}
+
+// Back to the sign-in screen; `message` says why (empty when the admin chose to sign out).
+async function signOut(message = "") {
+  if (!auth.sb) return;
+  const wasIn = Boolean(auth.user);
+  auth.round += 1;
+  auth.error = message;
+  auth.user = null;
+  clearPanel();
+  render();
+  if (wasIn || message) await auth.sb.auth.signOut({ scope: "local" }).catch(() => {});   // this browser only
+}
+
+function clearPanel() {
+  ui.stream?.abort();
+  Object.assign(ui, { status: null, review: null, run: null, lines: [], following: false, editions: null, usage: null, book: null });
 }
 const q = (params) => {                             // ?a=1&b=2, leaving out empty values
   const s = new URLSearchParams(Object.entries(params).filter(([, v]) => v != null && v !== "")).toString();
@@ -78,14 +169,39 @@ async function loadReview() {
   render();
 }
 
-// A run's output, live: server-sent events from GET /runs/{id}/events ("line" events, then "done").
-// EventSource reconnects by itself and resumes after the last line it saw (Last-Event-ID).
-function follow(runId) {
+// A run's output, live: server-sent events from GET /runs/{id}/events ("line" events, then "done"), read with
+// fetch because EventSource cannot send the sign-in header. A dropped connection asks again from the last line
+// it has (?since=), up to 5 times in a row.
+async function follow(runId) {
+  if (ui.following) return;
   ui.following = true;
-  const source = new EventSource(`${API}/runs/${encodeURIComponent(runId)}/events?since=${ui.lines.length}`);
-  source.addEventListener("line", (e) => { ui.lines.push(JSON.parse(e.data).text); renderConsole(); });
-  source.addEventListener("done", () => { source.close(); ui.following = false; refresh(); });
-  source.onerror = () => { if (source.readyState === EventSource.CLOSED) { ui.following = false; refresh(); } };
+  ui.stream = new AbortController();
+  const field = (block, name) => block.split("\n").filter((l) => l.startsWith(`${name}:`)).map((l) => l.slice(name.length + 1).trimStart()).join("\n");
+  for (let tries = 0; ui.following && tries < 5; tries++) {
+    try {
+      const res = await call(`/runs/${encodeURIComponent(runId)}/events${q({ since: ui.lines.length })}`,
+        { headers: { accept: "text/event-stream" }, signal: ui.stream.signal });
+      if (!res.ok || !res.body) throw new Error(res.statusText);
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buffer = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += value;
+        for (let end; (end = buffer.indexOf("\n\n")) >= 0;) {
+          const block = buffer.slice(0, end);
+          buffer = buffer.slice(end + 2);
+          const event = field(block, "event");
+          if (event === "line") { ui.lines.push(JSON.parse(field(block, "data")).text); renderConsole(); tries = 0; }
+          if (event === "done") { ui.following = false; reader.cancel().catch(() => {}); return refresh(); }
+        }
+      }
+    } catch (err) {
+      if (err.name === "AbortError" || !ui.following) return;      // signed out, or the page moved on
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  if (ui.following) { ui.following = false; refresh(); }
 }
 
 // POST /runs (start | continue | go_live) or POST /editions/{name}/switch: 202 with the run, then follow it.
@@ -103,7 +219,7 @@ async function uploadBook(file) {
   if (!file) return toast("Choose the handbook PDF first");
   ui.uploading = true; render();
   try {
-    const res = await fetch(`${API}/books${q({ name: file.name })}`, { method: "POST", body: file, headers: { "content-type": "application/pdf" } });
+    const res = await call(`/books${q({ name: file.name })}`, { method: "POST", body: file, headers: { "content-type": "application/pdf" } });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error((data.errors || []).join("; ") || res.statusText);
     ui.book = data;
@@ -122,18 +238,42 @@ async function act(path, body, done) {
 // ---------------------------------------------------------------- view
 function topbar() {
   const live = ui.status?.live_year;
+  const inside = Boolean(auth.user);
+  const who = !inside ? ""
+    : auth.user.via === "supabase" ? `<span class="chip plain" title="Signed in as an admin">${esc(auth.user.email || "Admin")}</span>
+        <button class="btn outline sm" id="signout" type="button">Sign out</button>`
+    : `<span class="chip plain" title="No sign-in: the mockup server adds ADMIN_TOKEN. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY for the sign-in screen.">Test mode · no sign-in</span>`;
   return `<header class="topbar"><div class="wrap"><div class="nav-inner">
     <a class="brand" href="/admin" aria-label="CampusYamu admin"><img class="mark" src="/brand/logo-mark.svg" alt="" /><span>campus<b>yamu</b></span>
       <span class="chip ink admin-tag">Admin</span></a>
-    <nav class="nav">
+    ${inside ? `<nav class="nav">
       <a href="#update" class="${ui.view === "update" ? "active" : ""}">Handbook update</a>
       <a href="#usage" class="${ui.view === "usage" ? "active" : ""}">Usage &amp; costs</a>
-    </nav>
+    </nav>` : ""}
     <div class="nav-right">
       ${live ? `<span class="chip plain">Live: ${esc(live)}</span>` : ""}
-      <a class="chip plain" href="/">Student app</a>
+      ${who}
       <button class="icon-btn" id="theme" type="button" aria-label="Light or dark">${isDark() ? SUN : MOON}</button>
     </div></div></div></header>`;
+}
+
+// No "create an account" here: people become admins only through the SQL in docs/ADMIN_API.md.
+function signInView() {
+  return `<main class="wrap auth-page"><section class="auth"><div class="card split">
+    <div class="side">
+      <span class="label">CampusYamu admin</span>
+      <h1>Sign in to the<br><span class="accent">admin panel.</span></h1>
+      <p class="sub">The yearly handbook update, saved editions, and usage &amp; costs. Use an account that has been made an admin.</p>
+      <form id="signin" novalidate>
+        <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" autocomplete="username" placeholder="you@example.com" value="${esc(auth.email)}" required></div>
+        <div class="field"><label for="pw">Password</label><input class="input" id="pw" type="password" autocomplete="current-password" placeholder="••••••••" required></div>
+        <button class="btn block" type="submit">Sign in</button>
+        ${auth.error ? `<p class="warn-text" role="alert">${esc(auth.error)}</p>` : ""}
+        <span class="faint">No admin account? Ask the project owner to make yours an admin.</span>
+      </form>
+    </div>
+    <div class="side fig-side"><div class="fig signin-art" aria-hidden="true"><img src="/figures/signin-journey-long.png" width="887" height="1774" alt="" decoding="async"></div></div>
+  </div></section></main>`;
 }
 
 function stepper(s) {
@@ -461,6 +601,14 @@ Langfuse has to run while students use the app: calls made while it is off are n
 }
 
 function render() {
+  if (!auth.user) {                                   // starting, the admin API not answering, or signed out
+    const body = auth.problem ? `<main class="wrap"><section class="card"><p class="warn-text">${esc(auth.problem)}</p>
+        <p class="muted">Start the admin API (make docker-admin or make admin-api), then reload this page.</p></section></main>`
+      : signInPage() ? signInView() : `<main class="wrap"><section class="card"><p class="muted">Loading…</p></section></main>`;
+    $("#app").innerHTML = `${topbar()}${body}`;
+    if (signInPage()) (auth.email ? $("#pw") : $("#email"))?.focus();
+    return;
+  }
   const focus = document.activeElement?.dataset?.note;
   const body = ui.view === "usage" ? usageView() : `${hero()}${reviewSection()}${resultsSection()}${editionsSection()}`;
   $("#app").innerHTML = `${topbar()}<main class="wrap">${body}</main>`;
@@ -475,10 +623,22 @@ document.addEventListener("change", (e) => {
   if (e.target.id === "show-decided") { ui.showDecided = e.target.checked; render(); }
   if (e.target.id === "switch-reload") ui.reloadNeo4j = e.target.checked;
 });
+document.addEventListener("submit", async (e) => {
+  if (e.target.id !== "signin") return;
+  e.preventDefault();
+  auth.email = $("#email").value.trim();
+  const password = $("#pw").value;
+  if (!auth.email || !password) { auth.error = "Enter your email and password."; return render(); }
+  const btn = e.target.querySelector("button[type=submit]");
+  btn.disabled = true;
+  btn.textContent = "Signing in…";
+  await signIn(auth.email, password);
+});
 document.addEventListener("click", (e) => {
   const t = e.target.closest("button");
   if (!t) return;
   if (t.id === "theme") return toggleTheme();
+  if (t.id === "signout") return signOut();
   if (t.dataset.days) { ui.days = Number(t.dataset.days); return loadUsage(); }
   if (t.id === "reload-usage") return loadUsage();
   if (t.dataset.tab) { ui.tab = t.dataset.tab; return render(); }
@@ -528,6 +688,6 @@ DARK.addEventListener("change", render);
 window.addEventListener("hashchange", () => {
   ui.view = location.hash === "#usage" ? "usage" : "update";
   render();
-  if (ui.view === "usage" && !ui.usage) loadUsage();
+  if (auth.user && ui.view === "usage" && !ui.usage) loadUsage();
 });
-refresh().then(() => { if (ui.view === "usage") loadUsage(); });
+boot();

@@ -17,6 +17,9 @@ Three ways, checked in this order:
   `python -m campusyamu.admin_api` refuses to listen anywhere else.
 
 A valid student token without the admin role gets 403; a missing or wrong token gets 401.
+A sign-in page gets what it needs from GET /admin/v1/auth/config (`page_config`): the Supabase URL and the
+publishable key (SUPABASE_PUBLISHABLE_KEY, public by design). It signs in with email and password and sends the
+account's access token.
 """
 
 from __future__ import annotations
@@ -53,9 +56,14 @@ def is_admin(claims: dict[str, Any]) -> bool:
 
 
 class AdminAuth:
-    def __init__(self, supabase: SupabaseAuth | None = None, token: str | None = None) -> None:
+    def __init__(self, supabase: SupabaseAuth | None = None, token: str | None = None,
+                 publishable_key: str | None = None) -> None:
         self.supabase = supabase if supabase is not None else SupabaseAuth()
         self.token = (os.getenv("ADMIN_TOKEN", "") if token is None else token).strip()
+        # public (made for browsers): lets a sign-in page talk to Supabase Auth. Never ADMIN_TOKEN or other secrets.
+        if publishable_key is None:
+            publishable_key = os.getenv("SUPABASE_PUBLISHABLE_KEY") or os.getenv("SUPABASE_ANON_KEY") or ""
+        self.publishable_key = publishable_key.strip()
 
     @property
     def mode(self) -> str:
@@ -65,6 +73,14 @@ class AdminAuth:
     @property
     def configured(self) -> bool:
         return self.mode != "local-only"
+
+    def page_config(self) -> dict[str, Any]:
+        """What a sign-in page needs (GET /admin/v1/auth/config): public values only."""
+
+        can_sign_in = self.supabase.enabled and bool(self.publishable_key)
+        return {"sign_in": self.mode, "methods": ["password"] if can_sign_in else [],
+                "supabase_url": self.supabase.url if can_sign_in else None,
+                "supabase_key": self.publishable_key if can_sign_in else None}
 
     def problems(self) -> list[str]:
         """Set-up mistakes that must be fixed before the API listens beyond this machine."""
