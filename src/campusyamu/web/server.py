@@ -18,10 +18,10 @@ from __future__ import annotations
 
 import argparse
 import errno
+import http.client
 import json
 import os
 import mimetypes
-import os
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -90,13 +90,93 @@ class PageHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", cache_control)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         self.end_headers()
         self.wfile.write(body)
+
+    def _proxy_admin(self) -> None:
+        max_proxy_bytes = 105 * 1024 * 1024
+        raw_length = self.headers.get("Content-Length") or "0"
+        try:
+            length = int(raw_length)
+        except ValueError:
+            self._send(400, json.dumps({"errors": ["Invalid Content-Length"]}).encode(), "application/json; charset=utf-8")
+            return
+        if length < 0:
+            self._send(400, json.dumps({"errors": ["Invalid Content-Length"]}).encode(), "application/json; charset=utf-8")
+            return
+        if length > max_proxy_bytes:
+            self._send(413, json.dumps({"errors": ["Request body too large"]}).encode(), "application/json; charset=utf-8")
+            return
+
+        admin_base = (os.getenv("CAMPUSYAMU_ADMIN_API") or "http://127.0.0.1:8790").rstrip("/")
+        parsed = urlparse(admin_base)
+        host = parsed.hostname or "127.0.0.1"
+        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        conn_cls = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
+
+        body = self.rfile.read(length) if length > 0 else None
+
+        headers: dict[str, str] = {"Accept": self.headers.get("Accept", "application/json")}
+        if self.headers.get("Content-Type"):
+            headers["Content-Type"] = self.headers["Content-Type"]
+        if self.headers.get("Last-Event-ID"):
+            headers["Last-Event-ID"] = self.headers["Last-Event-ID"]
+        client_ip = self.client_address[0] if self.client_address else ""
+        is_loopback = client_ip in {"127.0.0.1", "::1", "::ffff:127.0.0.1"}
+        allow_token_inject = is_loopback or os.getenv("CAMPUSYAMU_ADMIN_PROXY_INJECT_TOKEN") == "1"
+        if self.headers.get("Authorization"):
+            headers["Authorization"] = self.headers["Authorization"]
+        elif allow_token_inject and not (
+            os.getenv("SUPABASE_URL") and (os.getenv("SUPABASE_PUBLISHABLE_KEY") or os.getenv("SUPABASE_ANON_KEY"))
+        ):
+            token = os.getenv("ADMIN_TOKEN", "").strip()
+            if token:
+                headers["Authorization"] = f"Bearer {token}"
+
+        try:
+            conn = conn_cls(host, port, timeout=60)
+            conn.request(self.command, self.path, body=body, headers=headers)
+            resp = conn.getresponse()
+            self.send_response(resp.status)
+            for hdr in ("Content-Type", "Cache-Control"):
+                val = resp.getheader(hdr)
+                if val:
+                    self.send_header(hdr, val)
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "SAMEORIGIN")
+            self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+            self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+            self.end_headers()
+            while True:
+                chunk = resp.read(4096)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                self.wfile.flush()
+            conn.close()
+        except Exception:
+            msg = json.dumps({"errors": [f"The admin API is not running at {admin_base}: start it with make admin-api"]}).encode()
+            self._send(502, msg, "application/json; charset=utf-8")
+
+    def do_POST(self) -> None:  # noqa: N802
+        raw_path = unquote(urlparse(self.path).path)
+        if raw_path.startswith("/admin/v1/"):
+            self._proxy_admin()
+            return
+        self._send(404, b"Not found", "text/plain; charset=utf-8")
 
     def do_GET(self) -> None:  # noqa: N802
         root = _active_web_root().resolve()
         raw_path = unquote(urlparse(self.path).path)
         rel_path = raw_path.lstrip("/")
+
+        if raw_path.startswith("/admin/v1/"):
+            self._proxy_admin()
+            return
 
         if rel_path == "config.js":                     # public sign-in settings for whichever page is served
             self._send(200, f"window.CAMPUSYAMU_CONFIG = {json.dumps(page_config())};\n".encode(),

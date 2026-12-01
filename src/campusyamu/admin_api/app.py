@@ -122,7 +122,7 @@ def create_app(auth: AdminAuth | None = None, runs: Runs | None = None) -> FastA
     @app.exception_handler(Exception)
     async def server_error(_: Request, exc: Exception) -> JSONResponse:
         traceback.print_exc()
-        return JSONResponse(status_code=500, content={"errors": [f"Request failed: {exc}"]})
+        return JSONResponse(status_code=500, content={"errors": ["Internal server error"]})
 
     @app.get("/", include_in_schema=False)
     async def root() -> RedirectResponse:

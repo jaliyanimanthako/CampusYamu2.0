@@ -26,6 +26,7 @@ import {
   isAuthEnabled,
 } from "./auth/supabase.ts";
 import { AccountView } from "./components/AccountView.tsx";
+import { AdminView } from "./components/AdminView.tsx";
 import { AnalysingView } from "./components/AnalysingView.tsx";
 import { AVATARS, loadSavedAvatar, saveAvatar, type AvatarId } from "./components/AnimalAvatar.tsx";
 import { AvatarPickerModal } from "./components/AvatarPickerModal.tsx";
@@ -53,6 +54,9 @@ const queryClient = new QueryClient({
 function parseHash(): { route: AppRoute; arg?: string } {
   const raw = window.location.hash.replace(/^#\/?/, "");
   const [head, arg] = raw.split("/");
+  if (!head && window.location.pathname.replace(/\/+$/, "") === "/ctrl") {
+    return { route: "ctrl" };
+  }
   switch (head) {
     case "lang":
     case "home":
@@ -63,6 +67,7 @@ function parseHash(): { route: AppRoute; arg?: string } {
     case "rankings":
     case "course":
     case "me":
+    case "ctrl":
       return { route: head, arg: arg ? decodeURIComponent(arg) : undefined };
     default:
       return { route: "home" };
@@ -283,6 +288,24 @@ function AppShell() {
   };
 
   let activeRoute: AppRoute = hashState.route;
+  if (activeRoute === "ctrl") {
+    return (
+      <>
+        <AdminView
+          onExitAdmin={() => {
+            if (window.location.pathname.startsWith("/ctrl")) {
+              window.history.replaceState(null, "", "/#/home");
+            }
+            navigate("#/home");
+          }}
+          onToast={showToast}
+        />
+        <div id="toast" className={toastMsg ? "show" : ""} role="status">
+          {toastMsg ?? ""}
+        </div>
+      </>
+    );
+  }
   if (!langChosen && activeRoute !== "lang") {
     activeRoute = "lang";
   } else if (!signedIn && activeRoute !== "lang" && activeRoute !== "home" && activeRoute !== "signin") {

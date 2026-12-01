@@ -198,8 +198,8 @@ docker-demo: docker-backend
 	@echo "frontend: http://127.0.0.1:8770"
 
 docker-up:
-	$(COMPOSE) up --build -d --wait api web
-	@echo "API: http://127.0.0.1:8780/docs   frontend: http://127.0.0.1:8770"
+	$(COMPOSE) up --build -d --wait api web admin-api
+	@echo "API: http://127.0.0.1:8780/docs   frontend: http://127.0.0.1:8770   admin: http://127.0.0.1:8770/ctrl"
 
 docker-seed:
 	$(COMPOSE) run --rm seed

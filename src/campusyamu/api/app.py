@@ -69,7 +69,12 @@ def cors_origins() -> list[str]:
     env = os.getenv("API_CORS_ORIGINS")
     if env:
         return [o.strip() for o in env.split(",") if o.strip()]
-    return list(settings.get("api.cors_origins", ["*"]))
+    return list(
+        settings.get(
+            "api.cors_origins",
+            ["http://127.0.0.1:8770", "http://localhost:8770", "http://127.0.0.1:5173", "http://localhost:5173"],
+        )
+    )
 
 
 def current_user(request: Request,
@@ -188,7 +193,7 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
     @app.exception_handler(Exception)
     async def server_error(_: Request, exc: Exception) -> JSONResponse:
         traceback.print_exc()
-        return JSONResponse(status_code=500, content={"errors": [f"Request failed: {exc}"]})
+        return JSONResponse(status_code=500, content={"errors": ["Internal server error"]})
 
     @app.get("/", include_in_schema=False)
     async def root() -> RedirectResponse:
