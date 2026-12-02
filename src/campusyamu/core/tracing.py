@@ -190,11 +190,17 @@ def _observe(name: str, *, as_type: str = "span", user_id: str | None = None, se
         return
     stack = contextlib.ExitStack()
     try:
+        from opentelemetry import trace as otel_trace
+
+        root = not otel_trace.get_current_span().get_span_context().is_valid      # starts a new trace
         span = stack.enter_context(lf.start_as_current_observation(name=name, as_type=as_type, **_clean(fields)))
-        if user_id or session_id or tags:
+        # Langfuse v4 stores each call on its own: the trace's name (the feature: "chat", ...) reaches the AI calls
+        # inside it only when propagated, and the admin's Usage & costs page groups their cost by that name.
+        if root or user_id or session_id or tags:
             from langfuse import propagate_attributes
 
-            stack.enter_context(propagate_attributes(user_id=user_id, session_id=session_id, tags=tags))
+            stack.enter_context(propagate_attributes(user_id=user_id, session_id=session_id, tags=tags,
+                                                     trace_name=name if root else None))
     except Exception as exc:
         stack.close()
         _warn(exc)

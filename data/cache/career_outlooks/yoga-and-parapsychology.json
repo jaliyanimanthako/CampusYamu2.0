@@ -1,0 +1,588 @@
+{
+ "course": "Yoga and Parapsychology",
+ "region": "Sri Lanka",
+ "generated_at": "2026-12-02T16:26:21.137872+00:00",
+ "status": "partial_failure",
+ "model": "gemini-3.5-flash",
+ "web_source": "TavilyClient",
+ "horizon_years": 5,
+ "collection": {
+  "retained_after_deduplication": 34,
+  "trusted_sources": 4,
+  "career_paths": [
+   "research scholar",
+   "yoga therapist",
+   "psychology professor",
+   "transpersonal psychology researcher",
+   "consciousness studies researcher",
+   "psychic research consultant"
+  ],
+  "emerging_areas": [
+   "neuroscience of self-transcendence"
+  ]
+ },
+ "analysis": {
+  "course": "Yoga and Parapsychology",
+  "status": "success",
+  "analysis_context": {
+   "analysis_year": 2026,
+   "expected_entry_year": 2031,
+   "horizon_years": 5,
+   "evidence_collected_at": "2026-12-02T16:24:57.247991+00:00",
+   "confidence_ratings_lowered": 1,
+   "specificity_problems_found": 4,
+   "revised": true,
+   "generic_items_dropped": 0,
+   "advice_or_advert_sentences_removed": 0,
+   "remaining_problems": []
+  },
+  "evidence_synthesis": [
+   {
+    "theme": "Local Academic Offerings and Structure",
+    "key_details": [
+     "BSc Honors in Yoga and Parapsychology",
+     "Department of Indigenous Health Sciences",
+     "Faculty of Indigenous Health Sciences and Technology",
+     "Gampaha Wickramarachchi University of Indigenous Medicine"
+    ],
+    "takeaway": "In Sri Lanka, formal undergraduate training in this domain is offered as a BSc Honors degree at Gampaha Wickramarachchi University of Indigenous Medicine within the Department of Indigenous Health Sciences.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E004",
+     "E009",
+     "E014"
+    ]
+   },
+   {
+    "theme": "General Psychology and Clinical Ecosystem in Sri Lanka",
+    "key_details": [
+     "UGC-approved psychology degrees",
+     "Ministry of Health",
+     "Sri Lanka Medical Council",
+     "Private Medical Institute Council",
+     "Nawaloka Hospitals",
+     "Asiri Hospital Group"
+    ],
+    "takeaway": "While clinical psychology pathways link to Ministry of Health and Sri Lanka Medical Council structures, parapsychology degree holders lack statutory medical licensing for clinical hospital roles.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E011",
+     "E013",
+     "E024",
+     "E026",
+     "E030"
+    ]
+   },
+   {
+    "theme": "Global Academic and Research Pathways",
+    "key_details": [
+     "PhD in Integral, Transpersonal and Positive Psychology (Parapsychology Specialization)",
+     "California Institute for Human Science",
+     "Parapsychological Association",
+     "American Association for the Advancement of Science"
+    ],
+    "takeaway": "Global academic opportunities exist mainly through specialised bodies like the Parapsychological Association and postgraduate programs at institutions like the California Institute for Human Science.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E002",
+     "E005",
+     "E012",
+     "E017"
+    ]
+   },
+   {
+    "theme": "Clinical Integration of Yoga and Neuroscience",
+    "key_details": [
+     "Neuro-Yoga Psychology Model",
+     "Mindfulness-based neurofeedback",
+     "EEG and fMRI monitoring",
+     "National Institute of Mental Health and Neurosciences"
+    ],
+    "takeaway": "Emerging interdisciplinary research combines yoga with EEG neurofeedback and neuroscience frameworks to examine stress reduction and brain activity.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E010",
+     "E018",
+     "E020",
+     "E021",
+     "E023"
+    ]
+   }
+  ],
+  "course_introduction": {
+   "overview": "This degree explores yoga practice, mind-body health, and the scientific study of extraordinary consciousness. Students study breathwork, meditation, altered cognitive states, and empirical methods for investigating non-ordinary human experiences.",
+   "career_paths": [
+    {
+     "role": "Yoga Therapist",
+     "what_you_do": "Applies breathwork, posture, and meditation to support psychophysiological wellbeing and stress reduction."
+    },
+    {
+     "role": "Consciousness Studies Researcher",
+     "what_you_do": "Investigates exceptional cognitive phenomena, altered states, and meditative brain dynamics using empirical methods."
+    },
+    {
+     "role": "Transpersonal Psychology Researcher",
+     "what_you_do": "Studies non-ordinary experiences, spiritual growth, and holistic models of human identity."
+    },
+    {
+     "role": "Wellness & Health Tourism Consultant",
+     "what_you_do": "Designs and delivers mind-body wellness programs within holistic centers or hospitality resorts."
+    }
+   ],
+   "evidence_refs": [
+    "E004",
+    "E005",
+    "E009",
+    "E018",
+    "E020"
+   ]
+  },
+  "future_swot": {
+   "strengths": [
+    {
+     "course_specifics": [
+      "BSc Honors in Yoga and Parapsychology",
+      "Gampaha Wickramarachchi University of Indigenous Medicine"
+     ],
+     "finding": "The BSc Honors in Yoga and Parapsychology at Gampaha Wickramarachchi University of Indigenous Medicine provides a unique state-backed degree combining traditional yoga with theoretical parapsychology.",
+     "evidence_refs": [
+      "E004",
+      "E009"
+     ],
+     "reasoning_type": "direct_evidence",
+     "confidence": "medium"
+    },
+    {
+     "course_specifics": [
+      "Neuro-Yoga Psychology Model",
+      "EEG neurofeedback",
+      "stress reduction"
+     ],
+     "finding": "Curricula built on the Neuro-Yoga Psychology Model and EEG neurofeedback train students in mind-body techniques that align with modern stress reduction research.",
+     "evidence_refs": [
+      "E018",
+      "E020",
+      "E023"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    }
+   ],
+   "weaknesses": [
+    {
+     "course_specifics": [
+      "Sri Lanka Medical Council",
+      "Ministry of Health",
+      "Clinical Psychology"
+     ],
+     "finding": "The degree does not grant statutory registration with the Sri Lanka Medical Council or Ministry of Health for clinical psychology practice in hospitals.",
+     "evidence_refs": [
+      "E011",
+      "E013",
+      "E024",
+      "E026"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    },
+    {
+     "course_specifics": [
+      "Graduate Research Assistant",
+      "local job portals"
+     ],
+     "finding": "Local employment portals listing Graduate Research Assistant positions show zero vacancy announcements for parapsychology specialists.",
+     "evidence_refs": [
+      "E001",
+      "E030"
+     ],
+     "reasoning_type": "direct_evidence",
+     "confidence": "medium"
+    }
+   ],
+   "opportunities": [
+    {
+     "course_specifics": [
+      "Parapsychological Association",
+      "American Association for the Advancement of Science",
+      "California Institute for Human Science"
+     ],
+     "finding": "Affiliate bodies like the Parapsychological Association and institutions like the California Institute for Human Science provide dedicated overseas pathways for postgraduate consciousness research.",
+     "evidence_refs": [
+      "E002",
+      "E005",
+      "E012"
+     ],
+     "reasoning_type": "direct_evidence",
+     "confidence": "medium"
+    },
+    {
+     "course_specifics": [
+      "Department of Indigenous Health Sciences",
+      "Health Tourism and Hospitality Management"
+     ],
+     "finding": "The co-existence of Health Tourism and Hospitality Management within the Department of Indigenous Health Sciences reflects an expanding wellness market where yoga instruction skills are utilized.",
+     "evidence_refs": [
+      "E004",
+      "E008",
+      "E018"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    }
+   ],
+   "threats": [
+    {
+     "course_specifics": [
+      "Journal of Scientific Exploration",
+      "Integrated Information Theory"
+     ],
+     "finding": "Research published in the Journal of Scientific Exploration notes ongoing academic skepticism toward parapsychology, which limits conventional institutional research grants.",
+     "evidence_refs": [
+      "E015",
+      "E017",
+      "E028"
+     ],
+     "reasoning_type": "direct_evidence",
+     "confidence": "medium"
+    }
+   ]
+  },
+  "local_vs_overseas": {
+   "label": "overseas_stronger",
+   "explanation": "Dedicated research institutions, accredited transpersonal postgraduate programs, and professional parapsychological associations are based primarily abroad.",
+   "evidence_refs": [
+    "E002",
+    "E005",
+    "E012",
+    "E017"
+   ]
+  },
+  "further_study": {
+   "role": "helpful",
+   "explanation": "Advanced degrees like an MSc or PhD in transpersonal psychology or cognitive neuroscience unlock international research positions and specialized academic posts.",
+   "evidence_refs": [
+    "E005",
+    "E006",
+    "E012"
+   ]
+  },
+  "niche_specialisations": [
+   {
+    "area": "mindfulness-based neurofeedback",
+    "why_it_matters": "Combines EEG monitoring with meditation to objectively track brain activity during states of focused attention and relaxation.",
+    "evidence_refs": [
+     "E021",
+     "E022",
+     "E023"
+    ]
+   },
+   {
+    "area": "integrated information theory of consciousness",
+    "why_it_matters": "Provides a theoretical mathematical framework for evaluating subjective experience and consciousness across physical systems.",
+    "evidence_refs": [
+     "E028",
+     "E029"
+    ]
+   },
+   {
+    "area": "integral psychology clinical correlations",
+    "why_it_matters": "Connects traditional eastern spiritual concepts with modern clinical metrics and complementary health frameworks.",
+    "evidence_refs": [
+     "E010",
+     "E027"
+    ]
+   }
+  ],
+  "overall_outlook": {
+   "label": "cautious",
+   "summary": "From what I found, entering the job market around 2031 with a degree in Yoga and Parapsychology presents a highly specialized path. Present hiring shows no mainstream Sri Lankan job vacancies for parapsychologists, and the degree does not grant Sri Lanka Medical Council registration for clinical practice. Current hiring patterns represent a snapshot today and may evolve by 2031. Mainstream research opportunities exist primarily in international bodies like the Parapsychological Association or through wellness roles aligned with Gampaha Wickramarachchi University of Indigenous Medicine pathways. Based on what I found, most of the strong demand is overseas rather than in Sri Lanka.",
+   "evidence_refs": [
+    "E004",
+    "E005",
+    "E013",
+    "E026",
+    "E030"
+   ],
+   "confidence": "medium"
+  },
+  "limitations": [
+   "No official Sri Lankan labor statistics exist for parapsychology graduate employment outcomes.",
+   "Global research evidence relies largely on niche institutional publications and academic literature.",
+   "Long-term career projection data for transpersonal psychology roles in South Asia remains limited."
+  ]
+ },
+ "evidence_index": [
+  {
+   "evidence_id": "E001",
+   "title": "40  Research  Jobs in Sri Lanka, Vacancies, Offers - January 2026 | Alljobspo.com",
+   "url": "https://jobsin-srilanka.alljobspo.com/research-jobs-in-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E002",
+   "title": "Transpersonal Psychology Research - iResearchNet",
+   "url": "https://transpersonal-psychology.iresearchnet.com",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E003",
+   "title": "and demand for Sri Lankan migrant workers",
+   "url": "https://www.ilo.org/sites/default/files/2024-06/Report-Labour%20Market-Migrant%20Workers-SriLanka-2023.pdf",
+   "source_tier": "global_official",
+   "trusted": true,
+   "query_category": "international_pathways"
+  },
+  {
+   "evidence_id": "E004",
+   "title": "https://gwu.ac.lk/images/FIT/DIHS/DIHS_Hand_Book-_20212022_Department_of_Indigenous_Health_Sciences.pdf",
+   "url": "https://gwu.ac.lk/images/FIT/DIHS/DIHS_Hand_Book-_20212022_Department_of_Indigenous_Health_Sciences.pdf",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "further_study"
+  },
+  {
+   "evidence_id": "E005",
+   "title": "PhD in Integral, Transpersonal and Positive Psychology; Parapsychology Specialization - California Institute for Human Science",
+   "url": "https://cihs.edu/degrees-and-programs/phd-in-integral-transpersonal-and-positive-psychology-parapsychology-specialization",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E006",
+   "title": "Msc in Psychology Sri Lanka - StudyWay.lk",
+   "url": "https://www.studyway.lk/blog/msc-in-psychology-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E007",
+   "title": "Ralph Metzner, Explorer of Consciousness",
+   "url": "https://www.innertraditions.com/ralph-metzner-explorer-of-consciousness",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E008",
+   "title": "Emerging Global Careers: How an International Degree Can Boost Your Prospects in Sri Lanka - PFEC Sri Lanka",
+   "url": "https://pfecglobal.com.lk/emerging-global-careers-with-international-degree-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "international_pathways"
+  },
+  {
+   "evidence_id": "E009",
+   "title": "Student Handbook 2022/2023",
+   "url": "https://gwu.ac.lk/images/FIT/DIHS/DIHS_Hand_Book-_20222023___Department_of_Indigenous_Health_Sciences.pdf",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "further_study"
+  },
+  {
+   "evidence_id": "E010",
+   "title": "Integral Yoga Psychology: Clinical Correlations",
+   "url": "https://digitalcommons.ciis.edu/cgi/viewcontent.cgi?article=1557&context=ijts-transpersonalstudies",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E011",
+   "title": "UGC-Approved Psychology Degrees in Sri Lanka - StudyWay.lk",
+   "url": "https://www.studyway.lk/blog/ugc-approved-psychology-degrees-in-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E012",
+   "title": "CONSCIOUSNESS & TRANSPERSONAL PSYCHOLOGY RESEARCH ARCHIVE – Sacred Science Circle",
+   "url": "https://www.sacredsciencecircle.org/transpersonal-psychology-archive",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E013",
+   "title": "Counseling Psychologist Jobs in Sri Lanka — Salary, Skills & Career Path | paths.lk",
+   "url": "https://www.paths.lk/career-paths/counseling-psychologist",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "international_pathways"
+  },
+  {
+   "evidence_id": "E014",
+   "title": "Higher Education Opportunities in Sri Lanka | PDF | Bachelor's Degree",
+   "url": "https://www.scribd.com/document/758147596/Final-Book-R1",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "further_study"
+  },
+  {
+   "evidence_id": "E015",
+   "title": "Parapsychology in Modern India - Exploring New Realms of Science",
+   "url": "https://ijip.in/wp-content/uploads/2024/06/18.01.304.20241202.pdf",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E016",
+   "title": "Yoga Aur Paramano Vigyan - Book Summary | JainGPT - JainGPT",
+   "url": "https://jaingpt.org/knowledge/yoga_aur_paramano_vigyan_211785_211785",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E017",
+   "title": "[PDF] Yoga and Parapsychology - Journal of Scientific Exploration",
+   "url": "https://journalofscientificexploration.org/index.php/jse/article/view/491/316",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E018",
+   "title": "Yoga for Psychiatry and Mental Health: An Ancient Practice with Modern Relevance",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3768207",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E019",
+   "title": "Yoga - Self-Transcendence",
+   "url": "https://self-transcendence.org/yoga",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E020",
+   "title": "Neuroscience, Yoga, and Mindfulness Teacher Training Program — Positive Health Solutions",
+   "url": "https://www.cardiacyoga.com/neuroscience",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E021",
+   "title": "Mindfulness-based neurofeedback: A systematic review of EEG and fMRI studies | Imaging Neuroscience | MIT Press",
+   "url": "https://direct.mit.edu/imag/article/doi/10.1162/imag_a_00396/125473/Mindfulness-based-neurofeedback-A-systematic",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E022",
+   "title": "EEG Neurofeedback During Focused Attention Meditation: Effects on State Mindfulness and Meditation Experiences - Research @ Flinders",
+   "url": "https://researchnow.flinders.edu.au/en/publications/eeg-neurofeedback-during-focused-attention-meditation-effects-on-",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E023",
+   "title": "Mapping Protocols and Evidence on Combined EEG Neurofeedback and Meditation: A Systematic Review | NeuroRegulation",
+   "url": "https://www.neuroregulation.org/article/view/23600",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E024",
+   "title": "Ministry of Health (Sri Lanka) - Justapedia",
+   "url": "https://justapedia.org/wiki/Ministry_of_Health,_Nutrition_and_Indigenous_Medicine",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "field_sources"
+  },
+  {
+   "evidence_id": "E025",
+   "title": "Ministry of Health — Ministry of health, Sri Lanka",
+   "url": "https://org.nears.me/ministry-of-health-7",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "field_sources"
+  },
+  {
+   "evidence_id": "E026",
+   "title": "Ministry of Health (Sri Lanka) - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ministry_of_Health,_Nutrition_and_Indigenous_Medicine",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "field_sources"
+  },
+  {
+   "evidence_id": "E027",
+   "title": "INTEGRAL PSYCHOLOGY CONSCIOUSNESS SPIRIT ...",
+   "url": "https://stay.pawcommons.com/Resources/LvtpnV/3AD117/integral_psychology__consciousness__spirit__psychology_therapy.pdf",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E028",
+   "title": "Integrated information theory",
+   "url": "https://en.wikipedia.org/wiki/Integrated_information_theory",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E029",
+   "title": "Human consciousness and cognition go hand in hand, but require different types of explanations | Published in Aperture Neuro",
+   "url": "https://apertureneuro.org/article/158354-human-consciousness-and-cognition-go-hand-in-hand-but-require-different-types-of-explanations",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E030",
+   "title": "Is Psychology a Good Career in Sri Lanka? 2026 Guide | Ceylon Open Campus",
+   "url": "https://www.coccampus.lk/is-psychology-a-good-career-in-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E031",
+   "title": "CIRP Psychology",
+   "url": "https://www.researchandpsychology.com",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_challenges"
+  },
+  {
+   "evidence_id": "E032",
+   "title": "About us",
+   "url": "https://who.int/srilanka/footer/help",
+   "source_tier": "global_official",
+   "trusted": true,
+   "query_category": "field_sources"
+  },
+  {
+   "evidence_id": "E033",
+   "title": "About us",
+   "url": "https://www.who.int/srilanka/footer/help/contact-us",
+   "source_tier": "global_official",
+   "trusted": true,
+   "query_category": "field_sources"
+  },
+  {
+   "evidence_id": "E034",
+   "title": "<narrative xml:lang=\"en\">Increased capacity of countries to deliver key HIV interventions through active engagement in policy dialogue, development of normative guidance and tools, dissemination of strategic information, and provision of technical support</narrative>",
+   "url": "http://open.who.int/api/iatiFiles/iati-file-content/BGD",
+   "source_tier": "global_official",
+   "trusted": true,
+   "query_category": "field_sources"
+  }
+ ]
+}
