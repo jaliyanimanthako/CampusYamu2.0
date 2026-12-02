@@ -4,6 +4,7 @@ import {
   getMe,
   getMyResults,
   getOptions,
+  getSiteStatus,
   postRecommendations,
   postRecommendationsStream,
   StreamUnsupportedError,
@@ -16,6 +17,7 @@ import {
   type ProgressEvent,
   type RecommendationReport,
   type RecommendationRequest,
+  type SiteStatus,
 } from "./api/types.ts";
 import {
   clearLocalAuthSession,
@@ -136,6 +138,15 @@ function AppShell() {
   );
   const [form, setForm] = useState<FormState>(DEFAULT_FORM_STATE);
   const [me, setMe] = useState<Me | null>(null);
+  const [siteStatus, setSiteStatus] = useState<SiteStatus | null>(null);
+  const [dismissedAnnouncements, setDismissedAnnouncements] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem("cy_dismissed_announcements");
+      return raw ? (JSON.parse(raw) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
   const [progress, setProgress] = useState<ProgressEvent[]>([]);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -150,6 +161,35 @@ function AppShell() {
     window.location.hash = hash;
     window.scrollTo({ top: 0 });
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    const loadSite = () => {
+      getSiteStatus()
+        .then((s) => {
+          if (active) setSiteStatus(s);
+        })
+        .catch(() => {});
+    };
+    loadSite();
+    const id = window.setInterval(loadSite, 120_000);
+    return () => {
+      active = false;
+      window.clearInterval(id);
+    };
+  }, []);
+
+  const dismissAnnouncement = (id: string) => {
+    setDismissedAnnouncements((prev) => {
+      const next = prev.includes(id) ? prev : [...prev, id];
+      try {
+        localStorage.setItem("cy_dismissed_announcements", JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     const onHashChange = () => {
@@ -306,6 +346,21 @@ function AppShell() {
       </>
     );
   }
+
+  if (siteStatus?.maintenance?.on) {
+    return (
+      <main className="wrap" style={{ minHeight: "100dvh", display: "grid", placeItems: "center", padding: "32px 0" }}>
+        <section className="card" style={{ maxWidth: 520, width: "100%", textAlign: "center" }}>
+          <span className="label">Maintenance</span>
+          <h1 style={{ marginTop: 8 }}>We&apos;ll be right back</h1>
+          <p className="muted" style={{ marginTop: 10 }}>
+            {siteStatus.maintenance.message || "CampusYamu is undergoing scheduled maintenance. Please check back shortly."}
+          </p>
+        </section>
+      </main>
+    );
+  }
+
   if (!langChosen && activeRoute !== "lang") {
     activeRoute = "lang";
   } else if (!signedIn && activeRoute !== "lang" && activeRoute !== "home" && activeRoute !== "signin") {
@@ -371,6 +426,7 @@ function AppShell() {
           }
           onBackHome={() => navigate("#/home")}
           onToast={showToast}
+          signupsOpen={siteStatus?.signups_open ?? true}
         />
         <div id="toast" className={toastMsg ? "show" : ""} role="status">
           {toastMsg ?? ""}
@@ -480,9 +536,43 @@ function AppShell() {
     );
   }
 
+  const visibleAnnouncements = (siteStatus?.announcements ?? []).filter(
+    (a) => !a.dismissible || !dismissedAnnouncements.includes(a.id),
+  );
+
   return (
     <>
       <Shell active={activeRoute} me={me} avatarId={avatarId} onNavigate={navigate}>
+        {visibleAnnouncements.length > 0 && (
+          <div style={{ display: "grid", gap: 10, marginBottom: 18 }}>
+            {visibleAnnouncements.map((a) => (
+              <div
+                key={a.id}
+                className="card"
+                role="status"
+                style={{
+                  padding: "12px 16px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  borderLeft: a.level === "warning" ? "4px solid #E5484D" : "4px solid var(--blue)",
+                }}
+              >
+                <span style={{ fontSize: 14.5 }}>{a.text_en}</span>
+                {a.dismissible && (
+                  <button
+                    type="button"
+                    className="btn outline sm"
+                    onClick={() => dismissAnnouncement(a.id)}
+                  >
+                    Dismiss
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
         {content}
       </Shell>
       {showAvatarPopup && (

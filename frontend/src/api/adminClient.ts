@@ -170,6 +170,212 @@ export interface AdminUsageResponse {
   } | null;
 }
 
+export interface AdminSetupStatus {
+  ready: boolean;
+  problems?: string[];
+  database?: string;
+  supabase_secret_key?: boolean;
+}
+
+export interface AdminAuditEntry {
+  at: string;
+  admin: string;
+  via: string;
+  email?: string | null;
+  action: string;
+  target_user?: string | null;
+  reason?: string | null;
+  detail: Record<string, unknown>;
+}
+
+export interface AdminUserSummary {
+  id: string;
+  email?: string | null;
+  name?: string | null;
+  avatar_url?: string | null;
+  avatar?: string | null;
+  providers: string[];
+  role: "admin" | "student";
+  status: "active" | "suspended";
+  suspended_until?: string | null;
+  status_reason?: string | null;
+  created_at?: string | null;
+  last_sign_in_at?: string | null;
+  last_active?: string | null;
+  plan?: string | null;
+}
+
+export interface AdminUserList {
+  users: AdminUserSummary[];
+  total: number;
+  page: number;
+  per_page: number;
+}
+
+export interface AdminUserUsageToday {
+  used: number;
+  limit: number;
+  bonus?: number;
+  month_used?: number;
+  month_limit?: number;
+}
+
+export interface AdminQuotaGrant {
+  id: string;
+  action: string;
+  extra: number;
+  starts_at?: string;
+  ends_at: string;
+  reason?: string;
+  granted_by?: string;
+  revoked_at?: string | null;
+}
+
+export interface AdminSubscription {
+  id: string;
+  plan_id: string;
+  plan_name?: string;
+  status: string;
+  source?: string;
+  starts_at?: string;
+  ends_at?: string | null;
+  reason?: string;
+}
+
+export interface AdminUserDetail extends Omit<AdminUserSummary, "plan"> {
+  supabase_banned_until?: string | null;
+  usage: {
+    today: Record<string, AdminUserUsageToday>;
+    last_7_days: Record<string, number>;
+    last_30_days: Record<string, number>;
+    by_day: { day: string; action: string; used: number }[];
+  };
+  quota_grants: AdminQuotaGrant[];
+  saved_search?: Record<string, unknown> | null;
+  chats: { count: number; last_at?: string | null };
+  audit: AdminAuditEntry[];
+  plan: {
+    id: string;
+    name: string;
+    source: "subscription" | "default";
+    status: string | null;
+    ends_at: string | null;
+  };
+  subscriptions: AdminSubscription[];
+}
+
+export interface AdminUserActionResult {
+  done: boolean;
+  user: AdminUserSummary;
+  notes: string[];
+}
+
+export interface AdminPlanLimit {
+  day: number | null;
+  month: number | null;
+}
+
+export interface AdminPlan {
+  id: string;
+  name: string;
+  description?: string | null;
+  price_lkr?: number | null;
+  price_usd?: number | null;
+  billing_interval?: "month" | "year" | null;
+  limits: Record<string, AdminPlanLimit>;
+  active: boolean;
+  is_default: boolean;
+  sort: number;
+  subscribers?: number | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface AdminBillingSummary {
+  default_plan: { id: string; name: string };
+  subscribers: {
+    plan_id: string;
+    plan_name: string;
+    total: number;
+    by_status: Record<string, number>;
+  }[];
+  total_subscribers: number;
+  manual: number;
+  ending_in_7_days: {
+    user_id: string;
+    email?: string | null;
+    plan_id: string;
+    plan_name?: string;
+    ends_at: string;
+    status: string;
+  }[];
+  ended_last_30_days: number;
+  revenue: Record<string, unknown> | null;
+  notes: string[];
+}
+
+export interface AdminSiteSwitch<T = Record<string, unknown>> {
+  value: T;
+  updated_by?: string | null;
+  updated_at?: string | null;
+}
+
+export interface AdminSiteFeature {
+  feature: string;
+  paused: boolean;
+  by?: "admin" | "budget" | null;
+  message?: string | null;
+  until?: string | null;
+}
+
+export interface AdminAnnouncement {
+  id: string;
+  text_en: string;
+  text_si?: string | null;
+  text_ta?: string | null;
+  level: "info" | "warning";
+  starts_at?: string | null;
+  ends_at?: string | null;
+  dismissible: boolean;
+  active?: boolean;
+}
+
+export interface AdminCostsStatus {
+  today_usd: number;
+  month_usd: number;
+  budget?: {
+    daily_usd?: number | null;
+    monthly_usd?: number | null;
+    alert_at?: number[];
+    auto_pause?: string[];
+  } | null;
+  day_percent?: number | null;
+  month_percent?: number | null;
+  level: "ok" | "warning" | "over";
+}
+
+export interface AdminSiteOverview {
+  maintenance: AdminSiteSwitch<{ on: boolean; message?: string | null }>;
+  signups: AdminSiteSwitch<{ paused: boolean; since?: string | null }>;
+  languages: AdminSiteSwitch<{ si: boolean; ta: boolean }>;
+  features: AdminSiteFeature[];
+  announcements: AdminAnnouncement[];
+  costs: AdminCostsStatus;
+  notes: string[];
+}
+
+export interface AdminCosts {
+  days: number;
+  status: AdminCostsStatus;
+  total_usd: number;
+  by_day: { day: string; usd: number; calls: number }[];
+  by_feature: { feature: string; usd: number; calls: number; tokens: number }[];
+  by_model: { model: string; usd: number; calls: number; input_tokens: number; output_tokens: number }[];
+  unpriced_models: { model: string; calls: number; tokens: number }[];
+  alerts: { at: string; action: string; detail: Record<string, unknown> }[];
+  notes: string[];
+}
+
 export const ADMIN_API_BASE = "/admin/v1";
 
 export function createAdminSupabaseClient(url: string, key: string): SupabaseClient {

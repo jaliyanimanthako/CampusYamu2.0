@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { getMyChats } from "../api/client.ts";
-import type { ChatSummary, Me } from "../api/types.ts";
+import { getMyChats, getPlans } from "../api/client.ts";
+import type { ChatSummary, Me, PublicPlan } from "../api/types.ts";
 import { hasLocalAccountToken, isAuthEnabled } from "../auth/supabase.ts";
 import { ENABLED_LANGS, useMockupI18n, type LangId } from "../i18n/mockupI18n.tsx";
 import { useAppTheme } from "../theme/appTheme.tsx";
@@ -28,16 +28,23 @@ export function AccountView({
   const { lang, setLanguage, t } = useMockupI18n();
   const { theme, setTheme } = useAppTheme();
   const [chats, setChats] = useState<ChatSummary[]>([]);
+  const [plans, setPlans] = useState<PublicPlan[]>([]);
   const authOn = isAuthEnabled() || hasLocalAccountToken();
 
   useEffect(() => {
-    if (!authOn) return;
     let active = true;
-    getMyChats()
+    getPlans()
       .then((list) => {
-        if (active) setChats(list);
+        if (active) setPlans(list);
       })
       .catch(() => {});
+    if (authOn) {
+      getMyChats()
+        .then((list) => {
+          if (active) setChats(list);
+        })
+        .catch(() => {});
+    }
     return () => {
       active = false;
     };
@@ -51,16 +58,25 @@ export function AccountView({
       label: "Chat questions",
       used: me?.usage?.chat?.used ?? 0,
       limit: me?.usage?.chat?.limit ?? 0,
+      bonus: me?.usage?.chat?.bonus ?? 0,
+      monthUsed: me?.usage?.chat?.month_used ?? 0,
+      monthLimit: me?.usage?.chat?.month_limit ?? 0,
     },
     {
       label: "AI-read searches",
       used: me?.usage?.ai_recommendations?.used ?? me?.usage?.recommendations_llm?.used ?? 0,
       limit: me?.usage?.ai_recommendations?.limit ?? me?.usage?.recommendations_llm?.limit ?? 0,
+      bonus: me?.usage?.ai_recommendations?.bonus ?? 0,
+      monthUsed: me?.usage?.ai_recommendations?.month_used ?? 0,
+      monthLimit: me?.usage?.ai_recommendations?.month_limit ?? 0,
     },
     {
       label: "Career research",
       used: me?.usage?.research?.used ?? 0,
       limit: me?.usage?.research?.limit ?? 0,
+      bonus: me?.usage?.research?.bonus ?? 0,
+      monthUsed: me?.usage?.research?.month_used ?? 0,
+      monthLimit: me?.usage?.research?.month_limit ?? 0,
     },
   ];
 
@@ -170,7 +186,15 @@ export function AccountView({
 
       {authOn && (
         <>
-          <h3 style={{ marginTop: 48 }}>Today&apos;s use</h3>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 48, flexWrap: "wrap" }}>
+            <h3 style={{ margin: 0 }}>Today&apos;s use</h3>
+            {me?.plan && (
+              <span className="chip ink">
+                {me.plan.name} plan
+                {me.plan.ends_at ? ` · ends ${me.plan.ends_at.slice(0, 10)}` : ""}
+              </span>
+            )}
+          </div>
           <div className="me-grid">
             {meters.map((m, idx) => {
               const pct = m.limit > 0 ? Math.min(100, (m.used / m.limit) * 100) : 0;
@@ -185,9 +209,45 @@ export function AccountView({
                     {m.used}
                     <small> / {m.limit > 0 ? m.limit : "∞"}</small>
                   </div>
+                  {(m.bonus > 0 || m.monthLimit > 0) && (
+                    <div className="muted" style={{ fontSize: 12.5 }}>
+                      {m.bonus > 0 ? `+${m.bonus} bonus today` : ""}
+                      {m.bonus > 0 && m.monthLimit > 0 ? " · " : ""}
+                      {m.monthLimit > 0 ? `${m.monthUsed}/${m.monthLimit} this month` : ""}
+                    </div>
+                  )}
                   <div className="track">
                     <i style={{ width: `${pct}%` }} />
                   </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {plans.length > 0 && (
+        <>
+          <h3 style={{ marginTop: 32 }}>Plans</h3>
+          <div className="me-grid">
+            {plans.map((p) => {
+              const isCurrent = me?.plan?.id === p.id || (!me?.plan && p.is_default);
+              return (
+                <div key={p.id} className="card meter">
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
+                    <strong>{p.name}</strong>
+                    {isCurrent && <span className="chip ink">Current</span>}
+                  </div>
+                  <div className="muted" style={{ fontSize: 13 }}>
+                    {p.price_lkr != null || p.price_usd != null
+                      ? `${p.price_lkr != null ? `LKR ${p.price_lkr}` : `$${p.price_usd}`}${p.billing_interval ? ` / ${p.billing_interval}` : ""}`
+                      : "Free"}
+                  </div>
+                  {p.description && (
+                    <p className="muted" style={{ margin: "4px 0 0", fontSize: 13 }}>
+                      {p.description}
+                    </p>
+                  )}
                 </div>
               );
             })}
