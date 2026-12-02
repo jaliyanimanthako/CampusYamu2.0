@@ -146,7 +146,9 @@ class ChatGuardTests(unittest.TestCase):
     def test_prompt_has_scope_and_neutrality(self) -> None:
         from campusyamu.prompts.course_chat import COURSE_CHAT_SYSTEM
 
-        self.assertIn('set status\n  "out_of_scope"', COURSE_CHAT_SYSTEM)
+        self.assertIn('set status "out_of_scope"', COURSE_CHAT_SYSTEM)
+        self.assertIn("Always in scope: which university, faculty, campus or town this course is at", COURSE_CHAT_SYSTEM)
+        self.assertIn("When in doubt, answer it", COURSE_CHAT_SYSTEM)
         self.assertIn('never call one "better"', COURSE_CHAT_SYSTEM)
         payload = self.chat(None).request_payload("q", COURSE, {}, [], [{"id": "S1", "title": "t", "citation": "c",
                                                                         "text": "x"}])

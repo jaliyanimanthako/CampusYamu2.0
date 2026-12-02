@@ -60,3 +60,21 @@ Complete these checks before deploying **CampusYamu** to a public or production 
   - Sign up / sign in (Google OAuth or email)
   - Course search, recommendations, and course chat
   - Admin dashboard at `/ctrl` (verify auth gate, live edition status, and usage view)
+
+---
+
+## Langfuse (tracing, bundled in `docker/langfuse.yml`)
+
+- [ ] **Secrets made on the server itself:** `make langfuse-secrets EMAIL=<your email>`. It writes `.env.langfuse`
+  (git-ignored, mode 600) with every Langfuse secret and your first login, and puts the project's API keys in `.env`.
+  Never copy a laptop's `.env.langfuse` to the server.
+- [ ] **`tracing.environment: production`** in `config/settings.yaml`, so production traces are labelled.
+- [ ] **Langfuse never on the internet:** it listens on `127.0.0.1:3000` only (and MinIO on `127.0.0.1:9090`). Open it
+  from your laptop through an SSH tunnel: `ssh -L 3001:localhost:3000 <server>`, then http://localhost:3001.
+- [ ] **Sign-up stays off** (`AUTH_DISABLE_SIGNUP=true`): the account made by `make langfuse-secrets` is the only one.
+  Add people from inside Langfuse (Settings → Members).
+- [ ] **Backups** of the Docker volumes `*_langfuse_postgres_data` and `*_langfuse_clickhouse_data` (traces, costs).
+- [ ] **Memory:** Langfuse is six containers and needs about 2–4 GB of RAM. On a small server, leave out
+  `.env.langfuse`: `make docker-up` then starts CampusYamu without it (tracing just stays off).
+- [ ] **Check:** `GET /admin/v1/setup` → `tracing.keys_ok: true` and `tracing.project: "CampusYamu"`.
+

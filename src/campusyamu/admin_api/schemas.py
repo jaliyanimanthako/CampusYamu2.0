@@ -36,6 +36,8 @@ class Setup(BaseModel):
     user_admin: str = Field(description="'ok' when SUPABASE_SECRET_KEY works, 'not set', or Supabase's error")
     ready: bool = Field(description="Nothing to fix")
     problems: list[str] = Field(description="What to fix, in words")
+    tracing: dict[str, Any] | None = Field(None, description="Langfuse: host, keys_set, reachable, keys_ok, project, "
+                                                            "problem (optional: not part of `ready`)")
 
 
 class AdminUser(BaseModel):

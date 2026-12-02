@@ -205,8 +205,10 @@ def create_app(auth: AdminAuth | None = None, runs: Runs | None = None, store: A
         sign_in = app.state.auth.mode
         if "supabase" not in sign_in:
             problems.append("Admin sign-in with Supabase is off (SUPABASE_URL)")
+        from campusyamu.core import tracing
+
         return {"production": settings.production(), "sign_in": sign_in, "database": db, "user_admin": key,
-                "ready": not problems, "problems": problems}
+                "ready": not problems, "problems": problems, "tracing": tracing.connection()}
 
     @account.get("/me", response_model=s.AdminUser)
     def me(admin: Admin = Depends(current_admin)) -> dict[str, Any]:

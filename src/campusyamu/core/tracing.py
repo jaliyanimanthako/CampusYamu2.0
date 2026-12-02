@@ -46,6 +46,40 @@ def _warn(exc: BaseException) -> None:
     _broken = True
 
 
+def connection() -> dict[str, Any]:
+    """Is tracing set up and working? For the admin set-up check: keys set, Langfuse answering, the keys accepted
+    (one read: which project they belong to). Never raises."""
+
+    import base64
+    import json
+    import urllib.error
+    import urllib.request
+
+    host = (os.getenv("LANGFUSE_HOST") or os.getenv("LANGFUSE_BASE_URL") or "").rstrip("/")
+    public, secret = os.getenv("LANGFUSE_PUBLIC_KEY", ""), os.getenv("LANGFUSE_SECRET_KEY", "")
+    out: dict[str, Any] = {"host": host or None, "keys_set": bool(public and secret),
+                           "enabled": settings.get("tracing.enabled", True) is not False,
+                           "reachable": False, "keys_ok": False, "project": None, "problem": None}
+    if not out["keys_set"] or not host:
+        out["problem"] = "LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY and LANGFUSE_HOST are not all set (make langfuse-secrets)"
+        return out
+    try:
+        urllib.request.urlopen(f"{host}/api/public/health", timeout=4).read()
+        out["reachable"] = True
+        auth = base64.b64encode(f"{public}:{secret}".encode()).decode()
+        req = urllib.request.Request(f"{host}/api/public/projects", headers={"Authorization": f"Basic {auth}"})
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            projects = (json.loads(resp.read() or b"{}").get("data") or [])
+        out["keys_ok"] = True
+        out["project"] = projects[0].get("name") if projects else None
+    except urllib.error.HTTPError as exc:
+        out["problem"] = ("Langfuse refused the keys (401): they don't belong to a project there"
+                          if exc.code in (401, 403) else f"Langfuse answered {exc.code}")
+    except Exception as exc:                                # not running, wrong host
+        out["problem"] = f"Langfuse can't be reached at {host}: {type(exc).__name__}"
+    return out
+
+
 def _reachable(url: str, timeout: float = 1.5) -> bool:
     """Can a TCP connection be opened to the Langfuse host? (checked once, when the client is created)"""
 
