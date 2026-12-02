@@ -25,9 +25,11 @@ store can be used from the API thread and the background memory thread at once.
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 import sqlite3
+import time
 import uuid
 from contextlib import contextmanager
 from decimal import Decimal
@@ -223,6 +225,15 @@ class MemoryStore:
         finally:
             conn.close()
 
+    @contextmanager
+    def _read(self) -> Iterator[Any]:
+        """For methods that only SELECT. SQLite: the same as _tx (a local file, nothing to save). Postgres overrides
+        it: no transaction around the query, so each SELECT is one round trip instead of three (begin, query,
+        commit). Every method that writes keeps _tx: all its statements happen together or not at all."""
+
+        with self._tx() as conn:
+            yield conn
+
     def _sql(self, sql: str) -> str:
         return sql if self.marker == "?" else sql.replace("?", self.marker)
 
@@ -253,7 +264,7 @@ class MemoryStore:
 
     # --- conversations ------------------------------------------------------------------
     def conversation(self, user_id: str, uni_code: str) -> dict[str, Any] | None:
-        with self._tx() as conn:
+        with self._read() as conn:
             return self._one(conn, f"SELECT {CONVERSATION_COLUMNS} FROM chat_conversations "
                                    "WHERE user_id = ? AND uni_code = ?", (user_id, uni_code))
 
@@ -272,7 +283,7 @@ class MemoryStore:
     def conversations(self, user_id: str) -> list[dict[str, Any]]:
         """The student's course chats, most recent first, with the message count."""
 
-        with self._tx() as conn:
+        with self._read() as conn:
             return self._all(conn, f"SELECT {', '.join('c.' + c.strip() for c in CONVERSATION_COLUMNS.split(','))}, "
                                    "(SELECT COUNT(*) FROM chat_messages m WHERE m.conversation_id = c.id) AS messages "
                                    "FROM chat_conversations c WHERE c.user_id = ? ORDER BY c.updated_at DESC",
@@ -324,14 +335,14 @@ class MemoryStore:
         if limit is not None:
             sql += " LIMIT ?"
             params += (int(limit),)
-        with self._tx() as conn:
+        with self._read() as conn:
             return list(reversed(self._all(conn, sql, params)))
 
     # --- student facts ------------------------------------------------------------------
     def facts(self, user_id: str) -> list[dict[str, Any]]:
         """The student's facts, oldest first."""
 
-        with self._tx() as conn:
+        with self._read() as conn:
             return self._all(conn, "SELECT id, fact, category, source_uni_code, created_at, updated_at "
                                    "FROM student_facts WHERE user_id = ? ORDER BY created_at, id", (user_id,))
 
@@ -379,7 +390,7 @@ class MemoryStore:
     def results(self, user_id: str) -> dict[str, Any] | None:
         """{form, report, used_llm, saved_at} of the student's latest search, or None."""
 
-        with self._tx() as conn:
+        with self._read() as conn:
             row = self._one(conn, "SELECT form, report, used_llm, saved_at FROM student_results WHERE user_id = ?",
                             (user_id,))
         if row is not None:
@@ -390,7 +401,7 @@ class MemoryStore:
     def usage(self, user_id: str, day: str) -> dict[str, int]:
         """{action: count} for one student on one day (YYYY-MM-DD)."""
 
-        with self._tx() as conn:
+        with self._read() as conn:
             rows = self._all(conn, "SELECT action, used FROM daily_usage WHERE user_id = ? AND day = ?", (user_id, day))
         return {r["action"]: int(r["used"]) for r in rows}
 
@@ -434,13 +445,13 @@ class MemoryStore:
             params.append(since)
         sql = ("SELECT id, at, admin_id, via, email, action, target_user, reason, detail FROM admin_audit"
                + (" WHERE " + " AND ".join(where) if where else "") + " ORDER BY at DESC LIMIT ?")
-        with self._tx() as conn:
+        with self._read() as conn:
             return self._all(conn, sql, (*params, int(limit)))
 
     def account_status(self, user_id: str) -> dict[str, Any] | None:
         """{status, reason, until, updated_by, updated_at} set by an admin, or None (active, never changed)."""
 
-        with self._tx() as conn:
+        with self._read() as conn:
             return self._one(conn, "SELECT status, reason, until, updated_by, updated_at FROM account_status "
                                    "WHERE user_id = ?", (user_id,))
 
@@ -456,18 +467,19 @@ class MemoryStore:
     def missing_tables(self, names: list[str]) -> list[str]:
         """Which of these tables don't exist (a Supabase migration not run yet); SQLite creates them itself."""
 
-        with self._tx() as conn:
+        with self._read() as conn:
             if self.marker == "?":
                 have = {r["name"] for r in self._all(conn, "SELECT name FROM sqlite_master WHERE type = 'table'")}
                 return [n for n in names if n not in have]
-            return [n for n in names
-                    if self._one(conn, "SELECT to_regclass(?) AS t", (f"public.{n}",))["t"] is None]
+            missing = {r["n"] for r in self._all(conn, "SELECT n FROM unnest(?::text[]) AS n "     # one query
+                                                       "WHERE to_regclass('public.' || n) IS NULL", (list(names),))}
+            return [n for n in names if n in missing]
 
     # --- admin: a student's usage, quota grants, last activity -----------------------------------------
     def usage_since(self, user_id: str, first_day: str) -> list[dict[str, Any]]:
         """[{day, action, used}] from first_day (YYYY-MM-DD) on, newest first."""
 
-        with self._tx() as conn:
+        with self._read() as conn:
             return self._all(conn, "SELECT day, action, used FROM daily_usage WHERE user_id = ? AND day >= ? "
                                    "ORDER BY day DESC, action", (user_id, first_day))
 
@@ -502,7 +514,7 @@ class MemoryStore:
         if active_at:
             sql += " AND revoked_at IS NULL AND expires_at > ?"
             params += (active_at,)
-        with self._tx() as conn:
+        with self._read() as conn:
             return self._all(conn, sql + " ORDER BY created_at DESC", params)
 
     def revoke_quota_grant(self, user_id: str, grant_id: str) -> bool:
@@ -513,7 +525,7 @@ class MemoryStore:
     def bonus(self, user_id: str, at: str) -> dict[str, int]:
         """{action: extra calls a day} from the grants running at `at` (an ISO time)."""
 
-        with self._tx() as conn:
+        with self._read() as conn:
             rows = self._all(conn, "SELECT action, SUM(extra) AS extra FROM quota_grants WHERE user_id = ? "
                                    "AND revoked_at IS NULL AND expires_at > ? GROUP BY action", (user_id, at))
         return {r["action"]: int(r["extra"]) for r in rows}
@@ -525,21 +537,22 @@ class MemoryStore:
             return {}
         marks = ", ".join("?" for _ in user_ids)
         out: dict[str, str] = {}
-        with self._tx() as conn:
-            for sql in (f"SELECT user_id, MAX(day) AS at FROM daily_usage WHERE user_id IN ({marks}) GROUP BY user_id",
-                        f"SELECT user_id, MAX(updated_at) AS at FROM chat_conversations WHERE user_id IN ({marks}) "
-                        "GROUP BY user_id",
-                        f"SELECT user_id, saved_at AS at FROM student_results WHERE user_id IN ({marks})"):
-                for row in self._all(conn, sql, tuple(user_ids)):
-                    day = str(row["at"])[:10] if row["at"] else ""
-                    if day and day > out.get(str(row["user_id"]), ""):
-                        out[str(row["user_id"])] = day
+        sql = " UNION ALL ".join((                       # one query (one round trip), not three
+            f"SELECT user_id, CAST(MAX(day) AS TEXT) AS at FROM daily_usage WHERE user_id IN ({marks}) GROUP BY user_id",
+            f"SELECT user_id, CAST(MAX(updated_at) AS TEXT) AS at FROM chat_conversations WHERE user_id IN ({marks}) "
+            "GROUP BY user_id",
+            f"SELECT user_id, CAST(saved_at AS TEXT) AS at FROM student_results WHERE user_id IN ({marks})"))
+        with self._read() as conn:
+            for row in self._all(conn, sql, tuple(user_ids) * 3):
+                day = str(row["at"])[:10] if row["at"] else ""
+                if day and day > out.get(str(row["user_id"]), ""):
+                    out[str(row["user_id"])] = day
         return out
 
     def usage_between(self, user_id: str, first_day: str, last_day: str) -> dict[str, int]:
         """{action: calls} from first_day to last_day (YYYY-MM-DD, both included)."""
 
-        with self._tx() as conn:
+        with self._read() as conn:
             rows = self._all(conn, "SELECT action, SUM(used) AS used FROM daily_usage WHERE user_id = ? AND day >= ? "
                                    "AND day <= ? GROUP BY action", (user_id, first_day, last_day))
         return {r["action"]: int(r["used"]) for r in rows}
@@ -555,12 +568,12 @@ class MemoryStore:
         return {**row, "active": bool(row["active"]), "is_default": bool(row["is_default"])}
 
     def plans(self) -> list[dict[str, Any]]:
-        with self._tx() as conn:
+        with self._read() as conn:
             rows = self._all(conn, f"SELECT {', '.join(self.PLAN_COLUMNS)} FROM plans ORDER BY sort, id")
         return [self._plan(r) for r in rows]
 
     def plan(self, plan_id: str) -> dict[str, Any] | None:
-        with self._tx() as conn:
+        with self._read() as conn:
             row = self._one(conn, f"SELECT {', '.join(self.PLAN_COLUMNS)} FROM plans WHERE id = ?", (plan_id,))
         return self._plan(row) if row else None
 
@@ -592,13 +605,13 @@ class MemoryStore:
         return self.subscription(values["id"])
 
     def subscription(self, sub_id: str) -> dict[str, Any] | None:
-        with self._tx() as conn:
+        with self._read() as conn:
             return self._one(conn, f"SELECT {', '.join(self.SUB_COLUMNS)} FROM subscriptions WHERE id = ?", (sub_id,))
 
     def subscriptions(self, user_id: str) -> list[dict[str, Any]]:
         """A student's subscriptions, newest first."""
 
-        with self._tx() as conn:
+        with self._read() as conn:
             return self._all(conn, f"SELECT {', '.join(self.SUB_COLUMNS)} FROM subscriptions WHERE user_id = ? "
                                    "ORDER BY created_at DESC", (user_id,))
 
@@ -617,7 +630,7 @@ class MemoryStore:
         """The subscription that counts now: active or trialing until its period end, or past due within the grace
         period (grace_start = now minus the grace days). The latest-ending one if several."""
 
-        with self._tx() as conn:
+        with self._read() as conn:
             return self._one(conn, f"SELECT {', '.join(self.SUB_COLUMNS)} FROM subscriptions WHERE user_id = ? AND "
                                    f"{self.LIVE_SQL} ORDER BY current_period_end DESC LIMIT 1",
                              (user_id, now, grace_start))
@@ -628,7 +641,7 @@ class MemoryStore:
         if not user_ids:
             return {}
         marks = ", ".join("?" for _ in user_ids)
-        with self._tx() as conn:
+        with self._read() as conn:
             rows = self._all(conn, f"SELECT user_id, plan_id, current_period_end FROM subscriptions WHERE user_id IN "
                                    f"({marks}) AND {self.LIVE_SQL} ORDER BY current_period_end",
                              (*user_ids, now, grace_start))
@@ -637,14 +650,14 @@ class MemoryStore:
     def live_subscriptions(self, now: str, grace_start: str) -> list[dict[str, Any]]:
         """Every subscription that counts now (for the billing summary)."""
 
-        with self._tx() as conn:
+        with self._read() as conn:
             return self._all(conn, f"SELECT {', '.join(self.SUB_COLUMNS)} FROM subscriptions WHERE {self.LIVE_SQL} "
                                    "ORDER BY current_period_end", (now, grace_start))
 
     def ended_subscriptions(self, since: str, now: str) -> list[dict[str, Any]]:
         """Subscriptions whose period ended (or that were canceled) between since and now."""
 
-        with self._tx() as conn:
+        with self._read() as conn:
             return self._all(conn, f"SELECT {', '.join(self.SUB_COLUMNS)} FROM subscriptions WHERE "
                                    "(current_period_end > ? AND current_period_end <= ?) OR "
                                    "(canceled_at > ? AND canceled_at <= ?) ORDER BY current_period_end DESC",
@@ -654,11 +667,11 @@ class MemoryStore:
     def flags(self) -> dict[str, Any]:
         """{key: value} of every site switch."""
 
-        with self._tx() as conn:
+        with self._read() as conn:
             return {r["key"]: r["value"] for r in self._all(conn, "SELECT key, value FROM app_flags")}
 
     def flag_rows(self) -> list[dict[str, Any]]:
-        with self._tx() as conn:
+        with self._read() as conn:
             return self._all(conn, "SELECT key, value, updated_by, updated_at FROM app_flags ORDER BY key")
 
     def set_flag(self, key: str, value: Any, updated_by: str) -> None:
@@ -679,7 +692,7 @@ class MemoryStore:
         if live_at:
             sql += " WHERE starts_at <= ? AND (ends_at IS NULL OR ends_at > ?)"
             params = (live_at, live_at)
-        with self._tx() as conn:
+        with self._read() as conn:
             rows = self._all(conn, sql + " ORDER BY starts_at DESC", params)
         return [{**r, "dismissible": bool(r["dismissible"])} for r in rows]
 
@@ -717,13 +730,13 @@ class MemoryStore:
     def spend(self, first_day: str, last_day: str) -> list[dict[str, Any]]:
         """[{day, feature, model, calls, input_tokens, output_tokens, cost_usd, unpriced_calls}], newest first."""
 
-        with self._tx() as conn:
+        with self._read() as conn:
             return self._all(conn, "SELECT day, feature, model, calls, input_tokens, output_tokens, cost_usd, "
                                    "unpriced_calls FROM llm_spend WHERE day >= ? AND day <= ? ORDER BY day DESC, "
                                    "feature, model", (first_day, last_day))
 
     def spend_total(self, first_day: str, last_day: str) -> float:
-        with self._tx() as conn:
+        with self._read() as conn:
             row = self._one(conn, "SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM llm_spend WHERE day >= ? AND day <= ?",
                             (first_day, last_day))
         return float(row["usd"] or 0)
@@ -771,21 +784,53 @@ class PostgresMemoryStore(MemoryStore):
     server (SUPABASE_DB_URL), so Row Level Security does not apply; the API checks who may see what."""
 
     marker = "%s"
+    PLANS_TTL = 60.0      # seconds the plan list is kept (read on most requests, changed only by an admin)
 
     def __init__(self, url: str, min_size: int = 1, max_size: int = 10) -> None:
+        self._plans_cache: tuple[float, list[dict[str, Any]]] | None = None
         try:
             from psycopg.rows import dict_row
             from psycopg_pool import ConnectionPool
         except ImportError as exc:                      # pragma: no cover - dependency is in pyproject
             raise RuntimeError("SUPABASE_DB_URL is set but psycopg is not installed (uv sync)") from exc
-        # prepare_threshold=None: the Supabase pooler (transaction mode) does not keep prepared statements
+        # prepare_threshold=None: the Supabase pooler (transaction mode) does not keep prepared statements.
+        # autocommit: a lone SELECT (_read) is one round trip; writes open their transaction explicitly (_tx).
         self.pool = ConnectionPool(url, min_size=min_size, max_size=max_size, open=True,
-                                   kwargs={"row_factory": dict_row, "prepare_threshold": None})
+                                   kwargs={"row_factory": dict_row, "prepare_threshold": None, "autocommit": True})
 
     @contextmanager
     def _tx(self) -> Iterator[Any]:
-        with self.pool.connection() as conn:            # commits on success, rolls back on error
+        """A transaction: commits on success, rolls back every statement in it on error."""
+
+        with self.pool.connection() as conn, conn.transaction():
             yield conn
+
+    @contextmanager
+    def _read(self) -> Iterator[Any]:
+        """No transaction (autocommit): for methods that only SELECT."""
+
+        with self.pool.connection() as conn:
+            yield conn
+
+    # --- the plan list, kept PLANS_TTL seconds: saving a plan here clears it at once; another process (the student
+    # API when the admin API saves) sees the change within PLANS_TTL seconds -----------------------------------
+    def plans(self) -> list[dict[str, Any]]:
+        now = time.monotonic()
+        cached = self._plans_cache
+        if cached is None or cached[0] <= now:
+            cached = (now + self.PLANS_TTL, super().plans())
+            self._plans_cache = cached
+        return copy.deepcopy(cached[1])                 # callers may change what they get; the cache stays as read
+
+    def plan(self, plan_id: str) -> dict[str, Any] | None:
+        return next((p for p in self.plans() if p["id"] == plan_id), None)
+
+    def save_plan(self, plan: dict[str, Any]) -> dict[str, Any]:
+        self._plans_cache = None                        # the plan returned after saving is read fresh
+        try:
+            return super().save_plan(plan)
+        finally:
+            self._plans_cache = None
 
     def close(self) -> None:
         self.pool.close()
@@ -828,18 +873,26 @@ class PostgresMemoryStore(MemoryStore):
                 where.append(f"EXISTS ({live} AND sub.plan_id = ?)")
                 params += [now, grace_start, plan]
         rest = self.USER_FROM + (" WHERE " + " AND ".join(where) if where else "")
-        with self._tx() as conn:
-            rows = self._all(conn, f"SELECT {self.USER_COLUMNS} {rest} ORDER BY u.created_at DESC LIMIT ? OFFSET ?",
-                             (*params, int(limit), int(offset)))
-            total = self._one(conn, f"SELECT count(*) AS n {rest}", tuple(params))["n"]
+        with self._read() as conn:
+            # the page and the number of matches in one query; a page past the end has no rows to carry it
+            rows = self._all(conn, f"SELECT {self.USER_COLUMNS}, count(*) OVER () AS total_matches {rest} "
+                                   "ORDER BY u.created_at DESC LIMIT ? OFFSET ?", (*params, int(limit), int(offset)))
+            if rows:
+                total = rows[0]["total_matches"]
+            elif offset:
+                total = self._one(conn, f"SELECT count(*) AS n {rest}", tuple(params))["n"]
+            else:
+                total = 0
+        for row in rows:
+            row.pop("total_matches", None)
         return rows, int(total)
 
     def auth_user(self, user_id: str) -> dict[str, Any] | None:
-        with self._tx() as conn:
+        with self._read() as conn:
             return self._one(conn, f"SELECT {self.USER_COLUMNS} {self.USER_FROM} WHERE u.id = ?", (user_id,))
 
     def count_admins(self) -> int:
-        with self._tx() as conn:
+        with self._read() as conn:
             return int(self._one(conn, f"SELECT count(*) AS n FROM auth.users u WHERE {self.ADMIN_SQL}")["n"])
 
     def delete_sessions(self, user_id: str) -> int:
