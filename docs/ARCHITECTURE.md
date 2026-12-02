@@ -37,6 +37,38 @@ flowchart TD
 | rank_suggestions | ranking | order 1 Z-score, order 2 interests + cut-off, order 3 + distance; what-if re-ranking | – |
 | explain_rankings | ranking.feedback | summary, a note per course, "if you care more about…" advice | 1 call (template fallback) |
 
+### The student's own order (`agents/my_order/`)
+
+After the pipeline, a student can build their own order from their courses and have it checked
+(`POST /v1/recommendations/my-order`, or `make my-order ORDER="008B 008C 008G"` in the terminal). It works on the
+saved report, so nothing in the pipeline runs again. The student keeps their order: there is no suggested order,
+only a suggestion per course (move up, keep, move down, your choice) with the trade-off behind it.
+
+- `analysis.py` (no LLM) holds the rules. It applies the handbook's selection rule (§3.1 point 14: the highest
+  course on the list that the Z-score reaches) and finds:
+  - courses that are never given where they are, compared with the course that blocks them or, when it comes
+    first, the likely placement; those that match the interests are worth moving, the rest are harmless;
+  - the likely placement (the first strong course);
+  - an interest whose courses all come after the likely placement;
+  - a much closer option about as good;
+  - a missing safety net, interest matches listed too low or missing, a short list, aptitude tests, O/L checks.
+
+  From these it builds `decisions`: the rules' suggestion per course, in priority order. Interests come first:
+  a likely placement outside the interests goes down, and interest courses that are never given go up. Then how
+  likely: ambitious interest courses go to the top, because later rounds only move a student up. Distance comes
+  last, only between interest courses.
+- The numbers come from the Z-score analysis: past cut-offs per year (`cutoff_history` in each report row, or
+  `history.py` for reports saved before that), the forecast ± range, its confidence, and the years at or above.
+  Chances are only ever words.
+- `feedback.py` holds the judgement. One call to `models.<provider>.my_order` (`gpt-6.1-terra`, strict schema)
+  gets the student, full facts for the courses that matter and one line for the rest. It weighs interests, past
+  cut-offs and distance, and returns a summary and up to 15 suggestions with two-sided reasons. Each suggestion
+  is checked before it is shown: a known course, once; "move up" only for a course that matches the interests;
+  no percentage or odds; every decimal one of the facts. One that fails is dropped, and the rules' suggestion
+  for that course is used. Without a key, the rules' suggestions are used.
+- The promotion note (§4.2) and the deadline note (§5 C) are fixed text. Signed in, the check is saved in
+  `student_orders`.
+
 ## Components
 
 ```
@@ -51,6 +83,7 @@ src/campusyamu/
 │   ├── course_details/  handbook block per course, found by course code
 │   ├── preference/      interest categories, match/mismatch marks
 │   ├── ranking/         suggestion orders, what-if sensitivity, feedback
+│   ├── my_order/        the student's own order checked against how UGC selects (after the pipeline)
 │   └── career_trends/   web research (Tavily/Firecrawl, Reddit) + research agent + cited future SWOT
 ├── pipeline/          the LangGraph student pipeline + CLI
 └── web/               stdlib HTTP server, single-page UI, course chat, career-outlook cache

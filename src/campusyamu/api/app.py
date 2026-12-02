@@ -302,6 +302,19 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         form = body.model_dump()
         return sse_response(lambda send: service.app.run(form, user, lambda event: send("progress", event)))
 
+    @v1.post("/recommendations/my-order", response_model=s.OrderCheckResponse, tags=["recommendations"])
+    async def my_order_check(body: s.OrderCheckRequest, response: Response,
+                             user: str | None = Depends(current_user)) -> Any:
+        """Check the student's own order of courses against how UGC selects (handbook §3.1 point 14).
+
+        Send the UNI codes in the student's order, most preferred first, from their report. It finds courses that
+        are almost never reached (listed below one with a lower cut-off), a missing safety net, the most likely
+        placement, interest matches listed too low, aptitude tests and more, and suggests an order. Facts are
+        computed; AI only words them (`use_llm`; ~5-15 s, else ~1 s). No probabilities: chances are in words.
+        Signed in, the saved search is used and the check is saved (GET /v1/me/order)."""
+        status, data = await service.call(service.app.check_order, body.model_dump(), user)
+        return _reply(response, status, data)
+
     @v1.post("/chat", response_model=s.ChatResponse, tags=["chat"])
     async def chat(body: s.ChatRequest, response: Response, user: str | None = Depends(current_user)) -> Any:
         """Answer one question about one course, from the handbook and the student's results.
@@ -361,6 +374,13 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         """The student's latest search (saved by POST /v1/recommendations): fill the form and show the report
         again after a reload or on another device. 404 before the first search."""
         status, data = await service.call(service.app.results, user)
+        return _reply(response, status, data)
+
+    @v1.get("/me/order", response_model=s.OrderCheckResponse, tags=["account"])
+    async def my_saved_order(response: Response, user: str = Depends(signed_in_user)) -> Any:
+        """The student's own order and its latest check (saved by POST /v1/recommendations/my-order). 404 before
+        the first check."""
+        status, data = await service.call(service.app.my_order, user)
         return _reply(response, status, data)
 
     @v1.get("/me/chats", response_model=list[s.ChatSummary], tags=["account"])

@@ -3,6 +3,7 @@
     chat                one course chat question (POST /v1/chat)
     ai_recommendations  one recommendations run with use_llm (POST /v1/recommendations)
     research            one web research run (POST /v1/career-outlook/research, or started from the chat)
+    order_check         one check of the student's own order worded by AI (POST /v1/recommendations/my-order)
 
 A call is checked before it runs and counted only when it succeeds, so failed calls do not use up the
 day. Days follow Sri Lanka time (limits.timezone). A limit of 0 means no limit. Counts live in the
@@ -17,8 +18,9 @@ from zoneinfo import ZoneInfo
 
 from campusyamu.core import settings
 
-DEFAULTS = {"chat": 60, "ai_recommendations": 10, "research": 3}
-WHAT = {"chat": "chat questions", "ai_recommendations": "AI course searches", "research": "web research runs"}
+DEFAULTS = {"chat": 60, "ai_recommendations": 10, "research": 3, "order_check": 20}
+WHAT = {"chat": "chat questions", "ai_recommendations": "AI course searches", "research": "web research runs",
+        "order_check": "AI order checks"}
 
 
 class DailyLimits:

@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from campusyamu.agents.course_finder.finder import AL_GRADES, OL_GRADES, CourseFinder
+from campusyamu.agents.my_order import CutoffHistory, OrderError, OrderFeedbackWriter, check_order
 from campusyamu.agents.preference import engine_available, preference_engine
 from campusyamu.core import llm, tracing
 from campusyamu.knowledge_graph.al_clause_parsers import canonical_subject
@@ -97,6 +98,8 @@ class AdvisorService:
                                guard=ScopeGuard())        # scope check: Gemini Decision (GEMINI_API_KEY)
         self.limits = DailyLimits(lambda: self.memory.store)
         self._pipelines: dict[tuple[bool, int], Any] = {}
+        self._order_writers: dict[bool, OrderFeedbackWriter] = {}
+        self.cutoff_history = CutoffHistory()               # past cut-offs for reports saved before rows had them
         self.options = self._options()
         self.course_names = {a["name"] for _, a in self.finder.graph.nodes(data=True) if a["type"] == "Course"}
 
@@ -224,6 +227,62 @@ class AdvisorService:
         result["career"] = self.career(name) if name else None
         result["usage"] = self.limits.record(user_id, "chat")
         return 200, result
+
+    # --- the student's own order (POST /v1/recommendations/my-order) -------------------------
+    def order_writer(self, use_llm: bool) -> OrderFeedbackWriter:
+        if use_llm not in self._order_writers:
+            self._order_writers[use_llm] = OrderFeedbackWriter(use_llm=use_llm)
+        return self._order_writers[use_llm]
+
+    def check_order(self, body: dict[str, Any], user_id: str | None = None) -> tuple[int, dict[str, Any]]:
+        """Check the student's own list against how UGC selects. Signed in, the courses come from their saved
+        search and the check is saved; with sign-in off, send the report from POST /v1/recommendations.
+        Traced as one "my_order" trace (Langfuse, when configured)."""
+
+        codes = [str(c) for c in body.get("uni_codes") or []]
+        if user_id:
+            saved = self.memory.store.results(user_id)
+            if saved is None:
+                return 400, {"errors": ["No saved results yet: run a search first, then build your order from it"]}
+            report = saved["report"]
+        else:
+            report = body.get("report")
+            if not isinstance(report, dict) or not report.get("bands"):
+                return 400, {"errors": ["Send the report from POST /v1/recommendations as `report` (sign-in is off)"]}
+        use_llm = bool(body.get("use_llm", True)) and self.options["llm_available"]
+        if use_llm and (over := self.limits.check(user_id, "order_check")):
+            return 429, {"errors": [over + " Untick \"Use AI\" to check it without the AI wording."]}
+        with tracing.observe("my_order", as_type="chain", user_id=user_id,
+                             input={"uni_codes": codes, "use_llm": use_llm}) as trace:
+            try:
+                result = check_order(report, codes, writer=self.order_writer(use_llm), history=self.cutoff_history)
+            except OrderError as exc:
+                trace.update(output={"errors": exc.errors}, level="WARNING")
+                return 400, {"errors": exc.errors}
+            trace.update(output={"counts": result["counts"], "landing": result["landing"]["position"],
+                                 "wording": result["feedback"]["method"], "notes": result["feedback"]["notes"]})
+        used_llm = result["feedback"]["method"] == "llm"
+        if used_llm:
+            self.limits.record(user_id, "order_check")
+        result = {**result, "used_llm": used_llm}
+        if user_id:
+            try:                                                # shown again after a reload / on another device
+                result["saved_at"] = self.memory.store.save_order(user_id, result["uni_codes"], result)
+            except Exception as exc:                            # the student still gets the check
+                log.warning("could not save the order: %s", exc)
+        return 200, result
+
+    def my_order(self, user_id: str) -> tuple[int, dict[str, Any]]:
+        """The student's own order and its latest check."""
+
+        try:
+            saved = self.memory.store.order(user_id)
+        except Exception as exc:                                # e.g. the Supabase migration not run yet
+            log.warning("could not read the saved order: %s", exc)
+            return 503, {"errors": ["Saved orders are not available right now"]}
+        if saved is None:
+            return 404, {"errors": ["No saved order yet: check one first"]}
+        return 200, {**saved["result"], "saved_at": saved["saved_at"]}
 
     # --- the signed-in student's own data (GET/DELETE /v1/me...) ------------------------------
     def me(self, user_id: str) -> dict[str, Any]:

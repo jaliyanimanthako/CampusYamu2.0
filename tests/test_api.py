@@ -109,6 +109,26 @@ class RealServiceTests(unittest.TestCase):
         self.assertFalse(data["used_llm"])
         self.assertTrue(any(data["report"]["bands"].values()))
 
+    def test_my_order_from_a_real_report(self) -> None:
+        report = self.client.post("/v1/recommendations", json=FORM).json()["report"]
+        rows = [r for band in report["bands"].values() for r in band if r.get("predicted_cutoff") is not None]
+        self.assertTrue(all(r.get("cutoff_history") for r in rows))          # past cut-offs per row now
+        low, high = min(rows, key=lambda r: r["predicted_cutoff"]), max(rows, key=lambda r: r["predicted_cutoff"])
+        r = self.client.post("/v1/recommendations/my-order",
+                             json={"uni_codes": [low["uni_code"], high["uni_code"]], "report": report, "use_llm": False})
+        self.assertEqual(r.status_code, 200, r.text)
+        data = r.json()
+        self.assertEqual(data["entries"][1]["reach"], "never_reached")
+        self.assertNotIn("suggested", data)                                    # advice per course, no order
+        self.assertEqual(data["feedback"]["method"], "template")
+        self.assertIsInstance(data["feedback"]["advice"], list)
+        self.assertNotIn("%", json.dumps(data["feedback"]))
+        bad = self.client.post("/v1/recommendations/my-order", json={"uni_codes": ["999Z"], "report": report})
+        self.assertEqual(bad.status_code, 400)
+        self.assertIn("999Z", bad.json()["errors"][0])
+        self.assertEqual(self.client.post("/v1/recommendations/my-order", json={"uni_codes": []}).status_code, 422)
+        self.assertIn("/v1/me/order", self.client.get("/openapi.json").json()["paths"])
+
     def test_service_errors_keep_their_status(self) -> None:
         form = {**FORM, "al": FORM["al"][:2]}
         r = self.client.post("/v1/recommendations", json=form)

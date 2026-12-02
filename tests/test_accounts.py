@@ -70,7 +70,8 @@ class DailyLimitsTests(unittest.TestCase):
         self.assertIsNone(self.limits.check("u", "research"))
 
     def test_settings_defaults(self) -> None:
-        self.assertEqual(set(DailyLimits(lambda: self.store).limits), {"chat", "ai_recommendations", "research"})
+        self.assertEqual(set(DailyLimits(lambda: self.store).limits),
+                         {"chat", "ai_recommendations", "research", "order_check"})
 
 
 class FakeChat:

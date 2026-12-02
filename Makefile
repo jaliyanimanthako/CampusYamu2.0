@@ -10,7 +10,7 @@ API_PORT ?= 8780
 COMPOSE ?= docker compose
 
 .DEFAULT_GOAL := help
-.PHONY: llm-check handbook-update handbook-status handbook-convert handbook-test handbook-verify handbook-calibrate handbook-publish handbook-review handbook-rollback admin-api docker-admin help install install-rerank frontend-install frontend-build test web web-react api student kg kg-refresh kg-viewer kg-chat neo4j-push \
+.PHONY: my-order llm-check handbook-update handbook-status handbook-convert handbook-test handbook-verify handbook-calibrate handbook-publish handbook-review handbook-rollback admin-api docker-admin help install install-rerank frontend-install frontend-build test web web-react api student kg kg-refresh kg-viewer kg-chat neo4j-push \
         search-chunk search-embed search-load travel-db career research clean docker-build docker-up docker-down docker-logs \
         neo4j-seed docker-demo docker-seed docker-backend
 
@@ -25,6 +25,8 @@ help:
 	@echo "  make web              built-in web page on http://127.0.0.1:$(PORT) (API: make api or make docker-backend)"
 	@echo "  make web-react        build the React frontend, then serve it on http://127.0.0.1:$(PORT)"
 	@echo "  make student          student pipeline in the terminal (asks the questions)"
+	@echo "  make my-order ORDER=\"008B 008C 008G\"   check a student's own order (REPORT=outputs/student_report.json"
+	@echo "                       or USER_ID=<id> for a saved search; LIST=1 the courses to choose from; LLM=1 AI advice, paid; MODEL=)"
 	@echo "  make test             run the test suite"
 	@echo "  make llm-check        three tiny calls to the llm.provider model: JSON, tool call, embedding (paid, ~free)"
 	@echo "Knowledge graph (handbook -> rules -> graph)"
@@ -133,6 +135,11 @@ admin-api:                            # the admin API (http://127.0.0.1:8790/doc
 
 student:
 	$(RUN) python -m campusyamu.pipeline
+
+REPORT ?= outputs/student_report.json
+my-order:                             # check a student's own order of Uni-Codes (agents/my_order)
+	$(RUN) python -m campusyamu.agents.my_order $(if $(USER_ID),--user "$(USER_ID)",--report "$(REPORT)") \
+		$(if $(LIST),--list,--order $(ORDER)) $(if $(LLM),--llm) $(if $(MODEL),--model "$(MODEL)") $(if $(JSON),--json)
 
 kg:
 	$(RUN) python -m $(KG).source_registry

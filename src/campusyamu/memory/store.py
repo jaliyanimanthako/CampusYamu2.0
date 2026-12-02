@@ -8,6 +8,7 @@ Three tables (supabase/migrations/ has the Postgres version):
     student_facts       short lasting facts about the student, shared by all their course chats
     daily_usage         how many paid calls each student made per day (chat, AI search, research)
     student_results     each student's latest search: the form they sent and the report (one row each)
+    student_orders      each student's own order of Uni-Codes and its latest check (one row each)
 
 MemoryStore keeps them in a SQLite file (development and tests). PostgresMemoryStore keeps them in
 Supabase Postgres; open_store() picks it when SUPABASE_DB_URL is set. Both run the same SQL (only the
@@ -71,6 +72,12 @@ CREATE TABLE IF NOT EXISTS student_results (
     used_llm INTEGER NOT NULL DEFAULT 0,
     saved_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS student_orders (
+    user_id TEXT PRIMARY KEY,
+    uni_codes TEXT NOT NULL,
+    result TEXT NOT NULL,
+    saved_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS daily_usage (
     user_id TEXT NOT NULL,
     day TEXT NOT NULL,
@@ -80,7 +87,7 @@ CREATE TABLE IF NOT EXISTS daily_usage (
 );
 """
 
-JSON_COLUMNS = ("sources", "form", "report")             # JSON text in SQLite, jsonb in Postgres
+JSON_COLUMNS = ("sources", "form", "report", "uni_codes", "result")             # JSON text in SQLite, jsonb in Postgres
 CONVERSATION_COLUMNS = ("id, user_id, uni_code, course_code, course_name, university, summary, "
                         "summarized_through, facts_through, created_at, updated_at")
 
@@ -283,6 +290,24 @@ class MemoryStore:
             row["used_llm"] = bool(row["used_llm"])
         return row
 
+    def save_order(self, user_id: str, uni_codes: list[str], result: dict[str, Any]) -> str:
+        """Keep the student's own order and its check (replacing the one before); returns saved_at."""
+
+        now = _now()
+        with self._tx() as conn:
+            self._run(conn, "INSERT INTO student_orders (user_id, uni_codes, result, saved_at) VALUES (?, ?, ?, ?) "
+                            "ON CONFLICT (user_id) DO UPDATE SET uni_codes = excluded.uni_codes, "
+                            "result = excluded.result, saved_at = excluded.saved_at",
+                      (user_id, json.dumps(uni_codes), json.dumps(result, ensure_ascii=False, default=str), now))
+        return now
+
+    def order(self, user_id: str) -> dict[str, Any] | None:
+        """{uni_codes, result, saved_at} of the student's own order, or None."""
+
+        with self._tx() as conn:
+            return self._one(conn, "SELECT uni_codes, result, saved_at FROM student_orders WHERE user_id = ?",
+                             (user_id,))
+
     # --- daily usage (limits) ----------------------------------------------------------
     def usage(self, user_id: str, day: str) -> dict[str, int]:
         """{action: count} for one student on one day (YYYY-MM-DD)."""
@@ -309,6 +334,11 @@ class MemoryStore:
             self._run(conn, "DELETE FROM student_facts WHERE user_id = ?", (user_id,))
             self._run(conn, "DELETE FROM daily_usage WHERE user_id = ?", (user_id,))
             self._run(conn, "DELETE FROM student_results WHERE user_id = ?", (user_id,))
+        try:                     # its own step: a Supabase project without the student_orders migration still works
+            with self._tx() as conn:
+                self._run(conn, "DELETE FROM student_orders WHERE user_id = ?", (user_id,))
+        except Exception:        # pragma: no cover - table missing; the auth.users cascade covers it once it exists
+            pass
 
     def close(self) -> None:
         pass

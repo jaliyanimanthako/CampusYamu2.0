@@ -315,6 +315,8 @@ Base path: `/v1`. All bodies are JSON.
 | 6.10 | GET | `/v1/me/chats/{uni_code}` | sign-in | instant |
 | 6.11 | DELETE | `/v1/me/chats/{uni_code}` | sign-in | instant |
 | 6.12 | GET | `/v1/me/results` | sign-in | instant |
+| 6.13 | POST | `/v1/recommendations/my-order` | sign-in* | ~1 s; 5–15 s with `use_llm` |
+| 6.14 | GET | `/v1/me/order` | sign-in | instant |
 
 \* `Authorization: Bearer <token>` of a signed-in student, when the server has sign-in on (`SUPABASE_URL`).
 The `/v1/me` endpoints always need sign-in (`400` on a server without it).
@@ -324,7 +326,8 @@ The `/v1/me` endpoints always need sign-in (`400` on a server without it).
 Supabase later). Ask the backend owner for the project URL and the publishable key.
 
 **Daily limits** per student on the paid calls (Sri Lanka days; numbers in `config/settings.yaml`
-`limits`): chat questions, recommendations with `use_llm`, and research runs. Only successful calls
+`limits`): chat questions, recommendations with `use_llm`, research runs and order checks worded by AI
+(`order_check`). Only successful calls
 count. Past a limit the API answers `429` with a message to show; `GET /v1/me` gives today's counts.
 
 ### 6.1 `GET /v1/health`
@@ -683,7 +686,8 @@ The signed-in student and today's use of the paid calls.
 
 ```json
 {"user_id": "3f2a9c1e-...", "usage": {"chat": {"used": 12, "limit": 60},
- "ai_recommendations": {"used": 1, "limit": 10}, "research": {"used": 0, "limit": 3}}}
+ "ai_recommendations": {"used": 1, "limit": 10}, "research": {"used": 0, "limit": 3},
+ "order_check": {"used": 2, "limit": 20}}}
 ```
 
 `limit: 0` means no limit.
@@ -735,6 +739,120 @@ it). Use it at app start to fill the form and show the results again, on any dev
 ```
 
 `form` is exactly the body of 6.4; `report` is exactly its `report`. `404` before the first search.
+
+### 6.13 `POST /v1/recommendations/my-order`
+
+The student builds **their own order** from the courses in their report (drag to reorder) and asks for a check.
+They keep their order: there is **no suggested order**. Instead, each course that needs a decision gets a
+suggestion (`move_up`, `keep`, `move_down`, `your_choice`) with the trade-off explained, so they decide course by
+course.
+
+It is checked against how UGC selects (handbook §3.1 point 14): a student is placed in the **highest course on
+their list that their Z-score reaches**; the next one is looked at only when that course's seats are filled by
+higher Z-scores. So a course they want, listed below a course their score reaches, is never given to them; and a
+long shot listed low is never even considered, while at the top it costs nothing.
+
+```json
+{"uni_codes": ["008E", "099C", "010G", "...", "024G", "008G"], "use_llm": true}
+```
+
+`uni_codes`: most preferred first, each from the student's report, each at most once, at most 125.
+Signed in, the courses come from the saved search (6.12) and the check is saved (6.14). With sign-in off,
+add `"report": <the report from 6.4>`.
+
+**Who does what.** The code finds the facts: eligibility, which courses are almost never reached, the likely
+placement, every number, and the rules' suggestions (`decisions`). With `use_llm` (the `models.<provider>.my_order`
+model; daily `order_check` limit), AI weighs the student's interests, past cut-offs and distance from home and
+writes the summary and the suggestions, giving both sides. Each AI suggestion is checked on the server: a known
+course, once; `move_up` only for a course that matches the student's interests; no percentage or odds; every
+decimal one of the facts. A suggestion that fails is dropped (the rules' one for that course is used). Without
+`use_llm`, without a key, or past the limit, the rules' suggestions are used. **The facts are the same either way.**
+
+```json
+{"student": {"z_score": 1.56, "admission_district": "Gampaha", "stream": "Physical Science", "home": "Minuwangoda",
+             "interests": "engineering, design"},
+ "uni_codes": ["008E", "099C", "010G", "..."],
+ "entries": [
+   {"position": 79, "uni_code": "008G", "course_name": "Engineering", "university": "University of Moratuwa",
+    "site": "Katubedda", "band": "unlikely",
+    "verdict": "Unlikely: your Z-score is well below the expected cut-off.",
+    "numbers": {"z_score": 1.56,
+                "past_cutoffs": [{"year": "2023/2024", "cutoff": 2.0818, "status": "numeric"},
+                                 {"year": "2024/2025", "cutoff": 2.0715, "status": "numeric"}],
+                "latest": {"year": "2024/2025", "cutoff": 2.0715},
+                "forecast": {"year": "2025/2026", "cutoff": 2.0853, "give_or_take": 0.0687, "low": 2.0166,
+                             "high": 2.154, "confidence": "high"},
+                "years_at_or_above": {"met": 0, "compared": 6}},
+    "interest": {"score": 9.0, "best_match": "engineering"}, "car_min": 56.3, "flags": [],
+    "reach": "never_reached",
+    "blocked_by": {"position": 1, "uni_code": "008E", "level": "never", "its_cutoff": 1.5315, "this_cutoff": 2.0853},
+    "issues": ["never_reached"]}],
+ "landing": {"position": 1, "uni_code": "008E",
+             "text": "Most likely you'll be placed at #1, Engineering at University of Jaffna (about 4h59 from home), or higher."},
+ "issues": [{"kind": "interest_after_placement", "severity": "medium", "uni_codes": ["024G", "023G"],
+             "positions": [69, 64], "phrase": "design", "best": "024G", "placed": "008E", "text": "..."}],
+ "decisions": [{"uni_code": "024G", "position": 69, "course_name": "Design", "university": "University of Moratuwa",
+                "suggestion": "your_choice", "kind": "interest_after_placement", "text": "..."}],
+ "compare": {"positions": {"zscore": {"008E": 12}, "preference": {}, "distance": {}}, "not_in_your_list": {}},
+ "counts": {"entries": 89, "strong": 66, "competitive": 5, "reach": 7, "unlikely": 11, "no_history": 0,
+            "high": 1, "medium": 4, "low": 3},
+ "rule": "UGC places you in the highest course on your list that your Z-score reaches; ...",
+ "promotion_note": "Why the order matters later too: if seats open after the first selection, ...",
+ "deadline_note": "Get the order right before you submit. You can change it only within two weeks ...",
+ "feedback": {"method": "llm", "model": "gpt-6.1-terra", "summary": "...",
+              "advice": [
+                {"uni_code": "024G", "position": 69, "course_name": "Design", "university": "University of Moratuwa",
+                 "suggestion": "your_choice", "source": "llm",
+                 "text": "Design is your best match for design and your Z-score is above its cut-off. At #69 it comes after Engineering at Jaffna (#1), which your score reaches, so you'd be placed there and never get Design. If design is a real option for you, move it above #1; if engineering is your first choice, keep your order."},
+                {"uni_code": "008G", "position": 79, "course_name": "Engineering", "university": "University of Moratuwa",
+                 "suggestion": "move_up", "source": "llm",
+                 "text": "A long shot (forecast cut-off 2.0853, your Z-score 1.5600). At #79 it is never considered. At the top it costs you nothing: ..."}],
+              "notes": []},
+ "used_llm": true, "saved_at": "2026-12-01T09:12:00+00:00", "notes": ["..."]}
+```
+
+- **The main screen is `feedback.advice`**: up to 15 courses, most important decision first. Show each on its
+  course with the suggestion as a label (Move up, Keep, Move down, Your choice) and the `text`. The student
+  changes their order themselves; offer "Check again" after they do.
+- **No probabilities, anywhere.** Chances are words: `verdict` (from the band) and `reach`:
+  `likely_landing` (the most likely placement: the first strong course), `real_chance`, `ambitious`, `long_shot`,
+  `backup` (after the likely placement), `never_reached`, `unknown` (no past cut-off). Show the real numbers next
+  to them: the Z-score, past cut-offs per year (`NQC` = no qualified candidates that year), the forecast with its
+  give-or-take and confidence, "at or above the cut-off in `met` of `compared` past years" and `car_min`. Don't
+  turn any of this into a percentage in the app.
+- **The priority: interests first, then how likely, then distance.** A course outside the student's interests
+  that their score reaches, listed above their interest courses, gets `move_down` (they would be placed there and
+  never get what they want); interest courses that are never given where they are get `move_up` (best match
+  first; ambitious ones to the top, since later rounds can only move a student up to courses listed higher);
+  distance only decides between interest courses about equally matched and likely. Interest matches come from
+  `entries[].interest`: `score` (-9..+9), `tier` (match: 5 or more overall or for any one interest; partial; none) and `counts_as_match`. Without
+  interests, how likely and distance decide.
+- **`issues`** come most important first (`severity` high, medium, low):
+  - `placement_not_your_interest` (high): the likely placement doesn't match the interests (`placed`), so the
+    interest courses below it (`matches`) are never given; `others`: more courses outside the interests that the
+    score reaches above them;
+  - `never_reached`: courses that match the interests (or all, with no interests) that are never given where they
+    are; one finding for all of them, with `items` [{uni_code, position, above, text}];
+  - `never_reached_no_interest` (low): the same for courses that don't match the interests: harmless;
+  - `interest_after_placement`: every course of one interest (`phrase`) comes after the likely placement, so with
+    this order it can't happen (`best`: the strongest of them);
+  - `closer_option`: the likely placement (an interest course) is far, and a course about as good is much closer
+    (`closer`, `on_list`);
+  - `rarely_reached`, `no_safety_net`, `thin_safety_net`, `better_match_after_placement`, `buried_interest`
+    (grouped, with `items`), `top_interest_missing` (with `suggestions`: UNI codes to add), `short_list`,
+    `aptitude_test` (grouped), `ol_to_confirm`, `no_history`, `far_from_home`.
+- **Promotion note: always highlighted** with every `move_up` or `your_choice` suggestion and every issue that has
+  `promotion_note: true`, word for word. Show **`deadline_note`** on the result page. Both are fixed text.
+
+| Status | Meaning |
+|---|---|
+| `400` | A course the student can't apply for, a repeat, an empty or too long list; signed in with no saved search; sign-in off without `report` |
+| `429` | The daily `order_check` limit (only with `use_llm`): send again with `use_llm: false` |
+
+### 6.14 `GET /v1/me/order`
+
+The student's own order and its latest check, saved by 6.13: the same body, with `saved_at`. `404` before the
+first check. A new search (6.4) does not remove it; check it again, since courses may have changed.
 
 ---
 

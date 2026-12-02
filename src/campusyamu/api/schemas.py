@@ -47,6 +47,54 @@ class RecommendationResponse(BaseModel):
     used_llm: bool
 
 
+class OrderCheckRequest(BaseModel):
+    uni_codes: list[str] = Field(min_length=1, max_length=125,
+                                 description="The student's own order, most preferred first: UNI codes from their "
+                                             "report (each at most once; UGC accepts up to 125)",
+                                 examples=[["008B", "008C", "008G", "008E"]])
+    report: dict[str, Any] | None = Field(None, description="Sign-in off only: the report from POST "
+                                                            "/v1/recommendations. Signed in, the saved search is used")
+    use_llm: bool = Field(True, description="Word the result with AI (counts toward the daily `order_check` "
+                                            "limit); without it, or without a key, fixed sentences are used")
+
+
+class OrderCheckResponse(BaseModel):
+    """The check of the student's own order. Every fact is computed; only `feedback` may be AI-written.
+    There are no probabilities: chances are words (`verdict`, `reach`), next to the real numbers."""
+
+    model_config = ConfigDict(extra="allow")
+    student: dict[str, Any] = Field(description="z_score, admission_district, stream, home, interests")
+    uni_codes: list[str] = Field(description="The checked list (upper-cased)")
+    entries: list[dict[str, Any]] = Field(description=(
+        "One per course, in the student's order: position, uni_code, course_name, university, site, band, "
+        "verdict (words), numbers {z_score, past_cutoffs [{year, cutoff, status}], latest, forecast {year, cutoff, "
+        "give_or_take, low, high, confidence}, years_at_or_above {met, compared}} (null without a past cut-off), "
+        "interest {score, best_match}, car_min, flags (aptitude_test, ol_to_confirm), reach (likely_landing | "
+        "real_chance | ambitious | long_shot | backup | never_reached | unknown), blocked_by {position, uni_code, "
+        "level: never | rarely}, issues (kinds)"))
+    landing: dict[str, Any] = Field(description="The most likely placement: position, uni_code, text (words)")
+    issues: list[dict[str, Any]] = Field(description=(
+        "Most important first: kind, severity (high | medium | low), uni_codes, positions, text; "
+        "`promotion_note: true` means show `promotion_note` with it"))
+    decisions: list[dict[str, Any]] = Field(description="The rules' suggestions per course (what `feedback.advice` "
+                                                          "falls back to): uni_code, position, course_name, "
+                                                          "university, suggestion, kind, text")
+    compare: dict[str, Any] = Field(description="positions of each course in our three orders; our top picks not in "
+                                                "the list")
+    counts: dict[str, int]
+    rule: str = Field(description="The selection rule, handbook §3.1 point 14")
+    promotion_note: str = Field(description="Fixed text: show it highlighted with every issue that has "
+                                            "`promotion_note: true` (handbook §4.2)")
+    deadline_note: str = Field(description="Fixed text: show it on the result page (handbook §5 C)")
+    feedback: dict[str, Any] = Field(description=(
+        "method (llm | template), model, summary, advice: up to 15 courses that need a decision, most important "
+        "first [{uni_code, position, course_name, university, suggestion (move_up | keep | move_down | "
+        "your_choice), text (the trade-off), source}], notes. No suggested order: the student keeps their own"))
+    used_llm: bool
+    saved_at: str | None = Field(None, description="Signed in: when it was saved (GET /v1/me/order returns it)")
+    notes: list[str] = Field(default_factory=list)
+
+
 class ChatTurn(BaseModel):
     role: Literal["user", "assistant"]
     content: str = Field(max_length=4000)
@@ -134,7 +182,7 @@ class Me(BaseModel):
     user_id: str
     display_name: str | None = Field(None, description="Name from the sign-in (Google profile or sign-up form)")
     first_name: str | None = Field(None, description="First word of display_name, for greetings")
-    usage: dict[str, Usage] = Field(description="Today's use of the paid calls: chat, ai_recommendations, research")
+    usage: dict[str, Usage] = Field(description="Today's use of the paid calls: chat, ai_recommendations, research, order_check")
 
 
 class ChatSummary(BaseModel):

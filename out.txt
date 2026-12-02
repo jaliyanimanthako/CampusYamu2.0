@@ -1,0 +1,485 @@
+uv run python -m campusyamu.agents.my_order --report "outputs/student_report.json" \
+		--order 008E 099C 010G 118D 114U 119D 026G 056G 139C 092K 092L 134C 136L 013A 099L 059A 060B 079J 012F 132U 022R 107L 125P 027D 126P 013B 066U 090U 022W 075U 012E 122P 013C 030G 113F 012W 096L 038K 013D 065U 014L 013F 100D 038R 015L 064U 106F 015K 082C 013J 076U 015M 097G 013H 013E 015W 034G 015R 135U 082D 082L 081E 081L 023G 012C 099D 008J 096T 024G 009G 137A 008F 091G 096C 012D 057G 054B 117G 008G 025A 008B 025B 025E 008C 109G 011G 031D 054A 012T --llm  
+Order check — Z-score 1.56, Gampaha district, interests: Architecture, Quantity survey,design
+Wording: llm (gpt-6.1-terra)
+
+Summary
+    Your current list most likely leads to Engineering at the University of Jaffna at #1, which does not match
+    your stated interests. Your four matching courses are much further down, behind many courses your score is
+    expected to reach. Move the matching courses above those non-matching choices, and put Quantity Surveying
+    ahead of the more secure matching options if you would rather have the chance of it. Architecture, Design
+    and Landscape Architecture each require an aptitude test; without passing it, UGC skips that choice.
+
+Your order
+  #1   008E   Engineering — University of Jaffna  [strong; your most likely placement]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.5315 ± 0.1119 (high confidence); past cut-offs
+         2024/2025 1.5419, 2023/2024 1.5835, 2022/2023 1.4031, 2020/2021 1.5118 and 2 earlier years; at or
+         above the cut-off in 3 of 6 past years; 4h59 from home by car.
+  #2   099C   Software Engineering — University of Sri Jayewardenepura  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.5209 ± 0.1164 (medium confidence); past cut-
+         offs 2024/2025 1.5143, 2023/2024 1.5474, 2022/2023 1.4876; at or above the cut-off in 3 of 3 past
+         years; 48 min from home by car.
+  #3   010G   Engineering (TM) — University of Moratuwa  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.5132 ± 0.1079 (medium-high confidence); past
+         cut-offs 2024/2025 1.5573, 2023/2024 1.5433, 2022/2023 1.3972, 2018/2019 1.6035; at or above the cut-
+         off in 3 of 4 past years; 56 min from home by car.
+  #4   118D   Applied Chemistry — University of Kelaniya  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.5042 ± 0.1164 (medium-low confidence); past
+         cut-offs 2024/2025 1.5667, 2023/2024 1.4424, 2022/2023 1.4405; at or above the cut-off in 2 of 3 past
+         years; 32 min from home by car.
+  #5   114U   Human Resource Development — Uva Wellassa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.4966 ± 0.1102 (medium-high confidence); past
+         cut-offs 2024/2025 1.4482, 2023/2024 1.5194, 2022/2023 1.4873, 2019/2020 1.7104; at or above the cut-
+         off in 3 of 4 past years; 3h35 from home by car.
+  #6   119D   Electronics and Computer Science — University of Kelaniya  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.4953 ± 0.1164 (medium confidence); past cut-
+         offs 2024/2025 1.4938, 2023/2024 1.5292, 2022/2023 1.4319; at or above the cut-off in 3 of 3 past
+         years; 32 min from home by car.
+  #7   026G   Information Technology (IT) — University of Moratuwa  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.4905 ± 0.1164 (medium confidence); past cut-
+         offs 2024/2025 1.5516, 2023/2024 1.5672, 2022/2023 1.1536; at or above the cut-off in 2 of 3 past
+         years; 56 min from home by car.
+  #8   056G   Facilities Management — University of Moratuwa  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.4875 ± 0.0809 (medium-high confidence); past
+         cut-offs 2024/2025 1.4646, 2023/2024 1.5060, 2022/2023 1.4289, 2019/2020 1.6502 and 1 earlier year;
+         at or above the cut-off in 4 of 5 past years; 56 min from home by car.
+  #9   139C   Polymer Science and Industrial Management — University of Sri Jayewardenepura  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.4647 ± 0.1164 (medium confidence); past cut-
+         offs 2024/2025 1.4660, 2023/2024 1.4621; at or above the cut-off in 2 of 2 past years; 48 min from
+         home by car.
+  #10  092K   Tourism & Hospitality Management — Rajarata University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.4179 ± 0.0840 (high confidence); past cut-offs
+         2024/2025 1.4048, 2023/2024 1.4712, 2022/2023 1.4184, 2020/2021 1.3561 and 2 earlier years; at or
+         above the cut-off in 6 of 6 past years; 2h54 from home by car.
+  #11  092L   Tourism & Hospitality Management — Sabaragamuwa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.3903 ± 0.0836 (high confidence); past cut-offs
+         2024/2025 1.3428, 2023/2024 1.4138, 2022/2023 1.4381, 2020/2021 1.3450 and 2 earlier years; at or
+         above the cut-off in 6 of 6 past years; 2h33 from home by car.
+  #12  134C   Creative Music Technology and Production — University of Sri Jayewardenepura  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.3821 ± 0.1164 (medium confidence); past cut-
+         offs 2024/2025 1.4080, 2023/2024 1.3472, 2022/2023 1.3741; at or above the cut-off in 3 of 3 past
+         years; 48 min from home by car.
+  #13  136L   Data Science — Sabaragamuwa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.3804 ± 0.1164 (medium confidence); past cut-
+         offs 2024/2025 1.3870, 2023/2024 1.3854, 2022/2023 1.3505; at or above the cut-off in 3 of 3 past
+         years; 2h33 from home by car.
+  #14  013A   Physical Science — University of Colombo  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.3792 ± 0.1018 (high confidence); past cut-offs
+         2024/2025 1.4028, 2023/2024 1.3723, 2022/2023 1.2675, 2020/2021 1.3873 and 2 earlier years; at or
+         above the cut-off in 5 of 6 past years; 39 min from home by car.
+  #15  099L   Software Engineering — Sabaragamuwa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.3749 ± 0.1067 (medium-high confidence); past
+         cut-offs 2024/2025 1.3337, 2023/2024 1.4139, 2022/2023 1.3388, 2019/2020 1.5711; at or above the cut-
+         off in 3 of 4 past years; 2h33 from home by car.
+  #16  059A   Industrial Statistics & Mathematical Finance — University of Colombo  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.3612 ± 0.1171 (medium-high confidence); past
+         cut-offs 2024/2025 1.4250, 2023/2024 1.3558, 2022/2023 1.2593, 2018/2019 1.4571; at or above the cut-
+         off in 4 of 4 past years; 39 min from home by car.
+  #17  060B   Statistics & Operations Research — University of Peradeniya  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.3609 ± 0.1107 (medium-high confidence); past
+         cut-offs 2024/2025 1.4110, 2023/2024 1.3684, 2022/2023 1.2686, 2018/2019 1.4267; at or above the cut-
+         off in 4 of 4 past years; 1h33 from home by car.
+  #18  079J   Management and Information Technology (SEUSL) — South Eastern University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.3606 ± 0.0997 (medium-high confidence); past
+         cut-offs 2024/2025 1.2937, 2023/2024 1.3792, 2022/2023 1.4300, 2019/2020 1.3771 and 1 earlier year;
+         at or above the cut-off in 5 of 5 past years; 5h28 from home by car.
+  #19  012F   Computer Science — University of Ruhuna  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.3596 ± 0.1026 (high confidence); past cut-offs
+         2024/2025 1.4118, 2023/2024 1.4079, 2022/2023 1.3241, 2020/2021 1.1665 and 2 earlier years; at or
+         above the cut-off in 6 of 6 past years; 2h20 from home by car.
+  #20  132U   English Language & Applied Linguistics — Uva Wellassa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.3532 ± 0.1164 (medium confidence); past cut-
+         offs 2024/2025 1.3352, 2023/2024 1.3769, 2022/2023 1.3601; at or above the cut-off in 3 of 3 past
+         years; 3h35 from home by car.
+  #21  022R   Management Studies (TV) — University of Vavuniya  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.3033 ± 0.0728 (medium-high confidence); past
+         cut-offs 2024/2025 1.3018, 2023/2024 1.2981, 2022/2023 1.3355, 2019/2020 1.2600 and 1 earlier year;
+         at or above the cut-off in 5 of 5 past years; 4h13 from home by car.
+  #22  107L   Food Business Management — Sabaragamuwa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.2962 ± 0.1164 (medium-low confidence); past
+         cut-offs 2019/2020 1.2863, 2018/2019 1.3159; at or above the cut-off in 2 of 2 past years; 2h33 from
+         home by car.
+  #23  125P   Yoga and Parapsychology — Gampaha Wickramarachchi Univ. of Indigenous Medicine  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.2731 ± 0.1164 (medium confidence); past cut-
+         offs 2024/2025 1.2450, 2023/2024 1.2975, 2022/2023 1.3088; at or above the cut-off in 3 of 3 past
+         years; 18 min from home by car.
+  #24  027D   Management and Information Technology (MIT) — University of Kelaniya  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.2728 ± 0.1164 (medium-low confidence); past
+         cut-offs 2022/2023 1.2728; at or above the cut-off in 1 of 1 past years; 32 min from home by car.
+  #25  126P   Social Studies in Indigenous Knowledge — Gampaha Wickramarachchi Univ. of Indigenous Medicine  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.2707 ± 0.1164 (medium confidence); past cut-
+         offs 2024/2025 1.2563, 2023/2024 1.2883, 2022/2023 1.2789; at or above the cut-off in 3 of 3 past
+         years; 18 min from home by car.
+  #26  013B   Physical Science — University of Peradeniya  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.2701 ± 0.1092 (high confidence); past cut-offs
+         2024/2025 1.2924, 2023/2024 1.2477, 2022/2023 1.1551, 2020/2021 1.3046 and 2 earlier years; at or
+         above the cut-off in 6 of 6 past years; 1h33 from home by car.
+  #27  066U   Entrepreneurship and Management — Uva Wellassa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.2671 ± 0.0913 (medium-high confidence); past
+         cut-offs 2024/2025 1.2757, 2023/2024 1.2745, 2022/2023 1.2471, 2018/2019 1.2630; at or above the cut-
+         off in 4 of 4 past years; 3h35 from home by car.
+  #28  090U   Hospitality, Tourism and Events Management — Uva Wellassa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.2621 ± 0.0747 (medium-high confidence); past
+         cut-offs 2024/2025 1.2620, 2023/2024 1.2737, 2022/2023 1.2538, 2019/2020 1.2764 and 1 earlier year;
+         at or above the cut-off in 5 of 5 past years; 3h35 from home by car.
+  #29  022W   Management Studies (TV) — Eastern University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.2574 ± 0.0828 (medium-high confidence); past
+         cut-offs 2024/2025 1.2407, 2023/2024 1.2487, 2022/2023 1.2759, 2019/2020 1.2698 and 1 earlier year;
+         at or above the cut-off in 5 of 5 past years; 3h47 from home by car.
+  #30  075U   Industrial Information Technology — Uva Wellassa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.2403 ± 0.1207 (medium confidence); past cut-
+         offs 2024/2025 1.3118, 2023/2024 1.2171, 2022/2023 1.1846, 2018/2019 1.1569; at or above the cut-off
+         in 4 of 4 past years; 3h35 from home by car.
+  #31  012E   Computer Science — University of Jaffna  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.2332 ± 0.1528 (medium-high confidence); past
+         cut-offs 2024/2025 1.1987, 2023/2024 1.1771, 2022/2023 1.1092, 2020/2021 1.5522 and 2 earlier years;
+         at or above the cut-off in 6 of 6 past years; 6h11 from home by car.
+  #32  122P   Health Tourism and Hospitality Management — Gampaha Wickramarachchi Univ. of Indigenous Medicine  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.2264 ± 0.1164 (medium-low confidence); past
+         cut-offs 2023/2024 1.2162, 2022/2023 1.2467; at or above the cut-off in 2 of 2 past years; 18 min
+         from home by car.
+  #33  013C   Physical Science — University of Sri Jayewardenepura  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.1985 ± 0.1069 (high confidence); past cut-offs
+         2024/2025 1.2322, 2023/2024 1.1855, 2022/2023 1.0759, 2020/2021 1.2239 and 2 earlier years; at or
+         above the cut-off in 6 of 6 past years; 48 min from home by car.
+  #34  030G   Urban Informatics and Planning — University of Moratuwa  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.1776 ± 0.1164 (medium confidence); past cut-
+         offs 2024/2025 1.1776; at or above the cut-off in 1 of 1 past years; 56 min from home by car.
+  #35  113F   Financial Mathematics and Industrial Statistics — University of Ruhuna  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.1754 ± 0.1496 (low confidence); past cut-offs
+         2024/2025 1.2724, 2023/2024 1.1070, 2022/2023 1.0215; at or above the cut-off in 3 of 3 past years;
+         2h20 from home by car.
+  #36  012W   Computer Science — Eastern University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.1585 ± 0.1165 (medium-high confidence); past
+         cut-offs 2024/2025 1.1877, 2023/2024 1.2027, 2022/2023 1.1211, 2019/2020 1.0503 and 1 earlier year;
+         at or above the cut-off in 5 of 5 past years; 3h47 from home by car.
+  #37  096L   Information Systems — Sabaragamuwa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.1551 ± 0.1606 (medium-low confidence); past
+         cut-offs 2024/2025 1.3329, 2023/2024 1.2411, 2022/2023 0.4499; at or above the cut-off in 3 of 3 past
+         years; 2h33 from home by car.
+  #38  038K   Information and Communication Technology (ICT) — Rajarata University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.1476 ± 0.2788 (low confidence); past cut-offs
+         2024/2025 1.2888, 2023/2024 1.2204, 2022/2023 0.9018, 2019/2020 0.9195; at or above the cut-off in 4
+         of 4 past years; 2h54 from home by car.
+  #39  013D   Physical Science — University of Kelaniya  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.1083 ± 0.1121 (high confidence); past cut-offs
+         2024/2025 1.1415, 2023/2024 1.0851, 2022/2023 0.9841, 2020/2021 1.1430 and 2 earlier years; at or
+         above the cut-off in 6 of 6 past years; 32 min from home by car.
+  #40  065U   Computer Science & Technology — Uva Wellassa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.0845 ± 0.1686 (low confidence); past cut-offs
+         2024/2025 1.1699, 2023/2024 1.1495, 2022/2023 0.9083, 2018/2019 0.9772; at or above the cut-off in 4
+         of 4 past years; 3h35 from home by car.
+  #41  014L   Surveying Science — Sabaragamuwa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.0712 ± 0.2536 (medium confidence); past cut-
+         offs 2024/2025 1.0307, 2023/2024 1.0102, 2022/2023 0.9417, 2020/2021 1.2110 and 2 earlier years; at
+         or above the cut-off in 6 of 6 past years; 2h33 from home by car.
+  #42  013F   Physical Science — University of Ruhuna  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.0247 ± 0.1164 (high confidence); past cut-offs
+         2024/2025 1.0668, 2023/2024 0.9910, 2022/2023 0.9010, 2020/2021 1.0677 and 2 earlier years; at or
+         above the cut-off in 6 of 6 past years; 2h20 from home by car.
+  #43  100D   Film & Television Studies — University of Kelaniya  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.0150 ± 0.1729 (low confidence); past cut-offs
+         2024/2025 1.1127, 2023/2024 1.0198, 2022/2023 0.8714, 2019/2020 0.9210 and 1 earlier year; at or
+         above the cut-off in 5 of 5 past years; 32 min from home by car.
+  #44  038R   Information and Communication Technology (ICT) — University of Vavuniya  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.9983 ± 0.5364 (low confidence); past cut-offs
+         2024/2025 1.2194, 2023/2024 1.1689, 2022/2023 0.5642, 2019/2020 0.5558; at or above the cut-off in 4
+         of 4 past years; 4h13 from home by car.
+  #45  015L   Applied Sciences (Physical Science) — Sabaragamuwa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.9923 ± 0.1027 (medium confidence); past cut-
+         offs 2024/2025 1.0350, 2023/2024 0.9806, 2022/2023 0.8722, 2019/2020 1.1279 and 1 earlier year; at or
+         above the cut-off in 5 of 5 past years; 2h33 from home by car.
+  #46  064U   Science and Technology — Uva Wellassa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.9635 ± 0.0895 (medium-high confidence); past
+         cut-offs 2024/2025 0.9976, 2023/2024 0.9674, 2022/2023 0.8468, 2020/2021 1.0014 and 1 earlier year;
+         at or above the cut-off in 5 of 5 past years; 3h35 from home by car.
+  #47  106F   Marine and Fresh Water Sciences — University of Ruhuna  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.9435 ± 0.2791 (medium confidence); past cut-
+         offs 2024/2025 1.0016, 2023/2024 0.8724, 2022/2023 0.8085, 2019/2020 1.1611 and 1 earlier year; at or
+         above the cut-off in 5 of 5 past years; 2h20 from home by car.
+  #48  015K   Applied Sciences (Physical Science) — Rajarata University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.9199 ± 0.0972 (medium-high confidence); past
+         cut-offs 2024/2025 0.9703, 2023/2024 0.9178, 2022/2023 0.7987, 2019/2020 1.0372 and 1 earlier year;
+         at or above the cut-off in 5 of 5 past years; 2h54 from home by car.
+  #49  082C   Sports Science & Management — University of Sri Jayewardenepura  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.8859 ± 0.0846 (high confidence); past cut-offs
+         2024/2025 0.9155, 2023/2024 0.8875, 2022/2023 0.8391, 2020/2021 0.7428 and 2 earlier years; at or
+         above the cut-off in 6 of 6 past years; 48 min from home by car.
+  #50  013J   Physical Science — South Eastern University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.8651 ± 0.0953 (high confidence); past cut-offs
+         2024/2025 0.9097, 2023/2024 0.8542, 2022/2023 0.7804, 2020/2021 0.8653 and 2 earlier years; at or
+         above the cut-off in 6 of 6 past years; 5h13 from home by car.
+  #51  076U   Mineral Resources and Technology — Uva Wellassa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.8626 ± 0.3376 (medium confidence); past cut-
+         offs 2024/2025 0.9126, 2023/2024 0.7950, 2022/2023 0.7197, 2019/2020 1.1161 and 1 earlier year; at or
+         above the cut-off in 5 of 5 past years; 3h35 from home by car.
+  #52  015M   Applied Sciences (Physical Science) — Wayamba University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.8532 ± 0.1279 (medium confidence); past cut-
+         offs 2024/2025 0.9219, 2023/2024 0.8199, 2022/2023 0.7203, 2019/2020 0.9950 and 1 earlier year; at or
+         above the cut-off in 5 of 5 past years; 49 min from home by car.
+  #53  097G   Landscape Architecture — University of Moratuwa  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.5242 ± 0.2235 (medium-low confidence); past
+         cut-offs 2024/2025 0.4966, 2023/2024 0.6185, 2022/2023 0.1232, 2020/2021 0.5861 and 2 earlier years;
+         at or above the cut-off in 6 of 6 past years; 56 min from home by car.
+  #54  013H   Physical Science — Eastern University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.8483 ± 0.1213 (medium-high confidence); past
+         cut-offs 2024/2025 0.9392, 2023/2024 0.7948, 2022/2023 0.7463, 2020/2021 0.8101 and 2 earlier years;
+         at or above the cut-off in 6 of 6 past years; 4h12 from home by car.
+  #55  013E   Physical Science — University of Jaffna  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.8214 ± 0.1016 (high confidence); past cut-offs
+         2024/2025 0.8866, 2023/2024 0.7941, 2022/2023 0.7250, 2020/2021 0.8055 and 2 earlier years; at or
+         above the cut-off in 6 of 6 past years; 6h11 from home by car.
+  #56  015W   Applied Sciences (Physical Science) — Eastern University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.8015 ± 0.2175 (medium confidence); past cut-
+         offs 2024/2025 0.8551, 2023/2024 0.7308, 2022/2023 0.7146, 2019/2020 0.9796 and 1 earlier year; at or
+         above the cut-off in 5 of 5 past years; 3h47 from home by car.
+  #57  034G   Fashion Design & Product Development — University of Moratuwa  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.8014 ± 0.3412 (medium-low confidence); past
+         cut-offs 2024/2025 0.1600, 2023/2024 1.2697, 2022/2023 0.8354, 2020/2021 1.1357 and 2 earlier years;
+         at or above the cut-off in 6 of 6 past years; 56 min from home by car.
+  #58  015R   Applied Sciences (Physical Science) — University of Vavuniya  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.7941 ± 0.1456 (medium confidence); past cut-
+         offs 2024/2025 0.8600, 2023/2024 0.7322, 2022/2023 0.6915, 2019/2020 0.9309 and 1 earlier year; at or
+         above the cut-off in 5 of 5 past years; 4h13 from home by car.
+  #59  135U   Plantation Management and Technology — Uva Wellassa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.7123 ± 0.1431 (medium-low confidence); past
+         cut-offs 2024/2025 0.7692, 2023/2024 0.6827, 2022/2023 0.6009; at or above the cut-off in 3 of 3 past
+         years; 3h35 from home by car.
+  #60  082D   Sports Science & Management — University of Kelaniya  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.6888 ± 0.1206 (medium confidence); past cut-
+         offs 2024/2025 0.7582, 2023/2024 0.6407, 2022/2023 0.6882, 2020/2021 0.5356; at or above the cut-off
+         in 4 of 4 past years; 32 min from home by car.
+  #61  082L   Sports Science & Management — Sabaragamuwa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.3384 ± 0.2501 (medium-low confidence); past
+         cut-offs 2024/2025 -0.1626, 2023/2024 0.4333, 2022/2023 0.5532, 2020/2021 0.6011 and 2 earlier years;
+         at or above the cut-off in 6 of 6 past years; 2h33 from home by car.
+  #62  081E   Physical Education — University of Jaffna  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.2363 ± 0.2753 (low confidence); past cut-offs
+         2024/2025 0.5475, 2023/2024 -0.1273, 2022/2023 0.0300; at or above the cut-off in 3 of 3 past years;
+         6h11 from home by car.
+  #63  081L   Physical Education — Sabaragamuwa University  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 -0.2370 ± 0.4909 (low confidence); past cut-offs
+         2024/2025 -0.4784, 2023/2024 0.1682, 2022/2023 -0.7530, 2019/2020 0.3390 and 1 earlier year; at or
+         above the cut-off in 5 of 5 past years; 2h33 from home by car.
+  #64  023G   Architecture — University of Moratuwa  [strong; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.9084 ± 0.2770 (medium confidence); past cut-
+         offs 2024/2025 1.0005, 2023/2024 1.0750, 2022/2023 0.3956, 2020/2021 0.8826 and 2 earlier years; at
+         or above the cut-off in 6 of 6 past years; 56 min from home by car.
+  #65  012C   Computer Science — University of Sri Jayewardenepura  [competitive; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.5877 ± 0.1164 (medium confidence); past cut-
+         offs 2024/2025 1.5831, 2023/2024 1.6321, 2022/2023 1.5127; at or above the cut-off in 1 of 3 past
+         years; 48 min from home by car.
+  #66  099D   Software Engineering — University of Kelaniya  [competitive; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.5633 ± 0.0822 (medium-high confidence); past
+         cut-offs 2024/2025 1.5402, 2023/2024 1.5647, 2022/2023 1.5317, 2019/2020 1.7262 and 1 earlier year;
+         at or above the cut-off in 3 of 5 past years; 32 min from home by car.
+  #67  008J   Engineering — South Eastern University  [competitive; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.5626 ± 0.1164 (low confidence); past cut-offs
+         2024/2025 NQC, 2023/2024 NQC, 2022/2023 NQC, 2020/2021 1.5036 and 2 earlier years; at or above the
+         cut-off in 2 of 3 past years; 5h28 from home by car.
+  #68  096T   Information Systems — University of Colombo  [competitive; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.5486 ± 0.2711 (low confidence); past cut-offs
+         2024/2025 1.7959, 2023/2024 1.7001, 2022/2023 1.2055, 2019/2020 1.2886 and 1 earlier year; at or
+         above the cut-off in 3 of 5 past years; 39 min from home by car.
+  #69  024G   Design — University of Moratuwa  [strong; a backup: reached only if you miss the courses above it]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 0.6993 ± 0.4706 (medium confidence); past cut-
+         offs 2024/2025 0.8012, 2023/2024 0.6829, 2022/2023 0.4672, 2020/2021 1.0733 and 2 earlier years; at
+         or above the cut-off in 6 of 6 past years; 56 min from home by car.
+  #70  009G   Engineering (EM) — University of Moratuwa  [competitive; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.5354 ± 0.1258 (medium-high confidence); past
+         cut-offs 2024/2025 1.5230, 2023/2024 1.5299, 2022/2023 1.3772, 2020/2021 1.6271 and 2 earlier years;
+         at or above the cut-off in 3 of 6 past years; 56 min from home by car.
+  #71  137A   Primary Education — University of Colombo  [reach; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.6699 ± 0.1164 (medium confidence); past cut-
+         offs 2024/2025 1.7020, 2023/2024 1.6156, 2022/2023 1.6821; at or above the cut-off in 0 of 3 past
+         years; 39 min from home by car.
+  #72  008F   Engineering — University of Ruhuna  [reach; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.6487 ± 0.1007 (high confidence); past cut-offs
+         2024/2025 1.6191, 2023/2024 1.6306, 2022/2023 1.6079, 2020/2021 1.6977 and 2 earlier years; at or
+         above the cut-off in 0 of 6 past years; 1h56 from home by car.
+  #73  091G   Information Technology & Management — University of Moratuwa  [reach; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.6206 ± 0.1043 (medium-high confidence); past
+         cut-offs 2024/2025 1.6172, 2023/2024 1.5576, 2022/2023 1.5670, 2019/2020 1.8737 and 1 earlier year;
+         at or above the cut-off in 1 of 5 past years; 56 min from home by car.
+  #74  096C   Information Systems — University of Sri Jayewardenepura  [reach; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.6203 ± 0.1262 (medium-low confidence); past
+         cut-offs 2024/2025 1.7435, 2023/2024 1.6714, 2022/2023 1.1482; at or above the cut-off in 1 of 3 past
+         years; 48 min from home by car.
+  #75  012D   Computer Science — University of Kelaniya  [reach; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.6037 ± 0.0937 (medium confidence); past cut-
+         offs 2024/2025 1.6109, 2023/2024 NQC, 2022/2023 1.5586, 2019/2020 1.7414 and 1 earlier year; at or
+         above the cut-off in 2 of 4 past years; 32 min from home by car.
+  #76  057G   Transport Management & Logistics Engineering (TMLE) — University of Moratuwa  [reach; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.6009 ± 0.1538 (medium-low confidence); past
+         cut-offs 2024/2025 1.6644, 2023/2024 1.5765, 2022/2023 1.4590; at or above the cut-off in 1 of 3 past
+         years; 56 min from home by car.
+  #77  054B   Physiotherapy — University of Peradeniya  [reach; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.5868 ± 0.0970 (medium-low confidence); past
+         cut-offs 2024/2025 1.6075, 2023/2024 1.5587, 2022/2023 1.5581, 2020/2021 NQC and 2 earlier years; at
+         or above the cut-off in 2 of 4 past years; 1h33 from home by car.
+  #78  117G   Artificial Intelligence — University of Moratuwa  [unlikely; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 2.1669 ± 0.2273 (medium-low confidence); past
+         cut-offs 2024/2025 2.3053, 2023/2024 2.2172, 2022/2023 2.0455, 2020/2021 1.6384; at or above the cut-
+         off in 0 of 4 past years; 56 min from home by car.
+  #79  008G   Engineering — University of Moratuwa  [unlikely; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 2.0853 ± 0.0687 (high confidence); past cut-offs
+         2024/2025 2.0715, 2023/2024 2.0818, 2022/2023 2.1067, 2020/2021 2.0743 and 2 earlier years; at or
+         above the cut-off in 0 of 6 past years; 56 min from home by car.
+  #80  025A   Law — University of Colombo  [unlikely; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.9626 ± 0.0793 (medium-high confidence); past
+         cut-offs 2024/2025 1.9631, 2023/2024 1.9018, 2022/2023 2.0025, 2020/2021 2.0165 and 2 earlier years;
+         at or above the cut-off in 0 of 6 past years; 39 min from home by car.
+  #81  008B   Engineering — University of Peradeniya  [unlikely; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.9211 ± 0.0753 (high confidence); past cut-offs
+         2024/2025 1.9004, 2023/2024 1.9259, 2022/2023 1.9033, 2020/2021 1.9377 and 2 earlier years; at or
+         above the cut-off in 0 of 6 past years; 1h33 from home by car.
+  #82  025B   Law — University of Peradeniya  [unlikely; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.9204 ± 0.0802 (high confidence); past cut-offs
+         2024/2025 1.9165, 2023/2024 1.8645, 2022/2023 1.9628, 2020/2021 1.9652 and 2 earlier years; at or
+         above the cut-off in 0 of 6 past years; 1h33 from home by car.
+  #83  025E   Law — University of Jaffna  [unlikely; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.8227 ± 0.0929 (high confidence); past cut-offs
+         2024/2025 1.7810, 2023/2024 1.8292, 2022/2023 1.9009, 2020/2021 1.8404 and 2 earlier years; at or
+         above the cut-off in 0 of 6 past years; 6h11 from home by car.
+  #84  008C   Engineering — University of Sri Jayewardenepura  [unlikely; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.8090 ± 0.0781 (high confidence); past cut-offs
+         2024/2025 1.8238, 2023/2024 1.8122, 2022/2023 1.7618, 2020/2021 1.8015 and 2 earlier years; at or
+         above the cut-off in 0 of 6 past years; 47 min from home by car.
+  #85  109G   Business Science — University of Moratuwa  [unlikely; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.7953 ± 0.0907 (medium-high confidence); past
+         cut-offs 2024/2025 1.8007, 2023/2024 1.7710, 2022/2023 1.8747, 2018/2019 1.5062; at or above the cut-
+         off in 1 of 4 past years; 56 min from home by car.
+  #86  011G   Quantity Surveying — University of Moratuwa  [strong; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.4683 ± 0.2242 (medium confidence); past cut-
+         offs 2024/2025 1.4383, 2023/2024 1.4088, 2022/2023 1.3058, 2020/2021 1.6650 and 2 earlier years; at
+         or above the cut-off in 4 of 6 past years; 56 min from home by car.
+  #87  031D   Peace and Conflict Resolution — University of Kelaniya  [unlikely; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.7069 ± 0.0965 (medium-high confidence); past
+         cut-offs 2024/2025 1.7325, 2023/2024 1.6514, 2022/2023 1.7097, 2019/2020 1.7772 and 1 earlier year;
+         at or above the cut-off in 0 of 5 past years; 32 min from home by car.
+  #88  054A   Physiotherapy — University of Colombo  [unlikely; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.6690 ± 0.0918 (medium-low confidence); past
+         cut-offs 2024/2025 1.6674, 2023/2024 1.6095, 2022/2023 NQC, 2020/2021 1.7144 and 2 earlier years; at
+         or above the cut-off in 0 of 4 past years; 36 min from home by car.
+  #89  012T   Computer Science — University of Colombo  [unlikely; almost never reached in this order]
+         Your Z-score 1.5600; forecast cut-off for 2025/2026 1.6582 ± 0.0721 (medium-high confidence); past
+         cut-offs 2024/2025 1.6646, 2023/2024 1.6550, 2022/2023 1.6342, 2019/2020 1.7681 and 1 earlier year;
+         at or above the cut-off in 1 of 5 past years; 39 min from home by car.
+
+Suggestions, course by course (the choice is yours)
+  #1   008E   Engineering — University of Jaffna: MOVE DOWN
+         Engineering at the University of Jaffna does not match your interests in architecture, quantity
+         surveying and design. Your 1.56 is above its forecast cut-off of 1.5315; you were at or above the
+         cut-off in 3 of 6 past years. If placed here, you cannot get your matching courses below. Move it
+         below them, or remove it if you would not study it. It is 4h59 from home.
+  #86  011G   Quantity Surveying — University of Moratuwa: MOVE UP
+         Quantity Surveying at Moratuwa matches your interest but is almost never reached at #86. Its forecast
+         is 1.4683, and your 1.56 was at or above the cut-off in 4 of 6 past years. Move it above #1 and, if
+         you prefer it, above the more secure matching choices so they do not stop you getting it.
+  #64  023G   Architecture — University of Moratuwa: MOVE UP
+         Architecture at Moratuwa matches your interest but is almost never reached at #64. Your 1.56 is above
+         its forecast of 0.9084 and was at or above the cut-off in 6 of 6 past years. Move it above the non-
+         matching courses so UGC can consider it first. It is 56 min from home and requires an aptitude test.
+  #69  024G   Design — University of Moratuwa: MOVE UP
+         Design at Moratuwa matches your interest but, at #69, is behind the likely placement and Landscape
+         Architecture. Its forecast is 0.6993; your 1.56 was at or above the cut-off in 6 of 6 past years.
+         Move it above the non-matching courses and, if you prefer Design, above Landscape Architecture. An
+         aptitude test is required.
+  #53  097G   Landscape Architecture — University of Moratuwa: MOVE UP
+         Landscape Architecture at Moratuwa matches your architecture interest, but at #53 it is behind the
+         likely placement. Its forecast is 0.5242; your 1.56 was at or above the cut-off in 6 of 6 past years.
+         Move it above non-matching courses, but below any matching courses you would rather study. It
+         requires an aptitude test.
+  #2   099C   Software Engineering — University of Sri Jayewardenepura: MOVE DOWN
+         Software Engineering at Sri Jayewardenepura does not match your stated interests. If you miss #1,
+         this #2 choice can still block the matching courses below: its forecast is 1.5209, and your 1.56 was
+         at or above the cut-off in 3 of 3 past years. Move it below your matching courses, or remove it if
+         you would not study it.
+  #8   056G   Facilities Management — University of Moratuwa: MOVE DOWN
+         Facilities Management at Moratuwa has a partial connection to quantity surveying, but is not
+         classified as an interest match. At #8, it can block the matching courses below if earlier choices
+         are missed. Its forecast is 1.4875; your 1.56 was at or above the cut-off in 4 of 5 past years. Move
+         it below your matching courses.
+  #34  030G   Urban Informatics and Planning — University of Moratuwa: MOVE DOWN
+         Urban Informatics and Planning at Moratuwa is a partial, not full, architecture match. At #34 it can
+         still block matching courses below if earlier choices are missed. Its forecast is 1.1776, and your
+         1.56 was at or above the cut-off in the 1 past year compared. Move it below your matching courses.
+  #57  034G   Fashion Design & Product Development — University of Moratuwa: MOVE DOWN
+         Fashion Design & Product Development at Moratuwa is a partial design match. At #57, it can block
+         Architecture, Design and Quantity Surveying below if earlier choices are missed. Its forecast is
+         0.8014; your 1.56 was at or above the cut-off in 6 of 6 past years. Move it below your matching
+         courses. It requires an aptitude test.
+  #67  008J   Engineering — South Eastern University: KEEP
+         Engineering at South Eastern University does not match your interests and is almost never reached at
+         #67, so leaving it there does no harm. The other non-matching courses near the bottom that are almost
+         never reached can likewise stay there or be removed.
+
+What we found
+  !! Engineering at University of Jaffna (#1) doesn't match your interests (Architecture, Quantity
+     survey,design). Your Z-score is above its expected cut-off (forecast cut-off 1.5315, your Z-score
+     1.5600), so UGC places you here and stops: the courses below it that match your interests, such as
+     Architecture at University of Moratuwa (#64), Quantity Surveying at University of Moratuwa (#86), Design
+     at University of Moratuwa (#69), are never given to you. Move it below your interest courses, or take it
+     off your list if you wouldn't study it. The same goes for 51 more courses between #2 and #52 that your
+     score reaches but that don't match your interests: while they are above your interest courses, you'll be
+     placed in one of them.
+  !! 2 courses that match your interests are almost never reached where they are, because a course with a
+     lower cut-off is listed above each one: Architecture at University of Moratuwa (#64, behind #61);
+     Quantity Surveying at University of Moratuwa (#86, behind #39). If you'd rather have any of them, list it
+     above the course that blocks it: if there is a chance, UGC considers it first, and if you miss it UGC
+     moves on, so it costs you nothing.
+   ! 8 courses that match your interests well sit behind courses that match them less: Facilities Management
+     at University of Moratuwa (#8, behind 5 weaker matches); Urban Informatics and Planning at University of
+     Moratuwa (#34, behind 31 weaker matches); Surveying Science at Sabaragamuwa University (#41, behind 32
+     weaker matches); Engineering at South Eastern University (#67, behind 43 weaker matches); Engineering at
+     University of Ruhuna (#72, behind 45 weaker matches); Engineering at University of Moratuwa (#79, behind
+     51 weaker matches); Engineering at University of Peradeniya (#81, behind 52 weaker matches); Engineering
+     at University of Sri Jayewardenepura (#84, behind 54 weaker matches). If you'd rather study those, list
+     them higher.
+   ! Architecture at University of Moratuwa (#64) is your best match for "Architecture" and its cut-off is
+     within reach of your Z-score (forecast cut-off 0.9084). With this order you'll most likely be placed at
+     #1, Engineering at University of Jaffna, which comes first, so you never get it, nor your other
+     "Architecture" courses (Urban Informatics and Planning #34, Landscape Architecture #53, Design #69). If
+     Architecture is a real option for you, move Architecture above #1; if Engineering is your first choice,
+     keep your order. It is 56 min from home, against 4h59 for Engineering at University of Jaffna.
+   ! 10 courses need an aptitude test: Film & Television Studies at University of Kelaniya (#43), Sports
+     Science & Management at University of Sri Jayewardenepura (#49), Landscape Architecture at University of
+     Moratuwa (#53), Fashion Design & Product Development at University of Moratuwa (#57), Sports Science &
+     Management at University of Kelaniya (#60), Sports Science & Management at Sabaragamuwa University (#61),
+     Physical Education at University of Jaffna (#62), Physical Education at Sabaragamuwa University (#63),
+     Architecture at University of Moratuwa (#64), Design at University of Moratuwa (#69). If you don't sit
+     and pass the test, UGC skips that choice.
+   ! You'll most likely be placed at #1, Engineering at University of Jaffna. Landscape Architecture at
+     University of Moratuwa (#53), Fashion Design & Product Development at University of Moratuwa (#57),
+     Design at University of Moratuwa (#69) match your interests better but are reached only if you miss #1.
+     If you'd rather study those, list them above it.
+   ! Design at University of Moratuwa (#69) is your best match for "design" and its cut-off is within reach of
+     your Z-score (forecast cut-off 0.6993). With this order you'll most likely be placed at #1, Engineering
+     at University of Jaffna, which comes first, so you never get it, nor your other "design" courses
+     (Landscape Architecture #53, Fashion Design & Product Development #57, Architecture #64). If design is a
+     real option for you, move Design above #1; if Engineering is your first choice, keep your order. It is 56
+     min from home, against 4h59 for Engineering at University of Jaffna.
+   · Engineering at University of Jaffna (#1) is about 4h59 from home by car.
+   · Computer Science at University of Sri Jayewardenepura (#65), Software Engineering at University of
+     Kelaniya (#66), Engineering at South Eastern University (#67), Information Systems at University of
+     Colombo (#68), Engineering (EM) at University of Moratuwa (#70), Primary Education at University of
+     Colombo (#71), Engineering at University of Ruhuna (#72), Information Technology & Management at
+     University of Moratuwa (#73), Information Systems at University of Sri Jayewardenepura (#74), Computer
+     Science at University of Kelaniya (#75), Transport Management & Logistics Engineering (TMLE) at
+     University of Moratuwa (#76), Physiotherapy at University of Peradeniya (#77), Artificial Intelligence at
+     University of Moratuwa (#78), Engineering at University of Moratuwa (#79), Law at University of Colombo
+     (#80), Engineering at University of Peradeniya (#81), Law at University of Peradeniya (#82), Law at
+     University of Jaffna (#83), Engineering at University of Sri Jayewardenepura (#84), Business Science at
+     University of Moratuwa (#85), Peace and Conflict Resolution at University of Kelaniya (#87),
+     Physiotherapy at University of Colombo (#88), Computer Science at University of Colombo (#89) don't match
+     your interests and are almost never reached where they are, because a course with a lower cut-off is
+     listed above. That does no harm: leave them there or take them off your list.
+   · Primary Education at University of Colombo (#71) has an O/L requirement still to confirm in the handbook.
+
+  Why the order matters later too: if seats open after the first selection, UGC can move you up to a course
+  you listed higher than the one you were placed in. It never moves you to one you listed lower. This doesn't
+  lock you in: when you register for the course you're placed in, the "Promotion Declaration" lets you tick
+  the higher courses you no longer want (handbook §4.2).
+
+  Get the order right before you submit. You can change it only within two weeks of the closing date (online,
+  then the signed printout by registered post, handbook §5 C); after that the order is final.
