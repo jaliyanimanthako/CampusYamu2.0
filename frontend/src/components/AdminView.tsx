@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   ADMIN_API_BASE,
@@ -20,13 +20,18 @@ import {
 } from "../api/adminClient.ts";
 import { ThemeToggleButton } from "../theme/appTheme.tsx";
 import { BrandMark } from "./BrandMark.tsx";
+import { AdminUsersTab } from "./admin/AdminUsersTab.tsx";
+import { AdminPlansTab } from "./admin/AdminPlansTab.tsx";
+import { AdminSiteTab } from "./admin/AdminSiteTab.tsx";
+import { AdminCostsTab } from "./admin/AdminCostsTab.tsx";
+import type { AdminSiteOverview } from "../api/adminClient.ts";
 
 interface AdminViewProps {
   onExitAdmin: () => void;
   onToast: (msg: string) => void;
 }
 
-type AdminTab = "update" | "usage";
+type AdminTab = "update" | "users" | "plans" | "site" | "costs" | "usage";
 type ReviewTab = "findings" | "cards" | "categories";
 
 const STAGES: readonly [string, string][] = [
@@ -79,6 +84,8 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
   const [signingIn, setSigningIn] = useState(false);
 
   const [view, setView] = useState<AdminTab>("update");
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [siteOverview, setSiteOverview] = useState<AdminSiteOverview | null>(null);
   const [status, setStatus] = useState<AdminStatus | null>(null);
   const [run, setRun] = useState<AdminRun | null>(null);
   const [review, setReview] = useState<AdminReview | null>(null);
@@ -104,29 +111,35 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
   const streamAbortRef = useRef<AbortController | null>(null);
   const followingRef = useRef(false);
   const authRoundRef = useRef(0);
+  const sbRef = useRef<SupabaseClient | null>(null);
+  sbRef.current = sb;
 
   const isRunning = run?.state === "running";
   const yearKey = status?.key || (status?.year || "").replace("/", "_");
 
-  const handleAuthFailure = useCallback(
-    async (msg: string) => {
-      authRoundRef.current += 1;
-      streamAbortRef.current?.abort();
-      followingRef.current = false;
-      setAuthError(msg);
-      setAuthUser(null);
-      setStatus(null);
-      setReview(null);
-      setRun(null);
-      setLines([]);
-      setEditions(null);
-      setUsage(null);
-      setBook(null);
-      if (sb) {
-        await sb.auth.signOut({ scope: "local" }).catch(() => {});
-      }
+  const handleAuthFailure = useCallback(async (msg: string) => {
+    authRoundRef.current += 1;
+    streamAbortRef.current?.abort();
+    followingRef.current = false;
+    setAuthError(msg);
+    setAuthUser(null);
+    setStatus(null);
+    setReview(null);
+    setRun(null);
+    setLines([]);
+    setEditions(null);
+    setUsage(null);
+    setBook(null);
+    if (sbRef.current) {
+      await sbRef.current.auth.signOut({ scope: "local" }).catch(() => {});
+    }
+  }, []);
+
+  const onAuthFail = useCallback(
+    (msg: string) => {
+      void handleAuthFailure(msg);
     },
-    [sb],
+    [handleAuthFailure],
   );
 
   const loadEditions = useCallback(
@@ -341,6 +354,9 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
     };
   }, []);
 
+  const enterAdminRef = useRef(enterAdmin);
+  enterAdminRef.current = enterAdmin;
+
   useEffect(() => {
     let active = true;
     async function boot() {
@@ -360,10 +376,10 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
           const { data } = await client.auth.getSession();
           if (!active) return;
           if (data.session) {
-            await enterAdmin(client);
+            await enterAdminRef.current(client);
           }
         } else {
-          await enterAdmin(null);
+          await enterAdminRef.current(null);
         }
       } catch (err) {
         if (active) {
@@ -375,7 +391,7 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
     return () => {
       active = false;
     };
-  }, [enterAdmin]);
+  }, []);
 
   useEffect(() => {
     if (consoleRef.current) {
@@ -462,10 +478,25 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
 
   const switchToTab = (next: AdminTab) => {
     setView(next);
-    if (next === "usage" && !usage) {
+    if (next !== "users") {
+      setSelectedUserId(null);
+    }
+    if ((next === "usage" || next === "costs") && !usage) {
       void loadUsage(sb, days, yearKey);
     }
   };
+
+  const openUserDetail = (uid: string) => {
+    setSelectedUserId(uid);
+    setView("users");
+  };
+
+  useEffect(() => {
+    if (!authUser) return;
+    adminApi<AdminSiteOverview>("/site", sb, undefined, onAuthFail)
+      .then((res) => setSiteOverview(res))
+      .catch(() => {});
+  }, [authUser, sb, onAuthFail]);
 
   const topbar = (
     <header className="topbar">
@@ -473,30 +504,6 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
         <div className="nav-inner">
           <BrandMark href="#/ctrl" onClick={() => setView("update")} />
           <span className="chip ink admin-tag">Admin</span>
-          {authUser && (
-            <nav className="nav">
-              <a
-                href="#/ctrl"
-                className={view === "update" ? "active" : ""}
-                onClick={(e) => {
-                  e.preventDefault();
-                  switchToTab("update");
-                }}
-              >
-                Handbook update
-              </a>
-              <a
-                href="#/ctrl/usage"
-                className={view === "usage" ? "active" : ""}
-                onClick={(e) => {
-                  e.preventDefault();
-                  switchToTab("usage");
-                }}
-              >
-                Usage &amp; costs
-              </a>
-            </nav>
-          )}
           <div className="nav-right">
             {authUser &&
               (authUser.via === "supabase" ? (
@@ -1773,20 +1780,166 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
     );
   };
 
+  const bannerAlerts: string[] = [];
+  if (siteOverview?.maintenance?.value?.on) {
+    bannerAlerts.push(
+      `Maintenance mode is ON${siteOverview.maintenance.value.message ? `: ${siteOverview.maintenance.value.message}` : "."}`,
+    );
+  }
+  if (siteOverview?.costs?.level && siteOverview.costs.level !== "ok") {
+    bannerAlerts.push(
+      `AI spend budget is ${siteOverview.costs.level.toUpperCase()} (today $${Number(siteOverview.costs.today_usd || 0).toFixed(2)}, month $${Number(siteOverview.costs.month_usd || 0).toFixed(2)}).`,
+    );
+  }
+
+  const navItems: { id: AdminTab; href: string; label: string; icon: ReactNode }[] = [
+    {
+      id: "update",
+      href: "#/ctrl",
+      label: "Handbook",
+      icon: (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+      ),
+    },
+    {
+      id: "users",
+      href: "#/ctrl/users",
+      label: "Users",
+      icon: (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      ),
+    },
+    {
+      id: "plans",
+      href: "#/ctrl/plans",
+      label: "Plans & billing",
+      icon: (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="2" y="5" width="20" height="14" rx="2" />
+          <line x1="2" y1="10" x2="22" y2="10" />
+        </svg>
+      ),
+    },
+    {
+      id: "site",
+      href: "#/ctrl/site",
+      label: "Site & notices",
+      icon: (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      ),
+    },
+    {
+      id: "costs",
+      href: "#/ctrl/costs",
+      label: "Costs & audit",
+      icon: (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <line x1="12" y1="20" x2="12" y2="10" />
+          <line x1="18" y1="20" x2="18" y2="4" />
+          <line x1="6" y1="20" x2="6" y2="16" />
+        </svg>
+      ),
+    },
+  ];
+
   return (
     <>
       {topbar}
       <main className="wrap">
-        {view === "usage" ? (
-          renderUsage()
-        ) : (
-          <>
-            {renderHero()}
-            {renderReview()}
-            {renderResults()}
-            {renderEditions()}
-          </>
-        )}
+        <div className="adm-layout">
+          <aside className="card adm-sidebar" aria-label="Admin navigation">
+            <span className="label adm-side-heading">Admin</span>
+            <nav className="adm-side-nav">
+              {navItems.map((item) => {
+                const isActive =
+                  item.id === "costs" ? view === "costs" || view === "usage" : view === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    className={`adm-side-link ${isActive ? "active" : ""}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      switchToTab(item.id);
+                    }}
+                  >
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </a>
+                );
+              })}
+            </nav>
+            {(status?.live_year || authUser?.email) && (
+              <div className="adm-side-meta">
+                {status?.live_year && <div className="muted">Live: {status.live_year}</div>}
+                {authUser?.email && (
+                  <div className="muted adm-side-email" title={authUser.email}>
+                    {authUser.email}
+                  </div>
+                )}
+              </div>
+            )}
+          </aside>
+
+          <div className="adm-content">
+            {bannerAlerts.length > 0 && (
+              <div className="issue blocking" role="status">
+                {bannerAlerts.join(" · ")}
+              </div>
+            )}
+            {view === "users" ? (
+              <AdminUsersTab
+                sb={sb}
+                selectedUserId={selectedUserId}
+                onSelectUser={setSelectedUserId}
+                onAuthFailure={onAuthFail}
+                onToast={onToast}
+              />
+            ) : view === "plans" ? (
+              <AdminPlansTab
+                sb={sb}
+                onOpenUser={openUserDetail}
+                onAuthFailure={onAuthFail}
+                onToast={onToast}
+              />
+            ) : view === "site" ? (
+              <AdminSiteTab
+                sb={sb}
+                onSiteChanged={setSiteOverview}
+                onAuthFailure={onAuthFail}
+                onToast={onToast}
+              />
+            ) : view === "costs" || view === "usage" ? (
+              <>
+                <AdminCostsTab
+                  sb={sb}
+                  liveYear={yearKey}
+                  onAuthFailure={onAuthFail}
+                  onToast={onToast}
+                />
+                {renderUsage()}
+              </>
+            ) : (
+              <>
+                {renderHero()}
+                {renderReview()}
+                {renderResults()}
+                {renderEditions()}
+              </>
+            )}
+          </div>
+        </div>
       </main>
     </>
   );

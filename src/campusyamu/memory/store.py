@@ -772,7 +772,7 @@ class PostgresMemoryStore(MemoryStore):
 
     marker = "%s"
 
-    def __init__(self, url: str, min_size: int = 1, max_size: int = 4) -> None:
+    def __init__(self, url: str, min_size: int = 1, max_size: int = 10) -> None:
         try:
             from psycopg.rows import dict_row
             from psycopg_pool import ConnectionPool

@@ -16,6 +16,7 @@ interface SignInViewProps {
   onContinueGuest?: () => void;
   onBackHome: () => void;
   onToast: (msg: string) => void;
+  signupsOpen?: boolean;
 }
 
 export function SignInView({
@@ -23,6 +24,7 @@ export function SignInView({
   onContinueGuest,
   onBackHome,
   onToast,
+  signupsOpen = true,
 }: SignInViewProps) {
   const { t } = useMockupI18n();
   const supabaseOn = isSupabaseEnabled();
@@ -191,6 +193,11 @@ export function SignInView({
             )}
 
             <form onSubmit={handleSubmit} noValidate>
+              {mode === "signup" && !signupsOpen && (
+                <div className="field-err" role="status">
+                  New sign-ups are currently paused. Please try again later.
+                </div>
+              )}
               {mode === "signup" && (
                 <div className="field">
                   <label htmlFor="name">Name (optional)</label>

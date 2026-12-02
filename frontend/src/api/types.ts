@@ -210,6 +210,52 @@ export interface CareerOverall {
 export interface Usage {
   used: number;
   limit: number;
+  bonus?: number;
+  month_used?: number;
+  month_limit?: number;
+}
+
+export interface StudentPlanRef {
+  id: string;
+  name: string;
+  source: "subscription" | "default";
+  status: string | null;
+  ends_at: string | null;
+}
+
+export interface PublicPlanLimit {
+  day: number | null;
+  month: number | null;
+}
+
+export interface PublicPlan {
+  id: string;
+  name: string;
+  description?: string | null;
+  price_lkr: number | null;
+  price_usd: number | null;
+  billing_interval: "month" | "year" | null;
+  is_default: boolean;
+  limits: Record<string, PublicPlanLimit>;
+}
+
+export interface SiteAnnouncement {
+  id: string;
+  text_en: string;
+  text_si?: string | null;
+  text_ta?: string | null;
+  level: "info" | "warning";
+  dismissible: boolean;
+  starts_at?: string | null;
+  ends_at?: string | null;
+}
+
+export interface SiteStatus {
+  maintenance: { on: boolean; message?: string | null };
+  signups_open: boolean;
+  languages: { en: boolean; si: boolean; ta: boolean };
+  paused: Record<string, string>;
+  announcements: SiteAnnouncement[];
 }
 
 export interface Me {
@@ -218,6 +264,7 @@ export interface Me {
   display_name?: string | null;
   /** First word of display_name ("Jaliya" from "Jaliya Nimantha"), for greetings. */
   first_name?: string | null;
+  plan?: StudentPlanRef | null;
   usage: Record<string, Usage>;
 }
 

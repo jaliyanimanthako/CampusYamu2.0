@@ -21,8 +21,10 @@ import type {
   Me,
   Options,
   ProgressEvent,
+  PublicPlan,
   RecommendationRequest,
   RecommendationResponse,
+  SiteStatus,
   SavedResults,
 } from "./types.ts";
 
@@ -490,6 +492,22 @@ export function postSetAvatar(avatar: string): Promise<AuthUser> {
   return apiRequest<AuthUser>("/v1/auth/avatar", {
     method: "POST",
     body: JSON.stringify({ avatar }),
+    timeoutMs: DEFAULT_TIMEOUT_MS,
+  });
+}
+
+export function getPlans(): Promise<PublicPlan[]> {
+  return apiRequest<PublicPlan[]>("/v1/plans", {
+    method: "GET",
+    includeApiKey: false,
+    timeoutMs: DEFAULT_TIMEOUT_MS,
+  });
+}
+
+export function getSiteStatus(): Promise<SiteStatus> {
+  return apiRequest<SiteStatus>("/v1/site", {
+    method: "GET",
+    includeApiKey: false,
     timeoutMs: DEFAULT_TIMEOUT_MS,
   });
 }
