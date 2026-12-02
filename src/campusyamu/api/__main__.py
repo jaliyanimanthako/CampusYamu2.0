@@ -31,6 +31,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     from .app import create_app
     from .auth import SupabaseAuth
 
+    from campusyamu.core import spend
+    from campusyamu.memory.store import open_store
+
+    opened: list = []
+
+    def spend_store():                      # opened on the first AI call, in the same database as the chats
+        if not opened:
+            opened.append(open_store())
+        return opened[0]
+
+    spend.configure(spend_store, settings.get("limits.timezone", "Asia/Colombo"))
+
     auth = SupabaseAuth()
     print(f"CampusYamu API docs on http://{args.host}:{args.port}/docs")
     print(f"Sign-in: Supabase ({auth.url})" if auth.enabled else

@@ -48,6 +48,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from campusyamu.core import edition, settings, tracing
 
 from . import schemas as s
+from .account_status import AccountStatusCheck
 from .auth import AccountExistsError, AuthError, LocalAuthStore, SupabaseAuth
 
 try:
@@ -85,17 +86,35 @@ def current_user(request: Request,
     if not auth.enabled:
         if credentials is None:
             return None
-        local_auth: LocalAuthStore = request.app.state.local_auth
+        local_auth: LocalAuthStore | None = request.app.state.local_auth
+        if local_auth is None:
+            raise StarletteHTTPException(401, "Sign-in is not set up on this server")
         try:
-            return local_auth.user_id(credentials.credentials)
+            user = local_auth.user_id(credentials.credentials)
         except AuthError as exc:
             raise StarletteHTTPException(401, str(exc)) from exc
-    if credentials is None:
-        raise StarletteHTTPException(401, "Sign in first: send Authorization: Bearer <Supabase access token>")
-    try:
-        return auth.user_id(credentials.credentials)
-    except AuthError as exc:
-        raise StarletteHTTPException(401, str(exc)) from exc
+    else:
+        if credentials is None:
+            raise StarletteHTTPException(401, "Sign in first: send Authorization: Bearer <Supabase access token>")
+        try:
+            user = auth.user_id(credentials.credentials)
+        except AuthError as exc:
+            raise StarletteHTTPException(401, str(exc)) from exc
+    if message := request.app.state.account_status.blocked(user):
+        raise StarletteHTTPException(403, message)
+    site = getattr(request.app.state.service.app, "site", None)
+    since = site.signups_paused_since() if site is not None else None
+    if since and request.app.state.account_status.created_after(user, since):
+        raise StarletteHTTPException(403, "New sign-ups are paused right now. Please try again later.")
+    return user
+
+
+def not_in_maintenance(request: Request) -> None:
+    """503 with the admin's message while maintenance is on (the admin panel's switch; api/site.py)."""
+
+    site = getattr(request.app.state.service.app, "site", None)
+    if site is not None and (message := site.maintenance()):
+        raise StarletteHTTPException(503, message)
 
 
 def current_profile(request: Request,
@@ -174,7 +193,23 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
     )
     app.state.service = service
     app.state.auth = auth or SupabaseAuth()
-    app.state.local_auth = LocalAuthStore()
+    if settings.production():
+        # production: Supabase accounts only (one stable user id for plans and payments), no local accounts, and
+        # never the Supabase secret key: it belongs to the admin API alone (.env.admin)
+        if not app.state.auth.enabled:
+            raise RuntimeError("CAMPUSYAMU_ENV=production needs SUPABASE_URL: local accounts are for development only")
+        if os.getenv("SUPABASE_SECRET_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY"):
+            raise RuntimeError("The student API must not have SUPABASE_SECRET_KEY: keep it in .env.admin, which only "
+                               "the admin API loads")
+        app.state.local_auth = None
+    else:
+        app.state.local_auth = LocalAuthStore()
+
+    def account_store() -> Any:
+        memory = getattr(service.app, "memory", None)            # the same store as the chats and usage
+        return memory.store if memory is not None else None
+
+    app.state.account_status = AccountStatusCheck(account_store)
     app.add_middleware(CORSMiddleware, allow_origins=cors_origins(), allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
                        allow_headers=["Content-Type", "Authorization"])
 
@@ -199,8 +234,13 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
     async def root() -> RedirectResponse:
         return RedirectResponse("/docs")
 
+    def local_accounts() -> LocalAuthStore:
+        if app.state.local_auth is None:
+            raise StarletteHTTPException(404, "Local accounts are off on this server: sign in with Supabase")
+        return app.state.local_auth
+
     public = APIRouter(prefix="/v1", tags=["meta"])
-    v1 = APIRouter(prefix="/v1", dependencies=[Depends(current_user)])
+    v1 = APIRouter(prefix="/v1", dependencies=[Depends(not_in_maintenance), Depends(current_user)])
 
     @public.get("/health", response_model=s.Health)
     async def health() -> dict[str, Any]:
@@ -208,21 +248,32 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         return {"ok": web is not None, "version": VERSION,
                 "llm_available": bool(web and web.options.get("llm_available"))}
 
-    @public.post("/auth/signup", response_model=s.AuthResponse, status_code=201, tags=["auth"])
+    @public.get("/site", response_model=s.SiteStatus)
+    async def site_status() -> Any:
+        """What the app should show about the site, without sign-in: maintenance (with the message), whether
+        sign-ups are open, which languages to offer, paused features (with their messages), and the announcements
+        showing now (warnings first). Read it at app start and every few minutes; it is cached on the server for 30 s."""
+        web = service.app
+        return await service.call(web.site_status) if web is not None and hasattr(web, "site_status") else {
+            "maintenance": {"on": False, "message": None}, "signups_open": True,
+            "languages": {"en": True, "si": True, "ta": True}, "paused": {}, "announcements": []}
+
+    @public.post("/auth/signup", response_model=s.AuthResponse, status_code=201, tags=["auth"],
+                 dependencies=[Depends(not_in_maintenance)])
     async def auth_signup(body: s.SignUpRequest) -> dict[str, Any]:
         """Create a local student account (when Supabase Auth is not configured)."""
         try:
-            return app.state.local_auth.signup(body.email, body.password, body.name, body.avatar)
+            return local_accounts().signup(body.email, body.password, body.name, body.avatar)
         except AccountExistsError as exc:
             raise StarletteHTTPException(409, str(exc)) from exc
         except ValueError as exc:
             raise StarletteHTTPException(422, str(exc)) from exc
 
-    @public.post("/auth/signin", response_model=s.AuthResponse, tags=["auth"])
+    @public.post("/auth/signin", response_model=s.AuthResponse, tags=["auth"], dependencies=[Depends(not_in_maintenance)])
     async def auth_signin(body: s.SignInRequest) -> dict[str, Any]:
         """Sign in with a local student account (when Supabase Auth is not configured)."""
         try:
-            return app.state.local_auth.signin(body.email, body.password)
+            return local_accounts().signin(body.email, body.password)
         except AuthError as exc:
             raise StarletteHTTPException(401, str(exc)) from exc
 
@@ -230,11 +281,17 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
     async def auth_set_avatar(body: s.SetAvatarRequest, user: str = Depends(signed_in_user)) -> dict[str, Any]:
         """Set the local student's avatar once after account creation."""
         try:
-            return app.state.local_auth.set_avatar(user, body.avatar)
+            return local_accounts().set_avatar(user, body.avatar)
         except AccountExistsError as exc:
             raise StarletteHTTPException(409, str(exc)) from exc
         except AuthError as exc:
             raise StarletteHTTPException(401, str(exc)) from exc
+
+    @public.get("/plans", response_model=list[s.Plan], tags=["account"])
+    async def plans() -> Any:
+        """The plans on offer, for a pricing page: name, prices, and per-day / per-month limits of each paid call.
+        No sign-in needed. GET /v1/me says which plan the student is on."""
+        return await service.call(service.app.plans)
 
     @v1.get("/options", response_model=s.Options, tags=["form"])
     async def options() -> dict[str, Any]:

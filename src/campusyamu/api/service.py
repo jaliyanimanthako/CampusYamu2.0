@@ -25,6 +25,7 @@ from campusyamu.web.guardrail import ScopeGuard
 from campusyamu.web.university_pages import UniversityPages
 
 from .limits import DailyLimits
+from .site import SiteState
 
 log = logging.getLogger(__name__)
 
@@ -96,6 +97,7 @@ class AdvisorService:
         self.chat = CourseChat(outlooks=self.outlooks, websites=self.websites, memory=self.memory,
                                guard=ScopeGuard())        # scope check: Gemini Decision (GEMINI_API_KEY)
         self.limits = DailyLimits(lambda: self.memory.store)
+        self.site = SiteState(lambda: self.memory.store)      # admin panel switches: maintenance, paused features
         self._pipelines: dict[tuple[bool, int], Any] = {}
         self.options = self._options()
         self.course_names = {a["name"] for _, a in self.finder.graph.nodes(data=True) if a["type"] == "Course"}
@@ -163,6 +165,8 @@ class AdvisorService:
         course = str(body.get("course") or "").strip()
         if not course or course not in self.course_names:
             return 400, {"errors": ["Unknown course"]}
+        if paused := self._paused("research"):
+            return 503, {"errors": [paused]}
         if missing := missing_keys():
             return 400, {"errors": ["Career research needs " + ", ".join(missing) + " in .env"]}
         if over := self.limits.check(user_id, "research"):
@@ -200,6 +204,8 @@ class AdvisorService:
             student = student or student_from_report(saved["report"])
         if not course.get("course_code") or not str(body.get("question") or "").strip():
             return 400, {"errors": ["Give a course (or, signed in, its uni_code) and a question"]}
+        if paused := self._paused("chat"):
+            return 503, {"errors": [paused]}
         if over := self.limits.check(user_id, "chat"):
             return 429, {"errors": [over]}
         history = [t for t in body.get("history") or [] if isinstance(t, dict)]
@@ -212,6 +218,8 @@ class AdvisorService:
             # only when the student asked for it in the chat
             if missing := missing_keys():
                 result["notes"].append("career research is not configured (" + ", ".join(missing) + ")")
+            elif paused := self._paused("research"):
+                result["notes"].append(paused)
             elif over := self.limits.check(user_id, "research"):
                 result["notes"].append(over)
             else:                                       # careers + the university website + specialisations
@@ -226,8 +234,34 @@ class AdvisorService:
         return 200, result
 
     # --- the signed-in student's own data (GET/DELETE /v1/me...) ------------------------------
+    def _paused(self, feature: str) -> str | None:
+        site = getattr(self, "site", None)
+        return site.paused(feature) if site is not None else None
+
+    def site_status(self) -> dict[str, Any]:
+        site = getattr(self, "site", None)
+        return site.public() if site is not None else {"maintenance": {"on": False, "message": None},
+                                                       "signups_open": True, "languages": {"en": True, "si": True,
+                                                                                           "ta": True},
+                                                       "paused": {}, "announcements": []}
+
     def me(self, user_id: str) -> dict[str, Any]:
-        return {"user_id": user_id, "usage": self.limits.status(user_id)}
+        return {"user_id": user_id, "plan": self.limits.summary(user_id), "usage": self.limits.status(user_id)}
+
+    def plans(self) -> list[dict[str, Any]]:
+        """The plans on offer (active), cheapest first, for a pricing page: name, prices, limits."""
+
+        from . import plans as catalog
+
+        try:
+            store = self.memory.store
+            catalog.default_plan(store)                         # makes "free" the first time
+            rows = [p for p in store.plans() if p["active"]]
+        except Exception as exc:                                # e.g. the plans migration not run yet
+            log.warning("plans not read: %s", exc)
+            rows = [catalog.free_plan()]
+        keep = ("id", "name", "description", "price_lkr", "price_usd", "billing_interval", "limits", "is_default")
+        return [{k: p.get(k) for k in keep} for p in rows]
 
     def results(self, user_id: str) -> tuple[int, dict[str, Any]]:
         """The student's latest search: the form they sent and the report."""
@@ -291,6 +325,9 @@ class AdvisorService:
             suggestions = max(5, min(50, int(form.get("suggestions") or 20)))
         except (TypeError, ValueError):
             suggestions = 20
+        ai_paused = self._paused("ai_recommendations") if use_llm else None
+        if ai_paused:                                       # still search, without the AI reading of interests
+            use_llm = False
         if use_llm and (over := self.limits.check(user_id, "ai_recommendations")):
             return 429, {"errors": [over + " Untick \"Use AI\" to search without it."]}
         with tracing.observe("recommendations", as_type="chain", user_id=user_id,
@@ -309,4 +346,6 @@ class AdvisorService:
                 self.memory.store.save_results(user_id, form, state["report"], use_llm)
             except Exception as exc:                            # the student still gets their results
                 log.warning("could not save the results: %s", exc)
+        if ai_paused:
+            state["report"].setdefault("notes", []).append(ai_paused + " Your interests were matched by keywords.")
         return 200, {"report": state["report"], "used_llm": use_llm}

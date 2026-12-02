@@ -134,8 +134,22 @@ class Observation:
 def observe(name: str, *, as_type: str = "span", user_id: str | None = None, session_id: str | None = None,
             tags: list[str] | None = None, **fields: Any) -> Iterator[Observation]:
     """A traced step (a new trace at the top level). user_id / session_id / tags apply to all its children.
-    An exception inside is recorded on the step (level ERROR) and re-raised."""
+    An exception inside is recorded on the step (level ERROR) and re-raised. The outermost step also names the
+    feature its AI calls are charged to in our own spend records (core/spend.py), with or without Langfuse."""
 
+    from . import spend
+
+    token = spend.enter(name)
+    try:
+        with _observe(name, as_type=as_type, user_id=user_id, session_id=session_id, tags=tags, **fields) as obs:
+            yield obs
+    finally:
+        spend.leave(token)
+
+
+@contextlib.contextmanager
+def _observe(name: str, *, as_type: str = "span", user_id: str | None = None, session_id: str | None = None,
+             tags: list[str] | None = None, **fields: Any) -> Iterator[Observation]:
     lf = client()
     if lf is None:
         yield Observation()
@@ -232,8 +246,11 @@ class Generation:
     def done(self, body: dict[str, Any] | None, output: Any = None, counts: dict[str, int] | None = None,
              **fields: Any) -> None:
         counts = counts if counts is not None else usage(body)
-        self.obs.update(output=output, usage_details=counts or None,
-                        cost_details=cost(self.model, counts or {}, body), **fields)
+        price = cost(self.model, counts or {}, body)
+        self.obs.update(output=output, usage_details=counts or None, cost_details=price, **fields)
+        from . import spend
+
+        spend.record(self.model, counts, price)               # our own spend records (budgets); never raises
 
 
 def _without_images(items: Any) -> Any:

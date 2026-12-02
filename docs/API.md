@@ -315,6 +315,8 @@ Base path: `/v1`. All bodies are JSON.
 | 6.10 | GET | `/v1/me/chats/{uni_code}` | sign-in | instant |
 | 6.11 | DELETE | `/v1/me/chats/{uni_code}` | sign-in | instant |
 | 6.12 | GET | `/v1/me/results` | sign-in | instant |
+| 6.8b | GET | `/v1/plans` | none | instant |
+| 6.8c | GET | `/v1/site` | none | instant |
 
 \* `Authorization: Bearer <token>` of a signed-in student, when the server has sign-in on (`SUPABASE_URL`).
 The `/v1/me` endpoints always need sign-in (`400` on a server without it).
@@ -323,9 +325,10 @@ The `/v1/me` endpoints always need sign-in (`400` on a server without it).
 `signInWithPassword({email, password})` (more methods, such as phone codes or Google, can be switched on in
 Supabase later). Ask the backend owner for the project URL and the publishable key.
 
-**Daily limits** per student on the paid calls (Sri Lanka days; numbers in `config/settings.yaml`
-`limits`): chat questions, recommendations with `use_llm`, and research runs. Only successful calls
-count. Past a limit the API answers `429` with a message to show; `GET /v1/me` gives today's counts.
+**Limits** per student on the paid calls, per day and per month (Sri Lanka time), from the student's **plan**
+(`GET /v1/me` `plan`; the plans are set in the admin panel, starting from `config/settings.yaml` `limits`): chat
+questions, recommendations with `use_llm`, and research runs. Only successful calls count. Past a limit the API
+answers `429` with a message to show, which names the plan; `GET /v1/me` gives the counts.
 
 ### 6.1 `GET /v1/health`
 
@@ -679,14 +682,57 @@ so only call it when the student taps an explicit button.
 
 ### 6.8 `GET /v1/me`
 
-The signed-in student and today's use of the paid calls.
+The signed-in student, their plan, and their use of the paid calls today and this month.
 
 ```json
-{"user_id": "3f2a9c1e-...", "usage": {"chat": {"used": 12, "limit": 60},
- "ai_recommendations": {"used": 1, "limit": 10}, "research": {"used": 0, "limit": 3}}}
+{"user_id": "3f2a9c1e-...", "display_name": "Jaliya Nimantha", "first_name": "Jaliya",
+ "plan": {"id": "free", "name": "Free", "source": "default", "status": null, "ends_at": null},
+ "usage": {"chat": {"used": 12, "limit": 60, "bonus": 0, "month_used": 140, "month_limit": 0},
+           "ai_recommendations": {"used": 1, "limit": 10, "bonus": 0, "month_used": 9, "month_limit": 0},
+           "research": {"used": 0, "limit": 3, "bonus": 0, "month_used": 2, "month_limit": 0}}}
 ```
 
-`limit: 0` means no limit.
+- `limit` (today) and `month_limit`: `0` means no limit of that kind. `limit` already includes `bonus`: extra calls
+  an admin gave the student for a while.
+- `plan.source`: `subscription` (an admin, or later a payment, put them on it; `ends_at` says until when) or
+  `default` (everyone without a subscription). Show the plan name and, near a limit, how much is left.
+
+### 6.8b `GET /v1/plans`
+
+The plans on offer, for a pricing page; no sign-in needed. Cheapest first (the admin sets the order).
+
+```json
+[{"id": "free", "name": "Free", "description": "Every student, without a subscription", "price_lkr": null,
+  "price_usd": null, "billing_interval": null, "is_default": true,
+  "limits": {"chat": {"day": 60, "month": null}, "ai_recommendations": {"day": 10, "month": null},
+             "research": {"day": 3, "month": null}}}]
+```
+
+There is no way to buy a plan in the app yet: admins give them for now.
+
+### 6.8c `GET /v1/site`
+
+What the app should show about the site; no sign-in needed. Read it at app start and every few minutes (the server
+caches it for 30 seconds).
+
+```json
+{"maintenance": {"on": false, "message": null},
+ "signups_open": true,
+ "languages": {"en": true, "si": true, "ta": false},
+ "paused": {"research": "Career and university research is paused for a while. Please try again later."},
+ "announcements": [{"id": "…", "text_en": "2025/2026 cut-offs are in", "text_si": "…", "text_ta": null,
+                    "level": "info", "dismissible": true, "starts_at": "2026-12-02T03:00:00+00:00", "ends_at": null}]}
+```
+
+- **`maintenance.on`:** show the message instead of the app. Every other `/v1` call answers `503` with it, except
+  `/v1/health`, `/v1/site` and `/v1/plans`.
+- **`signups_open: false`:** tell new visitors that sign-ups are paused. Accounts created during the pause get `403`.
+- **`languages`:** offer only these interface languages.
+- **`paused`:** disable those features' buttons and show their message. Chat and research answer `503` with it; a
+  recommendations search with `use_llm` still works, matching interests by keywords, with the message in
+  `report.notes`.
+- **`announcements`:** show them as a banner (warnings first), in the student's language when there is a text for it.
+  If `dismissible`, remember on the device which ones were closed.
 
 ### 6.9 `GET /v1/me/chats`
 

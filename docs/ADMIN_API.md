@@ -21,7 +21,11 @@ used only by admins, and is never on the public internet.
 8. [Editions (the safety switch)](#8-editions-the-safety-switch)
 9. [Usage and costs](#9-usage-and-costs)
 10. [Audit log](#10-audit-log)
-11. [Suggested screens](#11-suggested-screens)
+11. [Setup: database, Supabase secret key, production](#11-setup-database-supabase-secret-key-production)
+12. [Users](#12-users)
+13. [Plans and billing](#13-plans-and-billing)
+14. [Site and costs](#14-site-and-costs)
+15. [Suggested screens](#15-suggested-screens)
 
 ---
 
@@ -166,7 +170,8 @@ It returns 403 for non-admins, so call it once after sign-in to decide whether t
 
 | Method and path | Purpose | Answer |
 |---|---|---|
-| `GET /health` | up, version, live edition, sign-in mode (no token) | `Health` |
+| `GET /health` | up, version, live edition, sign-in mode, database, user admin set (no token) | `Health` |
+| `GET /setup` | is everything set up: database and its tables, Supabase secret key, sign-in; what to fix | `Setup` |
 | `GET /auth/config` | what the sign-in page needs: Supabase URL and publishable key (no token) | `AuthConfig` |
 | `GET /me` | the signed-in admin | `AdminUser` |
 | `GET /status?year=` | where an update is (default: the newest) | `Status` |
@@ -183,7 +188,32 @@ It returns 403 for non-admins, so call it once after sign-in to decide whether t
 | `GET /editions` | the live edition and the saved ones | `Editions` |
 | `POST /editions/{name}/switch` | `{reload_neo4j: true}`: put a saved edition live | 202 `Run` |
 | `GET /usage?days=30&year=` | usage and costs from Langfuse | `Usage` |
-| `GET /audit?limit=100` | what admins did, newest first | `AuditEntry[]` |
+| `GET /audit?limit=100&action=&admin=&user=&since=` | what admins did, newest first (filters: section 10) | `AuditEntry[]` |
+| `GET /users?q=&role=&status=&page=1&per_page=50` | the user directory (section 12) | `UserList` |
+| `GET /users/{id}` | one user: profile, usage, grants, saved search, chats, audit | `UserDetail` |
+| `POST /users/{id}/role` | `{role: "admin"\|"student", reason}` | `UserActionResult` |
+| `POST /users/{id}/suspend` | `{reason, days?}`: suspend (none = until reactivated) | `UserActionResult` |
+| `POST /users/{id}/reactivate` | `{reason}` | `UserActionResult` |
+| `POST /users/{id}/sign-out` | `{reason}`: sign out of every session | `UserActionResult` |
+| `POST /users/{id}/usage/reset` | `{action, reason}`: today's count of one action back to 0 | `UserActionResult` |
+| `POST /users/{id}/quota-grants` | `{action, extra, days, reason}`: extra calls a day for a while | 201 `UserActionResult` |
+| `POST /users/{id}/quota-grants/{grant}/revoke` | `{reason}`: stop a grant early | `UserActionResult` |
+| `POST /users/{id}/subscriptions` | `{plan_id, days, trial?, reason}`: put a student on a plan (section 13) | 201 `UserActionResult` |
+| `POST /users/{id}/subscriptions/{sub}/extend` | `{days, reason}` | `UserActionResult` |
+| `POST /users/{id}/subscriptions/{sub}/cancel` | `{reason}`: ends now, back on the default plan | `UserActionResult` |
+| `GET /plans` | every plan, with how many subscriptions count now | `AdminPlan[]` |
+| `POST /plans` | `{id, name, price_lkr?, price_usd?, billing_interval?, limits, sort?, reason}` | 201 `AdminPlan` |
+| `POST /plans/{id}` | change a plan: only the fields sent, plus `reason` | `AdminPlan` |
+| `GET /billing/summary` | who is on which plan, ending in 7 days, ended in 30 | `BillingSummary` |
+| `GET /site` | every switch, the announcements, AI spend against the budget (section 14) | `SiteOverview` |
+| `POST /site/maintenance` | `{on, message?, reason}` | `SiteOverview` |
+| `POST /site/signups` | `{paused, reason}` | `SiteOverview` |
+| `POST /site/languages` | `{si, ta, reason}` | `SiteOverview` |
+| `POST /site/features/{feature}` | `{paused, message?, reason}`: chat, ai_recommendations, research | `SiteOverview` |
+| `POST /announcements` | `{text_en, text_si?, text_ta?, level, starts_at?, ends_at?, dismissible, reason}` | 201 announcement |
+| `POST /announcements/{id}` | change it (only the fields sent), or `{end_now: true, reason}` | announcement |
+| `GET /costs?days=30` | AI spend per day, feature and model; budget status; the budget's alerts | `Costs` |
+| `POST /costs/budget` | `{daily_usd?, monthly_usd?, alert_at?, auto_pause?, reason}` | `Costs` |
 
 Every `POST` that changes something is recorded in the audit log (section 10).
 
@@ -413,7 +443,11 @@ show "≈" and use the text as a tooltip.
 
 ## 10. Audit log
 
-`GET /audit?limit=100` lists what admins did, newest first:
+`GET /audit?limit=100` lists what admins did, newest first. The entries are kept in the `admin_audit` table of the
+database the student API uses (Supabase Postgres with `SUPABASE_DB_URL`). If that can't be written, an entry goes to
+`data/admin_audit.log` instead, so nothing is lost, and entries from before the table existed stay listed. Filters
+(table entries only): `action` (e.g. `user.*` for every user action), `admin` (an admin's user id), `user` (the
+student it was about), `since` (an ISO date). User actions also carry `target_user` and `reason`.
 
 ```json
 [{"at": "2026-12-01T10:16:02+05:30", "admin": "8d0f5c2e-…", "via": "supabase", "email": "admin@example.com",
@@ -423,7 +457,137 @@ show "≈" and use the text as a tooltip.
 The actions are `book.upload`, `finding.tick`, `rule.decide`, `category.confirm`, `run.start`, `run.continue`,
 `run.go_live` and `edition.switch`. Reads aren't recorded, and neither are refused requests.
 
-## 11. Suggested screens
+## 11. Setup: database, Supabase secret key, production
+
+The admin API uses the **same database as the student API** (`SUPABASE_DB_URL`, or `data/memory/chat_memory.db`
+in development) for the audit log and, from the next phases, users, usage and plans.
+
+1. **Tables:** run each file in `supabase/migrations/` in the Supabase SQL Editor (newest:
+   `20261202000000_admin_audit_account_status.sql`). SQLite creates them itself.
+2. **Secret key** (changing roles, suspending accounts): Supabase dashboard -> Project Settings -> API Keys ->
+   Secret keys -> create one (`sb_secret_...`). Put it in **`.env.admin`** as `SUPABASE_SECRET_KEY` (copy
+   `.env.admin.example`). Only the admin API loads that file (`make admin-api`; in Docker only the `admin-api`
+   service gets it). Never in `.env`, the student API, the web server or a browser.
+3. **Check:** `GET /setup` (signed in) answers `ready: true`, or lists what to fix in `problems`.
+4. **Production server:** `CAMPUSYAMU_ENV=production`. Then the student API refuses to start without Supabase
+   sign-in, never creates local accounts (`POST /v1/auth/signup` answers 404), and refuses to start if it can see
+   `SUPABASE_SECRET_KEY`. The admin API refuses to start without admin sign-in or without `SUPABASE_DB_URL`.
+
+**Suspended accounts:** the student API checks the `account_status` table on every signed-in request (cached for a
+minute) and answers `403 "This account is suspended…"`, even while the student's sign-in token is still valid.
+Suspending from the admin panel comes in the next phase.
+
+## 12. Users
+
+The directory and the actions on an account. Reads come from Supabase's own user table (`auth.users`, through
+`SUPABASE_DB_URL`) joined with ours; without Supabase Postgres the user endpoints answer 503. Changes to the account
+(role, ban) go through Supabase's admin endpoints, so they need `SUPABASE_SECRET_KEY` (section 11).
+
+**Directory:** `GET /users?q=anna&role=student&status=active&plan=plus&page=1&per_page=50` (newest first, `q` matches
+email or name; `plan` keeps those on that plan now). Each user: `id, email, name, avatar_url` (Google picture), `avatar` (the app's animal), `providers` (email,
+google), `role` (admin | student), `status` (active | suspended), `suspended_until`, `status_reason`, `created_at`,
+`last_sign_in_at`, `last_active` (YYYY-MM-DD of their latest paid call, chat or saved search), `plan` (their plan
+now). `total` counts every
+match, for paging.
+
+**Detail:** `GET /users/{id}` adds `usage` (`today` per action `{used, limit, bonus}`, `last_7_days`, `last_30_days`,
+`by_day`), `quota_grants`, `saved_search` (stream, Z-score, district), `chats` (count, last), `supabase_banned_until`,
+`audit` (every admin action on this user), `plan` (`id, name, source: subscription | default, status, ends_at`) and
+`subscriptions` (all of them, newest first). Each usage entry has `used, limit, bonus` (today) and `month_used,
+month_limit` (0 = no limit).
+
+**Actions:** every one takes a `reason` (3+ characters, kept in the audit log with the user it was about) and answers
+`{done, user, notes}`. `done: false` means nothing needed changing. `notes` says what happened and when it takes
+effect: show them.
+
+| Action | Effect | Refused (409) |
+|---|---|---|
+| role → admin | admin access at their next sign-in | a suspended account (reactivate first) |
+| role → student | admin access stops **within a minute**, even with a sign-in still open | your own role; the last admin |
+| suspend | the student app refuses them **within a minute**; Supabase ban; signed out everywhere | yourself; an admin (remove the role first) |
+| reactivate | let in again within a minute; ban lifted | — |
+| sign-out | can't refresh their sign-in: signed out when it runs out (≤ 1 hour); suspend to stop them at once | — |
+| usage reset | today's count of one action → 0 | unknown action (400) |
+| quota grant | `extra` calls a day for `days` (≤ 90), added to the daily limit; shown as `bonus` in their usage | an action with no limit (400) |
+
+Removed admins are refused because the admin API re-reads the role from `auth.users` (cached for a minute) for every
+Supabase sign-in, instead of trusting only the token. The machine token (`ADMIN_TOKEN`) isn't affected.
+
+**Suggested screens (`/ctrl`):** a Users table (search box, role and status filters, paging) → a user page with the
+profile, usage bars per action (used / limit, bonus marked), grants, saved search, chats count and the audit history,
+and buttons Make admin / Remove admin, Suspend (days or until reactivated) / Reactivate, Sign out everywhere, Reset
+today's usage, Give extra quota. Each button opens a small dialog that asks for the reason; show the `notes` after.
+
+## 13. Plans and billing
+
+**Plans** (`plans` table) set the limits of each paid call per day and per month (`{"day": 150, "month": 3000}`;
+`null` = no limit of that kind), plus a name, prices (`price_lkr`, `price_usd`, `billing_interval`) and an order for a
+pricing page. Exactly one plan is the **default**: every student without a subscription is on it. The first time plans
+are used, `free` is made from settings.yaml `limits` (per day), so nothing changes until you edit it. Limit changes
+count at once for everyone on the plan.
+
+- `id` is a slug kept forever (`plus`, `pro`). Every plan lists limits for every paid call.
+- **Archive** a plan (`active: false`): no new subscriptions; those it has keep it until they end.
+- The default plan can't be archived. To change which plan is the default, make another plan the default
+  (`is_default: true`); the old one stops being it.
+
+**Subscriptions** (`subscriptions` table) put a student on a plan until a date. For now an admin gives them
+(scholarships, beta testers, support): `POST /users/{id}/subscriptions {plan_id, days, trial?, reason}`. A new one
+replaces the student's current one. **Extend** adds days (from the end, or from today if it has ended). **Cancel** ends
+it now. Nothing renews by itself yet: when a subscription ends, the student is back on the default plan, and nothing is
+deleted. A subscription counts while it is `active` or `trialing` and its period hasn't ended, or while `past_due`
+within `plans.grace_days` (settings.yaml, default 3) after it (that is for the payment gateway later).
+
+**What students see:** `GET /v1/me` has `plan` (`id, name, source, status, ends_at`) and per-action usage with
+`month_used, month_limit`. `GET /v1/plans` (no sign-in) lists the plans on offer for a pricing page. At a limit the
+message names the plan: "Daily limit reached: 60 chat questions a day on the Free plan. Try again tomorrow." or
+"Monthly limit reached: … It resets on 1 January."
+
+**Billing summary:** `GET /billing/summary`: subscriptions per plan (by status), how many were given by an admin,
+those ending in the next 7 days (with emails), how many ended in the last 30. `revenue` is `null` until a payment
+gateway is connected.
+
+**Suggested screens (`/ctrl`):** a Plans page (a card per plan: limits per day and month, prices, subscribers; edit in
+a form that asks for a reason; a "Default" badge and a "Make default" action; archive) and a Billing page (the
+summary, with the ending-soon list linking to each user). On the user page: the current plan with its end date, and
+Give plan / Extend / Cancel buttons.
+
+## 14. Site and costs
+
+**Switches** (`app_flags`; the student API reads them with a 30-second cache, so a change counts within half a minute):
+
+| Switch | What students get |
+|---|---|
+| maintenance `{on, message}` | every `/v1` call answers **503** with the message, except `/v1/health`, `/v1/site` and `/v1/plans` (the app can still show the notice). The admin API keeps working |
+| sign-ups paused | accounts created after the pause get **403** "New sign-ups are paused…". Also turn off "Allow new users to sign up" in the Supabase dashboard (Authentication → Sign In / Providers): the notes say so |
+| languages `{si, ta}` | `GET /v1/site` tells the app which interface languages to offer (English always) |
+| a paid feature paused | chat and research answer **503** with the message; AI recommendations still search, matching interests by keywords, with the message in the report's notes |
+
+**Announcements:** site-wide notices with English text (Sinhala and Tamil optional; the app falls back to English), a
+level (info or warning), a start, an optional end, and whether students may dismiss them. `end_now: true` stops one.
+`GET /v1/site` gives the app the ones showing now, warnings first.
+
+**AI costs:** the student API records every AI call in `llm_spend` (day in Sri Lanka time, feature, model, calls,
+tokens, USD from settings.yaml `tracing.prices`). This doesn't wait for Langfuse, so budgets act within a minute.
+`GET /costs` adds it up per day, feature and model, and lists models without a price, whose tokens are counted but not
+their cost. Handbook updates aren't included, since they show their own costs.
+
+**Budget:** `POST /costs/budget {daily_usd, monthly_usd, alert_at: [50, 80, 100], auto_pause: ["research"]}`. At most
+once a minute after an AI call, the spend is compared with it. Each level crossed writes one `cost.alert` to the audit
+log. At 100%, the `auto_pause` features are paused with `by: "budget"` until the day or month resets, and that
+records `cost.auto_pause`. A pause an admin set is never touched. `GET /site` → `costs.level` is `ok`, `warning` or
+`over`.
+
+**Suggested screens (`/ctrl`):**
+- **Top banner:** when `costs.level` isn't `ok`, or maintenance is on.
+- **Site page:** toggles for maintenance (with a message), sign-ups, and Sinhala / Tamil. One row per paid feature
+  with Pause/Resume and a message, showing "paused by budget until …" when the budget paused it. Each toggle asks for
+  a reason.
+- **Announcements:** a list with Create / Edit / End now, and three text boxes (EN / SI / TA).
+- **Costs page:** a cost-per-day chart, tables by feature and by model, a warning for unpriced models, the budget form,
+  and the alerts list.
+
+## 15. Suggested screens
 
 The mockup admin page (`make admin-api`, then `npm start` in `ui-mockup`, then `http://localhost:5173/admin`) shows
 one way to lay this out:

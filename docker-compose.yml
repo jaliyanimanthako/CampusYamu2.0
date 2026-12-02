@@ -75,6 +75,10 @@ services:
   admin-api:                              # the admin API: http://127.0.0.1:8790/docs
     <<: *app
     command: ["uv", "run", "--no-sync", "python", "-m", "campusyamu.admin_api", "--host", "0.0.0.0", "--port", "8790"]
+    env_file:                             # .env plus .env.admin (SUPABASE_SECRET_KEY): only this service gets it
+      - .env
+      - path: .env.admin
+        required: false
     volumes:
       - ./config:/app/config:ro
       - ./data:/app/data                  # the update writes here (staging, archive, live edition, uploaded PDFs)

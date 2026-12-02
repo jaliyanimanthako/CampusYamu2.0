@@ -115,7 +115,59 @@ class ChatSource(BaseModel):
 
 class Usage(BaseModel):
     used: int = Field(description="Calls today (Sri Lanka time)")
-    limit: int = Field(description="Daily limit; 0 = no limit")
+    limit: int = Field(description="Daily limit; 0 = no limit. Includes `bonus`")
+    bonus: int = Field(0, description="Extra calls today from an admin's grant (already in `limit`)")
+    month_used: int = Field(0, description="Calls this month (Sri Lanka time)")
+    month_limit: int = Field(0, description="Monthly limit of the student's plan; 0 = no monthly limit")
+
+
+class PlanInfo(BaseModel):
+    id: str | None = Field(None, description="free, plus, ... (null: plans not set up; settings.yaml limits apply)")
+    name: str | None = None
+    source: str = Field(description="subscription | default | settings")
+    status: str | None = Field(None, description="The subscription's status: active, trialing, past_due")
+    ends_at: str | None = Field(None, description="When the subscription's period ends (no automatic renewal yet)")
+
+
+class SiteMaintenance(BaseModel):
+    on: bool
+    message: str | None = Field(None, description="Show it instead of the app while on")
+
+
+class Announcement(BaseModel):
+    id: str
+    text_en: str
+    text_si: str | None = Field(None, description="Sinhala; fall back to text_en when null")
+    text_ta: str | None = Field(None, description="Tamil; fall back to text_en when null")
+    level: str = Field(description="info | warning")
+    dismissible: bool = Field(description="May the student close it (remember that on the device)")
+    starts_at: str
+    ends_at: str | None = None
+
+
+class SiteStatus(BaseModel):
+    maintenance: SiteMaintenance
+    signups_open: bool = Field(description="false: tell new visitors sign-ups are paused")
+    languages: dict[str, bool] = Field(description="en, si, ta: which interface languages to offer")
+    paused: dict[str, str] = Field(description="Paused paid features and their message: chat, ai_recommendations, "
+                                               "research (disable their buttons and show the message)")
+    announcements: list[Announcement] = Field(description="Showing now, warnings first")
+
+
+class PlanLimit(BaseModel):
+    day: int | None = Field(None, description="Calls a day; null = no daily limit")
+    month: int | None = Field(None, description="Calls a month; null = no monthly limit")
+
+
+class Plan(BaseModel):
+    id: str
+    name: str
+    description: str | None = None
+    price_lkr: int | None = Field(None, description="Per billing_interval; null = free")
+    price_usd: float | None = None
+    billing_interval: str | None = Field(None, description="month | year")
+    limits: dict[str, PlanLimit] = Field(description="Per paid call: chat, ai_recommendations, research")
+    is_default: bool = Field(description="What every student without a subscription gets")
 
 
 class ChatResponse(BaseModel):
@@ -134,7 +186,9 @@ class Me(BaseModel):
     user_id: str
     display_name: str | None = Field(None, description="Name from the sign-in (Google profile or sign-up form)")
     first_name: str | None = Field(None, description="First word of display_name, for greetings")
-    usage: dict[str, Usage] = Field(description="Today's use of the paid calls: chat, ai_recommendations, research")
+    plan: PlanInfo | None = Field(None, description="The student's plan")
+    usage: dict[str, Usage] = Field(description="Use of the paid calls today and this month: chat, ai_recommendations, "
+                                                "research")
 
 
 class ChatSummary(BaseModel):

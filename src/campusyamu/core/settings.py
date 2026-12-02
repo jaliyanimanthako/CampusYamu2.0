@@ -47,6 +47,13 @@ def load() -> dict[str, Any]:
     return data
 
 
+def production() -> bool:
+    """CAMPUSYAMU_ENV=production (set on the production server only): stricter start-up checks
+    (Supabase sign-in required, no local accounts, the Supabase secret key only in the admin API)."""
+
+    return os.getenv("CAMPUSYAMU_ENV", "").strip().lower() == "production"
+
+
 def get(key: str, default: Any = None) -> Any:
     """Dotted lookup, e.g. get("ranking.cutoff_weight", 2.5)."""
 
