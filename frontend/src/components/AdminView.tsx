@@ -111,30 +111,29 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
   const streamAbortRef = useRef<AbortController | null>(null);
   const followingRef = useRef(false);
   const authRoundRef = useRef(0);
+  const sbRef = useRef<SupabaseClient | null>(null);
+  sbRef.current = sb;
 
   const isRunning = run?.state === "running";
   const yearKey = status?.key || (status?.year || "").replace("/", "_");
 
-  const handleAuthFailure = useCallback(
-    async (msg: string) => {
-      authRoundRef.current += 1;
-      streamAbortRef.current?.abort();
-      followingRef.current = false;
-      setAuthError(msg);
-      setAuthUser(null);
-      setStatus(null);
-      setReview(null);
-      setRun(null);
-      setLines([]);
-      setEditions(null);
-      setUsage(null);
-      setBook(null);
-      if (sb) {
-        await sb.auth.signOut({ scope: "local" }).catch(() => {});
-      }
-    },
-    [sb],
-  );
+  const handleAuthFailure = useCallback(async (msg: string) => {
+    authRoundRef.current += 1;
+    streamAbortRef.current?.abort();
+    followingRef.current = false;
+    setAuthError(msg);
+    setAuthUser(null);
+    setStatus(null);
+    setReview(null);
+    setRun(null);
+    setLines([]);
+    setEditions(null);
+    setUsage(null);
+    setBook(null);
+    if (sbRef.current) {
+      await sbRef.current.auth.signOut({ scope: "local" }).catch(() => {});
+    }
+  }, []);
 
   const onAuthFail = useCallback(
     (msg: string) => {
@@ -355,6 +354,9 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
     };
   }, []);
 
+  const enterAdminRef = useRef(enterAdmin);
+  enterAdminRef.current = enterAdmin;
+
   useEffect(() => {
     let active = true;
     async function boot() {
@@ -374,10 +376,10 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
           const { data } = await client.auth.getSession();
           if (!active) return;
           if (data.session) {
-            await enterAdmin(client);
+            await enterAdminRef.current(client);
           }
         } else {
-          await enterAdmin(null);
+          await enterAdminRef.current(null);
         }
       } catch (err) {
         if (active) {
@@ -389,7 +391,7 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
     return () => {
       active = false;
     };
-  }, [enterAdmin]);
+  }, []);
 
   useEffect(() => {
     if (consoleRef.current) {

@@ -234,8 +234,17 @@
 .adm-limit-row { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; align-items: center; margin-top: 8px; }
 .adm-limit-row .input { height: 40px; }
 
-.adm-modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(10, 14, 34, 0.55); display: grid; place-items: center; padding: 20px; overflow-y: auto; }
-.adm-modal { width: min(460px, 100%); display: grid; gap: 14px; }
+.adm-modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(10, 14, 34, 0.58); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 20px; overflow-y: auto; }
+.adm-modal {
+  width: min(460px, 100%);
+  display: grid;
+  gap: 14px;
+  padding: 24px 26px;
+  background: var(--surface);
+  border-radius: 22px;
+  border: 1px solid var(--line-soft);
+  box-shadow: 0 24px 60px rgba(10, 14, 34, 0.28);
+}
 .adm-modal.wide { width: min(620px, 100%); }
 .adm-modal .field { display: grid; gap: 6px; }
 .adm-modal label { font-size: 13.5px; font-weight: 600; color: var(--muted); }

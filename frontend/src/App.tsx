@@ -197,7 +197,11 @@ function AppShell() {
       window.scrollTo({ top: 0 });
     };
     window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    window.addEventListener("popstate", onHashChange);
+    return () => {
+      window.removeEventListener("hashchange", onHashChange);
+      window.removeEventListener("popstate", onHashChange);
+    };
   }, []);
 
   useEffect(() => {
@@ -335,8 +339,11 @@ function AppShell() {
           onExitAdmin={() => {
             if (window.location.pathname.startsWith("/ctrl")) {
               window.history.replaceState(null, "", "/#/home");
+            } else {
+              window.location.hash = "#/home";
             }
-            navigate("#/home");
+            setHashState({ route: "home" });
+            window.scrollTo({ top: 0 });
           }}
           onToast={showToast}
         />

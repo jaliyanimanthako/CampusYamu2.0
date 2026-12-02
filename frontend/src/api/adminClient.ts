@@ -378,14 +378,22 @@ export interface AdminCosts {
 
 export const ADMIN_API_BASE = "/admin/v1";
 
+let cachedAdminClient: { key: string; client: SupabaseClient } | null = null;
+
 export function createAdminSupabaseClient(url: string, key: string): SupabaseClient {
-  return createClient(url, key, {
+  const cacheKey = `${url}::${key}`;
+  if (cachedAdminClient && cachedAdminClient.key === cacheKey) {
+    return cachedAdminClient.client;
+  }
+  const client = createClient(url, key, {
     auth: {
       storageKey: "cy.admin.auth",
       persistSession: true,
       autoRefreshToken: true,
     },
   });
+  cachedAdminClient = { key: cacheKey, client };
+  return client;
 }
 
 export function buildQuery(params: Record<string, string | number | null | undefined>): string {
