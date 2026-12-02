@@ -25,6 +25,22 @@ def with_settings(values: dict):
     return mock.patch.object(settings, "get", lambda key, default=None: values.get(key, default))
 
 
+class FakeHTTP:
+    """A urlopen() reply."""
+
+    def __init__(self, data: bytes) -> None:
+        self.data = data
+
+    def read(self) -> bytes:
+        return self.data
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
 class InMemoryLangfuse:
     """The real Langfuse client exporting spans to memory instead of a server (one key per test: the
     SDK keeps one client per public key)."""
@@ -115,6 +131,33 @@ class RealSdkTests(unittest.TestCase):
                                1000 * 1.5 / 1e6 + 500 * 9.0 / 1e6)
         self.assertIn("ok", gen["langfuse.observation.output"])
         self.assertEqual(spans["chat"]["user.id"], "student-1")
+        # Langfuse v4: the feature's name must be on each call, or the admin's Usage & costs page loses its cost
+        self.assertEqual(gen["langfuse.trace.name"], "chat")
+
+    def test_feature_name_reaches_nested_steps_without_a_user(self) -> None:
+        with InMemoryLangfuse() as lf:
+            with tracing.observe("handbook update"):
+                with tracing.observe("step"):
+                    pass
+            spans = lf.spans()
+        self.assertEqual(spans["step"]["langfuse.trace.name"], "handbook update")
+
+    def test_scope_check_keeps_its_model_and_cost(self) -> None:
+        from campusyamu.agents.preference import decision
+
+        reply = {"answers": {"q": {}}, "usageMetadata": {"promptTokenCount": 2000}}
+        values = {"tracing.prices": {"gemini-decision-1": {"input": 0.10, "output": 0}}}
+        with InMemoryLangfuse() as lf, with_settings(values), \
+                mock.patch("urllib.request.urlopen", lambda *a, **k: FakeHTTP(json.dumps(reply).encode())):
+            with tracing.observe("chat", user_id="student-1"):
+                decision.call_decisions({"model": "gemini-decision-1", "input": "x"}, "k",
+                                        user_agent="CampusYamu-Guardrail/0.1")
+            spans = lf.spans()
+        check = spans["Guardrail"]
+        self.assertEqual(check["langfuse.observation.type"], "generation")      # "guardrail" type dropped the cost
+        self.assertEqual(check["langfuse.observation.model.name"], "gemini-decision-1")
+        self.assertAlmostEqual(json.loads(check["langfuse.observation.cost_details"])["total"], 2000 * 0.10 / 1e6)
+        self.assertEqual(check["langfuse.trace.name"], "chat")
 
     def test_errors_are_marked_and_raised(self) -> None:
         def fail(*a, **k):
