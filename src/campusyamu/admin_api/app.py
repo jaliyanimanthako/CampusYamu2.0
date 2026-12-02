@@ -55,6 +55,14 @@ from . import audit, books
 from . import schemas as s
 from .auth import Admin, AdminAuth, AdminAuthError
 from .runs import Runs
+from .supabase_admin import SupabaseAdmin
+from .plans_admin import PlanAdmin
+from .site_admin import SiteAdmin
+from .users import AdminRecheck, UserAdmin, UserAdminError
+
+# tables the admin panel reads or writes in the shared database (supabase/migrations/ creates them in Postgres)
+REQUIRED_TABLES = ("daily_usage", "student_results", "chat_conversations", "admin_audit", "account_status",
+                   "quota_grants", "plans", "subscriptions", "app_flags", "announcements", "llm_spend")
 
 try:
     from importlib.metadata import PackageNotFoundError, version
@@ -75,10 +83,14 @@ def current_admin(request: Request, credentials: HTTPAuthorizationCredentials | 
 
     auth: AdminAuth = request.app.state.auth
     try:
-        return auth.check(credentials.credentials if credentials else None, request.client.host if request.client else None)
+        admin = auth.check(credentials.credentials if credentials else None,
+                           request.client.host if request.client else None)
     except AdminAuthError as exc:
         headers = {"WWW-Authenticate": "Bearer"} if exc.status == 401 else None
         raise HTTPException(status_code=exc.status, detail=exc.message, headers=headers) from exc
+    if admin.via == "supabase" and (refused := request.app.state.admin_recheck.refused(admin.id)):
+        raise HTTPException(status_code=403, detail=refused)    # removed or suspended since the token was issued
+    return admin
 
 
 def cors_origins() -> list[str]:
@@ -90,7 +102,12 @@ def cors_origins() -> list[str]:
     return list(settings.get("admin_api.cors_origins", []) or [])
 
 
-def create_app(auth: AdminAuth | None = None, runs: Runs | None = None) -> FastAPI:
+def create_app(auth: AdminAuth | None = None, runs: Runs | None = None, store: Any = None,
+               user_admin: Any = None) -> FastAPI:
+    """`store`: the database shared with the student API (memory.store.open_store(); the entry point passes it).
+    Without one (tests, a bare create_app()) the audit log stays in data/admin_audit.log and user data is off.
+    `user_admin`: Supabase's admin endpoints (supabase_admin.SupabaseAdmin, needs SUPABASE_SECRET_KEY)."""
+
     app = FastAPI(
         title="CampusYamu admin API",
         version=VERSION,
@@ -101,6 +118,14 @@ def create_app(auth: AdminAuth | None = None, runs: Runs | None = None) -> FastA
     )
     app.state.auth = auth or AdminAuth()
     app.state.runs = manager = runs or Runs()
+    app.state.store = store
+    app.state.user_admin = user_admin if user_admin is not None else SupabaseAdmin()
+    app.state.users = UserAdmin(store, app.state.user_admin)
+    app.state.plans = PlanAdmin(store, app.state.users)
+    app.state.site = SiteAdmin(store)
+    app.state.admin_recheck = AdminRecheck(store)
+    if store is not None:
+        audit.configure(store)
     origins = cors_origins()
     if origins:
         app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST", "OPTIONS"],
@@ -135,7 +160,9 @@ def create_app(auth: AdminAuth | None = None, runs: Runs | None = None) -> FastA
 
     @meta.get("/health", response_model=s.Health)
     def health() -> dict[str, Any]:
-        return {"ok": True, "version": VERSION, "live_year": edition.academic_year(), "sign_in": app.state.auth.mode}
+        return {"ok": True, "version": VERSION, "live_year": edition.academic_year(), "sign_in": app.state.auth.mode,
+                "database": store.kind if store is not None else None,
+                "user_admin": app.state.user_admin.enabled}
 
     @meta.get("/auth/config", response_model=s.AuthConfig)
     def auth_config() -> dict[str, Any]:
@@ -144,6 +171,44 @@ def create_app(auth: AdminAuth | None = None, runs: Runs | None = None) -> FastA
         on every call. Then call GET /me: 403 means the account is not an admin. Public values only."""
 
         return app.state.auth.page_config()
+
+    @account.get("/setup", response_model=s.Setup)
+    def setup() -> dict[str, Any]:
+        """Is everything the admin panel needs set up? Checks the database (and that its tables exist: a Supabase
+        migration not run shows up here), the Supabase secret key (one tiny read from Supabase), admin sign-in and
+        production mode. `problems` lists what to fix, in words."""
+
+        problems: list[str] = []
+        db: dict[str, Any] = {"kind": None, "reachable": False, "missing_tables": []}
+        if store is None:
+            problems.append("No database: start the admin API with `python -m campusyamu.admin_api` (make admin-api)")
+        else:
+            db["kind"] = store.kind
+            try:
+                db["missing_tables"] = store.missing_tables(list(REQUIRED_TABLES))
+                db["reachable"] = True
+            except Exception as exc:
+                problems.append(f"The database can't be reached: {exc}")
+            if db["missing_tables"]:
+                problems.append("Run the Supabase migrations in supabase/migrations/ (SQL Editor); missing tables: "
+                                + ", ".join(db["missing_tables"]))
+            if settings.production() and store.kind != "postgres":
+                problems.append("Production uses SQLite: set SUPABASE_DB_URL")
+        user_admin = app.state.user_admin
+        key = "not set"
+        if user_admin.enabled:
+            key = user_admin.check()
+            if key != "ok":
+                problems.append(f"SUPABASE_SECRET_KEY doesn't work: {key}")
+        else:
+            problems.append("SUPABASE_SECRET_KEY is not set (in .env.admin): needed to change roles and suspend accounts")
+        sign_in = app.state.auth.mode
+        if "supabase" not in sign_in:
+            problems.append("Admin sign-in with Supabase is off (SUPABASE_URL)")
+        from campusyamu.core import tracing
+
+        return {"production": settings.production(), "sign_in": sign_in, "database": db, "user_admin": key,
+                "ready": not problems, "problems": problems, "tracing": tracing.connection()}
 
     @account.get("/me", response_model=s.AdminUser)
     def me(admin: Admin = Depends(current_admin)) -> dict[str, Any]:
@@ -369,10 +434,15 @@ def create_app(auth: AdminAuth | None = None, runs: Runs | None = None) -> FastA
         return run.public()
 
     @safety.get("/audit", response_model=list[s.AuditEntry], tags=["meta"])
-    def audit_log(limit: int = Query(100, ge=1, le=1000)) -> list[dict[str, Any]]:
-        """What admins did (decisions, runs, switches), newest first."""
+    def audit_log(limit: int = Query(100, ge=1, le=1000),
+                  action: str | None = Query(None, description="e.g. rule.decide, or user.* for every user action"),
+                  admin: str | None = Query(None, description="The admin's user id"),
+                  user: str | None = Query(None, description="The student the action was about"),
+                  since: str | None = Query(None, description="ISO date or time, e.g. 2026-12-01")) -> list[dict[str, Any]]:
+        """What admins did (decisions, runs, switches, and later user and plan changes), newest first. Filters
+        apply to the entries in the database (entries from before it, in data/admin_audit.log, show only unfiltered)."""
 
-        return audit.recent(limit)
+        return audit.recent(limit, action=action, admin_id=admin, target_user=user, since=since)
 
     usage_r = APIRouter(prefix=PREFIX, tags=["usage & costs"], dependencies=signed_in)
 
@@ -395,5 +465,216 @@ def create_app(auth: AdminAuth | None = None, runs: Runs | None = None) -> FastA
     app.include_router(runs_r)
     app.include_router(books_r)
     app.include_router(safety)
+    # --- users (section 12 of docs/ADMIN_API.md) ---------------------------------------------------------------
+    users_r = APIRouter(prefix=f"{PREFIX}/users", tags=["users"], dependencies=signed_in)
+    people: UserAdmin = app.state.users
+
+    def users_call(fn, *args):
+        try:
+            return fn(*args)
+        except UserAdminError as exc:
+            raise HTTPException(status_code=exc.status, detail=exc.message) from exc
+
+    def after_change(user_id: str) -> None:
+        app.state.admin_recheck.forget(user_id)                 # a role change counts at once, not in a minute
+
+    @users_r.get("", response_model=s.UserList)
+    def list_users(q: str | None = Query(None, max_length=200, description="Part of an email or name"),
+                   role: str | None = Query(None, pattern="^(admin|student)$"),
+                   status: str | None = Query(None, pattern="^(active|suspended)$"),
+                   page: int = Query(1, ge=1), per_page: int = Query(50, ge=1, le=100),
+                   plan: str | None = Query(None, max_length=30, description="Only students on this plan now")
+                   ) -> dict[str, Any]:
+        """The user directory, newest first: email, name, sign-in provider, avatar, role, status, plan, created,
+        last sign-in and last active. Needs Supabase Postgres (SUPABASE_DB_URL): 503 otherwise."""
+
+        return users_call(people.list, q, role, status, page, per_page, plan)
+
+    @users_r.get("/{user_id}", response_model=s.UserDetail)
+    def user_detail(user_id: str) -> dict[str, Any]:
+        """One user: profile, role and status, usage today (with limits and bonus) and over 7 / 30 days, quota
+        grants, their saved search, chats, and every admin action on them."""
+
+        return users_call(people.detail, user_id)
+
+    @users_r.post("/{user_id}/role", response_model=s.UserActionResult)
+    def change_role(user_id: str, body: s.RoleChange, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Make someone an admin, or a student again. 409: removing your own role, or the last admin; making a
+        suspended account an admin. A new admin gets access at their next sign-in; a removed one loses it within a
+        minute."""
+
+        out = users_call(people.set_role, admin, user_id, body.role, body.reason)
+        after_change(user_id)
+        return out
+
+    @users_r.post("/{user_id}/suspend", response_model=s.UserActionResult)
+    def suspend_user(user_id: str, body: s.Suspension, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Suspend an account (for `days`, or until reactivated): the student app refuses it within a minute,
+        Supabase bans it and its sessions are signed out. 409: yourself, or an admin (remove the role first)."""
+
+        out = users_call(people.suspend, admin, user_id, body.reason, body.days)
+        after_change(user_id)
+        return out
+
+    @users_r.post("/{user_id}/reactivate", response_model=s.UserActionResult)
+    def reactivate_user(user_id: str, body: s.Reason, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Lift a suspension (and the Supabase ban)."""
+
+        out = users_call(people.reactivate, admin, user_id, body.reason)
+        after_change(user_id)
+        return out
+
+    @users_r.post("/{user_id}/sign-out", response_model=s.UserActionResult)
+    def sign_out_user(user_id: str, body: s.Reason, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Sign the user out everywhere: their sessions can't be refreshed, so they sign in again when the current
+        sign-in runs out (at most an hour). To stop them at once, suspend instead."""
+
+        return users_call(people.sign_out, admin, user_id, body.reason)
+
+    @users_r.post("/{user_id}/usage/reset", response_model=s.UserActionResult)
+    def reset_user_usage(user_id: str, body: s.UsageReset, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Set today's count of one action back to 0 (support cases)."""
+
+        return users_call(people.reset_usage, admin, user_id, body.action, body.reason)
+
+    @users_r.post("/{user_id}/quota-grants", response_model=s.UserActionResult, status_code=201)
+    def grant_quota(user_id: str, body: s.QuotaGrantRequest, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Give extra calls a day for a while (`extra` per day for `days`, at most 90): added to the daily limit."""
+
+        return users_call(people.grant, admin, user_id, body.action, body.extra, body.days, body.reason)
+
+    @users_r.post("/{user_id}/quota-grants/{grant_id}/revoke", response_model=s.UserActionResult)
+    def revoke_quota(user_id: str, grant_id: str, body: s.Reason,
+                     admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Stop a grant early."""
+
+        return users_call(people.revoke_grant, admin, user_id, grant_id, body.reason)
+
+    @users_r.post("/{user_id}/subscriptions", response_model=s.UserActionResult, status_code=201)
+    def grant_subscription(user_id: str, body: s.SubscriptionGrant,
+                           admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Put a student on a plan for `days` (scholarship, tester, support). It replaces their current subscription;
+        the plan's limits count at once. Nothing renews by itself: when it ends they are back on the default plan."""
+
+        return users_call(plans_admin.grant, admin, user_id, body.plan_id, body.days, body.trial, body.reason)
+
+    @users_r.post("/{user_id}/subscriptions/{sub_id}/extend", response_model=s.UserActionResult)
+    def extend_subscription(user_id: str, sub_id: str, body: s.SubscriptionExtend,
+                            admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Add days to a subscription (from its end, or from today if it has ended)."""
+
+        return users_call(plans_admin.extend, admin, user_id, sub_id, body.days, body.reason)
+
+    @users_r.post("/{user_id}/subscriptions/{sub_id}/cancel", response_model=s.UserActionResult)
+    def cancel_subscription(user_id: str, sub_id: str, body: s.Reason,
+                            admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """End a subscription now: the student is back on the default plan."""
+
+        return users_call(plans_admin.cancel, admin, user_id, sub_id, body.reason)
+
+    # --- plans and billing (section 13 of docs/ADMIN_API.md) ----------------------------------------------------
+    plans_r = APIRouter(prefix=PREFIX, tags=["plans & billing"], dependencies=signed_in)
+    plans_admin: PlanAdmin = app.state.plans
+
+    @plans_r.get("/plans", response_model=list[s.AdminPlan])
+    def list_plans() -> list[dict[str, Any]]:
+        """Every plan (archived ones too) with how many subscriptions count now. The first call makes "free" from
+        settings.yaml `limits` when there are no plans yet."""
+
+        return users_call(plans_admin.list)
+
+    @plans_r.post("/plans", response_model=s.AdminPlan, status_code=201)
+    def create_plan(body: s.PlanCreate, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """A new plan: id (a slug, kept forever), name, prices, limits for every paid call."""
+
+        fields = body.model_dump(exclude={"id", "reason"}, exclude_none=True)
+        if "limits" in fields:
+            fields["limits"] = {k: v for k, v in body.model_dump()["limits"].items()}
+        return users_call(plans_admin.create, admin, body.id, fields, body.reason)
+
+    @plans_r.post("/plans/{plan_id}", response_model=s.AdminPlan)
+    def update_plan(plan_id: str, body: s.PlanUpdate, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Change a plan: only the fields sent. 409: archiving the default plan, or un-defaulting it (make another
+        plan the default instead). Limit changes count at once for everyone on the plan."""
+
+        fields = body.model_dump(exclude={"reason"}, exclude_unset=True)
+        return users_call(plans_admin.update, admin, plan_id, fields, body.reason)
+
+    @plans_r.get("/billing/summary", response_model=s.BillingSummary)
+    def billing_summary() -> dict[str, Any]:
+        """Who is on which plan, what ends in the next 7 days, what ended in the last 30. Revenue comes with a
+        payment gateway."""
+
+        return users_call(plans_admin.summary)
+
+    # --- site operations (section 14 of docs/ADMIN_API.md) --------------------------------------------------------
+    site_r = APIRouter(prefix=PREFIX, tags=["site & costs"], dependencies=signed_in)
+    site: SiteAdmin = app.state.site
+
+    @site_r.get("/site", response_model=s.SiteOverview)
+    def site_overview() -> dict[str, Any]:
+        """Every switch (who set it, when), the announcements, and the AI spend against the budget (`costs.level`
+        ok | warning | over: show a banner unless ok)."""
+
+        return users_call(site.overview)
+
+    @site_r.post("/site/maintenance", response_model=s.SiteOverview)
+    def set_maintenance(body: s.MaintenanceSwitch, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Maintenance on: the student app answers 503 with the message (health, site and plans still answer)."""
+
+        return users_call(site.maintenance, admin, body.on, body.message, body.reason)
+
+    @site_r.post("/site/signups", response_model=s.SiteOverview)
+    def set_signups(body: s.SignupsSwitch, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Pause new sign-ups: accounts created from now on are refused by the student app. Also turn sign-ups off
+        in the Supabase dashboard (the notes say where)."""
+
+        return users_call(site.signups, admin, body.paused, body.reason)
+
+    @site_r.post("/site/languages", response_model=s.SiteOverview)
+    def set_languages(body: s.LanguagesSwitch, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Which interface languages the app offers besides English."""
+
+        return users_call(site.languages, admin, body.si, body.ta, body.reason)
+
+    @site_r.post("/site/features/{feature}", response_model=s.SiteOverview)
+    def set_feature(feature: str, body: s.FeatureSwitch, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Pause or resume a paid feature: chat, ai_recommendations (searches then match interests by keywords) or
+        research. Students see the message."""
+
+        return users_call(site.feature, admin, feature, body.paused, body.message, body.reason)
+
+    @site_r.post("/announcements", response_model=dict[str, Any], status_code=201)
+    def create_announcement(body: s.AnnouncementCreate, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """A site-wide notice (English required; Sinhala and Tamil optional), from starts_at to ends_at."""
+
+        fields = body.model_dump(exclude={"reason"})
+        return users_call(site.announce, admin, fields, body.reason)
+
+    @site_r.post("/announcements/{item_id}", response_model=dict[str, Any])
+    def update_announcement(item_id: str, body: s.AnnouncementUpdate,
+                            admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Change an announcement (only the fields sent), or stop it now with `end_now: true`."""
+
+        fields = body.model_dump(exclude={"reason", "end_now"}, exclude_unset=True)
+        return users_call(site.update_announcement, admin, item_id, fields, body.end_now, body.reason)
+
+    @site_r.get("/costs", response_model=s.Costs)
+    def costs(days: int = Query(30, ge=1, le=366)) -> dict[str, Any]:
+        """AI spend recorded by the student API: per day, feature and model, against the budget, plus the budget's
+        alerts. Langfuse (GET /usage) has the same calls in detail."""
+
+        return users_call(site.costs, days)
+
+    @site_r.post("/costs/budget", response_model=s.Costs)
+    def set_budget(body: s.Budget, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Set the AI budget: daily and/or monthly USD, alert levels, features to pause at 100% (until the period
+        resets). null budgets switch it off."""
+
+        return users_call(site.budget, admin, body.model_dump(exclude={"reason"}), body.reason)
+
     app.include_router(usage_r)
+    app.include_router(users_r)
+    app.include_router(plans_r)
+    app.include_router(site_r)
     return app

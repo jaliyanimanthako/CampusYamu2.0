@@ -17,6 +17,10 @@
 # NEO4J_PASSWORD, NEO4J_DATABASE. Start the instance before the backend. `seed` makes no API
 # calls and is safe to re-run (each step replaces only its own nodes).
 
+include:
+  - path: docker/langfuse.yml            # Langfuse (profile "langfuse"): make langfuse-secrets once, then make docker-up
+    project_directory: .
+
 x-app: &app
   build:
     context: .
@@ -27,7 +31,9 @@ x-app: &app
   environment:
     CAMPUSYAMU_HOME: /app
     NEO4J_URI: ${NEO4J_URI_DOCKER:-bolt://host.docker.internal:7687}
-    LANGFUSE_HOST: ${LANGFUSE_HOST_DOCKER:-http://host.docker.internal:3000}   # tracing only with LANGFUSE_* keys
+    # the bundled Langfuse (docker/langfuse.yml) on the Docker network; tracing only with LANGFUSE_* keys in .env.
+    # A Langfuse elsewhere: LANGFUSE_HOST_DOCKER (e.g. http://host.docker.internal:3000 for one on this machine)
+    LANGFUSE_HOST: ${LANGFUSE_HOST_DOCKER:-http://langfuse-web:3000}
   extra_hosts:
     - "host.docker.internal:host-gateway"   # Linux; Docker Desktop (Mac, Windows) has it already
   volumes:
@@ -75,6 +81,10 @@ services:
   admin-api:                              # the admin API: http://127.0.0.1:8790/docs
     <<: *app
     command: ["uv", "run", "--no-sync", "python", "-m", "campusyamu.admin_api", "--host", "0.0.0.0", "--port", "8790"]
+    env_file:                             # .env plus .env.admin (SUPABASE_SECRET_KEY): only this service gets it
+      - .env
+      - path: .env.admin
+        required: false
     volumes:
       - ./config:/app/config:ro
       - ./data:/app/data                  # the update writes here (staging, archive, live edition, uploaded PDFs)

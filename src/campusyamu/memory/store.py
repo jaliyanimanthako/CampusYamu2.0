@@ -8,6 +8,14 @@ Three tables (supabase/migrations/ has the Postgres version):
     student_facts       short lasting facts about the student, shared by all their course chats
     daily_usage         how many paid calls each student made per day (chat, AI search, research)
     student_results     each student's latest search: the form they sent and the report (one row each)
+    admin_audit         what admins did (admin API): who, what, to which user, why, details
+    account_status      a student's account status set by an admin: active or suspended (and until when)
+    quota_grants        extra daily calls an admin gave a student (support, testing), each with an expiry
+    plans               the plan catalog (Free, Plus, ...): per-day and per-month limits per paid call, prices
+    subscriptions       which student is on which plan until when (manual now; a payment gateway later)
+    app_flags           site switches set in the admin panel: maintenance, sign-ups, languages, paused features, budget
+    announcements       site-wide notices (in English, Sinhala, Tamil) with a start and an end
+    llm_spend           what the AI calls cost, per day, feature and model (tokens, calls, USD), for budgets
 
 MemoryStore keeps them in a SQLite file (development and tests). PostgresMemoryStore keeps them in
 Supabase Postgres; open_store() picks it when SUPABASE_DB_URL is set. Both run the same SQL (only the
@@ -22,7 +30,8 @@ import os
 import sqlite3
 import uuid
 from contextlib import contextmanager
-from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -71,6 +80,98 @@ CREATE TABLE IF NOT EXISTS student_results (
     used_llm INTEGER NOT NULL DEFAULT 0,
     saved_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS admin_audit (
+    id TEXT PRIMARY KEY,
+    at TEXT NOT NULL,
+    admin_id TEXT NOT NULL,
+    via TEXT NOT NULL,
+    email TEXT,
+    action TEXT NOT NULL,
+    target_user TEXT,
+    reason TEXT,
+    detail TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS admin_audit_at ON admin_audit (at);
+CREATE INDEX IF NOT EXISTS admin_audit_target ON admin_audit (target_user);
+CREATE TABLE IF NOT EXISTS account_status (
+    user_id TEXT PRIMARY KEY,
+    status TEXT NOT NULL,
+    reason TEXT,
+    until TEXT,
+    updated_by TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS quota_grants (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    action TEXT NOT NULL,
+    extra INTEGER NOT NULL,
+    expires_at TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    granted_by TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    revoked_at TEXT
+);
+CREATE INDEX IF NOT EXISTS quota_grants_user ON quota_grants (user_id);
+CREATE TABLE IF NOT EXISTS plans (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    description TEXT,
+    price_lkr INTEGER,
+    price_usd REAL,
+    billing_interval TEXT,
+    limits TEXT NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1,
+    is_default INTEGER NOT NULL DEFAULT 0,
+    sort INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS subscriptions (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    plan_id TEXT NOT NULL,
+    status TEXT NOT NULL,
+    current_period_end TEXT NOT NULL,
+    gateway TEXT NOT NULL DEFAULT 'manual',
+    gateway_sub_id TEXT,
+    note TEXT,
+    created_by TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    canceled_at TEXT
+);
+CREATE INDEX IF NOT EXISTS subscriptions_user ON subscriptions (user_id);
+CREATE TABLE IF NOT EXISTS app_flags (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_by TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS announcements (
+    id TEXT PRIMARY KEY,
+    text_en TEXT NOT NULL,
+    text_si TEXT,
+    text_ta TEXT,
+    level TEXT NOT NULL,
+    starts_at TEXT NOT NULL,
+    ends_at TEXT,
+    dismissible INTEGER NOT NULL DEFAULT 1,
+    created_by TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS llm_spend (
+    day TEXT NOT NULL,
+    feature TEXT NOT NULL,
+    model TEXT NOT NULL,
+    calls INTEGER NOT NULL DEFAULT 0,
+    input_tokens INTEGER NOT NULL DEFAULT 0,
+    output_tokens INTEGER NOT NULL DEFAULT 0,
+    cost_usd REAL NOT NULL DEFAULT 0,
+    unpriced_calls INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, feature, model)
+);
 CREATE TABLE IF NOT EXISTS daily_usage (
     user_id TEXT NOT NULL,
     day TEXT NOT NULL,
@@ -80,7 +181,7 @@ CREATE TABLE IF NOT EXISTS daily_usage (
 );
 """
 
-JSON_COLUMNS = ("sources", "form", "report")             # JSON text in SQLite, jsonb in Postgres
+JSON_COLUMNS = ("sources", "form", "report", "detail", "limits", "value")             # JSON text in SQLite, jsonb in Postgres
 CONVERSATION_COLUMNS = ("id, user_id, uni_code, course_code, course_name, university, summary, "
                         "summarized_through, facts_through, created_at, updated_at")
 
@@ -141,8 +242,10 @@ class MemoryStore:
         for key, value in dict(row).items():
             if isinstance(value, uuid.UUID):
                 value = str(value)
-            elif isinstance(value, datetime):
+            elif isinstance(value, (datetime, date)):          # Postgres date/timestamptz -> text, as in SQLite
                 value = value.isoformat()
+            elif isinstance(value, Decimal):                   # Postgres numeric -> a number JSON can carry
+                value = float(value)
             elif key in JSON_COLUMNS and isinstance(value, str):
                 value = json.loads(value or "null")
             out[key] = value
@@ -301,6 +404,348 @@ class MemoryStore:
             return int(self._one(conn, "SELECT used FROM daily_usage WHERE user_id = ? AND day = ? AND action = ?",
                                  (user_id, day, action))["used"])
 
+    # --- admin: audit log and account status (admin API, student API sign-in check) -----------------
+    def add_audit(self, entry: dict[str, Any]) -> str:
+        """Record one admin action: {admin_id, via, email, action, target_user, reason, detail}; returns its id."""
+
+        entry_id = str(uuid.uuid4())
+        with self._tx() as conn:
+            self._run(conn, "INSERT INTO admin_audit (id, at, admin_id, via, email, action, target_user, reason, detail) "
+                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                      (entry_id, entry.get("at") or _now(), entry["admin_id"], entry["via"], entry.get("email"),
+                       entry["action"], entry.get("target_user"), entry.get("reason"),
+                       json.dumps(entry.get("detail") or {}, ensure_ascii=False, default=str)))
+        return entry_id
+
+    def audit(self, limit: int = 100, action: str | None = None, admin_id: str | None = None,
+              target_user: str | None = None, since: str | None = None) -> list[dict[str, Any]]:
+        """Admin actions, newest first, optionally filtered (action may end with '*': a prefix)."""
+
+        where, params = [], []
+        if action:
+            where.append("action LIKE ?" if action.endswith("*") else "action = ?")
+            params.append(action[:-1] + "%" if action.endswith("*") else action)
+        for column, value in (("admin_id", admin_id), ("target_user", target_user)):
+            if value:
+                where.append(f"{column} = ?")
+                params.append(value)
+        if since:
+            where.append("at >= ?")
+            params.append(since)
+        sql = ("SELECT id, at, admin_id, via, email, action, target_user, reason, detail FROM admin_audit"
+               + (" WHERE " + " AND ".join(where) if where else "") + " ORDER BY at DESC LIMIT ?")
+        with self._tx() as conn:
+            return self._all(conn, sql, (*params, int(limit)))
+
+    def account_status(self, user_id: str) -> dict[str, Any] | None:
+        """{status, reason, until, updated_by, updated_at} set by an admin, or None (active, never changed)."""
+
+        with self._tx() as conn:
+            return self._one(conn, "SELECT status, reason, until, updated_by, updated_at FROM account_status "
+                                   "WHERE user_id = ?", (user_id,))
+
+    def set_account_status(self, user_id: str, status: str, updated_by: str, reason: str | None = None,
+                           until: str | None = None) -> None:
+        with self._tx() as conn:
+            self._run(conn, "INSERT INTO account_status (user_id, status, reason, until, updated_by, updated_at) "
+                            "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET status = excluded.status, "
+                            "reason = excluded.reason, until = excluded.until, updated_by = excluded.updated_by, "
+                            "updated_at = excluded.updated_at",
+                      (user_id, status, reason, until, updated_by, _now()))
+
+    def missing_tables(self, names: list[str]) -> list[str]:
+        """Which of these tables don't exist (a Supabase migration not run yet); SQLite creates them itself."""
+
+        with self._tx() as conn:
+            if self.marker == "?":
+                have = {r["name"] for r in self._all(conn, "SELECT name FROM sqlite_master WHERE type = 'table'")}
+                return [n for n in names if n not in have]
+            return [n for n in names
+                    if self._one(conn, "SELECT to_regclass(?) AS t", (f"public.{n}",))["t"] is None]
+
+    # --- admin: a student's usage, quota grants, last activity -----------------------------------------
+    def usage_since(self, user_id: str, first_day: str) -> list[dict[str, Any]]:
+        """[{day, action, used}] from first_day (YYYY-MM-DD) on, newest first."""
+
+        with self._tx() as conn:
+            return self._all(conn, "SELECT day, action, used FROM daily_usage WHERE user_id = ? AND day >= ? "
+                                   "ORDER BY day DESC, action", (user_id, first_day))
+
+    def reset_usage(self, user_id: str, action: str, day: str) -> int:
+        """Forget one day's count of one action; returns what it was (0 if none)."""
+
+        with self._tx() as conn:
+            row = self._one(conn, "SELECT used FROM daily_usage WHERE user_id = ? AND day = ? AND action = ?",
+                            (user_id, day, action))
+            self._run(conn, "DELETE FROM daily_usage WHERE user_id = ? AND day = ? AND action = ?",
+                      (user_id, day, action))
+        return int(row["used"]) if row else 0
+
+    def add_quota_grant(self, user_id: str, action: str, extra: int, expires_at: str, reason: str,
+                        granted_by: str) -> dict[str, Any]:
+        grant = {"id": str(uuid.uuid4()), "user_id": user_id, "action": action, "extra": int(extra),
+                 "expires_at": expires_at, "reason": reason, "granted_by": granted_by, "created_at": _now(),
+                 "revoked_at": None}
+        with self._tx() as conn:
+            self._run(conn, "INSERT INTO quota_grants (id, user_id, action, extra, expires_at, reason, granted_by, "
+                            "created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                      tuple(grant[k] for k in ("id", "user_id", "action", "extra", "expires_at", "reason",
+                                               "granted_by", "created_at")))
+        return grant
+
+    def quota_grants(self, user_id: str, active_at: str | None = None) -> list[dict[str, Any]]:
+        """A student's grants, newest first; with active_at (an ISO time) only those still running then."""
+
+        sql = ("SELECT id, user_id, action, extra, expires_at, reason, granted_by, created_at, revoked_at "
+               "FROM quota_grants WHERE user_id = ?")
+        params: tuple = (user_id,)
+        if active_at:
+            sql += " AND revoked_at IS NULL AND expires_at > ?"
+            params += (active_at,)
+        with self._tx() as conn:
+            return self._all(conn, sql + " ORDER BY created_at DESC", params)
+
+    def revoke_quota_grant(self, user_id: str, grant_id: str) -> bool:
+        with self._tx() as conn:
+            return self._run(conn, "UPDATE quota_grants SET revoked_at = ? WHERE id = ? AND user_id = ? "
+                                   "AND revoked_at IS NULL", (_now(), grant_id, user_id)) > 0
+
+    def bonus(self, user_id: str, at: str) -> dict[str, int]:
+        """{action: extra calls a day} from the grants running at `at` (an ISO time)."""
+
+        with self._tx() as conn:
+            rows = self._all(conn, "SELECT action, SUM(extra) AS extra FROM quota_grants WHERE user_id = ? "
+                                   "AND revoked_at IS NULL AND expires_at > ? GROUP BY action", (user_id, at))
+        return {r["action"]: int(r["extra"]) for r in rows}
+
+    def last_active(self, user_ids: list[str]) -> dict[str, str]:
+        """{user_id: YYYY-MM-DD} of each student's latest use: a paid call, a chat or a saved search."""
+
+        if not user_ids:
+            return {}
+        marks = ", ".join("?" for _ in user_ids)
+        out: dict[str, str] = {}
+        with self._tx() as conn:
+            for sql in (f"SELECT user_id, MAX(day) AS at FROM daily_usage WHERE user_id IN ({marks}) GROUP BY user_id",
+                        f"SELECT user_id, MAX(updated_at) AS at FROM chat_conversations WHERE user_id IN ({marks}) "
+                        "GROUP BY user_id",
+                        f"SELECT user_id, saved_at AS at FROM student_results WHERE user_id IN ({marks})"):
+                for row in self._all(conn, sql, tuple(user_ids)):
+                    day = str(row["at"])[:10] if row["at"] else ""
+                    if day and day > out.get(str(row["user_id"]), ""):
+                        out[str(row["user_id"])] = day
+        return out
+
+    def usage_between(self, user_id: str, first_day: str, last_day: str) -> dict[str, int]:
+        """{action: calls} from first_day to last_day (YYYY-MM-DD, both included)."""
+
+        with self._tx() as conn:
+            rows = self._all(conn, "SELECT action, SUM(used) AS used FROM daily_usage WHERE user_id = ? AND day >= ? "
+                                   "AND day <= ? GROUP BY action", (user_id, first_day, last_day))
+        return {r["action"]: int(r["used"]) for r in rows}
+
+    # --- plans and subscriptions --------------------------------------------------------------------------------
+    PLAN_COLUMNS = ("id", "name", "description", "price_lkr", "price_usd", "billing_interval", "limits", "active", "is_default",
+                    "sort", "created_at", "updated_at")
+    SUB_COLUMNS = ("id", "user_id", "plan_id", "status", "current_period_end", "gateway", "gateway_sub_id", "note",
+                   "created_by", "created_at", "updated_at", "canceled_at")
+
+    @staticmethod
+    def _plan(row: dict[str, Any]) -> dict[str, Any]:
+        return {**row, "active": bool(row["active"]), "is_default": bool(row["is_default"])}
+
+    def plans(self) -> list[dict[str, Any]]:
+        with self._tx() as conn:
+            rows = self._all(conn, f"SELECT {', '.join(self.PLAN_COLUMNS)} FROM plans ORDER BY sort, id")
+        return [self._plan(r) for r in rows]
+
+    def plan(self, plan_id: str) -> dict[str, Any] | None:
+        with self._tx() as conn:
+            row = self._one(conn, f"SELECT {', '.join(self.PLAN_COLUMNS)} FROM plans WHERE id = ?", (plan_id,))
+        return self._plan(row) if row else None
+
+    def save_plan(self, plan: dict[str, Any]) -> dict[str, Any]:
+        """Create or replace one plan (all its fields); making it the default unsets the others."""
+
+        now = _now()
+        values = {**plan, "limits": json.dumps(plan["limits"]), "active": bool(plan.get("active", True)),
+                  "is_default": bool(plan.get("is_default", False)), "sort": int(plan.get("sort") or 0),
+                  "updated_at": now, "created_at": plan.get("created_at") or now}
+        cols = self.PLAN_COLUMNS
+        with self._tx() as conn:
+            if values["is_default"]:
+                self._run(conn, "UPDATE plans SET is_default = ? WHERE id <> ?", (False, values["id"]))
+            self._run(conn, f"INSERT INTO plans ({', '.join(cols)}) VALUES ({', '.join('?' for _ in cols)}) "
+                            "ON CONFLICT (id) DO UPDATE SET " + ", ".join(f"{c} = excluded.{c}" for c in cols
+                                                                          if c not in ("id", "created_at")),
+                      tuple(values.get(c) for c in cols))
+        return self.plan(values["id"])
+
+    def add_subscription(self, sub: dict[str, Any]) -> dict[str, Any]:
+        now = _now()
+        values = {"id": str(uuid.uuid4()), "gateway": "manual", "gateway_sub_id": None, "note": None,
+                  "canceled_at": None, **sub, "created_at": now, "updated_at": now}
+        cols = self.SUB_COLUMNS
+        with self._tx() as conn:
+            self._run(conn, f"INSERT INTO subscriptions ({', '.join(cols)}) VALUES ({', '.join('?' for _ in cols)})",
+                      tuple(values.get(c) for c in cols))
+        return self.subscription(values["id"])
+
+    def subscription(self, sub_id: str) -> dict[str, Any] | None:
+        with self._tx() as conn:
+            return self._one(conn, f"SELECT {', '.join(self.SUB_COLUMNS)} FROM subscriptions WHERE id = ?", (sub_id,))
+
+    def subscriptions(self, user_id: str) -> list[dict[str, Any]]:
+        """A student's subscriptions, newest first."""
+
+        with self._tx() as conn:
+            return self._all(conn, f"SELECT {', '.join(self.SUB_COLUMNS)} FROM subscriptions WHERE user_id = ? "
+                                   "ORDER BY created_at DESC", (user_id,))
+
+    def update_subscription(self, sub_id: str, fields: dict[str, Any]) -> dict[str, Any] | None:
+        fields = {k: v for k, v in fields.items() if k in ("status", "current_period_end", "note", "canceled_at",
+                                                           "plan_id", "gateway_sub_id")}
+        with self._tx() as conn:
+            self._run(conn, "UPDATE subscriptions SET " + ", ".join(f"{k} = ?" for k in fields) + ", updated_at = ? "
+                            "WHERE id = ?", (*fields.values(), _now(), sub_id))
+        return self.subscription(sub_id)
+
+    LIVE_SQL = ("((status IN ('active', 'trialing') AND current_period_end > ?) OR "
+                "(status = 'past_due' AND current_period_end > ?))")
+
+    def current_subscription(self, user_id: str, now: str, grace_start: str) -> dict[str, Any] | None:
+        """The subscription that counts now: active or trialing until its period end, or past due within the grace
+        period (grace_start = now minus the grace days). The latest-ending one if several."""
+
+        with self._tx() as conn:
+            return self._one(conn, f"SELECT {', '.join(self.SUB_COLUMNS)} FROM subscriptions WHERE user_id = ? AND "
+                                   f"{self.LIVE_SQL} ORDER BY current_period_end DESC LIMIT 1",
+                             (user_id, now, grace_start))
+
+    def current_plans(self, user_ids: list[str], now: str, grace_start: str) -> dict[str, str]:
+        """{user_id: plan_id} of the students with a subscription that counts now (the rest are on the default)."""
+
+        if not user_ids:
+            return {}
+        marks = ", ".join("?" for _ in user_ids)
+        with self._tx() as conn:
+            rows = self._all(conn, f"SELECT user_id, plan_id, current_period_end FROM subscriptions WHERE user_id IN "
+                                   f"({marks}) AND {self.LIVE_SQL} ORDER BY current_period_end",
+                             (*user_ids, now, grace_start))
+        return {str(r["user_id"]): r["plan_id"] for r in rows}          # the latest-ending wins
+
+    def live_subscriptions(self, now: str, grace_start: str) -> list[dict[str, Any]]:
+        """Every subscription that counts now (for the billing summary)."""
+
+        with self._tx() as conn:
+            return self._all(conn, f"SELECT {', '.join(self.SUB_COLUMNS)} FROM subscriptions WHERE {self.LIVE_SQL} "
+                                   "ORDER BY current_period_end", (now, grace_start))
+
+    def ended_subscriptions(self, since: str, now: str) -> list[dict[str, Any]]:
+        """Subscriptions whose period ended (or that were canceled) between since and now."""
+
+        with self._tx() as conn:
+            return self._all(conn, f"SELECT {', '.join(self.SUB_COLUMNS)} FROM subscriptions WHERE "
+                                   "(current_period_end > ? AND current_period_end <= ?) OR "
+                                   "(canceled_at > ? AND canceled_at <= ?) ORDER BY current_period_end DESC",
+                             (since, now, since, now))
+
+    # --- site switches, announcements, AI spend ------------------------------------------------------------------
+    def flags(self) -> dict[str, Any]:
+        """{key: value} of every site switch."""
+
+        with self._tx() as conn:
+            return {r["key"]: r["value"] for r in self._all(conn, "SELECT key, value FROM app_flags")}
+
+    def flag_rows(self) -> list[dict[str, Any]]:
+        with self._tx() as conn:
+            return self._all(conn, "SELECT key, value, updated_by, updated_at FROM app_flags ORDER BY key")
+
+    def set_flag(self, key: str, value: Any, updated_by: str) -> None:
+        with self._tx() as conn:
+            self._run(conn, "INSERT INTO app_flags (key, value, updated_by, updated_at) VALUES (?, ?, ?, ?) "
+                            "ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_by = excluded.updated_by, "
+                            "updated_at = excluded.updated_at",
+                      (key, json.dumps(value, ensure_ascii=False, default=str), updated_by, _now()))
+
+    ANNOUNCEMENT_COLUMNS = ("id", "text_en", "text_si", "text_ta", "level", "starts_at", "ends_at", "dismissible",
+                            "created_by", "created_at", "updated_at")
+
+    def announcements(self, live_at: str | None = None) -> list[dict[str, Any]]:
+        """Every announcement newest first; with live_at (an ISO time) only those showing then."""
+
+        sql = f"SELECT {', '.join(self.ANNOUNCEMENT_COLUMNS)} FROM announcements"
+        params: tuple = ()
+        if live_at:
+            sql += " WHERE starts_at <= ? AND (ends_at IS NULL OR ends_at > ?)"
+            params = (live_at, live_at)
+        with self._tx() as conn:
+            rows = self._all(conn, sql + " ORDER BY starts_at DESC", params)
+        return [{**r, "dismissible": bool(r["dismissible"])} for r in rows]
+
+    def save_announcement(self, item: dict[str, Any]) -> dict[str, Any]:
+        """Create (no id) or replace one announcement; returns it."""
+
+        now = _now()
+        values = {"text_si": None, "text_ta": None, "ends_at": None, "dismissible": True, **item,
+                  "id": item.get("id") or str(uuid.uuid4()), "created_at": item.get("created_at") or now,
+                  "updated_at": now}
+        values["dismissible"] = bool(values["dismissible"])
+        cols = self.ANNOUNCEMENT_COLUMNS
+        with self._tx() as conn:
+            self._run(conn, f"INSERT INTO announcements ({', '.join(cols)}) VALUES ({', '.join('?' for _ in cols)}) "
+                            "ON CONFLICT (id) DO UPDATE SET " + ", ".join(f"{c} = excluded.{c}" for c in cols
+                                                                          if c not in ("id", "created_at", "created_by")),
+                      tuple(values[c] for c in cols))
+            row = self._one(conn, f"SELECT {', '.join(cols)} FROM announcements WHERE id = ?", (values["id"],))
+        return {**row, "dismissible": bool(row["dismissible"])}
+
+    def add_spend(self, day: str, feature: str, model: str, input_tokens: int, output_tokens: int,
+                  cost_usd: float | None) -> None:
+        """Count one AI call (cost None: the model has no price, so only its tokens count)."""
+
+        with self._tx() as conn:
+            self._run(conn, "INSERT INTO llm_spend (day, feature, model, calls, input_tokens, output_tokens, cost_usd, "
+                            "unpriced_calls) VALUES (?, ?, ?, 1, ?, ?, ?, ?) ON CONFLICT (day, feature, model) DO UPDATE "
+                            "SET calls = llm_spend.calls + 1, input_tokens = llm_spend.input_tokens + excluded.input_tokens, "
+                            "output_tokens = llm_spend.output_tokens + excluded.output_tokens, "
+                            "cost_usd = llm_spend.cost_usd + excluded.cost_usd, "
+                            "unpriced_calls = llm_spend.unpriced_calls + excluded.unpriced_calls",
+                      (day, feature, model, int(input_tokens or 0), int(output_tokens or 0), float(cost_usd or 0),
+                       0 if cost_usd is not None else 1))
+
+    def spend(self, first_day: str, last_day: str) -> list[dict[str, Any]]:
+        """[{day, feature, model, calls, input_tokens, output_tokens, cost_usd, unpriced_calls}], newest first."""
+
+        with self._tx() as conn:
+            return self._all(conn, "SELECT day, feature, model, calls, input_tokens, output_tokens, cost_usd, "
+                                   "unpriced_calls FROM llm_spend WHERE day >= ? AND day <= ? ORDER BY day DESC, "
+                                   "feature, model", (first_day, last_day))
+
+    def spend_total(self, first_day: str, last_day: str) -> float:
+        with self._tx() as conn:
+            row = self._one(conn, "SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM llm_spend WHERE day >= ? AND day <= ?",
+                            (first_day, last_day))
+        return float(row["usd"] or 0)
+
+    # --- admin: Supabase's own user table (auth.users): Postgres only ----------------------------------------
+    def auth_users(self, q: str | None = None, role: str | None = None, status: str | None = None,
+                   limit: int = 50, offset: int = 0, **plan_filter: Any) -> tuple[list[dict[str, Any]], int]:
+        raise NotImplementedError("The user directory needs Supabase Postgres (SUPABASE_DB_URL)")
+
+    def auth_user(self, user_id: str) -> dict[str, Any] | None:
+        raise NotImplementedError("The user directory needs Supabase Postgres (SUPABASE_DB_URL)")
+
+    def count_admins(self) -> int:
+        raise NotImplementedError("The user directory needs Supabase Postgres (SUPABASE_DB_URL)")
+
+    def delete_sessions(self, user_id: str) -> int:
+        raise NotImplementedError("Signing a user out needs Supabase Postgres (SUPABASE_DB_URL)")
+
+    @property
+    def kind(self) -> str:
+        return "sqlite" if self.marker == "?" else "postgres"
+
     def delete_user(self, user_id: str) -> None:
         """Everything this store keeps about one student (account deletion)."""
 
@@ -309,6 +754,13 @@ class MemoryStore:
             self._run(conn, "DELETE FROM student_facts WHERE user_id = ?", (user_id,))
             self._run(conn, "DELETE FROM daily_usage WHERE user_id = ?", (user_id,))
             self._run(conn, "DELETE FROM student_results WHERE user_id = ?", (user_id,))
+        try:                     # its own step: a Supabase project without the admin migration still deletes the rest
+            with self._tx() as conn:
+                self._run(conn, "DELETE FROM account_status WHERE user_id = ?", (user_id,))
+                self._run(conn, "DELETE FROM quota_grants WHERE user_id = ?", (user_id,))
+                self._run(conn, "DELETE FROM subscriptions WHERE user_id = ?", (user_id,))
+        except Exception:        # pragma: no cover - table missing; the auth.users cascade covers it once it exists
+            pass
 
     def close(self) -> None:
         pass
@@ -337,6 +789,65 @@ class PostgresMemoryStore(MemoryStore):
 
     def close(self) -> None:
         self.pool.close()
+
+    # --- Supabase's own user table, read with the server connection (never from a browser) -----------------
+    ADMIN_SQL = ("(COALESCE(u.raw_app_meta_data->>'role', '') = 'admin' OR "    # never NULL: NOT (...) must work
+                 "COALESCE(u.raw_app_meta_data->'roles', '[]'::jsonb) @> '[\"admin\"]'::jsonb)")
+    SUSPENDED_SQL = "COALESCE(s.status = 'suspended' AND (s.until IS NULL OR s.until > now()), false)"
+    USER_COLUMNS = ("u.id, u.email, u.raw_user_meta_data AS user_meta, u.raw_app_meta_data AS app_meta, u.created_at, "
+                    "u.last_sign_in_at, u.banned_until, s.status, s.until AS suspended_until, s.reason AS status_reason")
+    USER_FROM = "FROM auth.users u LEFT JOIN public.account_status s ON s.user_id = u.id"
+
+    def auth_users(self, q: str | None = None, role: str | None = None, status: str | None = None,
+                   limit: int = 50, offset: int = 0, plan: str | None = None, default_plan: str | None = None,
+                   now: str | None = None, grace_start: str | None = None) -> tuple[list[dict[str, Any]], int]:
+        """Users newest first, with search (email or name) and filters; and how many match in all. `plan` keeps
+        those on that plan now (the default plan: those without a subscription that counts)."""
+
+        where, params = [], []
+        if q:
+            where.append("(u.email ILIKE ? OR u.raw_user_meta_data->>'full_name' ILIKE ? "
+                         "OR u.raw_user_meta_data->>'name' ILIKE ?)")
+            params += [f"%{q}%"] * 3
+        if role == "admin":
+            where.append(self.ADMIN_SQL)
+        elif role == "student":
+            where.append(f"NOT {self.ADMIN_SQL}")
+        if status == "suspended":
+            where.append(self.SUSPENDED_SQL)
+        elif status == "active":
+            where.append(f"NOT {self.SUSPENDED_SQL}")
+        if plan:
+            live = ("SELECT 1 FROM public.subscriptions sub WHERE sub.user_id = u.id AND "
+                    + self.LIVE_SQL.replace("status", "sub.status").replace("current_period_end",
+                                                                             "sub.current_period_end"))
+            if plan == default_plan:
+                where.append(f"NOT EXISTS ({live})")
+                params += [now, grace_start]
+            else:
+                where.append(f"EXISTS ({live} AND sub.plan_id = ?)")
+                params += [now, grace_start, plan]
+        rest = self.USER_FROM + (" WHERE " + " AND ".join(where) if where else "")
+        with self._tx() as conn:
+            rows = self._all(conn, f"SELECT {self.USER_COLUMNS} {rest} ORDER BY u.created_at DESC LIMIT ? OFFSET ?",
+                             (*params, int(limit), int(offset)))
+            total = self._one(conn, f"SELECT count(*) AS n {rest}", tuple(params))["n"]
+        return rows, int(total)
+
+    def auth_user(self, user_id: str) -> dict[str, Any] | None:
+        with self._tx() as conn:
+            return self._one(conn, f"SELECT {self.USER_COLUMNS} {self.USER_FROM} WHERE u.id = ?", (user_id,))
+
+    def count_admins(self) -> int:
+        with self._tx() as conn:
+            return int(self._one(conn, f"SELECT count(*) AS n FROM auth.users u WHERE {self.ADMIN_SQL}")["n"])
+
+    def delete_sessions(self, user_id: str) -> int:
+        """Revoke every session (refresh tokens go with them): the user must sign in again once their current
+        access token runs out (at most an hour; a suspension stops them at once)."""
+
+        with self._tx() as conn:
+            return self._run(conn, "DELETE FROM auth.sessions WHERE user_id = ?", (user_id,))
 
 
 def open_store() -> MemoryStore:

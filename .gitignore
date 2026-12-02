@@ -13,6 +13,7 @@ dist/
 .env
 .env.*
 !.env.example
+!.env.admin.example
 
 # Editors / OS
 .vscode/

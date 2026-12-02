@@ -54,9 +54,10 @@ class DailyLimitsTests(unittest.TestCase):
         self.assertEqual(self.limits.record("u", "chat"), {"used": 2, "limit": 2})
         self.assertEqual(self.limits.check("u", "chat"), "Daily limit reached: 2 chat questions a day. Try again tomorrow.")
         self.assertIsNone(self.limits.check("someone-else", "chat"))
-        self.assertEqual(self.limits.status("u"), {"chat": {"used": 2, "limit": 2},
-                                                   "ai_recommendations": {"used": 0, "limit": 0},
-                                                   "research": {"used": 0, "limit": 1}})
+        none = {"month_used": 0, "month_limit": 0}
+        self.assertEqual(self.limits.status("u"), {"chat": {"used": 2, "limit": 2, "bonus": 0, **none},
+                                                   "ai_recommendations": {"used": 0, "limit": 0, "bonus": 0, **none},
+                                                   "research": {"used": 0, "limit": 1, "bonus": 0, **none}})
 
     def test_zero_or_no_user_is_unlimited_and_days_reset(self) -> None:
         for _ in range(5):
@@ -194,7 +195,8 @@ class ServiceAccountTests(unittest.TestCase):
         self.assertEqual(self.svc.delete_chat("someone-else", "023G")[0], 404)
         self.assertEqual(self.svc.delete_chat("u", "023G"), (200, {"deleted": "023G"}))
         self.assertEqual(self.svc.chats("u"), [])
-        self.assertEqual(self.svc.me("u")["usage"]["chat"], {"used": 0, "limit": 2})
+        self.assertEqual(self.svc.me("u")["usage"]["chat"], {"used": 0, "limit": 2, "bonus": 0, "month_used": 0,
+                                                             "month_limit": 0})
 
 
 if __name__ == "__main__":
