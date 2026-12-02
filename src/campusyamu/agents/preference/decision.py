@@ -61,9 +61,10 @@ def call_decisions(payload: dict[str, Any], api_key: str, timeout: int = 60, url
         url, data=json.dumps(payload).encode("utf-8"), method="POST",
         headers={"x-goog-api-key": api_key, "Content-Type": "application/json", "User-Agent": user_agent})
     name = tracing.step_name(user_agent)
+    # a "generation" (also for the chat's scope check, named "Guardrail"): Langfuse keeps the model, tokens and cost
+    # only on generation-type calls; as type "guardrail" the check's cost was dropped
     with tracing.generation(name, model=str(payload.get("model") or ""), provider="gemini-decision",
-                            input=payload.get("input"),
-                            as_type="guardrail" if name == "Guardrail" else "generation") as gen:
+                            input=payload.get("input")) as gen:
         try:
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 body = json.loads(response.read().decode("utf-8"))
