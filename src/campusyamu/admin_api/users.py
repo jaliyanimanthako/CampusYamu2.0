@@ -191,7 +191,15 @@ class UserAdmin:
             "audit": audit.recent(50, target_user=user_id),
             "plan": self.limits.summary(user_id),
             "subscriptions": self._subscriptions(user_id),
+            "invoices": self._invoices(user_id),
         }
+
+    def _invoices(self, user_id: str) -> list[dict[str, Any]]:
+        try:
+            return self.store.invoices(user_id=user_id, limit=50)
+        except Exception as exc:                  # e.g. the payments migration not run yet
+            log.warning("invoices not read: %s", exc)
+            return []
 
     def _subscriptions(self, user_id: str) -> list[dict[str, Any]]:
         try:

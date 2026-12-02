@@ -129,6 +129,37 @@ class PlanInfo(BaseModel):
     ends_at: str | None = Field(None, description="When the subscription's period ends (no automatic renewal yet)")
 
 
+class CheckoutRequest(BaseModel):
+    plan_id: str = Field(examples=["plus"])
+    currency: Literal["LKR", "USD"] = "LKR"
+    first_name: str = Field(min_length=1, max_length=60)
+    last_name: str = Field(min_length=1, max_length=60)
+    email: str = Field(min_length=3, max_length=120)
+    phone: str = Field(min_length=7, max_length=20, examples=["0771234567"])
+    address: str = Field(min_length=1, max_length=200)
+    city: str = Field(min_length=1, max_length=60)
+    country: str = Field("Sri Lanka", max_length=60)
+
+
+class Checkout(BaseModel):
+    order_id: str
+    action_url: str = Field(description="PayHere's checkout page: post `fields` there as an HTML form")
+    method: str = "POST"
+    fields: dict[str, str] = Field(description="Hidden inputs of the form, as they are (they carry the signed hash)")
+    sandbox: bool = Field(description="PayHere's test environment: no real money")
+
+
+class BillingOverview(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    payments_enabled: bool = Field(description="false: show paid plans as \"Coming soon\" (no Buy button)")
+    sandbox: bool
+    plan: dict[str, Any] | None = None
+    subscription: dict[str, Any] | None = Field(None, description="id, plan_id, status, ends_at, gateway, renews")
+    can_cancel: bool
+    invoices: list[dict[str, Any]] = Field(description="Newest first: id, plan_id, amount, currency, status, kind, "
+                                                       "created_at, paid_at, period_end")
+
+
 class SiteMaintenance(BaseModel):
     on: bool
     message: str | None = Field(None, description="Show it instead of the app while on")

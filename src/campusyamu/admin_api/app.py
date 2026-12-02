@@ -62,7 +62,8 @@ from .users import AdminRecheck, UserAdmin, UserAdminError
 
 # tables the admin panel reads or writes in the shared database (supabase/migrations/ creates them in Postgres)
 REQUIRED_TABLES = ("daily_usage", "student_results", "chat_conversations", "admin_audit", "account_status",
-                   "quota_grants", "plans", "subscriptions", "app_flags", "announcements", "llm_spend")
+                   "quota_grants", "plans", "subscriptions", "app_flags", "announcements", "llm_spend",
+                   "invoices", "payment_events")
 
 try:
     from importlib.metadata import PackageNotFoundError, version
@@ -205,8 +206,13 @@ def create_app(auth: AdminAuth | None = None, runs: Runs | None = None, store: A
         sign_in = app.state.auth.mode
         if "supabase" not in sign_in:
             problems.append("Admin sign-in with Supabase is off (SUPABASE_URL)")
+        from campusyamu.billing import PayHereConfig
+
+        payhere = PayHereConfig.from_env()
         return {"production": settings.production(), "sign_in": sign_in, "database": db, "user_admin": key,
-                "ready": not problems, "problems": problems}
+                "ready": not problems, "problems": problems,
+                "payments": {"gateway": "payhere", "mode": payhere.mode, "enabled": payhere.enabled,
+                             "problems": payhere.problems()}}
 
     @account.get("/me", response_model=s.AdminUser)
     def me(admin: Admin = Depends(current_admin)) -> dict[str, Any]:
@@ -597,6 +603,26 @@ def create_app(auth: AdminAuth | None = None, runs: Runs | None = None, store: A
 
         fields = body.model_dump(exclude={"reason"}, exclude_unset=True)
         return users_call(plans_admin.update, admin, plan_id, fields, body.reason)
+
+    @plans_r.get("/billing/invoices", response_model=list[dict[str, Any]])
+    def list_invoices(status: str | None = Query(None, pattern="^(pending|paid|failed|canceled|refunded|chargeback)$"),
+                      user: str | None = Query(None, description="One student's id"),
+                      days: int = Query(30, ge=1, le=3660)) -> list[dict[str, Any]]:
+        """Orders and payments (PayHere), newest first."""
+
+        return users_call(plans_admin.invoices, status, user, days)
+
+    @plans_r.get("/billing/events", response_model=list[dict[str, Any]])
+    def payment_events(order_id: str | None = Query(None)) -> list[dict[str, Any]]:
+        """PayHere's notifications as received (newest first) and what was done with each: for checking a payment."""
+
+        return users_call(plans_admin.events, order_id)
+
+    @plans_r.post("/billing/invoices/{invoice_id}/refund", response_model=dict[str, Any])
+    def refund_invoice(invoice_id: str, body: s.Refund, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Record a refund made in the PayHere dashboard; optionally end the plan now."""
+
+        return users_call(plans_admin.refund, admin, invoice_id, body.end_subscription, body.reason)
 
     @plans_r.get("/billing/summary", response_model=s.BillingSummary)
     def billing_summary() -> dict[str, Any]:

@@ -258,6 +258,21 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
             "maintenance": {"on": False, "message": None}, "signups_open": True,
             "languages": {"en": True, "si": True, "ta": True}, "paused": {}, "announcements": []}
 
+    @public.post("/billing/payhere/notify", tags=["billing"], include_in_schema=True,
+                 responses={200: {"content": {"text/plain": {}}}})
+    async def payhere_notify(request: Request) -> Response:
+        """PayHere's server-to-server payment notification (form-encoded). Checked by its signature (md5sig) and
+        handled once. Not for the app. Open during maintenance, so no payment is lost."""
+        from urllib.parse import parse_qsl
+
+        raw = (await request.body()).decode("utf-8", "replace")
+        fields = dict(parse_qsl(raw, keep_blank_values=True))
+        web = service.app
+        if web is None:
+            return Response("starting", status_code=503, media_type="text/plain")
+        status, outcome = await service.call(web.billing_notify, fields)
+        return Response(outcome, status_code=status, media_type="text/plain")
+
     @public.post("/auth/signup", response_model=s.AuthResponse, status_code=201, tags=["auth"],
                  dependencies=[Depends(not_in_maintenance)])
     async def auth_signup(body: s.SignUpRequest) -> dict[str, Any]:
@@ -292,6 +307,32 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         """The plans on offer, for a pricing page: name, prices, and per-day / per-month limits of each paid call.
         No sign-in needed. GET /v1/me says which plan the student is on."""
         return await service.call(service.app.plans)
+
+    @v1.post("/billing/checkout", response_model=s.Checkout, tags=["billing"])
+    async def billing_checkout(body: s.CheckoutRequest, response: Response,
+                               user: str = Depends(signed_in_user)) -> Any:
+        """Start paying for a plan. Returns PayHere's checkout page and the form fields: post them as an HTML form
+        (the student pays on PayHere's page; no card details reach CampusYamu). The plan is unlocked only when PayHere
+        confirms the payment to the server, not when the student comes back: poll GET /v1/me/billing/orders/{id}."""
+        status, data = await service.call(service.app.billing_checkout, body.model_dump(), user)
+        return _reply(response, status, data)
+
+    @v1.get("/me/billing", response_model=s.BillingOverview, tags=["billing"])
+    async def my_billing(user: str = Depends(signed_in_user)) -> Any:
+        """The student's plan, subscription (renews or not, ends at) and invoices."""
+        return await service.call(service.app.billing_overview, user)
+
+    @v1.get("/me/billing/orders/{order_id}", tags=["billing"])
+    async def my_order_status(order_id: str, response: Response, user: str = Depends(signed_in_user)) -> Any:
+        """One order: `status` pending until PayHere's notification arrives (paid, failed, canceled)."""
+        status, data = await service.call(service.app.billing_order, user, order_id)
+        return _reply(response, status, data)
+
+    @v1.post("/me/billing/cancel", tags=["billing"])
+    async def cancel_my_subscription(response: Response, user: str = Depends(signed_in_user)) -> Any:
+        """Stop the renewals; the plan stays until the period paid for ends."""
+        status, data = await service.call(service.app.billing_cancel, user)
+        return _reply(response, status, data)
 
     @v1.get("/options", response_model=s.Options, tags=["form"])
     async def options() -> dict[str, Any]:

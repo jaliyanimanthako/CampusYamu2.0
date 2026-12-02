@@ -317,6 +317,9 @@ Base path: `/v1`. All bodies are JSON.
 | 6.12 | GET | `/v1/me/results` | sign-in | instant |
 | 6.8b | GET | `/v1/plans` | none | instant |
 | 6.8c | GET | `/v1/site` | none | instant |
+| 6.8d | POST | `/v1/billing/checkout` | sign-in | instant |
+| 6.8d | GET | `/v1/me/billing`, `/v1/me/billing/orders/{id}` | sign-in | instant |
+| 6.8d | POST | `/v1/me/billing/cancel` | sign-in | 1–3 s |
 
 \* `Authorization: Bearer <token>` of a signed-in student, when the server has sign-in on (`SUPABASE_URL`).
 The `/v1/me` endpoints always need sign-in (`400` on a server without it).
@@ -733,6 +736,50 @@ caches it for 30 seconds).
   `report.notes`.
 - **`announcements`:** show them as a banner (warnings first), in the student's language when there is a text for it.
   If `dismissible`, remember on the device which ones were closed.
+
+### 6.8d Billing (PayHere)
+
+**For now payments are "coming soon":** the server has no PayHere keys, so `GET /v1/me/billing` →
+`payments_enabled` is `false` and `POST /v1/billing/checkout` answers `503 "Paid plans are coming soon."`. Show the
+paid plans from `GET /v1/plans` with a "Coming soon" label instead of a Buy button. Nothing else changes: when the
+keys are added, `payments_enabled` turns `true` and the flow below works.
+
+Students pay on **PayHere's own page**. Card details never reach CampusYamu. `sandbox: true` means PayHere's test environment
+(test cards, no real money).
+
+1. **Pricing page:** `GET /v1/plans` (6.8b). Show "Buy" for plans with a price.
+2. **Checkout:** `POST /v1/billing/checkout`:
+   ```json
+   {"plan_id": "plus", "currency": "LKR", "first_name": "Anna", "last_name": "Perera", "email": "anna@example.com",
+    "phone": "0771234567", "address": "1 Main St", "city": "Colombo", "country": "Sri Lanka"}
+   ```
+   PayHere requires all of these. Prefill them from the profile and let the student fix them. The answer is
+   `{order_id, action_url, method: "POST", fields, sandbox}`. **Build an HTML form** with each of `fields` as a
+   hidden input, exactly as given (they carry a signed hash), and submit it to `action_url`. The student pays there.
+3. **Back in the app:** PayHere returns the student to `/#/billing?order=<id>` (or `…&canceled=1`). **The plan is not
+   unlocked by coming back.** PayHere tells the server separately. Poll `GET /v1/me/billing/orders/{id}` every 2–3
+   seconds (up to about a minute) until `status` isn't `pending`: `paid` (the plan works now), `failed` or `canceled`.
+4. **Billing page:** `GET /v1/me/billing` returns:
+   - `plan`;
+   - `subscription` (`status`, `ends_at`, `renews`);
+   - `can_cancel`;
+   - `invoices` (amount, status, dates).
+5. **Cancel:** `POST /v1/me/billing/cancel` stops renewals. The plan stays until `ends_at`. If the server can't cancel
+   at PayHere (`503`), show the message (contact support).
+
+| Status | Meaning |
+|---|---|
+| `503` | payments are off (or cancelling isn't set up) |
+| `404` | the plan can't be bought / no such order / nothing to cancel |
+| `400` | a field PayHere needs is missing, or the plan has no price in that currency |
+| `429` | 5 unfinished checkouts in the last hour |
+| `502` | PayHere refused or couldn't be reached when cancelling |
+
+A subscription renews automatically every month or year. If a renewal fails, PayHere retries for a few days and the
+plan stays meanwhile (`status: past_due`). If it is stopped, the plan stays until the period paid for ends.
+
+`POST /v1/billing/payhere/notify` is **PayHere's**, not the app's: payment results, server to server, checked by
+signature.
 
 ### 6.9 `GET /v1/me/chats`
 

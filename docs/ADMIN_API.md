@@ -204,7 +204,10 @@ It returns 403 for non-admins, so call it once after sign-in to decide whether t
 | `GET /plans` | every plan, with how many subscriptions count now | `AdminPlan[]` |
 | `POST /plans` | `{id, name, price_lkr?, price_usd?, billing_interval?, limits, sort?, reason}` | 201 `AdminPlan` |
 | `POST /plans/{id}` | change a plan: only the fields sent, plus `reason` | `AdminPlan` |
-| `GET /billing/summary` | who is on which plan, ending in 7 days, ended in 30 | `BillingSummary` |
+| `GET /billing/summary` | who is on which plan, ending in 7 days, ended in 30, revenue | `BillingSummary` |
+| `GET /billing/invoices?status=&user=&days=30` | orders and payments (PayHere), newest first | list |
+| `GET /billing/events?order_id=` | PayHere's notifications as received, and what was done with each | list |
+| `POST /billing/invoices/{id}/refund` | `{reason, end_subscription?}`: record a refund made in PayHere | `{invoice, notes}` |
 | `GET /site` | every switch, the announcements, AI spend against the budget (section 14) | `SiteOverview` |
 | `POST /site/maintenance` | `{on, message?, reason}` | `SiteOverview` |
 | `POST /site/signups` | `{paused, reason}` | `SiteOverview` |
@@ -544,8 +547,25 @@ message names the plan: "Daily limit reached: 60 chat questions a day on the Fre
 "Monthly limit reached: … It resets on 1 January."
 
 **Billing summary:** `GET /billing/summary`: subscriptions per plan (by status), how many were given by an admin,
-those ending in the next 7 days (with emails), how many ended in the last 30. `revenue` is `null` until a payment
-gateway is connected.
+those ending in the next 7 days (with emails), how many ended in the last 30, and `revenue` from PayHere payments:
+`this_month` and `last_30_days` per currency, `mrr_estimate` (active paid subscriptions at their plan's LKR price per
+month), and failed payments and chargebacks in 30 days.
+
+**Payments (PayHere)** (`campusyamu/billing`; [docs/API.md](API.md) 6.8d for the student side):
+- **Unlocking:** a plan is unlocked or renewed only by PayHere's signed notification to the server. The amount and
+  currency must match the order. A student coming back to the app unlocks nothing.
+- **Repeats:** each notification is handled once (`payment_events`), so a repeat changes nothing.
+- **What each payment event does:**
+  - a failed renewal makes the subscription `past_due` (the plan stays for `plans.grace_days`);
+  - a stopped one keeps the plan until the period paid for ends;
+  - a chargeback ends it at once.
+- **Billing → Events:** shows every notification and what was done with it, for "I paid but nothing happened" tickets.
+- **Refunds:** make the refund in the PayHere dashboard, then record it here. `end_subscription: true` ends the plan
+  now and stops PayHere's renewals.
+- **Cancelling** a PayHere subscription on the user page also stops PayHere's renewals. If PayHere refuses (the IP isn't
+  allow-listed yet), the notes say to cancel it in the PayHere dashboard.
+- **Every payment step is in the audit log** (`billing.*`, by "payhere").
+- **`GET /setup`:** `payments` says the mode (sandbox or live) and what's missing.
 
 **Suggested screens (`/ctrl`):** a Plans page (a card per plan: limits per day and month, prices, subscribers; edit in
 a form that asks for a reason; a "Default" badge and a "Make default" action; archive) and a Billing page (the

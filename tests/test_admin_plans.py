@@ -175,7 +175,7 @@ class PlanCatalogTests(unittest.TestCase):
         self.assertEqual(b["subscribers"], [{"plan": "plus", "plan_name": "Plus", "by_status": {"active": 2},
                                              "total": 2}])
         self.assertEqual([(e["user_id"], e["email"]) for e in b["ending_in_7_days"]], [(ANNA, "anna@example.com")])
-        self.assertIsNone(b["revenue"])
+        self.assertEqual((b["revenue"]["gateway"], b["revenue"]["last_30_days"]), ("payhere", {}))   # no payments yet
 
 
 class StudentSideTests(unittest.TestCase):

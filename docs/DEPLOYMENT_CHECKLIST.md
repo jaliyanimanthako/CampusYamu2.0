@@ -60,3 +60,27 @@ Complete these checks before deploying **CampusYamu** to a public or production 
   - Sign up / sign in (Google OAuth or email)
   - Course search, recommendations, and course chat
   - Admin dashboard at `/ctrl` (verify auth gate, live edition status, and usage view)
+
+---
+
+## Payments (PayHere)
+
+Before turning on **live** payments (`PAYHERE_MODE=live`):
+
+- [ ] **Sandbox first:** run the whole flow on sandbox.payhere.lk with its own merchant id and secret:
+  checkout → the plan unlocks → a renewal (the sandbox charges one about a minute after the first payment) → cancel.
+  `GET /admin/v1/billing/events` shows every notification and what was done with it.
+- [ ] **Legal pages published** on the site: Terms of Service, Privacy Policy, Refund and Cancellation Policy (drafts in
+  `docs/legal/`, approved by the owner or a legal adviser). PayHere checks them before approving the merchant.
+- [ ] **Domain approved** in PayHere (Settings → Domains & Credentials) and the **live merchant secret** for it in `.env`
+  (`PAYHERE_MERCHANT_ID`, `PAYHERE_MERCHANT_SECRET`). Never in the frontend, never in git.
+- [ ] **`CAMPUSYAMU_PUBLIC_API_URL` is the public https address** of the student API: PayHere posts payment results to
+  `/v1/billing/payhere/notify` there. **`CAMPUSYAMU_APP_URL`** is the app (where students come back).
+- [ ] **Cancelling from the app:** a PayHere app with Subscription Manager access (`PAYHERE_APP_ID`, `PAYHERE_APP_SECRET`),
+  and the server's IP allow-listed by PayHere (email support@payhere.lk). Without it, cancel in the PayHere dashboard.
+- [ ] **Rate limits** at the reverse proxy on `/v1/billing/checkout` and `/v1/billing/payhere/notify` (the app itself
+  allows 5 unfinished checkouts per student per hour, and refuses notifications whose signature doesn't match).
+- [ ] **Plans priced:** `price_lkr` and `billing_interval` set on each paid plan (admin panel → Plans).
+- [ ] **`GET /admin/v1/setup`** → `payments.problems` is empty.
+- [ ] Refunds are made in the PayHere dashboard, then recorded in the admin panel (Billing → invoice → Refund).
+

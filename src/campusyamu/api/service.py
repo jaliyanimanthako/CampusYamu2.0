@@ -234,6 +234,41 @@ class AdvisorService:
         return 200, result
 
     # --- the signed-in student's own data (GET/DELETE /v1/me...) ------------------------------
+    # --- billing (campusyamu.billing; PayHere) -------------------------------------------------------------------
+    @property
+    def billing(self) -> Any:
+        if getattr(self, "_billing", None) is None:
+            from campusyamu.billing import BillingService
+
+            self._billing = BillingService(self.memory.store)
+        return self._billing
+
+    def _billing_call(self, fn: Callable[..., Any], *args: Any) -> tuple[int, dict[str, Any]]:
+        from campusyamu.billing import BillingError
+
+        try:
+            return 200, fn(*args)
+        except BillingError as exc:
+            return exc.status, {"errors": [exc.message]}
+
+    def billing_checkout(self, body: dict[str, Any], user_id: str) -> tuple[int, dict[str, Any]]:
+        customer = {k: body.get(k) for k in ("first_name", "last_name", "email", "phone", "address", "city",
+                                              "country")}
+        return self._billing_call(self.billing.checkout, user_id, body["plan_id"], customer,
+                                  body.get("currency") or "LKR")
+
+    def billing_overview(self, user_id: str) -> dict[str, Any]:
+        return self.billing.overview(user_id, self.limits)
+
+    def billing_order(self, user_id: str, order_id: str) -> tuple[int, dict[str, Any]]:
+        return self._billing_call(self.billing.order, user_id, order_id)
+
+    def billing_cancel(self, user_id: str) -> tuple[int, dict[str, Any]]:
+        return self._billing_call(self.billing.cancel, user_id, "student", "cancelled by the student")
+
+    def billing_notify(self, fields: dict[str, str]) -> tuple[int, str]:
+        return self.billing.notify(fields)
+
     def _paused(self, feature: str) -> str | None:
         site = getattr(self, "site", None)
         return site.paused(feature) if site is not None else None

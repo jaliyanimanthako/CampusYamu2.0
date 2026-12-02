@@ -36,6 +36,8 @@ class Setup(BaseModel):
     user_admin: str = Field(description="'ok' when SUPABASE_SECRET_KEY works, 'not set', or Supabase's error")
     ready: bool = Field(description="Nothing to fix")
     problems: list[str] = Field(description="What to fix, in words")
+    payments: dict[str, Any] | None = Field(None, description="PayHere: mode (sandbox | live), enabled, problems "
+                                                             "(what stops payments; not part of `ready`)")
 
 
 class AdminUser(BaseModel):
@@ -312,6 +314,7 @@ class UserDetail(UserSummary):
     audit: list[dict[str, Any]] = Field(description="Admin actions on this user, newest first")
     plan: dict[str, Any] = Field(description="Their plan now: id, name, source (subscription | default), status, ends_at")
     subscriptions: list[dict[str, Any]] = Field(description="Every subscription, newest first")
+    invoices: list[dict[str, Any]] = Field(default_factory=list, description="Payments (PayHere), newest first")
 
 
 class Reason(BaseModel):
@@ -410,7 +413,8 @@ class BillingSummary(BaseModel):
     manual: int = Field(description="Of them, granted by an admin")
     ending_in_7_days: list[dict[str, Any]]
     ended_last_30_days: int
-    revenue: dict[str, Any] | None = Field(description="null until a payment gateway is connected")
+    revenue: dict[str, Any] | None = Field(description="PayHere payments: this_month, last_30_days (per currency), "
+                                                        "mrr_estimate, failed and chargebacks in 30 days")
     notes: list[str]
 
 
@@ -487,3 +491,6 @@ class Costs(BaseModel):
     alerts: list[dict[str, Any]] = Field(description="The budget's alerts and pauses, newest first")
     notes: list[str]
 
+
+class Refund(Reason):
+    end_subscription: bool = Field(False, description="Also end the plan now (and stop PayHere's renewals)")

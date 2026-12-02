@@ -124,7 +124,7 @@ class PlanAdmin:
         live = []
         for sub in self.store.subscriptions(user_id):
             end = _utc(sub["current_period_end"])
-            if end and ((sub["status"] in ("active", "trialing") and end > now)
+            if end and ((sub["status"] in ("active", "trialing", "canceled") and end > now)
                         or (sub["status"] == "past_due" and end > grace)):
                 live.append(sub)
         return live
@@ -189,8 +189,15 @@ class PlanAdmin:
         reason = self._reason(reason)
         user = self.users.summary_of(user_id)
         sub = self._own(user_id, sub_id)
-        if sub["status"] == "canceled":
+        if sub["status"] == "canceled" and (_utc(sub["current_period_end"]) or _now()) <= _now():
             return {"done": False, "user": user, "subscription": sub, "notes": ["Already canceled"]}
+        notes = []
+        if sub["gateway"] == "payhere" and sub.get("gateway_sub_id") and sub["status"] != "canceled":
+            try:                                            # stop PayHere charging them too
+                self.billing.manager.cancel(sub["gateway_sub_id"])
+                notes.append("PayHere's renewals are cancelled.")
+            except RuntimeError as exc:
+                notes.append(f"PayHere's renewals NOT cancelled ({exc}): cancel it in the PayHere dashboard.")
         now = _now().isoformat()
         updated = self.store.update_subscription(sub_id, {"status": "canceled", "canceled_at": now,
                                                           "current_period_end": now})
@@ -198,9 +205,53 @@ class PlanAdmin:
                                                          "was_until": sub["current_period_end"],
                                                          "email": user["email"]}, target_user=user_id, reason=reason)
         return {"done": True, "user": user, "subscription": updated,
-                "notes": ["Ended now: they are back on the default plan."]}
+                "notes": ["Ended now: they are back on the default plan.", *notes]}
 
-    # --- billing summary (manual stage) -----------------------------------------------------------------------------
+    # --- payments (campusyamu.billing) --------------------------------------------------------------------------------
+    @property
+    def billing(self) -> Any:
+        if getattr(self, "_billing", None) is None:
+            from campusyamu.billing import BillingService
+
+            self._billing = BillingService(self._need_store())
+        return self._billing
+
+    def invoices(self, status: str | None, user_id: str | None, days: int) -> list[dict[str, Any]]:
+        since = (_now() - timedelta(days=days)).isoformat()
+        return self._need_store().invoices(user_id=user_id, status=status, since=since, limit=500)
+
+    def events(self, order_id: str | None) -> list[dict[str, Any]]:
+        return self._need_store().payment_events(order_id=order_id)
+
+    def refund(self, admin: Admin, invoice_id: str, end_subscription: bool, reason: str) -> dict[str, Any]:
+        """Record a refund made in the PayHere dashboard (money moves there, not here); optionally end the plan."""
+
+        reason = self._reason(reason)
+        store = self._need_store()
+        inv = store.invoice(invoice_id)
+        if inv is None:
+            raise UserAdminError(404, "No such invoice")
+        if inv["status"] != "paid":
+            raise UserAdminError(409, f"Only a paid invoice can be refunded (this one is {inv['status']})")
+        updated = store.update_invoice(invoice_id, {"status": "refunded", "note": f"refunded: {reason}"})
+        notes = ["Recorded. Make the refund itself in the PayHere dashboard (Payments -> the payment -> Refund)."]
+        if end_subscription and inv["user_id"]:
+            for sub in self._live(str(inv["user_id"])):
+                if sub.get("gateway_sub_id") == inv.get("gateway_sub_id"):
+                    out = self.cancel(admin, str(inv["user_id"]), sub["id"], f"refund: {reason}")
+                    notes += out["notes"]
+        audit.record(admin, "billing.refund", {"invoice": invoice_id, "amount": inv["amount"],
+                                               "currency": inv["currency"], "end_subscription": end_subscription},
+                     target_user=str(inv["user_id"]) if inv["user_id"] else None, reason=reason)
+        return {"invoice": updated, "notes": notes}
+
+    def _revenue(self) -> dict[str, Any] | None:
+        try:
+            return self.billing.revenue()
+        except Exception as exc:                            # e.g. the payments migration not run yet
+            return {"error": f"Payments can't be read: {exc}"}
+
+    # --- billing summary -----------------------------------------------------------------------------------------------
     def summary(self) -> dict[str, Any]:
         store = self._need_store()
         default = catalog.default_plan(store)
@@ -236,9 +287,8 @@ class PlanAdmin:
             "manual": sum(1 for s in live if s["gateway"] == "manual"),
             "ending_in_7_days": [brief(s) for s in ending],
             "ended_last_30_days": len(ended),
-            "revenue": None,
-            "notes": ["Revenue, MRR, failed payments and invoices come with a payment gateway (plan phase 5). "
-                      "Manual subscriptions are free grants."],
+            "revenue": self._revenue(),
+            "notes": ["Manual subscriptions are free grants; revenue counts PayHere payments only."],
         }
 
 

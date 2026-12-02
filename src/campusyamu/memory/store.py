@@ -16,6 +16,8 @@ Three tables (supabase/migrations/ has the Postgres version):
     app_flags           site switches set in the admin panel: maintenance, sign-ups, languages, paused features, budget
     announcements       site-wide notices (in English, Sinhala, Tamil) with a start and an end
     llm_spend           what the AI calls cost, per day, feature and model (tokens, calls, USD), for budgets
+    invoices            every order and payment (a checkout, each renewal): amount, status, the gateway's ids
+    payment_events      each payment notification from the gateway, kept once (so a repeat is ignored)
 
 MemoryStore keeps them in a SQLite file (development and tests). PostgresMemoryStore keeps them in
 Supabase Postgres; open_store() picks it when SUPABASE_DB_URL is set. Both run the same SQL (only the
@@ -171,6 +173,36 @@ CREATE TABLE IF NOT EXISTS llm_spend (
     cost_usd REAL NOT NULL DEFAULT 0,
     unpriced_calls INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (day, feature, model)
+);
+CREATE TABLE IF NOT EXISTS invoices (
+    id TEXT PRIMARY KEY,
+    user_id TEXT,
+    plan_id TEXT NOT NULL,
+    amount REAL NOT NULL,
+    currency TEXT NOT NULL,
+    status TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    gateway TEXT NOT NULL,
+    gateway_payment_id TEXT,
+    gateway_sub_id TEXT,
+    period_end TEXT,
+    note TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    paid_at TEXT
+);
+CREATE INDEX IF NOT EXISTS invoices_user ON invoices (user_id);
+CREATE TABLE IF NOT EXISTS payment_events (
+    id TEXT PRIMARY KEY,
+    gateway TEXT NOT NULL,
+    order_id TEXT,
+    payment_id TEXT,
+    message_type TEXT,
+    status_code TEXT,
+    payload_hash TEXT NOT NULL,
+    outcome TEXT,
+    received_at TEXT NOT NULL,
+    processed_at TEXT
 );
 CREATE TABLE IF NOT EXISTS daily_usage (
     user_id TEXT NOT NULL,
@@ -610,7 +642,7 @@ class MemoryStore:
                             "WHERE id = ?", (*fields.values(), _now(), sub_id))
         return self.subscription(sub_id)
 
-    LIVE_SQL = ("((status IN ('active', 'trialing') AND current_period_end > ?) OR "
+    LIVE_SQL = ("((status IN ('active', 'trialing', 'canceled') AND current_period_end > ?) OR "
                 "(status = 'past_due' AND current_period_end > ?))")
 
     def current_subscription(self, user_id: str, now: str, grace_start: str) -> dict[str, Any] | None:
@@ -728,6 +760,81 @@ class MemoryStore:
                             (first_day, last_day))
         return float(row["usd"] or 0)
 
+    # --- payments: invoices and the gateway's notifications ------------------------------------------------------
+    INVOICE_COLUMNS = ("id", "user_id", "plan_id", "amount", "currency", "status", "kind", "gateway",
+                       "gateway_payment_id", "gateway_sub_id", "period_end", "note", "created_at", "updated_at", "paid_at")
+
+    def add_invoice(self, invoice: dict[str, Any]) -> dict[str, Any]:
+        now = _now()
+        values = {"gateway_payment_id": None, "gateway_sub_id": None, "period_end": None, "note": None,
+                  "paid_at": None, **invoice, "created_at": now, "updated_at": now}
+        cols = self.INVOICE_COLUMNS
+        with self._tx() as conn:
+            self._run(conn, f"INSERT INTO invoices ({', '.join(cols)}) VALUES ({', '.join('?' for _ in cols)})",
+                      tuple(values.get(c) for c in cols))
+        return self.invoice(values["id"])
+
+    def invoice(self, invoice_id: str) -> dict[str, Any] | None:
+        with self._tx() as conn:
+            return self._one(conn, f"SELECT {', '.join(self.INVOICE_COLUMNS)} FROM invoices WHERE id = ?", (invoice_id,))
+
+    def update_invoice(self, invoice_id: str, fields: dict[str, Any]) -> dict[str, Any] | None:
+        fields = {k: v for k, v in fields.items() if k in ("status", "gateway_payment_id", "gateway_sub_id",
+                                                           "period_end", "note", "paid_at")}
+        with self._tx() as conn:
+            self._run(conn, "UPDATE invoices SET " + ", ".join(f"{k} = ?" for k in fields) + ", updated_at = ? "
+                            "WHERE id = ?", (*fields.values(), _now(), invoice_id))
+        return self.invoice(invoice_id)
+
+    def invoices(self, user_id: str | None = None, status: str | None = None, since: str | None = None,
+                 limit: int = 100) -> list[dict[str, Any]]:
+        """Invoices newest first, optionally of one student, with one status, created since a time."""
+
+        where, params = [], []
+        for column, value in (("user_id", user_id), ("status", status)):
+            if value:
+                where.append(f"{column} = ?")
+                params.append(value)
+        if since:
+            where.append("created_at >= ?")
+            params.append(since)
+        sql = (f"SELECT {', '.join(self.INVOICE_COLUMNS)} FROM invoices" + (" WHERE " + " AND ".join(where) if where
+                                                                            else "")
+               + " ORDER BY created_at DESC LIMIT ?")
+        with self._tx() as conn:
+            return self._all(conn, sql, (*params, int(limit)))
+
+    def subscription_by_gateway(self, gateway: str, gateway_sub_id: str) -> dict[str, Any] | None:
+        with self._tx() as conn:
+            return self._one(conn, f"SELECT {', '.join(self.SUB_COLUMNS)} FROM subscriptions WHERE gateway = ? AND "
+                                   "gateway_sub_id = ? ORDER BY created_at DESC LIMIT 1", (gateway, gateway_sub_id))
+
+    def claim_payment_event(self, event: dict[str, Any]) -> bool:
+        """Keep one notification; False when this exact one was received before (a repeat: ignore it)."""
+
+        with self._tx() as conn:
+            return self._run(conn, "INSERT INTO payment_events (id, gateway, order_id, payment_id, message_type, "
+                                   "status_code, payload_hash, received_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
+                                   "ON CONFLICT (id) DO NOTHING",
+                             (event["id"], event["gateway"], event.get("order_id"), event.get("payment_id"),
+                              event.get("message_type"), event.get("status_code"), event["payload_hash"],
+                              _now())) > 0
+
+    def finish_payment_event(self, event_id: str, outcome: str) -> None:
+        with self._tx() as conn:
+            self._run(conn, "UPDATE payment_events SET outcome = ?, processed_at = ? WHERE id = ?",
+                      (outcome[:500], _now(), event_id))
+
+    def payment_events(self, order_id: str | None = None, limit: int = 100) -> list[dict[str, Any]]:
+        sql = ("SELECT id, gateway, order_id, payment_id, message_type, status_code, outcome, received_at, "
+               "processed_at FROM payment_events")
+        params: tuple = ()
+        if order_id:
+            sql += " WHERE order_id = ?"
+            params = (order_id,)
+        with self._tx() as conn:
+            return self._all(conn, sql + " ORDER BY received_at DESC LIMIT ?", (*params, int(limit)))
+
     # --- admin: Supabase's own user table (auth.users): Postgres only ----------------------------------------
     def auth_users(self, q: str | None = None, role: str | None = None, status: str | None = None,
                    limit: int = 50, offset: int = 0, **plan_filter: Any) -> tuple[list[dict[str, Any]], int]:
@@ -759,6 +866,7 @@ class MemoryStore:
                 self._run(conn, "DELETE FROM account_status WHERE user_id = ?", (user_id,))
                 self._run(conn, "DELETE FROM quota_grants WHERE user_id = ?", (user_id,))
                 self._run(conn, "DELETE FROM subscriptions WHERE user_id = ?", (user_id,))
+                self._run(conn, "UPDATE invoices SET user_id = NULL WHERE user_id = ?", (user_id,))  # kept: records
         except Exception:        # pragma: no cover - table missing; the auth.users cascade covers it once it exists
             pass
 
