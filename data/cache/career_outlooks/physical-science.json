@@ -1,0 +1,550 @@
+{
+ "course": "Physical Science",
+ "region": "Sri Lanka",
+ "generated_at": "2026-12-03T04:59:29.715932+00:00",
+ "status": "partial_failure",
+ "model": "gemini-3.5-flash",
+ "web_source": "TavilyClient",
+ "horizon_years": 5,
+ "collection": {
+  "retained_after_deduplication": 32,
+  "trusted_sources": 6,
+  "career_paths": [
+   "zookeeper",
+   "research technician",
+   "water resources engineer",
+   "forensic science technician",
+   "surveyor",
+   "urban planner",
+   "sound engineer",
+   "food chemist"
+  ],
+  "emerging_areas": [
+   "remote sensing",
+   "decarbonization pathways",
+   "transnational climate litigation",
+   "computational chemistry"
+  ]
+ },
+ "analysis": {
+  "course": "Physical Science",
+  "status": "success",
+  "analysis_context": {
+   "analysis_year": 2026,
+   "expected_entry_year": 2031,
+   "horizon_years": 5,
+   "evidence_collected_at": "2026-12-03T04:58:37.927405+00:00",
+   "confidence_ratings_lowered": 1,
+   "specificity_problems_found": 1,
+   "revised": true,
+   "generic_items_dropped": 0,
+   "advice_or_advert_sentences_removed": 0,
+   "remaining_problems": []
+  },
+  "evidence_synthesis": [
+   {
+    "theme": "Local Employment Snapshot & Roles",
+    "key_details": [
+     "Department of Census and Statistics Labour Force Survey 2025",
+     "Colombo commercial hub",
+     "Laboratory Technician LKR/USD pay",
+     "Research Physicist LKR 60k-400k range",
+     "Entry-level roles ask for degrees, English, and IT literacy"
+    ],
+    "takeaway": "Commercial and technical hiring in Sri Lanka is concentrated in hubs like Colombo, with basic physical science graduate entry roles in laboratories and research centers offering modest starting pay compared to senior positions.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E001",
+     "E002",
+     "E009",
+     "E014"
+    ]
+   },
+   {
+    "theme": "Overseas Migration Pathways",
+    "key_details": [
+     "ILO reports skilled worker departures from Sri Lanka",
+     "SLBFE registration required",
+     "Top destinations: Canada, Germany, UK, Australia, Gulf",
+     "Credential assessments (ECA) and IELTS tests mandatory"
+    ],
+    "takeaway": "Skilled migration routes to destinations like Canada, Germany, Australia, and the UK offer higher earning potential for science graduates, but require credential verification, language proficiency, and formal registration.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E005",
+     "E013",
+     "E020"
+    ]
+   },
+   {
+    "theme": "Advanced Education & Research Paths",
+    "key_details": [
+     "PhD in Physics required for Principal Research Physicist or Professor roles",
+     "University of Colombo, University of Peradeniya, University of Moratuwa",
+     "Postgraduate pathways in specialized applied sciences"
+    ],
+    "takeaway": "Advancement into research scientist and university academic roles in Sri Lanka requires postgraduate qualification, specifically a PhD in Physics.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E006",
+     "E010",
+     "E014"
+    ]
+   },
+   {
+    "theme": "Emerging Analytical & Climate Technologies",
+    "key_details": [
+     "Spectroscopic machine learning (NMR, IR, UV-vis)",
+     "Metal-organic frameworks (MOFs) like BVR-X for carbon capture",
+     "ISO 14064 GHG inventory standards",
+     "Transnational climate litigation scientific evidence"
+    ],
+    "takeaway": "The integration of machine learning into chemical spectroscopy and the rise of carbon capture materials and ISO greenhouse gas accounting standards create specialized cross-disciplinary analytical roles.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E007",
+     "E021",
+     "E022",
+     "E023",
+     "E024",
+     "E025",
+     "E027",
+     "E028",
+     "E029"
+    ]
+   }
+  ],
+  "course_introduction": {
+   "overview": "Physical Science degrees focus on understanding fundamental principles of physics, chemistry, and mathematics. Students learn to analyze material properties, operate laboratory instruments, design experiments, and process scientific data.",
+   "career_paths": [
+    {
+     "role": "Laboratory Technician",
+     "what_you_do": "Performs laboratory tests, prepares chemical reagents, and maintains scientific equipment."
+    },
+    {
+     "role": "Research Technician",
+     "what_you_do": "Assists senior scientists in setting up experiments and analyzing technical datasets."
+    },
+    {
+     "role": "Forensic Science Technician",
+     "what_you_do": "Collects, documents, and tests physical evidence gathered from investigation sites."
+    },
+    {
+     "role": "Research Physicist",
+     "what_you_do": "Develops scientific theories and conducts experiments in areas like optics or materials science."
+    }
+   ],
+   "evidence_refs": [
+    "E004",
+    "E008",
+    "E009",
+    "E012",
+    "E014",
+    "E018",
+    "E019"
+   ]
+  },
+  "future_swot": {
+   "strengths": [
+    {
+     "course_specifics": [
+      "spectrometers",
+      "lasers",
+      "statistical methods"
+     ],
+     "finding": "Physical science programs provide training in operating scientific instruments such as spectrometers and lasers while analyzing datasets using statistical methods.",
+     "evidence_refs": [
+      "E014",
+      "E018",
+      "E021"
+     ],
+     "reasoning_type": "direct_evidence",
+     "confidence": "medium"
+    }
+   ],
+   "weaknesses": [
+    {
+     "course_specifics": [
+      "PhD in Physics",
+      "University of Colombo",
+      "University of Peradeniya"
+     ],
+     "finding": "Reaching senior research physicist or academic roles at major institutions like the University of Colombo requires completing a PhD in Physics.",
+     "evidence_refs": [
+      "E010",
+      "E014"
+     ],
+     "reasoning_type": "direct_evidence",
+     "confidence": "medium"
+    }
+   ],
+   "opportunities": [
+    {
+     "course_specifics": [
+      "Spectroscopic machine learning",
+      "NMR",
+      "IR"
+     ],
+     "finding": "The expansion of spectroscopic machine learning applied to NMR and IR spectra creates opportunities for graduates skilled in chemical data analysis.",
+     "evidence_refs": [
+      "E021",
+      "E022",
+      "E023"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    },
+    {
+     "course_specifics": [
+      "ISO 14064",
+      "GHG inventory"
+     ],
+     "finding": "Adoption of ISO 14064 greenhouse gas standards creates demand for analytical roles focusing on quantifying organizational emissions.",
+     "evidence_refs": [
+      "E027",
+      "E028",
+      "E029"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    }
+   ],
+   "threats": [
+    {
+     "course_specifics": [
+      "Department of Census and Statistics",
+      "Colombo commercial hub"
+     ],
+     "finding": "Local science and technical vacancies remain heavily concentrated in the commercial hub of Colombo, limiting geographical flexibility within Sri Lanka.",
+     "evidence_refs": [
+      "E001",
+      "E002",
+      "E009"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    }
+   ]
+  },
+  "local_vs_overseas": {
+   "label": "overseas_stronger",
+   "explanation": "Overseas skilled migration routes to Canada, Australia, and Germany offer higher relative pay for scientific roles, though they require credential evaluation and IELTS tests.",
+   "evidence_refs": [
+    "E005",
+    "E013",
+    "E020"
+   ]
+  },
+  "further_study": {
+   "role": "essential",
+   "explanation": "A PhD in Physics or a related discipline is required to secure research physicist or university academic positions.",
+   "evidence_refs": [
+    "E010",
+    "E014"
+   ]
+  },
+  "niche_specialisations": [
+   {
+    "area": "Spectroscopic machine learning",
+    "why_it_matters": "Combines AI models with spectral data like NMR and IR to automate molecular structure determination and property prediction.",
+    "evidence_refs": [
+     "E021",
+     "E022",
+     "E023"
+    ]
+   },
+   {
+    "area": "Metal-organic frameworks (MOFs)",
+    "why_it_matters": "Advanced porous synthetic materials designed to capture carbon dioxide selectively under humid industrial flue gas conditions.",
+    "evidence_refs": [
+     "E024",
+     "E025"
+    ]
+   },
+   {
+    "area": "ISO 14064",
+    "why_it_matters": "International standards requiring precise physical and mathematical quantification of organizational greenhouse gas emissions.",
+    "evidence_refs": [
+     "E027",
+     "E028",
+     "E029"
+    ]
+   }
+  ],
+  "overall_outlook": {
+   "label": "mixed",
+   "summary": "Entering the job market around 2031 with a Physical Science degree offers a foundation across multiple scientific paths. Current local hiring shows modest starting pay for laboratory technicians, while high-level research roles at institutions like the University of Colombo mandate a PhD in Physics. Overseas opportunities are stronger than local ones, with skilled migration pathways to Canada or Germany offering broader technical routes. Emerging areas like ISO 14064 carbon accounting provide specialized non-traditional options. Note that current job listings represent a snapshot that will evolve by 2031.",
+   "evidence_refs": [
+    "E001",
+    "E009",
+    "E010",
+    "E014",
+    "E020",
+    "E027"
+   ],
+   "confidence": "medium"
+  },
+  "limitations": [
+   "Community forum posts reflect the individual experiences of a small group of Sri Lankan graduates and do not represent the full graduate market.",
+   "Detailed long-term Sri Lankan hiring projections for specific physical science sub-fields were missing from official local statistics."
+  ]
+ },
+ "evidence_index": [
+  {
+   "evidence_id": "E001",
+   "title": "Jobs in Colombo Sri Lanka: Types, Requirements, How to Apply",
+   "url": "https://lankacareer.lk/jobs-in-colombo-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E002",
+   "title": "Sri Lanka Labour Force Survey Annual Report - 2025",
+   "url": "https://www.statistics.gov.lk/Resource/en/LabourForce/Annual_Reports/LFS2025.pdf",
+   "source_tier": "local_official",
+   "trusted": true,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E003",
+   "title": "Civil Engineering Grad With MS Data Science Getting ...",
+   "url": "https://www.reddit.com/r/civilengineering/comments/1v31fah/feeling_lost_after_300_applications_civil",
+   "source_tier": "community_discussion",
+   "trusted": false,
+   "query_category": "local_challenges"
+  },
+  {
+   "evidence_id": "E004",
+   "title": "Forensic Science Technicians : Occupational Outlook Handbook: : U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/ooh/life-physical-and-social-science/forensic-science-technicians.htm",
+   "source_tier": "global_official",
+   "trusted": true,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E005",
+   "title": "<sup>X</sup> Labour market supply",
+   "url": "https://researchrepository.ilo.org/view/pdfCoverPage?instCode=41ILO_INST&filePid=13127139540002676&download=true",
+   "source_tier": "global_official",
+   "trusted": true,
+   "query_category": "international_pathways"
+  },
+  {
+   "evidence_id": "E006",
+   "title": "Physical Science and Engineering Courses in Sri Lanka | Coursenet",
+   "url": "https://www.coursenet.lk/courses/category/11/physical-science-and-engineering",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "further_study"
+  },
+  {
+   "evidence_id": "E007",
+   "title": "Research Priorities for Climate Litigation - AGU Journals - Wiley",
+   "url": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2022EF002928",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E008",
+   "title": "Field of degree: Physical science : Occupational Outlook Handbook: : U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/ooh/field-of-degree/physical-science/physical-science-field-of-degree.htm",
+   "source_tier": "global_official",
+   "trusted": true,
+   "query_category": "career_paths"
+  },
+  {
+   "evidence_id": "E009",
+   "title": "Laboratory Technician Sri Lanka - Jobs and Salary, How to find a job",
+   "url": "https://www.jobandsalaryabroad.com/en-in/srilanka/english-labtech-srilanka.html",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E010",
+   "title": "People who did Physical Science at UoC, what is your job ...",
+   "url": "https://www.reddit.com/r/srilanka/comments/1id45x5/people_who_did_physical_science_at_uoc_what_is",
+   "source_tier": "community_discussion",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E011",
+   "title": "I | Programme Guide 2026-2027",
+   "url": "https://ric.lk/wp-content/uploads/2026/09/RIC-Prospectus-2026-2027.pdf",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_challenges"
+  },
+  {
+   "evidence_id": "E012",
+   "title": "19-4092.00 - Forensic Science Technicians",
+   "url": "https://www.onetonline.org/link/summary/19-4092.00",
+   "source_tier": "global_official",
+   "trusted": true,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E013",
+   "title": "and demand for Sri Lankan migrant workers",
+   "url": "https://www.ilo.org/sites/default/files/2024-06/Report-Labour%20Market-Migrant%20Workers-SriLanka-2023.pdf",
+   "source_tier": "global_official",
+   "trusted": true,
+   "query_category": "international_pathways"
+  },
+  {
+   "evidence_id": "E014",
+   "title": "Research Physicist Salary & Jobs in Sri Lanka (2026)",
+   "url": "https://www.paths.lk/career-paths/research-physicist",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "further_study"
+  },
+  {
+   "evidence_id": "E015",
+   "title": "CLIMATE SCIENCE LIST - Barnard College",
+   "url": "https://barnard.edu/sites/default/files/inline-files/ClimateScienceList_12-2-19.pdf",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E016",
+   "title": "Physical Science: Career Guides: Career Exploration & Student Employment: Indiana University Bloomington",
+   "url": "https://careerexploration.indiana.edu/career-guides/physical-science.html",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "career_paths"
+  },
+  {
+   "evidence_id": "E017",
+   "title": "Fisheries Forensic Scientist Salary & Jobs in Sri Lanka ...",
+   "url": "https://www.paths.lk/career-paths/fisheries-forensic-scientist",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E018",
+   "title": "15 Careers in the Physical Science Industry | Indeed.com",
+   "url": "https://www.indeed.com/career-advice/finding-a-job/physical-science-careers",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_challenges"
+  },
+  {
+   "evidence_id": "E019",
+   "title": "Forensic Science Technician: Career Overview | NC A&T Online",
+   "url": "https://onlineprograms.ncat.edu/blog/forensic-science-technician",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E020",
+   "title": "How to Get a Job Abroad from Sri Lanka 2026 | Ceylon Open Campus",
+   "url": "https://www.coccampus.lk/how-to-get-a-job-abroad-from-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "international_pathways"
+  },
+  {
+   "evidence_id": "E021",
+   "title": "Update: AI and Machine Learning for Spectral Analysis | Spectroscopy Online",
+   "url": "https://www.spectroscopyonline.com/view/update-ai-and-machine-learning-for-spectral-analysis",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E022",
+   "title": "Machine Learning Spectroscopy and Spectral Prediction- SVC: Spectra Vista Corporation",
+   "url": "https://spectravista.com/machine-learning-spectroscopy-spectral-prediction",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E023",
+   "title": "Generative Artificial Intelligence in Spectroscopy: What’s New and a Glossary of Terms | Spectroscopy Online",
+   "url": "https://www.spectroscopyonline.com/view/generative-artificial-intelligence-in-spectroscopy-what-s-new-and-a-glossary-of-terms",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E024",
+   "title": "Scientists Develop a Carbon Capture Material That Works Even in High Humidity | Resources | Government Scientific Source",
+   "url": "https://resources.govsci.com/humidity-resistant-carbon-capture-material",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E025",
+   "title": "New material developed at Oregon State provides boost to carbon capture technologies | Newsroom | Oregon State University",
+   "url": "https://news.oregonstate.edu/news/new-material-developed-oregon-state-provides-boost-carbon-capture-technologies",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E026",
+   "title": "APS Study in Nature Chemical Engineering Reports Major Advance in Carbon Capture - Applied Physical Sciences",
+   "url": "https://aps.unc.edu/home-page-news-item/aps-study-in-nature-chemical-engineering-reports-major-advance-in-carbon-capture",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E027",
+   "title": "ISO 14064-1:2018: GHG Inventory Standard Guide",
+   "url": "https://greencalculus.com/standards/iso-14064-1",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E028",
+   "title": "ISO 14064 Certification - Greenhouse Gas (GHG) Accounting & Verification | Glocert International",
+   "url": "https://www.glocertinternational.com/services/iso-certifications/iso-14064",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E029",
+   "title": "ISO 14064 Explained: Requirements, Verification & EU Relevance | carbmee",
+   "url": "https://www.carbmee.com/knowledge-insights/blog-article/iso-14064",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E030",
+   "title": "US EPA Stops Regulating Climate Pollution - Says It's Not A Health Concern - Health Policy Watch",
+   "url": "https://healthpolicy-watch.news/us-epa-eliminates-its-ability-to-regulate-climate-pollution",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E031",
+   "title": "What Is the EPA? Role, Authority and 2026 PFAS Priorities | Regilient | Regilient",
+   "url": "https://www.regilient.ai/blog/epa-and-its-purpose",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E032",
+   "title": "How the US Environmental Protection Agency Got It Wrong About Monetizing Benefits of Air Pollution Regulations",
+   "url": "https://www.rff.org/publications/reports/how-the-us-environmental-protection-agency-got-it-wrong-about-monetizing-benefits-of-air-pollution-regulations",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  }
+ ]
+}
