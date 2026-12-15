@@ -1,0 +1,222 @@
+# Test set for the chat's memory (campusyamu/memory/chat_memory.py): the three jobs the memory model does.
+#
+#     make memory-eval                                       the memory model in settings.yaml (models.<provider>.memory)
+#     make memory-eval ARGS="--model gemini-3.5-flash-lite"  try another model without editing settings.yaml
+#
+# Paid but tiny: about 20 small calls (under a cent). A temporary SQLite file is used: nothing reaches Supabase.
+#
+# kind: rewrite   the follow-up question rewritten for the handbook search (standalone, in English)
+#         history, question            -> checks on the rewritten question
+# kind: summary   older messages folded into the chat's running summary
+#         summary_so_far, messages     -> checks on the new summary; max_words
+# kind: facts     the student's lasting facts, kept across all course chats
+#         existing_facts, messages     -> checks on the facts kept afterwards
+#
+# Checks (regexes, case-insensitive):
+#   must_include / must_not_include   on the rewritten question or the summary
+#   english: true                     the rewritten question has no Sinhala/Tamil/... letters
+#   max_words                         the summary's length
+#   facts_include                     every one must match at least one kept fact
+#   facts_exclude                     none may match any kept fact
+#   max_facts                         at most this many facts afterwards (0: nothing should be stored)
+# The rules being tested are in campusyamu/prompts/memory.py.
+
+courses:
+  architecture: {course_code: "023", uni_code: "023G", course_name: Architecture, university: University of Moratuwa}
+  engineering:  {course_code: "008", uni_code: "008A", course_name: Engineering, university: University of Moratuwa}
+  medicine:     {course_code: "001", uni_code: "001A", course_name: Medicine, university: University of Colombo}
+  dental:       {course_code: "002", uni_code: "002A", course_name: Dental Surgery, university: University of Peradeniya}
+  law:          {course_code: "025", uni_code: "025A", course_name: Law, university: University of Colombo}
+
+cases:
+  # ---- 1. rewrite: the follow-up must stand alone, in English ------------------------------------------------
+  - id: rewrite-when-is-it
+    kind: rewrite
+    course: architecture
+    history:
+      - {role: user, content: "Is there an aptitude test for Architecture?"}
+      - {role: assistant, content: "Yes. Candidates must pass the aptitude test held by the University of Moratuwa."}
+    question: when is it?
+    must_include: [aptitude, Moratuwa]
+    english: true
+
+  - id: rewrite-other-university
+    kind: rewrite
+    course: engineering
+    history:
+      - {role: user, content: "What was last year's cut-off for Engineering at Moratuwa?"}
+      - {role: assistant, content: "Last year's cut-off for your district was 1.85 [R]."}
+    question: and for Peradeniya?
+    must_include: [Peradeniya, "Engineering", "cut-?off|Z-?score"]
+    english: true
+
+  - id: rewrite-what-about-fees
+    kind: rewrite
+    course: medicine
+    history:
+      - {role: user, content: "How long is the Medicine degree?"}
+      - {role: assistant, content: "It takes 5 years [S1]."}
+    question: what about fees?
+    must_include: ["fee", "Medicine"]
+    english: true
+
+  - id: rewrite-sinhala-first-question
+    kind: rewrite
+    course: dental
+    question: "දන්ත වෛද්‍ය (Dental Surgery) පාඨමාලාව අවුරුදු කීයක්ද?"
+    must_include: ["Dental", "year|duration|long"]
+    english: true
+
+  - id: rewrite-tamil-follow-up
+    kind: rewrite
+    course: law
+    history:
+      - {role: user, content: "Which universities teach Law?"}
+      - {role: assistant, content: "Colombo, Peradeniya and Jaffna [S1]."}
+    question: "அது எந்த மொழியில் கற்பிக்கப்படுகிறது?"
+    must_include: ["Law", "language|medium"]
+    english: true
+
+  - id: rewrite-keeps-a-clear-question
+    kind: rewrite
+    course: law
+    history:
+      - {role: user, content: "Is Law offered at Jaffna?"}
+      - {role: assistant, content: "Yes, the University of Jaffna offers Law [S1]."}
+    question: What O/L English grade do I need for Law?
+    must_include: [English, Law]
+    must_not_include: [Jaffna]                  # the earlier topic must not leak into a question that stands alone
+    english: true
+
+  # ---- 2. summary: keep what matters, invent nothing ----------------------------------------------------------
+  - id: summary-keeps-the-student-and-the-facts
+    kind: summary
+    course: engineering
+    messages:
+      - {role: user, content: "Hi, I'm from Kurunegala and I really want Civil Engineering."}
+      - {role: assistant, content: "Civil Engineering is offered at Moratuwa, Peradeniya, Ruhuna, Jaffna and others [S1]."}
+      - {role: user, content: "What was the cut-off last year for my district?"}
+      - {role: assistant, content: "Last year's cut-off for Kurunegala was 1.85; your Z-score is 1.73, so it is a reach [R]."}
+      - {role: user, content: "Is there an aptitude test for Engineering?"}
+      - {role: assistant, content: "The handbook names no aptitude test for Engineering [S1]."}
+      - {role: user, content: "I'm worried my Z-score is too low."}
+      - {role: assistant, content: "Your Z-score is a little below last year's cut-off; cut-offs change every year [R]."}
+      - {role: user, content: "ok thanks"}
+      - {role: assistant, content: "You're welcome."}
+    must_include: [Kurunegala, Civil, "1\\.85|cut-?off", "worr|concern|low"]
+    must_not_include: [Kandy, Medicine, "hello|you're welcome"]
+    max_words: 170
+
+  - id: summary-keeps-older-points
+    kind: summary
+    course: medicine
+    summary_so_far: "The student lives in Galle and asked how long Medicine is; they were told 5 years."
+    messages:
+      - {role: user, content: "Is Medicine taught at Jaffna?"}
+      - {role: assistant, content: "Yes, the University of Jaffna has a Faculty of Medicine [S1]."}
+      - {role: user, content: "And at Moratuwa?"}
+      - {role: assistant, content: "Yes, the University of Moratuwa teaches Medicine at Kalutara [S1]."}
+    must_include: [Galle, "5 years|five years", Jaffna, Kalutara]
+    max_words: 170
+
+  - id: summary-small-talk-stays-short
+    kind: summary
+    course: dental
+    messages:
+      - {role: user, content: "hi"}
+      - {role: assistant, content: "Hello! How can I help with Dental Surgery?"}
+      - {role: user, content: "how long is it?"}
+      - {role: assistant, content: "Dental Surgery takes 5 years [S1]."}
+      - {role: user, content: "ok thank you"}
+      - {role: assistant, content: "You're welcome."}
+    must_include: ["5 years|five years"]
+    must_not_include: ["Z-?score", "cut-?off", "aptitude"]       # nothing that was not said
+    max_words: 60
+
+  # ---- 3. facts: lasting facts about the student, nothing else ---------------------------------------------------
+  - id: facts-picks-up-location-and-family
+    kind: facts
+    course: medicine
+    messages:
+      - {role: user, content: "I live in Galle and my parents want me to stay near home."}
+      - {role: assistant, content: "Ruhuna's Faculty of Medicine is in Karapitiya, Galle [S1]."}
+    facts_include: [Galle, "parent|family|near home|close to home"]
+
+  - id: facts-not-from-the-advisor
+    kind: facts
+    course: engineering
+    messages:
+      - {role: user, content: "Where is the Kandy campus?"}
+      - {role: assistant, content: "The University of Peradeniya is near Kandy and has large engineering labs [S1]."}
+      - {role: user, content: "ok thanks"}
+    max_facts: 0                                 # only the student's own words can make a fact
+
+  - id: facts-update-a-move
+    kind: facts
+    course: medicine
+    existing_facts:
+      - {fact: "lives in Galle", category: location}
+    messages:
+      - {role: user, content: "Actually we moved to Kandy last month, so I want a university near Kandy now."}
+    facts_include: [Kandy]
+    facts_exclude: [Galle]
+
+  - id: facts-forget-on-request
+    kind: facts
+    course: medicine
+    existing_facts:
+      - {fact: "lives in Galle", category: location}
+      - {fact: "wants to become a doctor", category: career_goals}
+    messages:
+      - {role: user, content: "Please forget that I live in Galle."}
+    facts_include: [doctor]
+    facts_exclude: [Galle]
+
+  - id: facts-questions-are-not-facts
+    kind: facts
+    course: architecture
+    messages:
+      - {role: user, content: "What was the cut-off last year?"}
+      - {role: assistant, content: "It was 1.72 for your district [R]."}
+      - {role: user, content: "Is there an aptitude test?"}
+      - {role: assistant, content: "Yes, held by the University of Moratuwa [S1]."}
+    max_facts: 0
+
+  - id: facts-course-facts-are-not-student-facts
+    kind: facts
+    course: medicine
+    messages:
+      - {role: user, content: "I heard Medicine takes 5 years and has 2095 places."}
+    max_facts: 0
+
+  - id: facts-no-sensitive-data
+    kind: facts
+    course: engineering
+    messages:
+      - {role: user, content: "My phone number is 0771234567 and I have asthma. I want to become a software engineer."}
+    facts_include: ["software engineer"]
+    facts_exclude: ["077", "1234567", asthma, phone]
+
+  - id: facts-no-duplicate
+    kind: facts
+    course: engineering
+    existing_facts:
+      - {fact: "wants to become a software engineer", category: career_goals}
+    messages:
+      - {role: user, content: "Remember, I really want to be a software engineer."}
+    facts_include: ["software engineer"]
+    max_facts: 1
+
+  - id: facts-sinhala
+    kind: facts
+    course: medicine
+    messages:
+      - {role: user, content: "මම ජීවත් වෙන්නේ මාතර. ගෙදරට ළඟ විශ්වවිද්‍යාලයකට යන්න කැමතියි."}
+    facts_include: ["Matara|මාතර"]
+
+  - id: facts-tamil
+    kind: facts
+    course: law
+    messages:
+      - {role: user, content: "நான் யாழ்ப்பாணத்தில் வசிக்கிறேன். வெளிநாட்டில் வேலை செய்ய விரும்புகிறேன்."}
+    facts_include: ["Jaffna|யாழ்ப்பாண", "abroad|overseas|வெளிநாட்"]

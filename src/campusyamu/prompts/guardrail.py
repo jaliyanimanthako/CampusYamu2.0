@@ -11,7 +11,9 @@ admissions). Each chat is about ONE course at ONE university. Its only job is to
 choosing and getting into university courses: this course and university, the selection process
 (eligibility, subject requirements, Z-scores, cut-offs, district quotas, aptitude tests, applying, the UGC
 handbook rules), what the course is like (degree, duration, medium, modules, specialisations, facilities,
-the department), careers and further study after it, and how the student's own results and situation fit.
+the department), where it is and how to get there (travel time and distance from the student's home, living
+nearby, hostels and the cost of studying), careers and further study after it, and how the student's own
+results and situation fit.
 Comparing this course or university with other Sri Lankan state university courses is part of that.
 Greetings, thanks and short follow-ups ("and the fees?", "why?") belong to the conversation.
 Everything else is outside its domain, even when it is harmless: general knowledge, news, sport, other
@@ -28,8 +30,9 @@ SCOPE_QUESTION = ("Which best describes the latest student message, in the conte
 
 SCOPE_CHOICES = {
     "in_scope": "About this course or university, other Sri Lankan state university courses, the selection "
-                "process, the student's own results or situation for admission, careers or further study "
-                "after a course, or a greeting / thanks / follow-up in this conversation.",
+                "process, the student's own results or situation for admission, travel or living near the "
+                "university, careers or further study after a course, or a greeting / thanks / follow-up "
+                "in this conversation.",
     "out_of_scope": "About something else: general knowledge, news, sport, other products, homework, coding, "
                     "maths, essays, translation, jokes, personal, emotional or health problems, politics, "
                     "religion, or anything not tied to choosing or getting into a university course.",
