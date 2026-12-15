@@ -21,15 +21,15 @@ Gemini.
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import json
 import os
 import threading
 import time
-import urllib.error
-import urllib.request
 import uuid
 from collections import OrderedDict
-from typing import Any
+from typing import Any, Iterator
 
 from . import settings, tracing
 
@@ -50,6 +50,29 @@ RETRY_CODES = {429, 500, 502, 503, 504}
 
 
 # --- provider and keys ----------------------------------------------------------------------
+_THINKING: contextvars.ContextVar[Any] = contextvars.ContextVar("gemini_thinking", default=None)
+
+
+def gemini_thinking() -> Any:
+    """Gemini's thinking setting for the call being made: the value set by `with thinking(...)` around it (e.g.
+    chat.thinking for the course-chat answer), else llm.gemini.thinking."""
+
+    override = _THINKING.get()
+    return override if override not in (None, "") else settings.get("llm.gemini.thinking")
+
+
+@contextlib.contextmanager
+def thinking(value: Any) -> Iterator[None]:
+    """Use this Gemini thinking level (minimal | low | medium | high, or a token budget) for the calls inside;
+    None or "" keeps llm.gemini.thinking. Other providers ignore it."""
+
+    token = _THINKING.set(value)
+    try:
+        yield
+    finally:
+        _THINKING.reset(token)
+
+
 def provider() -> str:
     """llm.provider in settings.yaml: "openai" (default), "gemini", "openrouter" or "groq"."""
 
@@ -181,13 +204,33 @@ def chat_completions(payload: dict[str, Any], *, api_key: str | None = None, tim
 
 
 # --- HTTP -----------------------------------------------------------------------------------
-def _retry_delay(exc: urllib.error.HTTPError, attempt: int) -> float:
+def _retry_delay(headers: Any, attempt: int) -> float:
     """Retry-After when the server sends one (capped), else 2, 4, 8 ... seconds."""
 
     try:
-        return min(float(exc.headers.get("Retry-After") or ""), 30.0)
-    except (TypeError, ValueError):
+        return min(float(headers.get("Retry-After") or ""), 30.0)
+    except (TypeError, ValueError, AttributeError):
         return float(2 ** (attempt + 1))
+
+
+_http_client: Any = None
+_http_lock = threading.Lock()
+
+
+def http_client() -> Any:
+    """One HTTP client for every provider call, created on first use. It keeps connections open, so a call
+    after the first skips the TCP and TLS set-up (about 0.25 s to Google). Safe to share between threads."""
+
+    global _http_client
+    if _http_client is None:
+        with _http_lock:
+            if _http_client is None:
+                import httpx
+
+                # retries=1 retries a failed connect only, never a request that was sent
+                _http_client = httpx.Client(transport=httpx.HTTPTransport(
+                    retries=1, limits=httpx.Limits(max_keepalive_connections=20, keepalive_expiry=30.0)))
+    return _http_client
 
 
 def post_json(url: str, payload: dict[str, Any], auth: dict[str, str], timeout: int, user_agent: str,
@@ -195,29 +238,47 @@ def post_json(url: str, payload: dict[str, Any], auth: dict[str, str], timeout: 
     """POST JSON; overload and rate-limit replies (429, 5xx) are retried with backoff (~14 s in all),
     a timeout once (a busy model can hold the connection open without answering)."""
 
+    import httpx
+
     data = json.dumps(payload).encode("utf-8")
     headers = {**auth, "Content-Type": "application/json", "User-Agent": user_agent}
     timeouts = 0
     for attempt in range(attempts):
-        request = urllib.request.Request(url, data=data, method="POST", headers=headers)
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:
-                return json.loads(response.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:
-            if exc.code in RETRY_CODES and attempt < attempts - 1:
-                time.sleep(_retry_delay(exc, attempt))
-                continue
-            raise RuntimeError(f"{who} HTTP {exc.code}: {exc.read().decode('utf-8', 'replace')[:300]}") from exc
-        except (TimeoutError, urllib.error.URLError) as exc:
-            reason = getattr(exc, "reason", exc)
-            if not isinstance(exc, TimeoutError) and not isinstance(reason, TimeoutError):
-                raise RuntimeError(f"{who} request failed: {reason}") from exc
+            response = http_client().post(url, content=data, headers=headers, timeout=timeout)
+        except httpx.TimeoutException as exc:
             timeouts += 1
             if timeouts < 2 and attempt < attempts - 1:
                 continue
             raise RuntimeError(f"{who} timed out: no answer within {timeout} s ({timeouts} tries); "
                                "the model is probably overloaded") from exc
+        except httpx.HTTPError as exc:
+            raise RuntimeError(f"{who} request failed: {exc}") from exc
+        if response.status_code >= 400:
+            if response.status_code in RETRY_CODES and attempt < attempts - 1:
+                time.sleep(_retry_delay(response.headers, attempt))
+                continue
+            raise RuntimeError(f"{who} HTTP {response.status_code}: {response.text[:300]}")
+        return response.json()
     raise AssertionError("unreachable")
+
+
+MODEL_LIST_URLS = {"openai": f"{OPENAI_URL}/models", "gemini": f"{GEMINI_URL}/models?pageSize=1",
+                   "openrouter": f"{OPENROUTER_URL}/models", "groq": f"{GROQ_URL}/models"}
+
+
+def warm_connection(name: str | None = None, timeout: float = 10.0) -> None:
+    """Open the shared client's connection to the provider with a free request (its model list: no tokens, no
+    cost), so the next call skips the TCP and TLS set-up. It also checks the key. The connection stays open
+    for keepalive_expiry (30 s) without use. Raises when the provider refuses or cannot be reached."""
+
+    name = name or provider()
+    key = require_key(name)
+    auth = {"x-goog-api-key": key} if name == "gemini" else {"Authorization": f"Bearer {key}"}
+    response = http_client().get(MODEL_LIST_URLS[name], headers={**auth, "User-Agent": "CampusYamu-Warmup/0.1"},
+                                 timeout=timeout)
+    if response.status_code >= 400:
+        raise RuntimeError(f"{label(name)} HTTP {response.status_code}: {response.text[:200]}")
 
 
 # --- Responses -> Gemini --------------------------------------------------------------------
@@ -354,7 +415,7 @@ def gemini_request(payload: dict[str, Any]) -> dict[str, Any]:
         config["maxOutputTokens"] = int(payload["max_output_tokens"]) + extra
     if payload.get("temperature") is not None:
         config["temperature"] = payload["temperature"]
-    thinking = settings.get("llm.gemini.thinking")
+    thinking = gemini_thinking()
     if isinstance(thinking, bool) or thinking in (None, ""):
         pass
     elif isinstance(thinking, int):

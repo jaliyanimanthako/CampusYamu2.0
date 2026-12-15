@@ -61,8 +61,11 @@ def connect(uri: str | None = None, user: str | None = None, password: str | Non
     password = password or os.environ.get("NEO4J_PASSWORD")
     if not password:
         raise SystemExit("Set NEO4J_PASSWORD in .env")
+    # keep_alive: TCP keep-alives; a connection idle for over a minute is checked before it is used (one quick trip,
+    # only after a quiet spell); every connection is replaced after 30 minutes.
     return GraphDatabase.driver(uri, auth=(user or os.environ.get("NEO4J_USER") or "neo4j", password),
-                                notifications_min_severity="OFF")
+                                notifications_min_severity="OFF", keep_alive=True, liveness_check_timeout=60,
+                                max_connection_lifetime=1800)
 
 
 def lucene_query(text: str) -> str:
@@ -77,8 +80,13 @@ def lucene_query(text: str) -> str:
 
 
 class HandbookStore:
-    def __init__(self, driver, database: str | None = None, provider: str | None = None) -> None:
+    def __init__(self, driver, database: str | None = None, provider: str | None = None,
+                 read_only: bool = False) -> None:
+        """read_only: every query runs in a read transaction, so Neo4j refuses a write (the student API's search;
+        Neo4j Community has no read-only users, this is the safety net). Loading needs read_only=False."""
+
         self.driver = driver
+        self.read_only = read_only
         self.database = database or os.environ.get("NEO4J_DATABASE") or None
         if provider is None:
             from campusyamu.core import llm
@@ -88,13 +96,22 @@ class HandbookStore:
         self._search_clause: bool | None = None     # None = not tried yet
 
     def _run(self, cypher: str, **params: Any) -> list[dict[str, Any]]:
-        records, _, _ = self.driver.execute_query(cypher, params, database_=self.database)
+        if self.read_only:
+            from neo4j import RoutingControl
+
+            records, _, _ = self.driver.execute_query(cypher, params, database_=self.database,
+                                                      routing_=RoutingControl.READ)
+        else:
+            records, _, _ = self.driver.execute_query(cypher, params, database_=self.database)
         return [dict(r) for r in records]
 
     # --- loading ----------------------------------------------------------------
     def load(self, chunks: dict, cache: dict, cache_ids: dict[str, str]) -> dict[str, Any]:
         """Replace the CampusDocs nodes. `cache_ids`: provider -> embedding cache id; every provider
         whose vectors cover all chunks gets its own property and vector index, the rest are skipped."""
+
+        if self.read_only:
+            raise RuntimeError("this HandbookStore is read-only (the search's); load with read_only=False")
 
         children = [dict(child) for child in chunks["children"]]
         dimensions: dict[str, int] = {}
@@ -191,6 +208,18 @@ class HandbookStore:
             "YIELD node, score RETURN node.id AS id, score",
             query=query, k=k,
         )
+
+    def warm_up(self) -> int:
+        """Run each search query once, with no embedding call (the vector query reuses a stored vector), so the
+        first student question finds the query plans compiled and the indexes read into memory. Returns the
+        number of chunks read."""
+
+        prop = vector_property(self.provider)
+        hits = self.keyword_search("university admission z-score", 3)
+        rows = self._run(f"MATCH (c:HandbookChunk) WHERE c.{prop} IS NOT NULL RETURN c.{prop} AS v LIMIT 1")
+        if rows:
+            hits += self.vector_search(rows[0]["v"], 3)
+        return len(self.chunks(sorted({h["id"] for h in hits})))
 
     def chunks(self, ids: Sequence[str]) -> dict[str, dict[str, Any]]:
         rows = self._run(

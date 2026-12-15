@@ -241,6 +241,10 @@ class MemoryStore:
         with self._tx() as conn:
             yield conn
 
+    def ping(self) -> None:
+        with self._read() as conn:
+            conn.execute("SELECT 1")
+
     def _sql(self, sql: str) -> str:
         return sql if self.marker == "?" else sql.replace("?", self.marker)
 
@@ -824,6 +828,8 @@ class PostgresMemoryStore(MemoryStore):
     server (SUPABASE_DB_URL), so Row Level Security does not apply; the API checks who may see what."""
 
     marker = "%s"
+    MAX_LIFETIME = 1800.0                                                    # seconds before a connection is replaced
+    KEEPALIVES = {"keepalives": 1, "keepalives_idle": 30, "keepalives_interval": 10, "keepalives_count": 3}
     PLANS_TTL = 60.0      # seconds the plan list is kept (read on most requests, changed only by an admin)
 
     def __init__(self, url: str, min_size: int = 1, max_size: int = 10) -> None:
@@ -835,8 +841,17 @@ class PostgresMemoryStore(MemoryStore):
             raise RuntimeError("SUPABASE_DB_URL is set but psycopg is not installed (uv sync)") from exc
         # prepare_threshold=None: the Supabase pooler (transaction mode) does not keep prepared statements.
         # autocommit: a lone SELECT (_read) is one round trip; writes open their transaction explicitly (_tx).
-        self.pool = ConnectionPool(url, min_size=min_size, max_size=max_size, open=True,
-                                   kwargs={"row_factory": dict_row, "prepare_threshold": None, "autocommit": True})
+        # TCP keep-alives: a router or the pooler silently drops a connection that sits idle; the keep-alive packets
+        # stop that. max_lifetime: every connection is replaced after 30 minutes (psycopg_pool's default is an hour).
+        self.pool = ConnectionPool(url, min_size=min_size, max_size=max_size, open=True, max_lifetime=self.MAX_LIFETIME,
+                                   kwargs={"row_factory": dict_row, "prepare_threshold": None, "autocommit": True,
+                                           **self.KEEPALIVES})
+
+    def ping(self) -> None:
+        """One trivial query: opens the first connection now instead of at the first student's question."""
+
+        with self._read() as conn:
+            conn.execute("SELECT 1")
 
     @contextmanager
     def _tx(self) -> Iterator[Any]:

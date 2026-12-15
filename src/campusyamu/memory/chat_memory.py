@@ -55,6 +55,17 @@ FACT_SIGNALS = re.compile(
     r"i cannot afford|i want to (become|be|work|study))\b", re.IGNORECASE)
 
 
+NON_LATIN_LETTER = re.compile(r"[^\W\d_a-zA-Z\u00C0-\u024F]")      # a letter outside the Latin alphabets
+
+
+def not_english(text: str) -> bool:
+    """True when most letters are not Latin (Sinhala, Tamil ...): the English handbook search needs a rewrite.
+    Sinhala or Tamil typed in Latin letters ("Singlish") is not detected."""
+
+    letters = [c for c in str(text or "") if c.isalpha()]
+    return bool(letters) and sum(1 for c in letters if NON_LATIN_LETTER.match(c)) / len(letters) > 0.3
+
+
 def tokens(text: str) -> int:
     """Rough token count (about 4 characters per token in English)."""
 
@@ -112,6 +123,8 @@ class ChatMemory:
         self._busy: set[str] = set()                    # user_ids being updated
         self._again: dict[str, set[str]] = {}           # user_id -> uni_codes to update after the current run
         self._futures: list[Future] = []
+        self._saver = ThreadPoolExecutor(2, thread_name_prefix="campusyamu-save") if background else None
+        self._saving: dict[str, Future] = {}            # user_id -> the newest turn still being saved
 
     @property
     def store(self) -> MemoryStore:
@@ -134,6 +147,7 @@ class ChatMemory:
 
     # --- before the answer ----------------------------------------------------------------
     def recall(self, user_id: str, uni_code: str) -> Recall:
+        self._wait_saved(user_id)                               # the previous turn must be in before it is read
         facts = self.store.facts(user_id)
         conversation = self.store.conversation(user_id, uni_code)
         if conversation is None:
@@ -153,10 +167,11 @@ class ChatMemory:
         return Recall(conversation=conversation, turns=turns, summary=conversation["summary"], facts=facts)
 
     def standalone_question(self, question: str, recall: Recall, course: dict[str, Any]) -> str:
-        """The question rewritten to stand alone, for the handbook search; the question itself when there is
-        nothing earlier, when rewriting is off, or when the call fails."""
+        """The question rewritten to stand alone, in English, for the handbook search (which is in English); the
+        question itself when it is in English with nothing earlier, when rewriting is off, or when the call fails.
+        A question in Sinhala or Tamil is always rewritten, even the first one."""
 
-        if not self.rewrite_questions or not (recall.turns or recall.summary):
+        if not self.rewrite_questions or not (recall.turns or recall.summary or not_english(question)):
             return question
         earlier = "\n".join(f"{_speaker(t)}: {_clean(t['content'], 600)}" for t in recall.turns[-6:])
         content = (f"Course: {_label(course)}\n"
@@ -165,8 +180,9 @@ class ChatMemory:
         schema = {"type": "object", "additionalProperties": False, "required": ["question"],
                   "properties": {"question": {"type": "string"}}}
         try:
-            rewritten = _clean(self._call(prompts.STANDALONE_QUESTION, content, "standalone_question", schema,
-                                          200).get("question"), 300)
+            with llm.thinking(settings.get("memory.rewrite_thinking")):     # the search waits for this call
+                rewritten = _clean(self._call(prompts.STANDALONE_QUESTION, content, "standalone_question", schema,
+                                              200).get("question"), 300)
         except Exception as exc:                                # the search still works with the raw question
             log.warning("question rewrite failed: %s", exc)
             return question
@@ -182,6 +198,43 @@ class ChatMemory:
         ])
         self._schedule(user_id, str(course["uni_code"]))
         return conversation
+
+    def save_turn_soon(self, user_id: str, course: dict[str, Any], question: str, answer: str,
+                       sources: list[dict[str, Any]] | None = None) -> None:
+        """save_turn without making the student wait for it: the database writes happen in the background (a
+        failure is logged). The next recall() waits for it, so the next question still sees this turn. Without
+        background threads (tests) it saves at once."""
+
+        if self._saver is None:
+            self.save_turn(user_id, course, question, answer, sources)
+            return
+        with self._lock:
+            previous = self._saving.get(user_id)
+
+        def job() -> None:
+            if previous is not None:                            # keep the turns of one student in order
+                previous.exception()
+            try:
+                self.save_turn(user_id, course, question, answer, sources)
+            except Exception as exc:
+                log.warning("saving a chat turn failed (%s): %s", user_id, str(exc)[:160])
+
+        future = self._saver.submit(tracing.bind(job))
+        with self._lock:
+            self._saving[user_id] = future
+
+    def _wait_saved(self, user_id: str, timeout: float = 8.0) -> None:
+        with self._lock:
+            future = self._saving.get(user_id)
+        if future is None:
+            return
+        try:
+            future.result(timeout)
+        except Exception:                                       # logged by the job; recall goes on without it
+            pass
+        with self._lock:
+            if self._saving.get(user_id) is future:
+                del self._saving[user_id]
 
     def _schedule(self, user_id: str, uni_code: str) -> None:
         if self._executor is None:
@@ -285,6 +338,8 @@ class ChatMemory:
         return {"added": len(add), "updated": len(update), "removed": len(remove)}
 
     def close(self) -> None:
+        if self._saver is not None:
+            self._saver.shutdown(wait=True)                     # saves first: they may start a summary
         if self._executor is not None:
             self._executor.shutdown(wait=True)
         if self._store is not None:

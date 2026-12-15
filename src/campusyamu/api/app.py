@@ -156,6 +156,12 @@ class Service:
 
     async def start(self) -> None:
         self.app = await self.call(self.factory)
+        warm = getattr(self.app, "warm_up", None)
+        if callable(warm):                                    # connections open before the first student asks
+            try:
+                await self.call(warm)
+            except Exception:                                 # never keep the API from starting
+                traceback.print_exc()
 
     async def stop(self) -> None:
         if self.app is not None:
@@ -249,7 +255,8 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
     async def health() -> dict[str, Any]:
         web = service.app
         return {"ok": web is not None, "version": VERSION,
-                "llm_available": bool(web and web.options.get("llm_available"))}
+                "llm_available": bool(web and web.options.get("llm_available")),
+                "warm": dict(getattr(web, "warm", None) or {})}
 
     @public.get("/site", response_model=s.SiteStatus)
     async def site_status() -> Any:

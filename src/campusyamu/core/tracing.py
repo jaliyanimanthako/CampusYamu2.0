@@ -283,6 +283,14 @@ class Generation:
     def __init__(self, obs: Observation, model: str) -> None:
         self.obs, self.model = obs, model
 
+    def first_token(self) -> None:
+        """Mark now as the moment the first word arrived (streamed calls): Langfuse shows it as time to first
+        token, the wait a student actually feels."""
+
+        from datetime import datetime, timezone
+
+        self.obs.update(completion_start_time=datetime.now(timezone.utc))
+
     def done(self, body: dict[str, Any] | None, output: Any = None, counts: dict[str, int] | None = None,
              **fields: Any) -> None:
         counts = counts if counts is not None else usage(body)

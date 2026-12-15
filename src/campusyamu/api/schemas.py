@@ -272,6 +272,8 @@ class Health(BaseModel):
     ok: bool
     version: str
     llm_available: bool
+    # what the start-up warm-up opened: seconds it took per part, null for a part that failed (the app still works)
+    warm: dict[str, float | None] = {}
 
 
 class ErrorResponse(BaseModel):

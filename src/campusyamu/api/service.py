@@ -8,12 +8,14 @@ from __future__ import annotations
 
 import json
 import logging
+import time
+from concurrent.futures import ThreadPoolExecutor, wait
 from pathlib import Path
 from typing import Any, Callable
 
 from campusyamu.agents.course_finder.finder import AL_GRADES, OL_GRADES, CourseFinder
 from campusyamu.agents.preference import engine_available, preference_engine
-from campusyamu.core import llm, tracing
+from campusyamu.core import chat_stream, llm, settings, tracing
 from campusyamu.knowledge_graph.al_clause_parsers import canonical_subject
 from campusyamu.knowledge_graph.handbook_prose import OWNER_INTERPRETATIONS
 from campusyamu.memory import ChatMemory
@@ -114,6 +116,8 @@ class AdvisorService:
         self.limits = DailyLimits(lambda: self.memory.store)
         self.site = SiteState(lambda: self.memory.store)      # admin panel switches: maintenance, paused features
         self._pipelines: dict[tuple[bool, int], Any] = {}
+        self._io = ThreadPoolExecutor(2, thread_name_prefix="campusyamu-io")   # reads that run side by side
+        self.warm: dict[str, float | None] = {}               # what warm_up() opened (seconds), None = failed
         self.options = self._options()
         self.course_names = {a["name"] for _, a in self.finder.graph.nodes(data=True) if a["type"] == "Course"}
 
@@ -219,13 +223,19 @@ class AdvisorService:
             student = student or student_from_report(saved["report"])
         if not course.get("course_code") or not str(body.get("question") or "").strip():
             return 400, {"errors": ["Give a course (or, signed in, its uni_code) and a question"]}
+        recall = None
+        uni_code = str(course.get("uni_code") or "")
+        if user_id and uni_code and getattr(self.chat, "memory", None) is not None:   # the recall's queries run while the limits are checked
+            recall = self._io.submit(tracing.bind(self.memory.recall), user_id, uni_code)
         if paused := self._paused("chat"):
             return 503, {"errors": [paused]}
         if over := self.limits.check(user_id, "chat"):
             return 429, {"errors": [over]}
         history = [t for t in body.get("history") or [] if isinstance(t, dict)]
         try:
-            result = self.chat.ask(body["question"], course, student, history, user_id=user_id, on_token=on_token)
+            extra = {"recall_future": recall} if recall is not None else {}
+            result = self.chat.ask(body["question"], course, student, history, user_id=user_id, on_token=on_token,
+                                   **extra)
         except (RuntimeError, ValueError) as exc:
             return 502, {"errors": [f"Could not answer: {exc}"]}
         name = str(course.get("course_name") or "")
@@ -252,6 +262,65 @@ class AdvisorService:
     def _paused(self, feature: str) -> str | None:
         site = getattr(self, "site", None)
         return site.paused(feature) if site is not None else None
+
+    WARMUP_SECONDS = 15.0                         # the longest the app waits for the warm-up before it takes requests
+
+    def warm_up(self) -> dict[str, Any]:
+        """Open the connections the first question would otherwise open: the memory database, the handbook search
+        (Neo4j, with each search query run once on stored data), the streaming model's library and client, the
+        provider's HTTP connection (a free model-list request, which also checks the key) and Langfuse. No model
+        or embedding call is made, so it costs nothing. Every part is best effort: one that fails (Neo4j down, no
+        key) is logged and the app starts anyway, working as it did without a warm-up. Returns {part: seconds or
+        None}, also kept in `warm` for /v1/health."""
+
+        def timed(name: str, fn: Callable[[], Any]) -> tuple[str, float | None]:
+            start = time.perf_counter()
+            try:
+                fn()
+                return name, round(time.perf_counter() - start, 2)
+            except Exception as exc:
+                log.warning("warm-up: %s failed (%s)", name, str(exc)[:160])
+                return name, None
+
+        def search() -> None:
+            retriever = self.chat.retriever()
+            if retriever is None:
+                raise RuntimeError(self.chat._search_error or "handbook search unavailable")
+            warm = getattr(getattr(retriever, "store", None), "warm_up", None)
+            if warm is not None:
+                warm()
+
+        def stream() -> None:
+            if self.options["llm_available"]:
+                with llm.thinking(settings.get("chat.thinking")):     # the same model the chat answer uses
+                    chat_stream.shared_model("chat")
+
+        def provider() -> None:
+            if self.options["llm_available"]:
+                names = [llm.provider()]
+                try:
+                    embedding = llm.embedding_provider()
+                except ValueError:
+                    embedding = None
+                if embedding and embedding not in names and llm.available(embedding):
+                    names.append(embedding)
+                for name in names:
+                    llm.warm_connection(name)
+
+        def langfuse() -> None:
+            tracing.client()
+
+        parts = {"search": search, "stream_model": stream, "provider": provider, "tracing": langfuse}
+        pool = ThreadPoolExecutor(len(parts), thread_name_prefix="campusyamu-warmup")
+        futures = [pool.submit(timed, name, fn) for name, fn in parts.items()]
+        results = dict([timed("database", lambda: self.memory.store.ping())])   # on this thread: SQLite is bound to it
+        done, late = wait(futures, timeout=self.WARMUP_SECONDS)
+        results.update(f.result() for f in done)
+        results.update({name: None for name in parts if name not in results})
+        pool.shutdown(wait=False)                  # a part still running carries on; the app does not wait for it
+        self.warm = results
+        log.info("warm-up: %s", ", ".join(f"{k} {'failed' if v is None else f'{v}s'}" for k, v in results.items()))
+        return results
 
     def site_status(self) -> dict[str, Any]:
         site = getattr(self, "site", None)
