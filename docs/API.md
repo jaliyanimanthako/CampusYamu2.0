@@ -249,7 +249,7 @@ Call `GET /v1/options` once and cache the result for the session. Don't hard-cod
 district lists: they come from the handbook data and can change. Then call
 [`GET /v1/me/results`](#612-get-v1meresults): if the student has searched before (on any device), it
 returns the form they sent and the report, so you can fill the form and go straight to the results.
-`404` means no search yet.
+`404` means no search yet. Then load their saved course list with [`GET /v1/me/list`](#615-get-v1melist).
 
 **Step 2. Results form.** Build it from the options:
 
@@ -315,6 +315,9 @@ Base path: `/v1`. All bodies are JSON.
 | 6.10 | GET | `/v1/me/chats/{uni_code}` | sign-in | instant |
 | 6.11 | DELETE | `/v1/me/chats/{uni_code}` | sign-in | instant |
 | 6.12 | GET | `/v1/me/results` | sign-in | instant |
+| 6.15 | GET | `/v1/me/list` | sign-in | instant |
+| 6.16 | PUT | `/v1/me/list` | sign-in | instant |
+| 6.17 | DELETE | `/v1/me/list` | sign-in | instant |
 | 6.8b | GET | `/v1/plans` | none | instant |
 | 6.8c | GET | `/v1/site` | none | instant |
 
@@ -781,6 +784,58 @@ it). Use it at app start to fill the form and show the results again, on any dev
 ```
 
 `form` is exactly the body of 6.4; `report` is exactly its `report`. `404` before the first search.
+
+### 6.15 `GET /v1/me/list`
+
+The student's **saved list of courses**: the final list they build from the suggestions, in their own order (most
+preferred first). One list per student, on any device. Free: no daily limit. Never `404`: before the first save it
+is empty.
+
+```json
+{"uni_codes": ["023G", "008G", "001A"], "version": 3, "updated_at": "2026-12-14T06:20:00+00:00",
+ "not_in_results": []}
+```
+
+| Field | Meaning |
+|---|---|
+| `uni_codes` | The list, in order. `[]` before the first save |
+| `version` | `0` before the first save, then 1, 2, 3 ... on every change. Send it back as `base_version` when saving |
+| `not_in_results` | Codes in the list that the student's latest search no longer contains (they searched again with other marks). They stay in the list until the student removes them: show a notice |
+
+### 6.16 `PUT /v1/me/list`
+
+Replaces the **whole** list. Send the full list every time, not single additions: it is safe to repeat, and two
+quick taps cannot put the order out of step.
+
+```json
+{"uni_codes": ["023G", "008G", "001A"], "base_version": 3}
+```
+
+`base_version` is the `version` your screen last received (`0` for the first save). If the list was saved from
+another tab or device in the meantime, the save is **refused** with `409` and the reply carries the list to show:
+
+```json
+{"errors": ["Your list was saved from another tab or device: showing that one"],
+ "current": {"uni_codes": ["008G"], "version": 4, "updated_at": "...", "not_in_results": []}}
+```
+
+On `409`, replace the screen's list with `current` and let the student redo the change.
+
+| Status | When |
+|---|---|
+| `200` | Saved: the reply is the new list (6.15 shape). Sending the saved list again, in the same order, is not a change: the same version comes back |
+| `400` | A code that is not in the student's latest search (`Not in your results: ...`; codes already in the list are always allowed, so a student can still reorder or remove them), a code twice, more than **125** codes (the UGC application's limit), or no search saved yet |
+| `409` | Saved elsewhere since `base_version` (above) |
+| `422` | The body has the wrong shape (e.g. `base_version` missing or negative) |
+
+**Autosave:** send the list a short moment (about a second) after the student's last change, one request at a time
+(wait for the answer before the next, and use its `version`). Keep the list in the browser as well, for a signed-out
+student: when they sign in, show a choice if it differs from the server's list.
+
+### 6.17 `DELETE /v1/me/list`
+
+Clears the saved list. Ask the student to confirm first. Returns `{"deleted": "list"}`; also `200` when nothing was
+saved. The next `GET` is empty, with `version` `0`.
 
 ---
 

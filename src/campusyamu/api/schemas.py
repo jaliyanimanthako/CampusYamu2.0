@@ -225,6 +225,24 @@ class SavedResults(BaseModel):
     saved_at: str
 
 
+class CourseList(BaseModel):
+    uni_codes: list[str] = Field(description="The saved list, in the student's order (most preferred first). "
+                                             "Empty before the first save.")
+    version: int = Field(description="0 = nothing saved yet, then 1, 2, 3 ... on every change. Send it back as "
+                                     "`base_version` with the next save.")
+    updated_at: str | None = Field(None, description="When it was last saved; null before the first save")
+    not_in_results: list[str] = Field(default_factory=list, description="Codes in the list that the student's latest "
+                                      "search no longer contains: show a notice, they stay until removed")
+
+
+class CourseListSave(BaseModel):
+    uni_codes: list[str] = Field(max_length=125, examples=[["008G", "023G"]],
+                                 description="The whole list, in order (replaces the saved one). At most 125 "
+                                             "Uni-Codes, none twice (handbook), each from the student's results")
+    base_version: int = Field(ge=0, description="The `version` the screen last received (0 = nothing saved yet). "
+                                                "Another tab or device saving first gives 409.")
+
+
 class Deleted(BaseModel):
     deleted: str
 

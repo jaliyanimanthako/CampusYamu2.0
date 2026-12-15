@@ -8,6 +8,7 @@ Three tables (supabase/migrations/ has the Postgres version):
     student_facts       short lasting facts about the student, shared by all their course chats
     daily_usage         how many paid calls each student made per day (chat, AI search, research)
     student_results     each student's latest search: the form they sent and the report (one row each)
+    student_lists       each student's saved list of courses (their final list, in order): one row each, versioned
     admin_audit         what admins did (admin API): who, what, to which user, why, details
     account_status      a student's account status set by an admin: active or suspended (and until when)
     quota_grants        extra daily calls an admin gave a student (support, testing), each with an expiry
@@ -81,6 +82,12 @@ CREATE TABLE IF NOT EXISTS student_results (
     report TEXT NOT NULL,
     used_llm INTEGER NOT NULL DEFAULT 0,
     saved_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS student_lists (
+    user_id TEXT PRIMARY KEY,
+    uni_codes TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    updated_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS admin_audit (
     id TEXT PRIMARY KEY,
@@ -183,7 +190,7 @@ CREATE TABLE IF NOT EXISTS daily_usage (
 );
 """
 
-JSON_COLUMNS = ("sources", "form", "report", "detail", "limits", "value")             # JSON text in SQLite, jsonb in Postgres
+JSON_COLUMNS = ("sources", "form", "report", "detail", "limits", "value", "uni_codes")             # JSON text in SQLite, jsonb in Postgres
 CONVERSATION_COLUMNS = ("id, user_id, uni_code, course_code, course_name, university, summary, "
                         "summarized_through, facts_through, created_at, updated_at")
 
@@ -396,6 +403,38 @@ class MemoryStore:
         if row is not None:
             row["used_llm"] = bool(row["used_llm"])
         return row
+
+    # --- the student's saved list of courses (their final list) ---------------------------
+    def course_list(self, user_id: str) -> dict[str, Any] | None:
+        """{uni_codes, version, updated_at} of the student's saved list, or None before the first save."""
+
+        with self._read() as conn:
+            return self._one(conn, "SELECT uni_codes, version, updated_at FROM student_lists WHERE user_id = ?",
+                             (user_id,))
+
+    def save_course_list(self, user_id: str, uni_codes: list[str], base_version: int) -> dict[str, Any] | None:
+        """Replace the whole list. `base_version` is the version the caller last saw (0 = nothing saved yet). The
+        write happens only if that is still the stored version, in one statement, so two saves that start from
+        the same version can never both win: the second gets None (the caller reloads). Returns the new row."""
+
+        now = _now()
+        with self._tx() as conn:
+            if base_version == 0:
+                changed = self._run(conn, "INSERT INTO student_lists (user_id, uni_codes, version, updated_at) "
+                                          "VALUES (?, ?, 1, ?) ON CONFLICT (user_id) DO NOTHING",
+                                    (user_id, json.dumps(list(uni_codes)), now))
+            else:
+                changed = self._run(conn, "UPDATE student_lists SET uni_codes = ?, version = version + 1, "
+                                          "updated_at = ? WHERE user_id = ? AND version = ?",
+                                    (json.dumps(list(uni_codes)), now, user_id, base_version))
+            if not changed:
+                return None
+            return self._one(conn, "SELECT uni_codes, version, updated_at FROM student_lists WHERE user_id = ?",
+                             (user_id,))
+
+    def delete_course_list(self, user_id: str) -> bool:
+        with self._tx() as conn:
+            return self._run(conn, "DELETE FROM student_lists WHERE user_id = ?", (user_id,)) > 0
 
     # --- daily usage (limits) ----------------------------------------------------------
     def usage(self, user_id: str, day: str) -> dict[str, int]:
@@ -772,6 +811,7 @@ class MemoryStore:
                 self._run(conn, "DELETE FROM account_status WHERE user_id = ?", (user_id,))
                 self._run(conn, "DELETE FROM quota_grants WHERE user_id = ?", (user_id,))
                 self._run(conn, "DELETE FROM subscriptions WHERE user_id = ?", (user_id,))
+                self._run(conn, "DELETE FROM student_lists WHERE user_id = ?", (user_id,))
         except Exception:        # pragma: no cover - table missing; the auth.users cascade covers it once it exists
             pass
 
