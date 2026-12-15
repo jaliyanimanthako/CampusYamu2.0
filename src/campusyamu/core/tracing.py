@@ -237,15 +237,15 @@ def step_name(user_agent: str, payload: dict[str, Any] | None = None) -> str:
 
 
 def usage(body: dict[str, Any] | None) -> dict[str, int]:
-    """Token counts from an OpenAI Responses, Chat Completions or Gemini usage block, as input/output/total.
-    Gemini bills thinking tokens as output, so they are counted there."""
+    """Token counts from an OpenAI Responses, Chat Completions, Gemini or Gemini Decisions usage block, as
+    input/output/total. Gemini bills thinking tokens as output, so they are counted there."""
 
     raw = (body or {}).get("usage") or (body or {}).get("usageMetadata") or {}
     if not isinstance(raw, dict):
         return {}
     pick = lambda *keys: next((int(raw[k]) for k in keys if isinstance(raw.get(k), (int, float))), None)  # noqa: E731
-    inp = pick("input_tokens", "prompt_tokens", "promptTokenCount")
-    out = pick("output_tokens", "completion_tokens", "candidatesTokenCount")
+    inp = pick("input_tokens", "prompt_tokens", "promptTokenCount", "total_input_tokens")
+    out = pick("output_tokens", "completion_tokens", "candidatesTokenCount", "total_output_tokens")
     thoughts = pick("thoughtsTokenCount")
     if out is not None and thoughts:
         out += thoughts
