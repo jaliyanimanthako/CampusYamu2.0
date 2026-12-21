@@ -8,6 +8,7 @@ Three tables (supabase/migrations/ has the Postgres version):
     student_facts       short lasting facts about the student, shared by all their course chats
     daily_usage         how many paid calls each student made per day (chat, AI search, research)
     student_results     each student's latest search: the form they sent and the report (one row each)
+    student_lists       each student's saved list of courses (their final list, in order): one row each, versioned
     admin_audit         what admins did (admin API): who, what, to which user, why, details
     account_status      a student's account status set by an admin: active or suspended (and until when)
     quota_grants        extra daily calls an admin gave a student (support, testing), each with an expiry
@@ -81,6 +82,12 @@ CREATE TABLE IF NOT EXISTS student_results (
     report TEXT NOT NULL,
     used_llm INTEGER NOT NULL DEFAULT 0,
     saved_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS student_lists (
+    user_id TEXT PRIMARY KEY,
+    uni_codes TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    updated_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS admin_audit (
     id TEXT PRIMARY KEY,
@@ -183,7 +190,7 @@ CREATE TABLE IF NOT EXISTS daily_usage (
 );
 """
 
-JSON_COLUMNS = ("sources", "form", "report", "detail", "limits", "value")             # JSON text in SQLite, jsonb in Postgres
+JSON_COLUMNS = ("sources", "form", "report", "detail", "limits", "value", "uni_codes")             # JSON text in SQLite, jsonb in Postgres
 CONVERSATION_COLUMNS = ("id, user_id, uni_code, course_code, course_name, university, summary, "
                         "summarized_through, facts_through, created_at, updated_at")
 
@@ -233,6 +240,10 @@ class MemoryStore:
 
         with self._tx() as conn:
             yield conn
+
+    def ping(self) -> None:
+        with self._read() as conn:
+            conn.execute("SELECT 1")
 
     def _sql(self, sql: str) -> str:
         return sql if self.marker == "?" else sql.replace("?", self.marker)
@@ -396,6 +407,38 @@ class MemoryStore:
         if row is not None:
             row["used_llm"] = bool(row["used_llm"])
         return row
+
+    # --- the student's saved list of courses (their final list) ---------------------------
+    def course_list(self, user_id: str) -> dict[str, Any] | None:
+        """{uni_codes, version, updated_at} of the student's saved list, or None before the first save."""
+
+        with self._read() as conn:
+            return self._one(conn, "SELECT uni_codes, version, updated_at FROM student_lists WHERE user_id = ?",
+                             (user_id,))
+
+    def save_course_list(self, user_id: str, uni_codes: list[str], base_version: int) -> dict[str, Any] | None:
+        """Replace the whole list. `base_version` is the version the caller last saw (0 = nothing saved yet). The
+        write happens only if that is still the stored version, in one statement, so two saves that start from
+        the same version can never both win: the second gets None (the caller reloads). Returns the new row."""
+
+        now = _now()
+        with self._tx() as conn:
+            if base_version == 0:
+                changed = self._run(conn, "INSERT INTO student_lists (user_id, uni_codes, version, updated_at) "
+                                          "VALUES (?, ?, 1, ?) ON CONFLICT (user_id) DO NOTHING",
+                                    (user_id, json.dumps(list(uni_codes)), now))
+            else:
+                changed = self._run(conn, "UPDATE student_lists SET uni_codes = ?, version = version + 1, "
+                                          "updated_at = ? WHERE user_id = ? AND version = ?",
+                                    (json.dumps(list(uni_codes)), now, user_id, base_version))
+            if not changed:
+                return None
+            return self._one(conn, "SELECT uni_codes, version, updated_at FROM student_lists WHERE user_id = ?",
+                             (user_id,))
+
+    def delete_course_list(self, user_id: str) -> bool:
+        with self._tx() as conn:
+            return self._run(conn, "DELETE FROM student_lists WHERE user_id = ?", (user_id,)) > 0
 
     # --- daily usage (limits) ----------------------------------------------------------
     def usage(self, user_id: str, day: str) -> dict[str, int]:
@@ -772,6 +815,7 @@ class MemoryStore:
                 self._run(conn, "DELETE FROM account_status WHERE user_id = ?", (user_id,))
                 self._run(conn, "DELETE FROM quota_grants WHERE user_id = ?", (user_id,))
                 self._run(conn, "DELETE FROM subscriptions WHERE user_id = ?", (user_id,))
+                self._run(conn, "DELETE FROM student_lists WHERE user_id = ?", (user_id,))
         except Exception:        # pragma: no cover - table missing; the auth.users cascade covers it once it exists
             pass
 
@@ -784,6 +828,8 @@ class PostgresMemoryStore(MemoryStore):
     server (SUPABASE_DB_URL), so Row Level Security does not apply; the API checks who may see what."""
 
     marker = "%s"
+    MAX_LIFETIME = 1800.0                                                    # seconds before a connection is replaced
+    KEEPALIVES = {"keepalives": 1, "keepalives_idle": 30, "keepalives_interval": 10, "keepalives_count": 3}
     PLANS_TTL = 60.0      # seconds the plan list is kept (read on most requests, changed only by an admin)
 
     def __init__(self, url: str, min_size: int = 1, max_size: int = 10) -> None:
@@ -795,8 +841,17 @@ class PostgresMemoryStore(MemoryStore):
             raise RuntimeError("SUPABASE_DB_URL is set but psycopg is not installed (uv sync)") from exc
         # prepare_threshold=None: the Supabase pooler (transaction mode) does not keep prepared statements.
         # autocommit: a lone SELECT (_read) is one round trip; writes open their transaction explicitly (_tx).
-        self.pool = ConnectionPool(url, min_size=min_size, max_size=max_size, open=True,
-                                   kwargs={"row_factory": dict_row, "prepare_threshold": None, "autocommit": True})
+        # TCP keep-alives: a router or the pooler silently drops a connection that sits idle; the keep-alive packets
+        # stop that. max_lifetime: every connection is replaced after 30 minutes (psycopg_pool's default is an hour).
+        self.pool = ConnectionPool(url, min_size=min_size, max_size=max_size, open=True, max_lifetime=self.MAX_LIFETIME,
+                                   kwargs={"row_factory": dict_row, "prepare_threshold": None, "autocommit": True,
+                                           **self.KEEPALIVES})
+
+    def ping(self) -> None:
+        """One trivial query: opens the first connection now instead of at the first student's question."""
+
+        with self._read() as conn:
+            conn.execute("SELECT 1")
 
     @contextmanager
     def _tx(self) -> Iterator[Any]:

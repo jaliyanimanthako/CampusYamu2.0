@@ -62,7 +62,7 @@ from .users import AdminRecheck, UserAdmin, UserAdminError
 
 # tables the admin panel reads or writes in the shared database (supabase/migrations/ creates them in Postgres)
 REQUIRED_TABLES = ("daily_usage", "student_results", "chat_conversations", "admin_audit", "account_status",
-                   "quota_grants", "plans", "subscriptions", "app_flags", "announcements", "llm_spend")
+                   "quota_grants", "plans", "subscriptions", "app_flags", "announcements", "llm_spend", "student_lists")
 
 try:
     from importlib.metadata import PackageNotFoundError, version

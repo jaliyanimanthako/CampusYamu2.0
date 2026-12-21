@@ -17,6 +17,9 @@ GET  /v1/career-outlook?course=   cached career outlook + background research st
 POST /v1/career-outlook/research  start career research for one course (runs for minutes; poll the GET)
 GET  /v1/me                       the signed-in student: name for greetings, today's use of the paid calls
 GET  /v1/me/results               their latest search: the form and the report (saved by /recommendations)
+GET  /v1/me/list                  their saved list of courses (the final list, in their order)
+PUT  /v1/me/list                  replace the whole list (carries the version it started from: 409 if stale)
+DELETE /v1/me/list                clear the list
 GET  /v1/me/chats                 their course chats (newest first)
 GET  /v1/me/chats/{uni_code}      one chat's messages (paged with ?before=)
 DELETE /v1/me/chats/{uni_code}    delete one chat (its messages and summary)
@@ -153,6 +156,12 @@ class Service:
 
     async def start(self) -> None:
         self.app = await self.call(self.factory)
+        warm = getattr(self.app, "warm_up", None)
+        if callable(warm):                                    # connections open before the first student asks
+            try:
+                await self.call(warm)
+            except Exception:                                 # never keep the API from starting
+                traceback.print_exc()
 
     async def stop(self) -> None:
         if self.app is not None:
@@ -246,7 +255,8 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
     async def health() -> dict[str, Any]:
         web = service.app
         return {"ok": web is not None, "version": VERSION,
-                "llm_available": bool(web and web.options.get("llm_available"))}
+                "llm_available": bool(web and web.options.get("llm_available")),
+                "warm": dict(getattr(web, "warm", None) or {})}
 
     @public.get("/site", response_model=s.SiteStatus)
     async def site_status() -> Any:
@@ -424,6 +434,29 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         again after a reload or on another device. 404 before the first search."""
         status, data = await service.call(service.app.results, user)
         return _reply(response, status, data)
+
+    @v1.get("/me/list", response_model=s.CourseList, tags=["account"])
+    async def my_list(user: str = Depends(signed_in_user)) -> Any:
+        """The student's saved list of courses, in their order. Never 404: before the first save it is empty with
+        `version` 0. `not_in_results` names codes that a newer search no longer contains."""
+        return await service.call(service.app.course_list, user)
+
+    @v1.put("/me/list", response_model=s.CourseList, tags=["account"],
+            responses={409: {"description": "Saved elsewhere since `base_version`: `errors` plus `current`, "
+                                            "the list to show now"}})
+    async def save_my_list(body: s.CourseListSave, response: Response, user: str = Depends(signed_in_user)) -> Any:
+        """Replace the whole list (the order is the student's preference order). Send `base_version` = the version
+        last received (0 for a first save); a save from a stale screen gets 409 with the current list in `current`.
+        Sending the saved list again changes nothing. 400: a code not in the student's results, a repeated code, or
+        more than 125 codes (the UGC application's limit). Free: no daily limit."""
+        status, data = await service.call(service.app.save_course_list, user, body.model_dump())
+        return _reply(response, status, data)
+
+    @v1.delete("/me/list", response_model=s.Deleted, tags=["account"])
+    async def delete_my_list(user: str = Depends(signed_in_user)) -> Any:
+        """Clear the saved list (also fine when none is saved)."""
+        status, data = await service.call(service.app.delete_course_list, user)
+        return data
 
     @v1.get("/me/chats", response_model=list[s.ChatSummary], tags=["account"])
     async def my_chats(user: str = Depends(signed_in_user)) -> Any:

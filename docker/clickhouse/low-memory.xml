@@ -1,0 +1,43 @@
+<!--
+  ClickHouse for Langfuse on a laptop or a small server (mounted by docker/langfuse.yml).
+
+  ClickHouse's defaults are made for a dedicated database server: it may use 90% of the machine's memory and its
+  caches may grow to 5-8 GB each, and it records its own diagnostics in ~20 log tables that it keeps writing and
+  merging in the background. Langfuse needs none of those logs; on 2026-12-14 they held 33 million rows while
+  Langfuse's own data was 156 events, and ClickHouse used 1.7 GB and ~20% CPU while idle.
+
+  Here: a memory cap, small caches, the diagnostic logs off, and query_log kept for a
+  week (to debug a slow Langfuse page). Raise max_server_memory_usage if Langfuse grows (the container limit in
+  docker/langfuse.yml must stay above it). The background thread pools keep their defaults: a smaller
+  background_pool_size stops ClickHouse from starting (its merge-tree settings need at least 20 slots).
+-->
+<clickhouse>
+    <max_server_memory_usage>1288490188</max_server_memory_usage>   <!-- 1.2 GiB -->
+    <mark_cache_size>268435456</mark_cache_size>                     <!-- 256 MiB -->
+    <index_mark_cache_size>67108864</index_mark_cache_size>          <!-- 64 MiB -->
+    <uncompressed_cache_size>16777216</uncompressed_cache_size>      <!-- 16 MiB -->
+
+    <query_log>
+        <ttl>event_date + INTERVAL 7 DAY</ttl>
+    </query_log>
+
+    <trace_log remove="1"/>
+    <text_log remove="1"/>
+    <metric_log remove="1"/>
+    <asynchronous_metric_log remove="1"/>
+    <part_log remove="1"/>
+    <processors_profile_log remove="1"/>
+    <opentelemetry_span_log remove="1"/>
+    <background_schedule_pool_log remove="1"/>
+    <query_views_log remove="1"/>
+    <query_thread_log remove="1"/>
+    <query_metric_log remove="1"/>
+    <asynchronous_insert_log remove="1"/>
+    <error_log remove="1"/>
+    <session_log remove="1"/>
+    <backup_log remove="1"/>
+    <blob_storage_log remove="1"/>
+    <instrumentation_trace_log remove="1"/>
+    <iceberg_metadata_log remove="1"/>
+    <delta_lake_metadata_log remove="1"/>
+</clickhouse>

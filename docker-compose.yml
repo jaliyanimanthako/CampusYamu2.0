@@ -1,4 +1,4 @@
-# CampusYamu — the backend in Docker, using your own Neo4j (e.g. Neo4j Desktop on this machine)
+# CampusYamu — the backend in Docker, with its own Neo4j (the `neo4j` service below)
 #
 #   make docker-backend     load your Neo4j from data/, start the API, wait until healthy
 #                           -> API http://127.0.0.1:8780 (docs /docs, OpenAPI /openapi.json)
@@ -12,13 +12,13 @@
 #   docker compose up -d --wait api
 #   docker compose logs -f api | docker compose --profile web down
 #
-# Keys come from .env (see .env.example); nothing secret is baked into the image. Neo4j:
-# NEO4J_URI_DOCKER (default bolt://host.docker.internal:7687 = Neo4j Desktop on this machine),
-# NEO4J_PASSWORD, NEO4J_DATABASE. Start the instance before the backend. `seed` makes no API
-# calls and is safe to re-run (each step replaces only its own nodes).
+# Keys come from .env (see .env.example); nothing secret is baked into the image. Neo4j: the `neo4j` service
+# (password: NEO4J_PASSWORD in .env, set on its first start), filled by `make docker-seed` (no API calls, safe to
+# re-run: each step replaces only its own nodes; the data is rebuilt from data/, so it needs no backup).
+# Another Neo4j instead (Neo4j Desktop, AuraDB): NEO4J_URI_DOCKER, e.g. bolt://host.docker.internal:7687.
 
 include:
-  - path: docker/langfuse.yml            # Langfuse (profile "langfuse"): make langfuse-secrets once, then make docker-up
+  - path: docker/langfuse.yml            # Langfuse (profile "langfuse"): make langfuse-secrets once, then make langfuse-up
     project_directory: .
 
 x-app: &app
@@ -30,7 +30,7 @@ x-app: &app
     - .env
   environment:
     CAMPUSYAMU_HOME: /app
-    NEO4J_URI: ${NEO4J_URI_DOCKER:-bolt://host.docker.internal:7687}
+    NEO4J_URI: ${NEO4J_URI_DOCKER:-bolt://neo4j:7687}
     # the bundled Langfuse (docker/langfuse.yml) on the Docker network; tracing only with LANGFUSE_* keys in .env.
     # A Langfuse elsewhere: LANGFUSE_HOST_DOCKER (e.g. http://host.docker.internal:3000 for one on this machine)
     LANGFUSE_HOST: ${LANGFUSE_HOST_DOCKER:-http://langfuse-web:3000}
@@ -44,8 +44,39 @@ x-app: &app
     - ./outputs:/app/outputs
 
 services:
+  neo4j:                                  # the course graph, travel times and the handbook search (make docker-seed)
+    image: neo4j:5.26-community           # the 5.26 long-term-support line; pin a newer one on purpose, not "latest"
+    restart: unless-stopped
+    environment:
+      # used only on the very first start (an empty volume); to change it later: ALTER USER in the Neo4j Browser
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?set NEO4J_PASSWORD in .env (8+ characters)}
+      # sized for a small server: the database is ~7 MB, so a small page cache holds all of it. At heap 512m and
+      # page cache 256m the JVM reached 918 MB of the 1 GB limit (2026-12-14); these leave room under it.
+      NEO4J_server_memory_heap_initial__size: 384m
+      NEO4J_server_memory_heap_max__size: 384m
+      NEO4J_server_memory_pagecache_size: 64m
+      NEO4J_db_tx__log_rotation_retention__policy: 100M size   # re-seeding writes big transaction logs
+      NEO4J_dbms_usage__report_enabled: "false"
+    mem_limit: 1g
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    ports:                                # this machine only (the Neo4j Desktop ports 7474/7687 stay free):
+      - "127.0.0.1:7475:7474"             #   the Neo4j Browser: http://localhost:7475
+      - "127.0.0.1:7688:7687"             #   bolt for tools run outside Docker: bolt://localhost:7688
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:7474 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 24
+
   api:                                    # the backend: every /v1 endpoint
     <<: *app
+    depends_on:
+      neo4j:
+        condition: service_healthy
+        required: false                   # with NEO4J_URI_DOCKER pointing elsewhere it is not needed
     command: ["uv", "run", "--no-sync", "python", "-m", "campusyamu.api", "--host", "0.0.0.0", "--port", "8780"]
     ports:
       - "127.0.0.1:8780:8780"
@@ -64,7 +95,7 @@ services:
         condition: service_healthy
     environment:
       CAMPUSYAMU_HOME: /app
-      NEO4J_URI: ${NEO4J_URI_DOCKER:-bolt://host.docker.internal:7687}
+      NEO4J_URI: ${NEO4J_URI_DOCKER:-bolt://neo4j:7687}
       CAMPUSYAMU_API_BASE_URL: ${CAMPUSYAMU_API_BASE_URL:-http://127.0.0.1:8780}
       CAMPUSYAMU_ADMIN_API: ${CAMPUSYAMU_ADMIN_API:-http://admin-api:8790}
       CAMPUSYAMU_ADMIN_PROXY_INJECT_TOKEN: "1"
@@ -80,6 +111,10 @@ services:
 
   admin-api:                              # the admin API: http://127.0.0.1:8790/docs
     <<: *app
+    depends_on:
+      neo4j:
+        condition: service_healthy
+        required: false
     command: ["uv", "run", "--no-sync", "python", "-m", "campusyamu.admin_api", "--host", "0.0.0.0", "--port", "8790"]
     env_file:                             # .env plus .env.admin (SUPABASE_SECRET_KEY): only this service gets it
       - .env
@@ -102,6 +137,14 @@ services:
 
   seed:                                   # one-off: docker compose run --rm seed
     <<: *app
+    depends_on:
+      neo4j:
+        condition: service_healthy
+        required: false
     profiles: ["seed"]
     command: ["uv", "run", "--no-sync", "python", "-m", "campusyamu.neo4j_seed"]
     restart: "no"
+
+volumes:
+  neo4j_data:
+  neo4j_logs:

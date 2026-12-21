@@ -8,12 +8,14 @@ from __future__ import annotations
 
 import json
 import logging
+import time
+from concurrent.futures import ThreadPoolExecutor, wait
 from pathlib import Path
 from typing import Any, Callable
 
 from campusyamu.agents.course_finder.finder import AL_GRADES, OL_GRADES, CourseFinder
 from campusyamu.agents.preference import engine_available, preference_engine
-from campusyamu.core import llm, tracing
+from campusyamu.core import chat_stream, llm, settings, tracing
 from campusyamu.knowledge_graph.al_clause_parsers import canonical_subject
 from campusyamu.knowledge_graph.handbook_prose import OWNER_INTERPRETATIONS
 from campusyamu.memory import ChatMemory
@@ -62,6 +64,21 @@ def course_from_report(report: dict[str, Any], uni_code: str) -> dict[str, Any] 
     return {**row, "order3_position": pick.get("position"), "parts": pick.get("parts"), "order3_note": note}
 
 
+MAX_LIST = 125                       # handbook: a candidate can mark up to 125 Uni-Codes, none twice
+
+
+def report_uni_codes(report: dict[str, Any]) -> set[str]:
+    """Every UNI code in a saved report: its bands and the three suggested orders."""
+
+    codes: set[str] = set()
+    for band in (report.get("bands") or {}).values():
+        codes |= {r.get("uni_code") for r in band or [] if isinstance(r, dict)}
+    for order in (report.get("rankings") or {}).values():
+        if isinstance(order, dict):
+            codes |= {x.get("uni_code") for x in order.get("suggestions") or [] if isinstance(x, dict)}
+    return {c for c in codes if c}
+
+
 def student_from_report(report: dict[str, Any]) -> dict[str, Any]:
     """The chat's student facts from a saved report."""
 
@@ -99,6 +116,8 @@ class AdvisorService:
         self.limits = DailyLimits(lambda: self.memory.store)
         self.site = SiteState(lambda: self.memory.store)      # admin panel switches: maintenance, paused features
         self._pipelines: dict[tuple[bool, int], Any] = {}
+        self._io = ThreadPoolExecutor(2, thread_name_prefix="campusyamu-io")   # reads that run side by side
+        self.warm: dict[str, float | None] = {}               # what warm_up() opened (seconds), None = failed
         self.options = self._options()
         self.course_names = {a["name"] for _, a in self.finder.graph.nodes(data=True) if a["type"] == "Course"}
 
@@ -204,13 +223,19 @@ class AdvisorService:
             student = student or student_from_report(saved["report"])
         if not course.get("course_code") or not str(body.get("question") or "").strip():
             return 400, {"errors": ["Give a course (or, signed in, its uni_code) and a question"]}
+        recall = None
+        uni_code = str(course.get("uni_code") or "")
+        if user_id and uni_code and getattr(self.chat, "memory", None) is not None:   # the recall's queries run while the limits are checked
+            recall = self._io.submit(tracing.bind(self.memory.recall), user_id, uni_code)
         if paused := self._paused("chat"):
             return 503, {"errors": [paused]}
         if over := self.limits.check(user_id, "chat"):
             return 429, {"errors": [over]}
         history = [t for t in body.get("history") or [] if isinstance(t, dict)]
         try:
-            result = self.chat.ask(body["question"], course, student, history, user_id=user_id, on_token=on_token)
+            extra = {"recall_future": recall} if recall is not None else {}
+            result = self.chat.ask(body["question"], course, student, history, user_id=user_id, on_token=on_token,
+                                   **extra)
         except (RuntimeError, ValueError) as exc:
             return 502, {"errors": [f"Could not answer: {exc}"]}
         name = str(course.get("course_name") or "")
@@ -237,6 +262,65 @@ class AdvisorService:
     def _paused(self, feature: str) -> str | None:
         site = getattr(self, "site", None)
         return site.paused(feature) if site is not None else None
+
+    WARMUP_SECONDS = 15.0                         # the longest the app waits for the warm-up before it takes requests
+
+    def warm_up(self) -> dict[str, Any]:
+        """Open the connections the first question would otherwise open: the memory database, the handbook search
+        (Neo4j, with each search query run once on stored data), the streaming model's library and client, the
+        provider's HTTP connection (a free model-list request, which also checks the key) and Langfuse. No model
+        or embedding call is made, so it costs nothing. Every part is best effort: one that fails (Neo4j down, no
+        key) is logged and the app starts anyway, working as it did without a warm-up. Returns {part: seconds or
+        None}, also kept in `warm` for /v1/health."""
+
+        def timed(name: str, fn: Callable[[], Any]) -> tuple[str, float | None]:
+            start = time.perf_counter()
+            try:
+                fn()
+                return name, round(time.perf_counter() - start, 2)
+            except Exception as exc:
+                log.warning("warm-up: %s failed (%s)", name, str(exc)[:160])
+                return name, None
+
+        def search() -> None:
+            retriever = self.chat.retriever()
+            if retriever is None:
+                raise RuntimeError(self.chat._search_error or "handbook search unavailable")
+            warm = getattr(getattr(retriever, "store", None), "warm_up", None)
+            if warm is not None:
+                warm()
+
+        def stream() -> None:
+            if self.options["llm_available"]:
+                with llm.thinking(settings.get("chat.thinking")):     # the same model the chat answer uses
+                    chat_stream.shared_model("chat")
+
+        def provider() -> None:
+            if self.options["llm_available"]:
+                names = [llm.provider()]
+                try:
+                    embedding = llm.embedding_provider()
+                except ValueError:
+                    embedding = None
+                if embedding and embedding not in names and llm.available(embedding):
+                    names.append(embedding)
+                for name in names:
+                    llm.warm_connection(name)
+
+        def langfuse() -> None:
+            tracing.client()
+
+        parts = {"search": search, "stream_model": stream, "provider": provider, "tracing": langfuse}
+        pool = ThreadPoolExecutor(len(parts), thread_name_prefix="campusyamu-warmup")
+        futures = [pool.submit(timed, name, fn) for name, fn in parts.items()]
+        results = dict([timed("database", lambda: self.memory.store.ping())])   # on this thread: SQLite is bound to it
+        done, late = wait(futures, timeout=self.WARMUP_SECONDS)
+        results.update(f.result() for f in done)
+        results.update({name: None for name in parts if name not in results})
+        pool.shutdown(wait=False)                  # a part still running carries on; the app does not wait for it
+        self.warm = results
+        log.info("warm-up: %s", ", ".join(f"{k} {'failed' if v is None else f'{v}s'}" for k, v in results.items()))
+        return results
 
     def site_status(self) -> dict[str, Any]:
         site = getattr(self, "site", None)
@@ -270,6 +354,68 @@ class AdvisorService:
         if saved is None:
             return 404, {"errors": ["No saved results yet: run a search first"]}
         return 200, saved
+
+    # --- the student's saved list of courses (GET/PUT/DELETE /v1/me/list) ---------------------
+    def course_list(self, user_id: str) -> dict[str, Any]:
+        """The saved list (empty, version 0, before the first save); `not_in_results`: codes the latest search no
+        longer has, so the screen can say so."""
+
+        return self._list_body(self.memory.store.course_list(user_id), user_id)
+
+    def _list_body(self, saved: dict[str, Any] | None, user_id: str) -> dict[str, Any]:
+        codes = list(saved["uni_codes"]) if saved else []
+        missing: list[str] = []
+        if codes:
+            results = self.memory.store.results(user_id)
+            if results is not None:
+                known = report_uni_codes(results["report"])
+                missing = [c for c in codes if c not in known]
+        return {"uni_codes": codes, "version": saved["version"] if saved else 0,
+                "updated_at": saved["updated_at"] if saved else None, "not_in_results": missing}
+
+    def save_course_list(self, user_id: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+        """Replace the whole list. 400: a bad list; 409: saved elsewhere since `base_version` (the reply carries
+        `current` to show). The same list again is not a change: it returns the saved one."""
+
+        codes = [str(c).strip() for c in body.get("uni_codes") or []]
+        base = int(body.get("base_version") or 0)
+        problems = []
+        if any(not c or len(c) > 20 for c in codes):
+            problems.append("Each Uni-Code must be 1 to 20 characters")
+        if len(codes) > MAX_LIST:
+            problems.append(f"At most {MAX_LIST} Uni-Codes can be listed (the UGC application allows {MAX_LIST})")
+        twice = sorted({c for c in codes if codes.count(c) > 1})
+        if twice:
+            problems.append("A Uni-Code can be in the list once only: " + ", ".join(twice))
+        if problems:
+            return 400, {"errors": problems}
+        store = self.memory.store
+        saved = store.course_list(user_id)
+        if saved is None and not codes:
+            return 200, self._list_body(None, user_id)             # an empty list, nothing saved: stays version 0
+        stale = base != (saved["version"] if saved else 0)
+        if saved is not None and codes == list(saved["uni_codes"]):
+            return 200, self._list_body(saved, user_id)            # nothing changed (e.g. an autosave sent twice)
+        if stale:
+            return 409, {"errors": ["Your list was saved from another tab or device: showing that one"],
+                         "current": self._list_body(saved, user_id)}
+        results = store.results(user_id)
+        if results is None and codes:
+            return 400, {"errors": ["No saved results yet: run a search first"]}
+        allowed = (report_uni_codes(results["report"]) if results else set()) | set(saved["uni_codes"] if saved else [])
+        unknown = [c for c in codes if c not in allowed]       # codes already in the list stay, even if a new search dropped them
+        if unknown:
+            return 400, {"errors": ["Not in your results: " + ", ".join(unknown[:10])
+                                    + (f" and {len(unknown) - 10} more" if len(unknown) > 10 else "")]}
+        new = store.save_course_list(user_id, codes, base)
+        if new is None:                                          # someone saved between the check and the write
+            return 409, {"errors": ["Your list was saved from another tab or device: showing that one"],
+                         "current": self._list_body(store.course_list(user_id), user_id)}
+        return 200, self._list_body(new, user_id)
+
+    def delete_course_list(self, user_id: str) -> tuple[int, dict[str, Any]]:
+        self.memory.store.delete_course_list(user_id)             # nothing saved is fine: the result is the same
+        return 200, {"deleted": "list"}
 
     def chats(self, user_id: str) -> list[dict[str, Any]]:
         keep = ("uni_code", "course_code", "course_name", "university", "messages", "created_at", "updated_at")

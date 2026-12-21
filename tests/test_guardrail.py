@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 
@@ -134,6 +135,48 @@ class ChatGuardTests(unittest.TestCase):
 
         chat.sources = sources
         self.assertEqual(chat.ask("Is there an aptitude test?", COURSE)["status"], "answered")
+
+    def test_a_refusal_does_not_wait_for_the_rewrite(self) -> None:
+        release = threading.Event()
+        self.addCleanup(release.set)
+        rewrites = []
+
+        def slow_rewrite(payload):
+            rewrites.append(payload)
+            release.wait(5)                                                 # held until the refusal is back
+            return {"question": "rewritten"}
+
+        self.memory = ChatMemory(self.store, model="m", caller=slow_rewrite, background=False, facts_every=99)
+        chat = self.chat(ScopeGuard(caller=decision(0.05), enabled=True))
+        start = time.perf_counter()
+        result = chat.ask("මගේ ගෙදර වැඩ ලියන්න", COURSE, user_id="u")      # Sinhala: always rewritten
+        self.assertLess(time.perf_counter() - start, 2.0)
+        self.assertEqual(result["status"], "out_of_scope")
+        self.assertEqual(result["search_question"], "මගේ ගෙදර වැඩ ලියන්න")    # the rewrite was not waited for
+        self.assertEqual(self.answers, [])
+        release.set()
+
+    def test_a_check_that_decides_after_the_search_still_refuses(self) -> None:
+        searched = threading.Event()
+
+        def late_check(payload):
+            searched.wait(5)
+            return decision(0.05)(payload)
+
+        chat = self.chat(ScopeGuard(caller=late_check, enabled=True))
+        find = chat.sources
+
+        def sources(course, question):
+            try:
+                return find(course, question)
+            finally:
+                searched.set()
+
+        chat.sources = sources
+        result = chat.ask("මගේ ගෙදර වැඩ ලියන්න", COURSE, user_id="u")
+        self.assertEqual((result["status"], result["search_question"]), ("out_of_scope", "rewritten"))
+        self.assertEqual(self.answers, [])
+        self.assertIsNone(self.store.conversation("u", "023G"))
 
     def test_the_model_can_refuse_too(self) -> None:
         chat = self.chat(None)
