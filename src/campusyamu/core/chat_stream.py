@@ -15,6 +15,7 @@ whole text. One Langfuse generation per call (when tracing is configured), like 
 
 from __future__ import annotations
 
+import threading
 from typing import Any, Callable, Iterable
 
 from . import llm, settings, tracing
@@ -60,7 +61,7 @@ def chat_model(role: str = "chat", *, max_tokens: int = 1500, name: str | None =
         from langchain_google_genai import ChatGoogleGenerativeAI
 
         extra = int(settings.get("llm.gemini.extra_output_tokens", 4096) or 0)   # thinking counts here
-        thinking = settings.get("llm.gemini.thinking")
+        thinking = llm.gemini_thinking()                                         # chat.thinking for the chat
         config: dict[str, Any] | None = None
         if isinstance(thinking, int) and not isinstance(thinking, bool):
             config = {"thinking_budget": thinking}
@@ -83,6 +84,32 @@ def chat_model(role: str = "chat", *, max_tokens: int = 1500, name: str | None =
                           request_timeout=timeout, max_retries=2, stream_usage=True, **_reasoning("openrouter"))
     return ChatOpenAI(model=model, api_key=key, max_tokens=max_tokens, request_timeout=timeout, max_retries=2,
                       stream_usage=True)
+
+
+_MODELS: dict[tuple, Any] = {}
+_MODELS_LOCK = threading.Lock()
+
+
+def shared_model(role: str = "chat", *, max_tokens: int = 1500, name: str | None = None,
+                 timeout: int = DEFAULT_TIMEOUT) -> Any:
+    """`chat_model`, built once and reused: a new model object opens a new encrypted connection to the provider
+    for every answer. A different provider, model, key, token limit, timeout or thinking level builds (and keeps)
+    another one. Chat models are safe to share between threads."""
+
+    name = name or llm.provider()
+    key = (name, settings.model(role, provider=name), llm.require_key(name), max_tokens, timeout,
+           str(llm.gemini_thinking()) if name == "gemini" else "")
+    with _MODELS_LOCK:
+        if key not in _MODELS:
+            _MODELS[key] = chat_model(role, max_tokens=max_tokens, name=name, timeout=timeout)
+        return _MODELS[key]
+
+
+def forget_models() -> None:
+    """Drop the shared models (tests; after the settings or keys are changed)."""
+
+    with _MODELS_LOCK:
+        _MODELS.clear()
 
 
 def _text(chunk: Any) -> str:
@@ -109,15 +136,20 @@ def stream_text(messages: Iterable[dict[str, Any]], on_token: Callable[[str], No
 
     items = list(messages)
     name = llm.provider()
-    llm_model = model if model is not None else chat_model(role, max_tokens=max_tokens, name=name)
+    llm_model = model if model is not None else shared_model(role, max_tokens=max_tokens, name=name)
     model_name = getattr(llm_model, "model", None) or getattr(llm_model, "model_name", None) or str(role)
+    parameters: dict[str, Any] = {"max_tokens": max_tokens, "stream": True}
+    if name == "gemini" and llm.gemini_thinking() not in (None, ""):
+        parameters["thinking"] = str(llm.gemini_thinking())
     with tracing.generation(step, model=str(model_name), provider=name, input=items,
-                            model_parameters={"max_tokens": max_tokens, "stream": True}) as gen:
+                            model_parameters=parameters) as gen:
         pieces: list[str] = []
         usage: dict[str, int] = {}
         for chunk in llm_model.stream(_messages(items)):
             text = _text(chunk)
             if text:
+                if not pieces:                  # the student sees the first word now: Langfuse "time to first token"
+                    gen.first_token()
                 pieces.append(text)
                 on_token(text)
             meta = getattr(chunk, "usage_metadata", None) or {}

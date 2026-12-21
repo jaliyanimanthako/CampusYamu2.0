@@ -1,9 +1,10 @@
 # Langfuse (self-hosted tracing of every AI call), as part of CampusYamu's Docker setup. Profile "langfuse":
-# started only when asked (make docker-up starts it once .env.langfuse exists; make langfuse-up starts it alone).
+# started only when asked (make langfuse-up, or make docker-up LANGFUSE=1; plain make docker-up leaves it off).
 #
 #   make langfuse-secrets   once: makes .env.langfuse (every secret below, git-ignored) and puts the project's API
 #                           keys in .env, so CampusYamu is connected the moment Langfuse starts
-#   make docker-up          CampusYamu + Langfuse          -> Langfuse: http://localhost:3000 (this machine only)
+#   make docker-up LANGFUSE=1   CampusYamu + Langfuse      -> Langfuse: http://localhost:3000 (this machine only)
+#   make langfuse-up / langfuse-down                        Langfuse alone, next to a running CampusYamu
 #
 # Based on Langfuse's official docker-compose.yml (v4), with these changes:
 # - every secret comes from .env.langfuse (no placeholder passwords);
@@ -13,7 +14,10 @@
 # - the web page (3000) and MinIO (9090, for browser uploads) are published on 127.0.0.1 only; Postgres,
 #   ClickHouse, Redis and the worker are not published at all (the APIs reach Langfuse at langfuse-web:3000 on the
 #   Docker network);
-# - telemetry to Langfuse GmbH is off; the AI gateway is left out (CampusYamu doesn't use it).
+# - telemetry to Langfuse GmbH is off; the AI gateway is left out (CampusYamu doesn't use it);
+# - sized for a laptop or a small server: a memory limit on every container, a Node heap cap on web and worker,
+#   and ClickHouse's low-memory settings (docker/clickhouse/low-memory.xml). Idle it went from 4.3 GB to the
+#   figures measured in that file's commit; raise the limits if Langfuse restarts with "out of memory".
 # On a server: reach the page through an SSH tunnel (ssh -L 3001:localhost:3000 server), never the internet.
 
 x-langfuse-secrets: &langfuse-secrets
@@ -64,6 +68,8 @@ services:
     env_file: *langfuse-secrets
     environment:
       <<: *langfuse-env
+      NODE_OPTIONS: --max-old-space-size=448
+    mem_limit: 768m
 
   langfuse-web:
     image: docker.langfuse.com/langfuse/langfuse:${LANGFUSE_IMAGE_TAG:-4}
@@ -77,6 +83,8 @@ services:
       LANGFUSE_S3_MEDIA_UPLOAD_INTERNAL_ENDPOINT: http://langfuse-minio:9000
       AUTH_DISABLE_SIGNUP: "true"           # only the account made by headless initialization
       HOSTNAME: 0.0.0.0                     # Next.js otherwise listens on the container's name only, not 127.0.0.1
+      NODE_OPTIONS: --max-old-space-size=640
+    mem_limit: 1g
     ports:
       - "127.0.0.1:3000:3000"
     healthcheck:
@@ -98,6 +106,8 @@ services:
     volumes:
       - langfuse_clickhouse_data:/var/lib/clickhouse
       - langfuse_clickhouse_logs:/var/log/clickhouse-server
+      - ./docker/clickhouse/low-memory.xml:/etc/clickhouse-server/config.d/low-memory.xml:ro   # paths are from the project root
+    mem_limit: 1536m                        # above max_server_memory_usage (1.2 GiB) in low-memory.xml
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://localhost:8123/ping || exit 1
       interval: 5s
@@ -117,6 +127,7 @@ services:
       MINIO_ROOT_USER: minio
     ports:
       - "127.0.0.1:9090:9000"               # browsers upload media here (this machine only)
+    mem_limit: 256m
     volumes:
       - langfuse_minio_data:/data
     healthcheck:
@@ -132,6 +143,7 @@ services:
     restart: unless-stopped
     env_file: *langfuse-secrets             # REDIS_AUTH
     command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_AUTH\" --maxmemory-policy noeviction"]
+    mem_limit: 128m
     volumes:
       - langfuse_redis_data:/data
     healthcheck:
@@ -150,6 +162,7 @@ services:
       POSTGRES_DB: postgres
       TZ: UTC
       PGTZ: UTC
+    mem_limit: 256m
     volumes:
       - langfuse_postgres_data:/var/lib/postgresql/data
     healthcheck:

@@ -10,7 +10,7 @@ API_PORT ?= 8780
 COMPOSE ?= docker compose
 
 .DEFAULT_GOAL := help
-.PHONY: langfuse-secrets langfuse-up langfuse-down llm-check handbook-update handbook-status handbook-convert handbook-test handbook-verify handbook-calibrate handbook-publish handbook-review handbook-rollback admin-api docker-admin help install install-rerank frontend-install frontend-build test web web-react api student kg kg-refresh kg-viewer kg-chat neo4j-push \
+.PHONY: chat-eval memory-eval langfuse-secrets langfuse-up langfuse-down llm-check handbook-update handbook-status handbook-convert handbook-test handbook-verify handbook-calibrate handbook-publish handbook-review handbook-rollback admin-api docker-admin help install install-rerank frontend-install frontend-build test web web-react api student kg kg-refresh kg-viewer kg-chat neo4j-push \
         search-chunk search-embed search-load travel-db career research clean docker-build docker-up docker-down docker-logs \
         neo4j-seed docker-demo docker-seed docker-backend
 
@@ -59,13 +59,13 @@ help:
 	@echo "  make career COURSE=\"Quantity Surveying\"   web career research for one course (paid)"
 	@echo "  make research COURSE=Engineering UNI=Moratuwa   career + university website + specialisations, in parallel (paid)"
 	@echo "Docker"
-	@echo "  make docker-backend   load your Neo4j (NEO4J_URI_DOCKER), start the API, wait until healthy"
+	@echo "  make docker-backend   start Neo4j (Docker), load it from data/, start the API, wait until healthy"
 	@echo "  make docker-demo      docker-backend plus the built-in web page"
 	@echo "  make docker-up        build and start API + web page (no Neo4j loading)"
-	@echo "  make docker-seed      load the graph + handbook search into the NEO4J_URI_DOCKER instance"
+	@echo "  make docker-seed      fill the Docker Neo4j from data/: graph, travel times, handbook search (no API calls)"
 	@echo "  make docker-down / docker-logs"
 	@echo "  make langfuse-secrets  once: Langfuse's secrets (.env.langfuse) + its API keys in .env (EMAIL=you@x.lk)"
-	@echo "  make langfuse-up / langfuse-down   Langfuse alone (http://localhost:3000); docker-up includes it"
+	@echo "  make langfuse-up / langfuse-down   Langfuse alone (http://localhost:3000); or make docker-up LANGFUSE=1"
 	@echo "  make clean            remove caches and build files"
 
 install:
@@ -82,6 +82,12 @@ frontend-build:
 
 test:                                 # tracing off: test calls never reach Langfuse
 	LANGFUSE_PUBLIC_KEY= LANGFUSE_SECRET_KEY= $(RUN) python -m unittest discover -s tests
+
+chat-eval:                            # answer-quality test set for the course chat (paid: a few cents); see config/chat_eval.yaml
+	$(RUN) python -m campusyamu.chat_eval $(ARGS)
+
+memory-eval:                          # test set for the chat memory: rewrite, summary, facts (paid: under a cent)
+	$(RUN) python -m campusyamu.chat_eval.memory $(ARGS)
 
 handbook-convert:
 	@test -n "$(BOOK)" || (echo 'usage: make handbook-convert BOOK=path/to/handbook.pdf' && exit 2)
@@ -199,14 +205,16 @@ docker-demo: docker-backend
 	$(COMPOSE) up -d --wait web
 	@echo "frontend: http://127.0.0.1:8770"
 
-# Langfuse joins once its secrets exist (make langfuse-secrets)
-WITH_LANGFUSE := $(if $(wildcard .env.langfuse),yes,)
+# Langfuse only when asked (it needs ~1.5-2 GB): make docker-up LANGFUSE=1, or make langfuse-up later.
+# Without it the app runs as usual and tracing is simply off.
+WITH_LANGFUSE := $(if $(LANGFUSE),$(if $(wildcard .env.langfuse),yes,),)
 LANGFUSE_SERVICES := langfuse-web langfuse-worker
 
 docker-up:
 	$(COMPOSE) $(if $(WITH_LANGFUSE),--profile langfuse) up --build -d --wait api web admin-api $(if $(WITH_LANGFUSE),$(LANGFUSE_SERVICES))
 	@echo "API: http://127.0.0.1:8780/docs   frontend: http://127.0.0.1:8770   admin: http://127.0.0.1:8770/ctrl"
-	@$(if $(WITH_LANGFUSE),echo "Langfuse: http://localhost:3000  (login: LANGFUSE_INIT_USER_EMAIL / _PASSWORD in .env.langfuse)",echo "Langfuse: not started (make langfuse-secrets once to include it)")
+	@echo "Neo4j Browser: http://localhost:7475   (empty the first time: make docker-seed)"
+	@$(if $(WITH_LANGFUSE),echo "Langfuse: http://localhost:3000  (login: LANGFUSE_INIT_USER_EMAIL / _PASSWORD in .env.langfuse)",echo "Langfuse: not started (make langfuse-up, or make docker-up LANGFUSE=1; make langfuse-secrets once first)")
 
 langfuse-secrets:                     # once: .env.langfuse (Langfuse's secrets + first login) and the API keys in .env
 	$(RUN) python -m campusyamu.core.langfuse_setup $(if $(EMAIL),--email "$(EMAIL)") $(if $(FORCE),--force)
@@ -217,7 +225,7 @@ langfuse-up:                          # Langfuse alone (http://localhost:3000)
 langfuse-down:                        # stop Langfuse; its data stays in the Docker volumes
 	$(COMPOSE) --profile langfuse stop $(LANGFUSE_SERVICES) langfuse-postgres langfuse-clickhouse langfuse-redis langfuse-minio
 
-docker-seed:
+docker-seed:                          # fill the Docker Neo4j from data/ (starts it if needed; safe to re-run)
 	$(COMPOSE) run --rm seed
 
 docker-down:                          # everything, Langfuse too; data stays in the Docker volumes

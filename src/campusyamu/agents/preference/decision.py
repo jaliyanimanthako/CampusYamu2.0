@@ -74,8 +74,18 @@ def call_decisions(payload: dict[str, Any], api_key: str, timeout: int = 60, url
             raise RuntimeError(f"Gemini Decisions request failed: {exc.reason}") from exc
         if not isinstance(body.get("answers"), dict):
             raise RuntimeError(f"Gemini Decisions: no answers in response ({str(body)[:200]})")
-        gen.done(body, output=body.get("answers"))
+        counts, metadata = tracing.usage(body), {"provider": "gemini-decision"}
+        if not counts.get("input"):                # never record a paid call as free: the budget guard reads this
+            counts = {"input": estimated_tokens(payload), "output": 0}
+            metadata["tokens"] = "estimated"
+        gen.done(body, output=body.get("answers"), counts=counts, metadata=metadata)
     return body
+
+
+def estimated_tokens(payload: dict[str, Any]) -> int:
+    """About 4 characters per token over the shared input and the questions (both are billed as input)."""
+
+    return sum(len(json.dumps(payload.get(k) or "", ensure_ascii=False)) for k in ("input", "questions")) // 4
 
 
 def _fields(tag: CourseTags) -> str:

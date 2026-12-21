@@ -145,7 +145,9 @@ class RealSdkTests(unittest.TestCase):
     def test_scope_check_keeps_its_model_and_cost(self) -> None:
         from campusyamu.agents.preference import decision
 
-        reply = {"answers": {"q": {}}, "usageMetadata": {"promptTokenCount": 2000}}
+        reply = {"answers": {"q": {}}, "usage": {"total_input_tokens": 2000, "total_output_tokens": 0,     # the API's
+                                                 "total_tokens": 2000, "input_tokens_by_modality": [       # own names
+                                                     {"modality": "text", "tokens": 2000}]}}
         values = {"tracing.prices": {"gemini-decision-1": {"input": 0.10, "output": 0}}}
         with InMemoryLangfuse() as lf, with_settings(values), \
                 mock.patch("urllib.request.urlopen", lambda *a, **k: FakeHTTP(json.dumps(reply).encode())):
@@ -158,6 +160,27 @@ class RealSdkTests(unittest.TestCase):
         self.assertEqual(check["langfuse.observation.model.name"], "gemini-decision-1")
         self.assertAlmostEqual(json.loads(check["langfuse.observation.cost_details"])["total"], 2000 * 0.10 / 1e6)
         self.assertEqual(check["langfuse.trace.name"], "chat")
+
+    def test_a_decision_call_reaches_the_spend_records(self) -> None:
+        from campusyamu.agents.preference import decision
+        from campusyamu.core import spend
+
+        payload = {"model": "gemini-decision-1", "input": "x" * 398, "questions": {"q": {"type": "noul"}}}
+        values = {"tracing.prices": {"gemini-decision-1": {"input": 0.10, "output": 0}}}
+        size = len(json.dumps(payload["input"])) + len(json.dumps(payload["questions"]))
+        cases = (({"total_input_tokens": 2000, "total_output_tokens": 0, "total_tokens": 2000}, 2000),
+                 (None, size // 4),                                          # no usage block: estimated, never free
+                 ({"total_input_tokens": 0}, size // 4))
+        for usage, tokens in cases:
+            reply = {"answers": {"q": {}}, **({"usage": usage} if usage else {})}
+            seen = []
+            with self.subTest(usage=usage), with_settings(values), \
+                    mock.patch.object(spend, "record", lambda *a: seen.append(a)), \
+                    mock.patch("urllib.request.urlopen", lambda *a, **k: FakeHTTP(json.dumps(reply).encode())):
+                decision.call_decisions(payload, "k")
+                (model, counts, cost), = seen
+                self.assertEqual((model, counts["input"], counts["output"]), ("gemini-decision-1", tokens, 0))
+                self.assertAlmostEqual(cost["total"], tokens * 0.10 / 1e6)
 
     def test_errors_are_marked_and_raised(self) -> None:
         def fail(*a, **k):

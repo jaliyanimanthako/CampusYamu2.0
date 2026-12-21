@@ -12,7 +12,8 @@ a standalone search question for the UGC handbook.
 - Use the earlier conversation only to resolve what the message refers to ("it", "that test", "the second one",
   "what about fees?"). Keep the student's meaning; do not answer it and do not add new topics.
 - Name the course or university when the message depends on it.
-- If the message already stands alone, return it unchanged.
+- If the message already stands alone, return it unchanged (translated into English when it is in Sinhala,
+  Tamil or another language; keep course and university names as they are).
 - One sentence, in English, at most 30 words."""
 
 CONVERSATION_SUMMARY = """You keep the running summary of a chat between a Sri Lankan A/L student and CampusYamu, an

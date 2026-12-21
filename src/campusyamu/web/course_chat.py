@@ -39,9 +39,10 @@ newest turns go into the prompt, a follow-up is rewritten to stand alone for the
 handbook search, and the turn is saved. Without a user_id the caller sends the
 earlier turns as `history` (the last chat.history_turns are used).
 
-Scope (web/guardrail.py): a Gemini Decision check runs alongside the recall, the
-rewrite and the search; a message outside the course / selection-process domain
-gets a fixed refusal (status out_of_scope) with no answer call and nothing saved.
+Scope (web/guardrail.py): a Gemini Decision check runs alongside the rewrite and
+the search; a message outside the course / selection-process domain gets a fixed
+refusal (status out_of_scope) with no answer call and nothing saved. The refusal
+goes out as soon as the check decides, without waiting for the rewrite.
 The chat prompt has its own scope rules as a second layer.
 """
 
@@ -51,8 +52,9 @@ import json
 import logging
 import os
 import re
+import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from typing import Any, Callable
 
 from campusyamu.core import tracing
@@ -62,6 +64,7 @@ from campusyamu.agents.course_details import HandbookCourseIndex
 from campusyamu.core import chat_stream, llm
 
 from campusyamu.memory import ChatMemory
+from campusyamu.memory.chat_memory import Recall, not_english
 from campusyamu.prompts import guardrail as guard_prompts
 
 from .career_outlook import CareerOutlookStore
@@ -73,6 +76,7 @@ from campusyamu.prompts.course_chat import COURSE_CHAT_SYSTEM as SYSTEM_PROMPT
 log = logging.getLogger(__name__)
 
 MAX_QUESTION = 1000
+CHAT_THREADS = 16                                   # 2 per question: 8 questions at once, more wait
 STATUSES = ("answered", "partly_answered", "not_in_sources", "out_of_scope")
 MAX_HISTORY_TURNS = settings.get("chat.history_turns", 8)
 MAX_HISTORY_CHARS = 1500
@@ -210,15 +214,27 @@ class CourseChat:
         self.memory = memory
         self.guard = guard                              # None: no scope check (the prompt's rules only)
         self._pool: ThreadPoolExecutor | None = None
+        self._pool_lock = threading.Lock()
         self.outlooks = outlooks or CareerOutlookStore()
         self.websites = websites
         self.model = model or settings.model("chat")
         self.use_search = use_search
         self._retriever = None
+        self._rewriter: ChatMemory | None = None
         self._driver = None
         self._search_error: str | None = None
         self._search_failed_at = 0.0
         self.stream_model: Any = None                   # tests: a fake LangChain chat model for streaming
+
+    def rewriter(self) -> ChatMemory:
+        """Rewrites a Sinhala or Tamil question into English for the search. The chat's memory when there is one,
+        else a memory object that never opens a database (only its rewrite call is used)."""
+
+        if self.memory is not None:
+            return self.memory
+        if self._rewriter is None:
+            self._rewriter = ChatMemory(background=False)
+        return self._rewriter
 
     # --- handbook search (optional) ------------------------------------------------
     def retriever(self):
@@ -251,7 +267,7 @@ class CourseChat:
                 embedder = None
             self._driver = driver
             store = HandbookStore(driver, os.getenv("NEO4J_DATABASE"),
-                                  provider=getattr(embedder, "provider", None) or "openai")
+                                  provider=getattr(embedder, "provider", None) or "openai", read_only=True)
             self._retriever = HybridRetriever(store, embedder, reranker)
             self._search_error = None
             return self._retriever
@@ -261,6 +277,14 @@ class CourseChat:
             self._search_failed_at = time.time()
             self._search_error = f"handbook search unavailable ({str(exc)[:120] or type(exc).__name__})"
             return None
+
+    def _threads(self) -> ThreadPoolExecutor:
+        """Threads for the scope check and the rewrite + search (two per question being answered)."""
+
+        with self._pool_lock:
+            if self._pool is None:
+                self._pool = ThreadPoolExecutor(CHAT_THREADS, thread_name_prefix="campusyamu-chat")
+            return self._pool
 
     def close(self) -> None:
         if self._driver is not None:
@@ -371,7 +395,8 @@ class CourseChat:
                 "notes": notes, "model": self.model, "search_question": search_question}
 
     def _call(self, payload: dict[str, Any]) -> dict[str, Any]:
-        return llm.call_structured(payload, llm.require_key(), 90, "CampusYamu-CourseChat/0.1")
+        with llm.thinking(settings.get("chat.thinking")):          # the answer's own thinking level (Gemini)
+            return llm.call_structured(payload, llm.require_key(), 90, "CampusYamu-CourseChat/0.1")
 
     def _stream(self, payload: dict[str, Any], sources: list[dict[str, Any]],
                 on_token: Callable[[str], None]) -> dict[str, Any]:
@@ -385,8 +410,9 @@ class CourseChat:
             if visible:
                 on_token(visible)
 
-        chat_stream.stream_text(messages, emit, max_tokens=int(payload.get("max_output_tokens") or 1500),
-                                model=self.stream_model)
+        with llm.thinking(settings.get("chat.thinking")):          # the answer's own thinking level (Gemini)
+            chat_stream.stream_text(messages, emit, max_tokens=int(payload.get("max_output_tokens") or 1500),
+                                    model=self.stream_model)
         if tail := splitter.finish():
             on_token(tail)
         meta = parse_meta(splitter.meta)
@@ -397,10 +423,11 @@ class CourseChat:
 
     def ask(self, question: str, course: dict[str, Any], student: dict[str, Any] | None = None,
             history: list[dict[str, str]] | None = None, user_id: str | None = None,
-            on_token: Callable[[str], None] | None = None) -> dict[str, Any]:
+            on_token: Callable[[str], None] | None = None, recall_future: Future | None = None) -> dict[str, Any]:
         """Answer one question. With a user_id (and memory configured) the earlier turns come from memory
-        and `history` is ignored; the turn is saved afterwards. With `on_token`, the answer is streamed:
-        on_token(piece) as it is written (a refusal arrives whole, in the result, with no pieces)."""
+        and `history` is ignored; the turn is saved afterwards (in the background). With `on_token`, the answer is
+        streamed: on_token(piece) as it is written (a refusal arrives whole, in the result, with no pieces).
+        `recall_future`: the memory.recall() the caller already started (so it ran while the limits were checked)."""
 
         question = " ".join(str(question or "").split())[:MAX_QUESTION]
         if not question:
@@ -411,22 +438,38 @@ class CourseChat:
         uni_code = str(course.get("uni_code") or "")
         if user_id and self.memory is not None and uni_code:
             try:
-                recall = self.memory.recall(user_id, uni_code)
+                recall = recall_future.result() if recall_future is not None else self.memory.recall(user_id, uni_code)
                 history = recall.turns
             except Exception as exc:                    # answer without memory rather than fail
                 recall = None
                 notes.append(f"chat memory unavailable ({str(exc)[:120]})")
-        scope = None
-        if self.guard is not None and self.guard.active:  # in parallel with the rewrite and the search
-            self._pool = self._pool or ThreadPoolExecutor(2, thread_name_prefix="campusyamu-guard")
-            scope = self._pool.submit(tracing.bind(self.guard.check), question, course, list(history or []))
-        if recall is not None:
-            search_question = self.memory.standalone_question(question, recall, course)
-        sources, source_notes = self.sources(course, search_question)
+
+        def find() -> tuple[str, list[dict[str, Any]], list[str]]:
+            """The rewrite (when needed) and the sources it searches with."""
+            asked = question
+            if recall is not None:
+                asked = self.memory.standalone_question(question, recall, course)
+            elif not_english(question):                   # the handbook search is English: search in English
+                asked = self.rewriter().standalone_question(question, Recall(), course)
+            return (asked, *self.sources(course, asked))
+
+        verdict = None
+        if self.guard is not None and self.guard.active:
+            # the scope check and the rewrite + search run side by side; a refusal goes out as soon as the check
+            # has decided, without waiting for the rewrite (which finishes unused)
+            pool = self._threads()
+            scope = pool.submit(tracing.bind(self.guard.check), question, course, list(history or []))
+            found = pool.submit(tracing.bind(find))
+            done, _ = wait([scope, found], return_when=FIRST_COMPLETED)
+            if found not in done and (verdict := scope.result()).blocked:
+                return self._refusal(question, course, verdict, [], question)
+            search_question, sources, source_notes = found.result()
+            verdict = scope.result()
+            if verdict.blocked:
+                return self._refusal(question, course, verdict, [], search_question)
+        else:
+            search_question, sources, source_notes = find()
         notes += source_notes
-        verdict = scope.result() if scope is not None else None
-        if verdict is not None and verdict.blocked:
-            return self._refusal(question, course, verdict, [], search_question)
         payload = self.request_payload(question, course, student or {}, history or [], sources,
                                        memory=recall.context() if recall else None, trim_history=recall is None)
         raw = self._stream(payload, sources, on_token) if on_token else self._call(payload)
@@ -452,7 +495,8 @@ class CourseChat:
             log.info("chat refused by the model (%s): %.120s", course.get("uni_code"), question)
         elif recall is not None:
             try:
-                self.memory.save_turn(user_id, course, question, result["answer"], result["sources"])
+                save = getattr(self.memory, "save_turn_soon", self.memory.save_turn)     # off the student's clock
+                save(user_id, course, question, result["answer"], result["sources"])
             except Exception as exc:
                 notes.append(f"this turn was not saved to memory ({str(exc)[:120]})")
         return result
