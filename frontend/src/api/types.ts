@@ -306,6 +306,18 @@ export interface Deleted {
   deleted: string;
 }
 
+export interface CourseList {
+  uni_codes: string[];
+  version: number;
+  updated_at: string | null;
+  not_in_results: string[];
+}
+
+export interface CourseListSave {
+  uni_codes: string[];
+  base_version: number;
+}
+
 export interface AuthUser {
   id: string;
   email: string;

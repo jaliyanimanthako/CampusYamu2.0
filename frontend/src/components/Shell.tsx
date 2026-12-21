@@ -14,6 +14,7 @@ export type AppRoute =
   | "analysing"
   | "results"
   | "rankings"
+  | "list"
   | "course"
   | "me"
   | "ctrl";
@@ -22,6 +23,7 @@ interface ShellProps {
   active: AppRoute;
   me: Me | null;
   avatarId: AvatarId;
+  listCount?: number;
   onNavigate: (hash: string) => void;
   children: ReactNode;
 }
@@ -30,7 +32,7 @@ const NAV_ITEMS: { id: AppRoute; hash: string; navKey: string; tabKey: string }[
   { id: "form", hash: "#/form", navKey: "nav.results", tabKey: "tab.results" },
   { id: "results", hash: "#/results", navKey: "nav.courses", tabKey: "tab.courses" },
   { id: "rankings", hash: "#/rankings", navKey: "nav.order", tabKey: "tab.order" },
-  { id: "me", hash: "#/me", navKey: "nav.chats", tabKey: "tab.chats" },
+  { id: "list", hash: "#/list", navKey: "nav.list", tabKey: "tab.list" },
 ];
 
 function MobileIcon({ id }: { id: AppRoute }) {
@@ -56,6 +58,12 @@ function MobileIcon({ id }: { id: AppRoute }) {
           <path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1" />
         </svg>
       );
+    case "list":
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+        </svg>
+      );
     default:
       return (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
@@ -65,7 +73,7 @@ function MobileIcon({ id }: { id: AppRoute }) {
   }
 }
 
-export function Shell({ active, me, avatarId, onNavigate, children }: ShellProps) {
+export function Shell({ active, me, avatarId, listCount = 0, onNavigate, children }: ShellProps) {
   const { t } = useMockupI18n();
   const chatUsage = me?.usage?.chat;
   const pct = chatUsage && chatUsage.limit > 0 ? Math.min(100, (chatUsage.used / chatUsage.limit) * 100) : 0;
@@ -90,6 +98,22 @@ export function Shell({ active, me, avatarId, onNavigate, children }: ShellProps
                     }}
                   >
                     {t(item.navKey)}
+                    {item.id === "list" && listCount > 0 && (
+                      <span
+                        className="num"
+                        style={{
+                          marginLeft: 6,
+                          padding: "1px 7px",
+                          borderRadius: 999,
+                          fontSize: 11,
+                          fontWeight: 700,
+                          background: isActive ? "var(--blue)" : "var(--lilac)",
+                          color: isActive ? "#fff" : "var(--ink)",
+                        }}
+                      >
+                        {listCount}
+                      </span>
+                    )}
                   </a>
                 );
               })}

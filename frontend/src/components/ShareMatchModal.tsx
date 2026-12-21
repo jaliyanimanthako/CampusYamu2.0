@@ -31,7 +31,7 @@ export function ShareMatchModal({
       : []),
     "",
     ...top3.map(
-      (item, idx) => `${idx + 1}. ${item.course_name} — ${item.university}`,
+      (item, idx) => `${idx + 1}. ${item.course_name} - ${item.university}`,
     ),
     "",
     "Found on CampusYamu",

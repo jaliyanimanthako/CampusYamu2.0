@@ -5,6 +5,8 @@ import { ArrowRightIcon, FigureImg } from "./BrandMark.tsx";
 
 interface ResultsViewProps {
   report: RecommendationReport;
+  courseList: string[];
+  onToggleCourse: (uniCode: string) => void;
   onEditResults: () => void;
   onOpenRankings: () => void;
   onOpenCourse: (uniCode: string) => void;
@@ -12,6 +14,8 @@ interface ResultsViewProps {
 
 export function ResultsView({
   report,
+  courseList,
+  onToggleCourse,
   onEditResults,
   onOpenRankings,
   onOpenCourse,
@@ -277,10 +281,25 @@ export function ResultsView({
                         <span>{row.zscore_note || "No cut-off history to compare"}</span>
                       </div>
                     )}
-                    <div className="tags">
-                      {tags.map((t) => (
-                        <span key={t}>{t}</span>
-                      ))}
+                    <div className="course-footer-row">
+                      <div className="tags">
+                        {tags.map((t) => (
+                          <span key={t}>{t}</span>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        className={`list-toggle ${courseList.includes(row.uni_code) ? "in-list" : ""}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleCourse(row.uni_code);
+                        }}
+                        aria-pressed={courseList.includes(row.uni_code)}
+                      >
+                        {courseList.includes(row.uni_code)
+                          ? `✓ #${courseList.indexOf(row.uni_code) + 1}`
+                          : "+ My list"}
+                      </button>
                     </div>
                   </div>
                 </article>

@@ -1070,7 +1070,7 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
                       </div>
                     </div>
                     <div className="muted">
-                      <b>{f.item}</b> — {f.explanation}
+                      <b>{f.item}</b>: {f.explanation}
                     </div>
                     {(f.extracted || f.pdf) && (
                       <div className="two">
@@ -1134,7 +1134,7 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
                       <div className="chips">
                         {c.status === "approved" && <span className="chip ok">Approved</span>}
                         {c.status === "rejected" && (
-                          <span className="chip no">Rejected — back to the AI</span>
+                          <span className="chip no">Rejected, back to the AI</span>
                         )}
                         {c.status === "pending" && <span className="chip ink">To decide</span>}
                         {c.status === "stale" && (

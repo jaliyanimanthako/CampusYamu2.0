@@ -364,6 +364,8 @@ textarea.input { height: auto; min-height: 100px; padding: 14px 16px; resize: ve
 .rank:nth-child(-n+3) .pos { background: var(--blue); color: #fff; }
 .rank:first-child .pos { background: var(--mustard); color: var(--navy-0); }
 .rank .tags { margin-top: 6px; }
+.rank .code-pill { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; font-weight: 700; letter-spacing: .04em; vertical-align: middle; }
+.rank .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .rank .note { font-size: 13px; color: var(--faint); margin-top: 7px; line-height: 1.5; }
 .parts { display: grid; gap: 8px; }
 .parts-bar { display: flex; height: 8px; gap: 3px; }
@@ -379,6 +381,48 @@ textarea.input { height: auto; min-height: 100px; padding: 14px 16px; resize: ve
 .advice p { margin: 14px 0 4px; font-size: 14.5px; color: color-mix(in srgb, #fff 80%, transparent); }
 .advice .prio { padding: 14px 0 0; margin-top: 14px; border-top: 1px solid color-mix(in srgb, #fff 14%, transparent); font-size: 13.5px; color: color-mix(in srgb, #fff 72%, transparent); }
 .advice .prio b { display: block; color: #fff; font-weight: 600; margin-bottom: 3px; }
+
+/* ---------- final course list (my UGC list) ---------- */
+.course-footer-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.list-toggle { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border-radius: 999px; border: 0; background: var(--lilac-2); color: var(--ink); font-size: 12px; font-weight: 600; white-space: nowrap; flex-shrink: 0; transition: background .2s, color .2s, transform .15s var(--ease); }
+.list-toggle:hover { background: var(--lilac); }
+.list-toggle.in-list { background: var(--blue); color: #fff; }
+.list-toggle.in-list:hover { background: color-mix(in srgb, var(--blue) 84%, var(--ink)); }
+.list-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; padding: 12px 16px; border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); }
+.list-toolbar-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.list-toolbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rank.my-list-item { grid-template-columns: 52px 1fr auto; }
+.list-actions { display: inline-flex; align-items: center; gap: 6px; }
+.icon-pill { width: 34px; height: 34px; border-radius: 10px; border: 0; display: grid; place-items: center; background: var(--lilac-2); color: var(--ink); font-size: 13px; font-weight: 700; transition: background .15s, color .15s; }
+.icon-pill:hover { background: var(--lilac); }
+.icon-pill[disabled] { opacity: .35; pointer-events: none; }
+.icon-pill.danger:hover { background: color-mix(in srgb, #E5484D 14%, var(--surface)); color: #E5484D; }
+.sync-banner { padding: 14px 18px; border-radius: var(--r); margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; border-left: 4px solid var(--blue); }
+.sync-banner.warn { border-left-color: var(--mustard); }
+@media (max-width: 720px) {
+  .rank.my-list-item { grid-template-columns: 44px 1fr; }
+  .rank.my-list-item .list-actions { grid-column: 1 / -1; justify-content: flex-end; }
+}
+
+.print-sheet { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; color: #14185C !important; }
+  .topbar, .tabbar, .advice, .tabs, .list-toolbar, .sync-banner, .rank-list, .empty, #toast,
+  .rankings-screen-header, .screen-only-banner { display: none !important; }
+  .wrap, .page { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  .rank-layout { display: block !important; margin: 0 !important; }
+  .print-sheet { display: block !important; color: #111827 !important; background: #fff !important; }
+  .print-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 2px solid #14185C; padding-bottom: 10px; margin-bottom: 16px; }
+  .print-brand { font-size: 20px; font-weight: 800; color: #14185C; letter-spacing: -.02em; }
+  .print-meta { font-size: 12px; color: #4B5563; }
+  .print-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .print-table th { text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #14185C; border-bottom: 1.5px solid #14185C; padding: 8px 10px; }
+  .print-table td { padding: 8px 10px; border-bottom: 1px solid #E5E7EB; vertical-align: top; color: #111827; }
+  .print-table tr { break-inside: avoid; }
+  .print-table .col-num { width: 42px; color: #4B5563; font-variant-numeric: tabular-nums; }
+  .print-table .col-code { width: 92px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 700; color: #14185C; letter-spacing: .04em; }
+}
 
 /* ---------- course detail ---------- */
 .back { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px 0 10px; border-radius: 999px; color: var(--muted); font-size: 14px; font-weight: 500; margin-bottom: 20px; background: var(--surface); box-shadow: var(--shadow); border: 0; }

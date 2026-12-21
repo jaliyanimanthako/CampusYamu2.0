@@ -37,10 +37,10 @@ export function ShortlistDrawer({
 
   const handleCopyWhatsapp = async () => {
     const lines = [
-      `*My Draft UGC Order — ${report.profile.stream} (${report.profile.admission_district})*`,
+      `*My Draft UGC Order - ${report.profile.stream} (${report.profile.admission_district})*`,
       ...items.map(
         (c, i) =>
-          `${i + 1}. ${c.course_name} — ${c.university} (${c.uni_code})`,
+          `${i + 1}. ${c.course_name} - ${c.university} (${c.uni_code})`,
       ),
       "",
       "Created with CampusYamu",

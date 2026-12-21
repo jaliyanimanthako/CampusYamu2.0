@@ -61,7 +61,7 @@ export const si: Translations = {
   "form.zscorePlaceholder": "උදා. 1.5623",
   "form.zscoreHelp":
     "Z-ලකුණක් නොමැතිව, සුදුසුකම් ලබන පාඨමාලා 'ඉතිහාසයක් නැත' යටතේ පෙන්වයි.",
-  "form.olToggle": "සා/පෙළ සාමාර්ථ (විකල්ප — විද්‍යාව, ඉංග්‍රීසි, ගණිතය)",
+  "form.olToggle": "සා/පෙළ සාමාර්ථ (විකල්ප: විද්‍යාව, ඉංග්‍රීසි, ගණිතය)",
   "form.olSubjectLabel": "සා/පෙළ {subject}",
   "form.notSpecified": "සඳහන් කර නැත",
 
@@ -117,7 +117,7 @@ export const si: Translations = {
   "band.desc.strong":
     "පසුගිය වසරවල කඩඉම් ලකුණු ඔබේ Z-ලකුණින් ඉක්මවා ඇත.",
   "band.desc.competitive":
-    "මෑත කඩඉම් ලකුණුවලට ආසන්නයි — ප්‍රතිඵලය දෙපැත්තටම විය හැක.",
+    "මෑත කඩඉම් ලකුණුවලට ආසන්නයි; ප්‍රතිඵලය දෙපැත්තටම විය හැක.",
   "band.desc.reach": "මෑත කඩඉම් ලකුණුවලට වඩා තරමක් අඩුයි.",
   "band.desc.unlikely": "මෑත කඩඉම් ලකුණුවලට වඩා බෙහෙවින් අඩුයි.",
   "band.desc.no_history":
@@ -181,7 +181,7 @@ export const si: Translations = {
   "chat.starter.2": "යෝග්‍යතා පරීක්ෂණයක් තිබේද?",
   "chat.starter.3": "සා/පෙළ අවශ්‍යතා මොනවාද?",
   "chat.emptyPrompt":
-    "{university} හි {course} පිළිබඳ ඕනෑම ප්‍රශ්නයක් අසන්න — අවශ්‍යතා, යෝග්‍යතා පරීක්ෂණ, කාලසීමාව හෝ වෘත්තීය අවස්ථා.",
+    "{university} හි {course} පිළිබඳ ඕනෑම ප්‍රශ්නයක් අසන්න: අවශ්‍යතා, යෝග්‍යතා පරීක්ෂණ, කාලසීමාව හෝ වෘත්තීය අවස්ථා.",
   "chat.role.user": "ඔබ",
   "chat.role.assistant": "CampusYamu උපදේශක",
   "chat.sources": "මූලාශ්‍ර",
@@ -200,7 +200,7 @@ export const si: Translations = {
   "career.running": "වෘත්තීය පර්යේෂණය ක්‍රියාත්මක වෙමින්…",
   "career.pollingNote": "සෑම තත්පර 5කට වරක් යාවත්කාලීන පරීක්ෂා කෙරේ.",
   "career.failed": "වෘත්තීය පර්යේෂණය අසාර්ථක විය",
-  "career.title": "වෘත්තීය අනාගතය — {course}",
+  "career.title": "වෘත්තීය අනාගතය: {course}",
   "career.confidence": "විශ්වාසනීයත්වය: {value}",
   "career.sourcesCount": "විශ්ලේෂණය කළ මූලාශ්‍ර: {count}",
   "career.updated": "යාවත්කාලීන කළේ: {date}",
@@ -258,7 +258,7 @@ export const si: Translations = {
   "hero.step3.title": "ඕනෑම පාඨමාලාවක් විමසන්න",
   "hero.step3.desc":
     "අත්පොත නීති, AI කතාබහ සහ වෘත්තීය අනාගතය සඳහා පාඨමාලා පැනලය විවෘත කරන්න.",
-  "footer.note": "CampusYamu — UGC ශිෂ්‍ය අත්පොත 2024/2025 මත පදනම්ව.",
+  "footer.note": "CampusYamu · UGC ශිෂ්‍ය අත්පොත 2024/2025 මත පදනම්ව.",
 
   // Wizard, Presets, What-If, Shortlist, Share & Compare
   "form.wizard.step1": "විෂය ධාරාව සහ විෂයයන්",
@@ -302,7 +302,7 @@ export const si: Translations = {
   "compare.clear": "හිස් කරන්න",
   "overview.zscoreGaugeTitle": "ඔබේ Z-ලකුණ එදිරිව කඩඉම් පරාසය",
   "overview.yourZscore": "ඔබේ Z-ලකුණ",
-  "overview.boardingLikely": "බස් රථයෙන් ~{time} — නේවාසික පහසුකම් අවශ්‍ය විය හැක",
-  "overview.commuteFeasible": "බස් රථයෙන් ~{time} — දිනපතා ගමන් කළ හැක",
+  "overview.boardingLikely": "බස් රථයෙන් ~{time} · නේවාසික පහසුකම් අවශ්‍ය විය හැක",
+  "overview.commuteFeasible": "බස් රථයෙන් ~{time} · දිනපතා ගමන් කළ හැක",
   "overview.aptitudeAlert": "ක්‍රියාමාර්ගය අවශ්‍යයි: මෙම පාඨමාලාව සඳහා විශ්වවිද්‍යාල යෝග්‍යතා පරීක්ෂණයට ලියාපදිංචි වී සමත් වන්න.",
 };

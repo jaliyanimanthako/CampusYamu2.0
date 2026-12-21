@@ -3,7 +3,10 @@ import {
   buildMockCareerStatus,
   buildMockChatResponse,
   buildMockRecommendationResponse,
+  deleteMockCourseList,
+  getMockCourseList,
   MOCK_OPTIONS,
+  saveMockCourseList,
   startMockCareerResearch,
 } from "./mockData.ts";
 import type {
@@ -16,6 +19,8 @@ import type {
   ChatRequest,
   ChatResponse,
   ChatSummary,
+  CourseList,
+  CourseListSave,
   Deleted,
   Health,
   Me,
@@ -70,11 +75,12 @@ export class ApiError extends Error {
   readonly errors: string[];
   readonly isTimeout: boolean;
   readonly isNetwork: boolean;
+  readonly data?: unknown;
 
   constructor(
     status: number,
     errors: string[],
-    options?: { isTimeout?: boolean; isNetwork?: boolean },
+    options?: { isTimeout?: boolean; isNetwork?: boolean; data?: unknown },
   ) {
     super(errors[0] || `Request failed (${status})`);
     this.name = "ApiError";
@@ -82,6 +88,7 @@ export class ApiError extends Error {
     this.errors = errors;
     this.isTimeout = Boolean(options?.isTimeout);
     this.isNetwork = Boolean(options?.isNetwork);
+    this.data = options?.data;
   }
 }
 
@@ -95,20 +102,23 @@ function buildUrl(path: string): string {
   return `${getApiBaseUrl()}${normalizedPath}`;
 }
 
-async function parseErrorBody(response: Response): Promise<string[]> {
+async function parseErrorBody(
+  response: Response,
+): Promise<{ errors: string[]; data?: unknown }> {
   try {
     const contentType = response.headers.get("content-type") || "";
     if (contentType.includes("application/json")) {
       const data = (await response.json()) as { errors?: unknown; detail?: unknown };
       if (Array.isArray(data.errors) && data.errors.length > 0) {
-        return data.errors.map((e) => String(e));
+        return { errors: data.errors.map((e) => String(e)), data };
       }
       if (typeof data.detail === "string" && data.detail.trim()) {
-        return [data.detail];
+        return { errors: [data.detail], data };
       }
+      return { errors: [`Request failed with status ${response.status}.`], data };
     } else {
       const text = (await response.text()).trim();
-      if (text) return [text];
+      if (text) return { errors: [text] };
     }
   } catch {
     // Fall through to status-based message
@@ -116,15 +126,15 @@ async function parseErrorBody(response: Response): Promise<string[]> {
 
   switch (response.status) {
     case 401:
-      return ["Unauthorized: missing or invalid X-API-Key."];
+      return { errors: ["Unauthorized: missing or invalid X-API-Key."] };
     case 409:
-      return ["Another career research job is currently running."];
+      return { errors: ["Another career research job is currently running."] };
     case 422:
-      return ["Request validation failed. Please check your inputs."];
+      return { errors: ["Request validation failed. Please check your inputs."] };
     case 502:
-      return ["Upstream AI service failed. Please try again."];
+      return { errors: ["Upstream AI service failed. Please try again."] };
     default:
-      return [`Request failed with status ${response.status}.`];
+      return { errors: [`Request failed with status ${response.status}.`] };
   }
 }
 
@@ -176,8 +186,8 @@ export async function apiRequest<T>(
     });
 
     if (!response.ok) {
-      const errors = await parseErrorBody(response);
-      throw new ApiError(response.status, errors);
+      const { errors, data } = await parseErrorBody(response);
+      throw new ApiError(response.status, errors, { data });
     }
 
     return (await response.json()) as T;
@@ -303,7 +313,8 @@ async function postSse<T>(
   }
   if (!response.ok || !response.body) {
     window.clearTimeout(timerId);
-    throw new ApiError(response.status, await parseErrorBody(response));
+    const { errors, data } = await parseErrorBody(response);
+    throw new ApiError(response.status, errors, { data });
   }
 
   const reader = response.body.getReader();
@@ -436,6 +447,25 @@ export function getMe(): Promise<Me> {
 
 export function getMyResults(): Promise<SavedResults> {
   return apiRequest<SavedResults>("/v1/me/results", { method: "GET", timeoutMs: DEFAULT_TIMEOUT_MS });
+}
+
+export function getMyList(): Promise<CourseList> {
+  if (isDemoMode()) return Promise.resolve(getMockCourseList());
+  return apiRequest<CourseList>("/v1/me/list", { method: "GET", timeoutMs: DEFAULT_TIMEOUT_MS });
+}
+
+export function putMyList(payload: CourseListSave): Promise<CourseList> {
+  if (isDemoMode()) return Promise.resolve(saveMockCourseList(payload));
+  return apiRequest<CourseList>("/v1/me/list", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+    timeoutMs: DEFAULT_TIMEOUT_MS,
+  });
+}
+
+export function deleteMyList(): Promise<Deleted> {
+  if (isDemoMode()) return Promise.resolve(deleteMockCourseList());
+  return apiRequest<Deleted>("/v1/me/list", { method: "DELETE", timeoutMs: DEFAULT_TIMEOUT_MS });
 }
 
 export function getMyChats(): Promise<ChatSummary[]> {

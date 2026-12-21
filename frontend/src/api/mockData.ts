@@ -3,7 +3,10 @@ import type {
   CareerStatus,
   ChatRequest,
   ChatResponse,
+  CourseList,
+  CourseListSave,
   CourseRow,
+  Deleted,
   Options,
   RecommendationReport,
   RecommendationRequest,
@@ -669,4 +672,40 @@ export function buildMockChatResponse(req: ChatRequest): ChatResponse {
     model: "demo-mode",
     career: buildMockCareerStatus(courseName),
   };
+}
+
+let mockCourseList: CourseList = {
+  uni_codes: [],
+  version: 0,
+  updated_at: null,
+  not_in_results: [],
+};
+
+export function getMockCourseList(): CourseList {
+  return { ...mockCourseList, uni_codes: [...mockCourseList.uni_codes] };
+}
+
+export function saveMockCourseList(body: CourseListSave): CourseList {
+  const same =
+    body.uni_codes.length === mockCourseList.uni_codes.length &&
+    body.uni_codes.every((c, i) => c === mockCourseList.uni_codes[i]);
+  if (!same) {
+    mockCourseList = {
+      uni_codes: [...body.uni_codes],
+      version: mockCourseList.version + 1,
+      updated_at: new Date().toISOString(),
+      not_in_results: [],
+    };
+  }
+  return getMockCourseList();
+}
+
+export function deleteMockCourseList(): Deleted {
+  mockCourseList = {
+    uni_codes: [],
+    version: 0,
+    updated_at: null,
+    not_in_results: [],
+  };
+  return { deleted: "list" };
 }
