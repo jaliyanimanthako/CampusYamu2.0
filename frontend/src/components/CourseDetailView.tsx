@@ -24,6 +24,8 @@ import { BackIcon, FigureImg } from "./BrandMark.tsx";
 interface CourseDetailViewProps {
   report: RecommendationReport;
   course: CourseRow;
+  inListIndex: number;
+  onToggleCourse: (uniCode: string) => void;
   chatUsage: Usage | null;
   onUpdateChatUsage: (usage: Usage) => void;
   onBack: () => void;
@@ -161,6 +163,8 @@ function AnswerWithCitations({ text }: { text: string }) {
 export function CourseDetailView({
   report,
   course,
+  inListIndex,
+  onToggleCourse,
   chatUsage,
   onUpdateChatUsage,
   onBack,
@@ -373,6 +377,15 @@ export function CourseDetailView({
                 <span className="faint"> / {course.years_compared ?? "—"}</span>
               </b>
             </div>
+          </div>
+          <div style={{ marginTop: 18, display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className={`btn sm ${inListIndex >= 0 ? "" : "outline"}`}
+              onClick={() => onToggleCourse(course.uni_code)}
+            >
+              {inListIndex >= 0 ? `✓ In my list (#${inListIndex + 1})` : "+ Add to my list"}
+            </button>
           </div>
         </div>
         <div className="side fig-side">

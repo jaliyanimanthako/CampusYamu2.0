@@ -42,6 +42,7 @@ import { Shell, type AppRoute } from "./components/Shell.tsx";
 import { SignInView } from "./components/SignInView.tsx";
 import { MockupI18nProvider, useMockupI18n } from "./i18n/mockupI18n.tsx";
 import { loadReport, resetAllSessionData, saveReport } from "./state/sessionStore.ts";
+import { useCourseList } from "./state/useCourseList.ts";
 import { AppThemeProvider } from "./theme/appTheme.tsx";
 
 const queryClient = new QueryClient({
@@ -67,6 +68,7 @@ function parseHash(): { route: AppRoute; arg?: string } {
     case "analysing":
     case "results":
     case "rankings":
+    case "list":
     case "course":
     case "me":
     case "ctrl":
@@ -307,6 +309,7 @@ function AppShell() {
       setReport(res.report);
       if (hasAccount) {
         getMe().then(setMe).catch(() => {});
+        void courseList.refreshFromServer();
       }
     },
     onError: (err) => {
@@ -316,12 +319,18 @@ function AppShell() {
   });
 
   const courseByCode = useMemo(() => buildCourseMap(report), [report]);
+  const courseList = useCourseList({
+    hasAccount,
+    hasResults: Boolean(report),
+    onToast: showToast,
+  });
 
   const handleSignOut = async () => {
     const sb = getSupabase();
     if (sb) await sb.auth.signOut();
     clearLocalAuthSession();
     resetAllSessionData();
+    courseList.resetLocalState();
     setReport(null);
     setMe(null);
     setHasAccount(false);
@@ -444,7 +453,7 @@ function AppShell() {
 
   let content: React.ReactNode = null;
 
-  if (restoringResults && (activeRoute === "results" || activeRoute === "rankings" || activeRoute === "course")) {
+  if (restoringResults && (activeRoute === "results" || activeRoute === "rankings" || activeRoute === "list" || activeRoute === "course")) {
     content = <div className="card empty">Loading your saved results…</div>;
   } else if (activeRoute === "analysing") {
     content = (
@@ -474,20 +483,35 @@ function AppShell() {
       content = (
         <ResultsView
           report={report}
+          courseList={courseList.uniCodes}
+          onToggleCourse={courseList.toggleCourse}
           onEditResults={() => navigate("#/form")}
           onOpenRankings={() => navigate("#/rankings")}
           onOpenCourse={(uni) => navigate(`#/course/${encodeURIComponent(uni)}`)}
         />
       );
     }
-  } else if (activeRoute === "rankings") {
+  } else if (activeRoute === "rankings" || activeRoute === "list") {
     if (!report) {
       navigate("#/form");
     } else {
       content = (
         <RankingsView
           report={report}
+          initialTab={activeRoute === "list" ? "my_list" : "distance"}
+          courseByCode={courseByCode}
+          courseList={courseList.uniCodes}
+          notInResults={courseList.notInResults}
+          saveState={courseList.saveState}
+          syncChoice={courseList.syncChoice}
+          onResolveSyncChoice={(choice) => void courseList.resolveSyncChoice(choice)}
+          onToggleCourse={courseList.toggleCourse}
+          onMoveCourse={courseList.moveCourse}
+          onMoveToTop={courseList.moveToTop}
+          onReplaceList={courseList.replaceList}
+          onClearList={courseList.clearList}
           onOpenCourse={(uni) => navigate(`#/course/${encodeURIComponent(uni)}`)}
+          onToast={showToast}
         />
       );
     }
@@ -500,6 +524,8 @@ function AppShell() {
         <CourseDetailView
           report={report}
           course={course}
+          inListIndex={courseList.uniCodes.indexOf(course.uni_code)}
+          onToggleCourse={courseList.toggleCourse}
           chatUsage={me?.usage?.chat ?? null}
           firstName={me?.first_name ?? null}
           onUpdateChatUsage={(usage) =>
@@ -549,7 +575,13 @@ function AppShell() {
 
   return (
     <>
-      <Shell active={activeRoute} me={me} avatarId={avatarId} onNavigate={navigate}>
+      <Shell
+        active={activeRoute}
+        me={me}
+        avatarId={avatarId}
+        listCount={courseList.uniCodes.length}
+        onNavigate={navigate}
+      >
         {visibleAnnouncements.length > 0 && (
           <div style={{ display: "grid", gap: 10, marginBottom: 18 }}>
             {visibleAnnouncements.map((a) => (

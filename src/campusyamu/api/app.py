@@ -219,7 +219,7 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         return memory.store if memory is not None else None
 
     app.state.account_status = AccountStatusCheck(account_store)
-    app.add_middleware(CORSMiddleware, allow_origins=cors_origins(), allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    app.add_middleware(CORSMiddleware, allow_origins=cors_origins(), allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
                        allow_headers=["Content-Type", "Authorization"])
 
     @app.exception_handler(StarletteHTTPException)

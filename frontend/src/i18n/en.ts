@@ -59,7 +59,7 @@ export const en = {
   "form.zscorePlaceholder": "e.g. 1.5623",
   "form.zscoreHelp":
     "Without a Z-score, eligible courses appear under No History.",
-  "form.olToggle": "O/L Grades (Optional — Science, English, Mathematics)",
+  "form.olToggle": "O/L Grades (Optional: Science, English, Mathematics)",
   "form.olSubjectLabel": "O/L {subject}",
   "form.notSpecified": "Not specified",
 
@@ -116,7 +116,7 @@ export const en = {
   "band.desc.strong":
     "Your Z-score has cleared this course's cut-off in past years.",
   "band.desc.competitive":
-    "Close to recent cut-offs — admission could go either way.",
+    "Close to recent cut-offs; admission could go either way.",
   "band.desc.reach": "Somewhat below recent cut-offs.",
   "band.desc.unlikely": "Well below recent cut-offs.",
   "band.desc.no_history":
@@ -180,7 +180,7 @@ export const en = {
   "chat.starter.2": "Is there an aptitude test?",
   "chat.starter.3": "What are the O/L requirements?",
   "chat.emptyPrompt":
-    "Ask any question about {course} at {university} — requirements, aptitude tests, duration, or career prospects.",
+    "Ask any question about {course} at {university}: requirements, aptitude tests, duration, or career prospects.",
   "chat.role.user": "You",
   "chat.role.assistant": "CampusYamu Advisor",
   "chat.sources": "Sources",
@@ -199,7 +199,7 @@ export const en = {
   "career.running": "Career research in progress…",
   "career.pollingNote": "Checking for updates every 5 seconds.",
   "career.failed": "Career research failed",
-  "career.title": "Career Outlook — {course}",
+  "career.title": "Career Outlook: {course}",
   "career.confidence": "Confidence: {value}",
   "career.sourcesCount": "Sources analyzed: {count}",
   "career.updated": "Updated: {date}",
@@ -243,7 +243,7 @@ export const en = {
     "Automatically checks A/L subject rules, Common General Test pass mark, and O/L prerequisites, then groups courses into Strong, Competitive, Reach, Unlikely, and No History.",
   "hero.feat2.title": "Balanced Order & Travel Time",
   "hero.feat2.desc":
-    "Balances your stated interests, admission certainty, and estimated car or bus commute from your home town—with close-call and what-if advice.",
+    "Balances your stated interests, admission certainty, and estimated car or bus commute from your home town, with close-call and what-if advice.",
   "hero.feat3.title": "Handbook Citations & Career Outlook",
   "hero.feat3.desc":
     "Inspect exact UGC handbook sections in Markdown, ask course-specific AI questions with citations, and check researched Sri Lankan career prospects.",
@@ -257,7 +257,7 @@ export const en = {
   "hero.step3.title": "Inspect any course",
   "hero.step3.desc":
     "Open the slide-over drawer for handbook rules, AI Q&A, and career outlook.",
-  "footer.note": "CampusYamu — Based on UGC Student Handbook 2024/2025.",
+  "footer.note": "CampusYamu · Based on UGC Student Handbook 2024/2025.",
 
   // Wizard, Presets, What-If, Shortlist, Share & Compare
   "form.wizard.step1": "Stream & Subjects",
@@ -301,8 +301,8 @@ export const en = {
   "compare.clear": "Clear",
   "overview.zscoreGaugeTitle": "Your Z-Score vs. Cut-off Range",
   "overview.yourZscore": "Your Z-Score",
-  "overview.boardingLikely": "~{time} by bus — Boarding likely needed",
-  "overview.commuteFeasible": "~{time} by bus — Daily commute feasible",
+  "overview.boardingLikely": "~{time} by bus · Boarding likely needed",
+  "overview.commuteFeasible": "~{time} by bus · Daily commute feasible",
   "overview.aptitudeAlert": "Action required: Register for and pass the university Aptitude Test for this programme.",
 } as const;
 

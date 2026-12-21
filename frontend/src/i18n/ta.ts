@@ -61,7 +61,7 @@ export const ta: Translations = {
   "form.zscorePlaceholder": "உ-ம். 1.5623",
   "form.zscoreHelp":
     "Z-மதிப்பெண் இல்லாமல், தகுதியான பாடநெறிகள் 'வரலாறு இல்லை' என்பதன் கீழ் தோன்றும்.",
-  "form.olToggle": "சாதாரண தரப் பெறுபேறுகள் (விருப்பத்தேர்வு — விஞ்ஞானம், ஆங்கிலம், கணிதம்)",
+  "form.olToggle": "சாதாரண தரப் பெறுபேறுகள் (விருப்பத்தேர்வு: விஞ்ஞானம், ஆங்கிலம், கணிதம்)",
   "form.olSubjectLabel": "சா/த {subject}",
   "form.notSpecified": "குறிப்பிடப்படவில்லை",
 
@@ -118,7 +118,7 @@ export const ta: Translations = {
   "band.desc.strong":
     "கடந்த ஆண்டுகளின் வெட்டுப்புள்ளிகளை உங்கள் Z-மதிப்பெண் கடந்துள்ளது.",
   "band.desc.competitive":
-    "சமீபத்திய வெட்டுப்புள்ளிகளுக்கு அருகில் — அனுமதி இருபுறமும் செல்லலாம்.",
+    "சமீபத்திய வெட்டுப்புள்ளிகளுக்கு அருகில்; அனுமதி இருபுறமும் செல்லலாம்.",
   "band.desc.reach": "சமீபத்திய வெட்டுப்புள்ளிகளை விடச் சற்றுக் குறைவு.",
   "band.desc.unlikely": "சமீபத்திய வெட்டுப்புள்ளிகளை விட மிகவும் குறைவு.",
   "band.desc.no_history":
@@ -182,7 +182,7 @@ export const ta: Translations = {
   "chat.starter.2": "திறனாய்வுப் பரீட்சை உள்ளதா?",
   "chat.starter.3": "சாதாரண தரத் தேவைகள் என்ன?",
   "chat.emptyPrompt":
-    "{university} இல் உள்ள {course} குறித்து எதையும் கேளுங்கள் — தகுதிகள், திறனாய்வுப் பரீட்சைகள், கால அளவு அல்லது தொழில் வாய்ப்புகள்.",
+    "{university} இல் உள்ள {course} குறித்து எதையும் கேளுங்கள்: தகுதிகள், திறனாய்வுப் பரீட்சைகள், கால அளவு அல்லது தொழில் வாய்ப்புகள்.",
   "chat.role.user": "நீங்கள்",
   "chat.role.assistant": "CampusYamu ஆலோசகர்",
   "chat.sources": "ஆதாரங்கள்",
@@ -201,7 +201,7 @@ export const ta: Translations = {
   "career.running": "தொழில் ஆய்வு நடைபெறுகிறது…",
   "career.pollingNote": "ஒவ்வொரு 5 வினாடிகளுக்கும் புதுப்பிப்புகள் சரிபார்க்கப்படும்.",
   "career.failed": "தொழில் ஆய்வு தோல்வியடைந்தது",
-  "career.title": "தொழில் வாய்ப்புகள் — {course}",
+  "career.title": "தொழில் வாய்ப்புகள்: {course}",
   "career.confidence": "நம்பகத்தன்மை: {value}",
   "career.sourcesCount": "பகுப்பாய்வு செய்யப்பட்ட ஆதாரங்கள்: {count}",
   "career.updated": "புதுப்பிக்கப்பட்டது: {date}",
@@ -259,7 +259,7 @@ export const ta: Translations = {
   "hero.step3.title": "எந்தப் பாடநெறியையும் திறக்கவும்",
   "hero.step3.desc":
     "கையேடு விதிகள், AI உரையாடல் மற்றும் தொழில் வாய்ப்புகளுக்குப் பாடநெறிப் பலகையைத் திறக்கவும்.",
-  "footer.note": "CampusYamu — UGC மாணவர் கையேடு 2024/2025 அடிப்படையில்.",
+  "footer.note": "CampusYamu · UGC மாணவர் கையேடு 2024/2025 அடிப்படையில்.",
 
   // Wizard, Presets, What-If, Shortlist, Share & Compare
   "form.wizard.step1": "பிரிவு & பாடங்கள்",
@@ -303,7 +303,7 @@ export const ta: Translations = {
   "compare.clear": "அழி",
   "overview.zscoreGaugeTitle": "உங்கள் Z-மதிப்பெண் vs வெட்டுப்புள்ளி வரம்பு",
   "overview.yourZscore": "உங்கள் Z-மதிப்பெண்",
-  "overview.boardingLikely": "பேருந்தில் ~{time} — தங்குமிடம் தேவைப்படலாம்",
-  "overview.commuteFeasible": "பேருந்தில் ~{time} — தினசரி பயணம் சாத்தியம்",
+  "overview.boardingLikely": "பேருந்தில் ~{time} · தங்குமிடம் தேவைப்படலாம்",
+  "overview.commuteFeasible": "பேருந்தில் ~{time} · தினசரி பயணம் சாத்தியம்",
   "overview.aptitudeAlert": "செயல் தேவை: இந்தப் பாடநெறிக்கான பல்கலைக்கழக திறனாய்வுப் பரீட்சைக்குப் பதிவு செய்து சித்தி பெறவும்.",
 };

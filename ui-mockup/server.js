@@ -80,6 +80,7 @@ const options = {
 const usage = { chat: { used: 3, limit: 40 }, recommendations_llm: { used: 0, limit: 5 }, research: { used: 1, limit: 3 } };
 const chats = new Map(); // uni_code -> [{role, content, sources}]
 const jobs = new Map(); // course -> {startedAt}
+let courseList = { uni_codes: [], version: 0, updated_at: null, not_in_results: [] };
 
 const allRows = Object.values(report.bands).flat();
 const findRow = (uni) => allRows.find((r) => r.uni_code === uni);
@@ -156,6 +157,30 @@ async function mockApi(req, res, url) {
   if (p === "/v1/courses") return json(res, 200, [...new Set(allRows.map((r) => r.course_name))].sort());
   if (p === "/v1/me") return json(res, 200, { user_id: "mock-user", email: "student@example.com", usage });
   if (p === "/v1/me/results") return json(res, 200, { request: null, report });
+  if (p === "/v1/me/list") {
+    if (req.method === "GET") return json(res, 200, courseList);
+    if (req.method === "DELETE") {
+      courseList = { uni_codes: [], version: 0, updated_at: null, not_in_results: [] };
+      return json(res, 200, { deleted: "list" });
+    }
+    if (req.method === "PUT") {
+      const body = await readBody(req);
+      const base = Number(body.base_version ?? 0);
+      if (base !== courseList.version) {
+        return json(res, 409, {
+          errors: ["Your list was saved from another tab or device: showing that one"],
+          current: courseList,
+        });
+      }
+      const codes = Array.isArray(body.uni_codes) ? body.uni_codes : [];
+      if (codes.length > 125) return json(res, 400, { errors: ["At most 125 courses allowed"] });
+      const same = codes.length === courseList.uni_codes.length && codes.every((c, i) => c === courseList.uni_codes[i]);
+      if (!same) {
+        courseList = { uni_codes: codes, version: courseList.version + 1, updated_at: new Date().toISOString(), not_in_results: [] };
+      }
+      return json(res, 200, courseList);
+    }
+  }
   if (p === "/v1/me/chats") {
     return json(res, 200, [...chats.entries()].map(([uni_code, msgs]) => ({
       uni_code, course_name: findRow(uni_code)?.course_name, university: findRow(uni_code)?.university,

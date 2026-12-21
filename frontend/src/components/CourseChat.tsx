@@ -248,7 +248,7 @@ export function CourseChat({
                           ) : null}
                           {src.citation ? (
                             <span className="text-[#64748B]">
-                              — {src.citation}
+                              - {src.citation}
                             </span>
                           ) : null}
                         </div>
