@@ -201,7 +201,9 @@ class FakeServiceTests(unittest.TestCase):
             self.assertEqual([k for k, _ in ok], ["progress", "result"])
             self.assertEqual(ok[1][1], {"http_status": 200, "report": {}, "used_llm": False})
             failed = sse(client.post("/v1/recommendations/stream", json={**FORM, "stream": "boom"}).text)
-        self.assertEqual(failed, [("result", {"http_status": 500, "errors": ["Request failed: pipeline exploded"]})])
+        # the client gets a plain message; the exception text ("pipeline exploded") stays in the server log
+        self.assertEqual(failed, [("result", {"http_status": 500, "errors": ["Something went wrong. Please try again."]})])
+        self.assertNotIn("exploded", json.dumps(failed))
 
     def test_chat_passes_the_whole_course_row(self) -> None:
         body = {"question": "Is there a hostel?", "course": {"course_code": "001A", "course_name": "Law",

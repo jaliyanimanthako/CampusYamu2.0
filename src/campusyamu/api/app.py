@@ -334,9 +334,9 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
             try:
                 status, data = await service.call(work, send)
                 result = {**data, "http_status": status}
-            except Exception as exc:                              # report it in the stream; keep the server up
-                traceback.print_exc()
-                result = {"http_status": 500, "errors": [f"Request failed: {exc}"]}
+            except Exception:                                     # report it in the stream; keep the server up
+                traceback.print_exc()                             # the details go to the server log only
+                result = {"http_status": 500, "errors": ["Something went wrong. Please try again."]}
             await queue.put(("result", result))
 
         task = asyncio.create_task(run())
