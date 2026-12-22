@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 
 from campusyamu.api import create_app
 from campusyamu.api.auth import SupabaseAuth
+from campusyamu.api.rate_limit import RateLimiter
 
 FORM = {"stream": "Physical Science",
         "al": [{"subject": "Combined Mathematics", "grade": "A"}, {"subject": "Physics", "grade": "B"},
@@ -204,6 +205,37 @@ class FakeServiceTests(unittest.TestCase):
         # the client gets a plain message; the exception text ("pipeline exploded") stays in the server log
         self.assertEqual(failed, [("result", {"http_status": 500, "errors": ["Something went wrong. Please try again."]})])
         self.assertNotIn("exploded", json.dumps(failed))
+
+    def test_busy_calls_are_limited_per_minute(self) -> None:
+        """Over the busy limit: 429 with Retry-After, before the work starts; other calls still answer."""
+        clock = [1000.0]
+        self.app.state.rate_limiter = RateLimiter({"busy": 2, "all": 100}, clock=lambda: clock[0])
+        chat = {"question": "Is there a hostel?", "course": {"course_code": "001A", "course_name": "Law",
+                                                              "university": "Colombo"}}
+        with TestClient(self.app) as client, mock.patch.object(self.web, "run", wraps=self.web.run) as run:
+            self.assertEqual(client.post("/v1/recommendations", json=FORM).status_code, 200)
+            self.assertEqual(client.post("/v1/chat", json=chat).status_code, 200)          # busy calls share one count
+            for path, body in (("/v1/recommendations", FORM), ("/v1/recommendations/stream", FORM),
+                               ("/v1/chat", chat), ("/v1/chat/stream", chat),
+                               ("/v1/career-outlook/research", {"course": "Law"})):
+                with self.subTest(path):
+                    res = client.post(path, json=body)
+                    self.assertEqual(res.status_code, 429)
+                    self.assertEqual(res.headers["Retry-After"], "60")
+                    self.assertEqual(res.json(), {"errors": ["Too many requests. Please wait 60 seconds and try again."]})
+            self.assertEqual(run.call_count, 1)                                  # refused before the work started
+            self.assertEqual(client.get("/v1/options").status_code, 200)          # light calls are not busy calls
+            clock[0] += 61                                                         # a minute later: served again
+            self.assertEqual(client.post("/v1/recommendations", json=FORM).status_code, 200)
+
+    def test_every_call_counts_towards_the_overall_limit(self) -> None:
+        self.app.state.rate_limiter = RateLimiter({"busy": 0, "all": 3}, clock=lambda: 50.0)
+        with TestClient(self.app) as client:
+            codes = [client.get(path).status_code for path in ("/v1/options", "/v1/courses", "/v1/me/chats",
+                                                               "/v1/options")]
+            self.assertEqual(client.get("/v1/health").status_code, 200)           # public: never limited
+        self.assertEqual(codes[:3], [200, 200, 400])         # /me/chats: 400 = sign-in off here, but it was counted
+        self.assertEqual(codes[3], 429)
 
     def test_chat_passes_the_whole_course_row(self) -> None:
         body = {"question": "Is there a hostel?", "course": {"course_code": "001A", "course_name": "Law",
