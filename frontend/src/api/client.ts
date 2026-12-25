@@ -138,7 +138,14 @@ async function parseErrorBody(
   }
 }
 
-export async function apiRequest<T>(
+export function networkErrorMessage(): string {
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    return "You appear to be offline. Check your internet connection and try again.";
+  }
+  return "Unable to reach CampusYamu right now. Check your internet connection and try again.";
+}
+
+async function apiRequest<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
@@ -198,18 +205,14 @@ export async function apiRequest<T>(
     if (timedOut) {
       throw new ApiError(
         0,
-        [`Request timed out after ${Math.round(timeoutMs / 1000)}s. Please try again.`],
+        [`The request timed out after ${Math.round(timeoutMs / 1000)}s. Please check your connection and try again.`],
         { isTimeout: true },
       );
     }
     if (err instanceof DOMException && err.name === "AbortError") {
       throw new ApiError(0, ["Request was cancelled."]);
     }
-    throw new ApiError(
-      0,
-      ["Unable to reach the CampusYamu API. Check that the backend server is running."],
-      { isNetwork: true },
-    );
+    throw new ApiError(0, [networkErrorMessage()], { isNetwork: true });
   } finally {
     window.clearTimeout(timerId);
     if (externalSignal) {
@@ -287,8 +290,11 @@ async function postSse<T>(
     controller.abort();
   }, HEAVY_TIMEOUT_MS);
   const timeoutError = () =>
-    new ApiError(0, [`Request timed out after ${Math.round(HEAVY_TIMEOUT_MS / 1000)}s. Please try again.`],
-      { isTimeout: true });
+    new ApiError(
+      0,
+      [`This is taking too long (timed out after ${Math.round(HEAVY_TIMEOUT_MS / 1000)}s). Please check your connection and try again.`],
+      { isTimeout: true },
+    );
   const headers = new Headers({ "Content-Type": "application/json", Accept: "text/event-stream" });
   const token = await getAccessToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
@@ -304,8 +310,7 @@ async function postSse<T>(
   } catch {
     window.clearTimeout(timerId);
     if (timedOut) throw timeoutError();
-    throw new ApiError(0, ["Unable to reach the CampusYamu API. Check that the backend server is running."],
-      { isNetwork: true });
+    throw new ApiError(0, [networkErrorMessage()], { isNetwork: true });
   }
   if (response.status === 404 || response.status === 405) {
     window.clearTimeout(timerId);
@@ -323,7 +328,7 @@ async function postSse<T>(
   try {
     for (;;) {
       const { value, done } = await reader.read();
-      if (value) buffer += decoder.decode(value, { stream: true });
+      if (value) buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
       let cut: number;
       while ((cut = buffer.indexOf("\n\n")) >= 0) {
         const block = buffer.slice(0, cut);
@@ -352,11 +357,11 @@ async function postSse<T>(
   } catch (err) {
     if (err instanceof ApiError) throw err;
     if (timedOut) throw timeoutError();
-    throw new ApiError(0, ["The connection dropped before the answer arrived. Please try again."]);
+    throw new ApiError(0, ["Your connection dropped before the results finished loading. Please try again."]);
   } finally {
     window.clearTimeout(timerId);
   }
-  throw new ApiError(0, ["The connection closed before the answer arrived. Please try again."]);
+  throw new ApiError(0, ["The connection closed before your results arrived. Please try again."]);
 }
 
 /** POST /v1/recommendations/stream: each pipeline step as it finishes, then the report. */

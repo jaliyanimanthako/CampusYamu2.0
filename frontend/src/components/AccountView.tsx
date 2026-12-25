@@ -226,34 +226,33 @@ export function AccountView({
         </>
       )}
 
-      {plans.length > 0 && (
-        <>
-          <h3 style={{ marginTop: 32 }}>Plans</h3>
-          <div className="me-grid">
-            {plans.map((p) => {
-              const isCurrent = me?.plan?.id === p.id || (!me?.plan && p.is_default);
-              return (
-                <div key={p.id} className="card meter">
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
-                    <strong>{p.name}</strong>
-                    {isCurrent && <span className="chip ink">Current</span>}
-                  </div>
-                  <div className="muted" style={{ fontSize: 13 }}>
-                    {p.price_lkr != null || p.price_usd != null
-                      ? `${p.price_lkr != null ? `LKR ${p.price_lkr}` : `$${p.price_usd}`}${p.billing_interval ? ` / ${p.billing_interval}` : ""}`
-                      : "Free"}
-                  </div>
-                  {p.description && (
-                    <p className="muted" style={{ margin: "4px 0 0", fontSize: 13 }}>
-                      {p.description}
-                    </p>
-                  )}
+      {(() => {
+        const currentPlan = plans.find((p) => me?.plan?.id === p.id) ?? plans.find((p) => p.is_default);
+        if (!currentPlan) return null;
+        return (
+          <>
+            <h3 style={{ marginTop: 32 }}>Current plan</h3>
+            <div className="me-grid">
+              <div className="card meter">
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
+                  <strong>{currentPlan.name}</strong>
+                  <span className="chip ink">Current</span>
                 </div>
-              );
-            })}
-          </div>
-        </>
-      )}
+                <div className="muted" style={{ fontSize: 13 }}>
+                  {currentPlan.price_lkr != null || currentPlan.price_usd != null
+                    ? `${currentPlan.price_lkr != null ? `LKR ${currentPlan.price_lkr}` : `$${currentPlan.price_usd}`}${currentPlan.billing_interval ? ` / ${currentPlan.billing_interval}` : ""}`
+                    : "Free"}
+                </div>
+                {currentPlan.description && (
+                  <p className="muted" style={{ margin: "4px 0 0", fontSize: 13 }}>
+                    {currentPlan.description}
+                  </p>
+                )}
+              </div>
+            </div>
+          </>
+        );
+      })()}
 
       <h2 className="reveal" style={{ marginTop: authOn ? 0 : 40, marginBottom: 20 }}>
         Your course <span className="accent">chats.</span>

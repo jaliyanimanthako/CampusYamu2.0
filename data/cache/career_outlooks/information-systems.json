@@ -1,0 +1,535 @@
+{
+ "course": "Information Systems",
+ "region": "Sri Lanka",
+ "generated_at": "2026-12-25T16:53:14.778621+00:00",
+ "status": "success",
+ "model": "gemini-3.5-flash",
+ "web_source": "TavilyClient",
+ "horizon_years": 5,
+ "collection": {
+  "retained_after_deduplication": 29,
+  "trusted_sources": 3,
+  "career_paths": [
+   "it business analyst",
+   "systems administrator",
+   "database administrator",
+   "network administrator",
+   "it project manager",
+   "software developer",
+   "it support technician",
+   "software engineer"
+  ],
+  "emerging_areas": [
+   "cloud computing",
+   "artificial intelligence",
+   "cyber security",
+   "green coding practices",
+   "digital product passports"
+  ]
+ },
+ "analysis": {
+  "course": "Information Systems",
+  "status": "success",
+  "analysis_context": {
+   "analysis_year": 2026,
+   "expected_entry_year": 2031,
+   "horizon_years": 5,
+   "evidence_collected_at": "2026-12-25T16:52:34.844694+00:00",
+   "confidence_ratings_lowered": 0,
+   "specificity_problems_found": 1,
+   "revised": true,
+   "generic_items_dropped": 0,
+   "advice_or_advert_sentences_removed": 0,
+   "remaining_problems": []
+  },
+  "evidence_synthesis": [
+   {
+    "theme": "Local Entry-Level Job Market and Competition",
+    "key_details": [
+     "University of Colombo (UCSC), University of Sri Jayewardenepura, and Sabaragamuwa University offer Information Systems degrees requiring aptitude tests",
+     "Entry-level IT and internship positions experienced a steep decline between 2022 and 2025 in Sri Lanka",
+     "High volume of annual IT graduates leads to entry-level unemployment challenges and a mismatch in practical skills requested by employers"
+    ],
+    "takeaway": "Sri Lanka's IT entry-level market faces high graduate output alongside competitive entry conditions, making practical technical skills and recognized degree pathways vital for securing initial roles.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E006",
+     "E012"
+    ]
+   },
+   {
+    "theme": "Demand for Business Analysts and System Role Flexibility",
+    "key_details": [
+     "Business Analysts act as intermediaries between business teams and technical developers",
+     "Key skills include requirements gathering, process mapping, Jira, Visio, BPMN, SQL, and Agile methodology",
+     "Demand comes from export IT software firms, commercial banks, BPO centres, and corporate sectors"
+    ],
+    "takeaway": "Information Systems graduates are versatile, transitioning effectively into Business Analyst and project roles across software, banking, and BPO sectors.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E003",
+     "E014",
+     "E018"
+    ]
+   },
+   {
+    "theme": "Tech Skills in Demand and Automation Shift",
+    "key_details": [
+     "Python, Agile frameworks, and AWS cloud platform are widely requested technical competencies",
+     "Traditional IT administration and basic technical support roles face slower growth or decline due to automation and cloud adoption",
+     "Specialised areas like cyber security, cloud infrastructure, and data analytics continue to see strong demand"
+    ],
+    "takeaway": "Automation is altering routine system administration tasks, steering hiring towards cloud systems, security compliance, and analytical roles.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E004",
+     "E013",
+     "E020"
+    ]
+   },
+   {
+    "theme": "Information Security Compliance and Infrastructure Trends",
+    "key_details": [
+     "ISO/IEC 27001 standard outlines Information Security Management System (ISMS) controls",
+     "Infrastructure as Code tools like Terraform automate cloud provisioning",
+     "Power Usage Effectiveness (PUE) measures data center energy efficiency under green IT standards"
+    ],
+    "takeaway": "Enterprise security frameworks such as ISO 27001, cloud automation tools like Terraform, and green IT standards like PUE are emerging priorities in system design.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E021",
+     "E025",
+     "E027"
+    ]
+   }
+  ],
+  "course_introduction": {
+   "overview": "Information Systems bridges business requirements and technology. Students learn to analyse business problems, design software solutions, manage databases and networks, and direct digital transformation initiatives within organisations.",
+   "career_paths": [
+    {
+     "role": "Business Analyst",
+     "what_you_do": "Gathers user requirements, models business processes, and coordinates software solutions between clients and software development teams."
+    },
+    {
+     "role": "IT Project Manager",
+     "what_you_do": "Plans, tracks, and leads software delivery projects to ensure goals are delivered on time and within scope."
+    },
+    {
+     "role": "Systems Administrator",
+     "what_you_do": "Deploys, monitors, and maintains network infrastructure, server systems, and cloud permissions for organizational operations."
+    },
+    {
+     "role": "Cyber Security Analyst",
+     "what_you_do": "Monitors network activities, enforces security controls, and ensures compliance with institutional security standards."
+    }
+   ],
+   "evidence_refs": [
+    "E003",
+    "E004",
+    "E006",
+    "E018"
+   ]
+  },
+  "future_swot": {
+   "strengths": [
+    {
+     "course_specifics": [
+      "BSc in Information Systems",
+      "Business Analyst",
+      "Software Export Sector"
+     ],
+     "finding": "BSc in Information Systems programs covering systems analysis prepare graduates for versatile roles, with Sri Lankan software export firms actively hiring Business Analysts.",
+     "evidence_refs": [
+      "E003",
+      "E006",
+      "E014"
+     ],
+     "reasoning_type": "direct_evidence",
+     "confidence": "medium"
+    },
+    {
+     "course_specifics": [
+      "Python",
+      "Agile",
+      "AWS"
+     ],
+     "finding": "Curriculum emphasis on foundational technical tools like Python, Agile frameworks, and AWS cloud management directly addresses core competencies requested by employers.",
+     "evidence_refs": [
+      "E003",
+      "E020"
+     ],
+     "reasoning_type": "direct_evidence",
+     "confidence": "medium"
+    }
+   ],
+   "weaknesses": [
+    {
+     "course_specifics": [
+      "Information Systems Aptitude Test",
+      "Soft Skills Gap"
+     ],
+     "finding": "State university entry requires passing an Information Systems Aptitude Test, while industry reports indicate entry-level candidates frequently face criticism over soft skills gaps.",
+     "evidence_refs": [
+      "E006",
+      "E012"
+     ],
+     "reasoning_type": "direct_evidence",
+     "confidence": "medium"
+    }
+   ],
+   "opportunities": [
+    {
+     "course_specifics": [
+      "ISO 27001",
+      "ISMS",
+      "Cyber Security"
+     ],
+     "finding": "Growing corporate adoption of the ISO 27001 standard for an ISMS creates opportunities for graduates specializing in governance and cyber security compliance.",
+     "evidence_refs": [
+      "E024",
+      "E025"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    },
+    {
+     "course_specifics": [
+      "Terraform",
+      "DevSecOps"
+     ],
+     "finding": "Expanding cloud infrastructure deployment opens pathways for professionals trained in infrastructure-as-code automation tools like Terraform within DevSecOps workflows.",
+     "evidence_refs": [
+      "E021",
+      "E022"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    }
+   ],
+   "threats": [
+    {
+     "course_specifics": [
+      "Entry-Level IT Market",
+      "Junior Developer Automation"
+     ],
+     "finding": "A contraction in the local entry-level IT market combined with automated tools replacing junior developer tasks reduces initial hiring intake.",
+     "evidence_refs": [
+      "E004",
+      "E012"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    },
+    {
+     "course_specifics": [
+      "Systems Administrator",
+      "Network Administration"
+     ],
+     "finding": "Routine Systems Administrator roles face long-term employment declines as cloud platforms and automation replace traditional network administration tasks.",
+     "evidence_refs": [
+      "E004",
+      "E013"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    }
+   ]
+  },
+  "local_vs_overseas": {
+   "label": "balanced",
+   "explanation": "Sri Lanka has a large export IT-BPM sector offering local employment, while foreign remote roles and overseas cloud or security roles provide strong international opportunities for skilled graduates.",
+   "evidence_refs": [
+    "E002",
+    "E005",
+    "E014",
+    "E018"
+   ]
+  },
+  "further_study": {
+   "role": "helpful",
+   "explanation": "A bachelor's degree qualifies graduates for entry roles, but professional certifications in cloud platforms, security standards, or agile methodologies significantly improve career progression.",
+   "evidence_refs": [
+    "E003",
+    "E019",
+    "E025"
+   ]
+  },
+  "niche_specialisations": [
+   {
+    "area": "ISO 27001 Compliance",
+    "why_it_matters": "International regulatory requirements and enterprise procurement mandate ISO/IEC 27001 Information Security Management System standards for corporate risk management.",
+    "evidence_refs": [
+     "E025",
+     "E026"
+    ]
+   },
+   {
+    "area": "Terraform Infrastructure Management",
+    "why_it_matters": "Cloud adoption relies on Infrastructure as Code tools like Terraform to automate and enforce policy guardrails across multi-cloud environments.",
+    "evidence_refs": [
+     "E021",
+     "E022"
+    ]
+   },
+   {
+    "area": "PUE Assessment in Green IT",
+    "why_it_matters": "Enterprise sustainability goals drive interest in Power Usage Effectiveness metrics to optimize data center energy usage and lower operating overhead.",
+    "evidence_refs": [
+     "E027",
+     "E028"
+    ]
+   }
+  ],
+  "overall_outlook": {
+   "label": "mixed",
+   "summary": "From what I found, entering the job market around 2031 offers steady potential in roles like Business Analyst and Cyber Security Analyst, driven by Sri Lanka's IT export sector. However, routine systems administration faces pressures from automation, and competition for entry-level positions remains significant. Today's vacancy landscape is a snapshot that will evolve by 2031. Success largely depends on developing specialized skills in platforms such as AWS and standards like ISO 27001 alongside core business systems training.",
+   "evidence_refs": [
+    "E002",
+    "E012",
+    "E014",
+    "E020",
+    "E025"
+   ],
+   "confidence": "medium"
+  },
+  "limitations": [
+   "Long-term local projections specifically for Information Systems degrees versus generic IT degrees in Sri Lanka were limited.",
+   "Information regarding entry-level job market figures relies partly on unverified industry reporting.",
+   "Global automation trends reflect overseas data and may manifest on a different timeline in Sri Lanka."
+  ]
+ },
+ "evidence_index": [
+  {
+   "evidence_id": "E001",
+   "title": "41 It Tech jobs in Sri Lanka",
+   "url": "https://lk.linkedin.com/jobs/it-tech-jobs",
+   "source_tier": "local_live_jobs",
+   "trusted": true,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E002",
+   "title": "IT Industry in Sri Lanka Careers 2026 | Jobs & Salaries | Ceylon Open Campus",
+   "url": "https://www.coccampus.lk/it-industry-in-sri-lanka-careers",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E003",
+   "title": "Business Analyst Career Guide in Sri Lanka | Salary, Courses & Career Path | StudyWay",
+   "url": "https://edu.studyway.lk/careers/business-analyst",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_challenges"
+  },
+  {
+   "evidence_id": "E004",
+   "title": "IT Administrator Job Description, Salary & Career Outlook | JobDescription.org",
+   "url": "https://jobdescription.org/jobs/information-technology/it-administrator",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E005",
+   "title": "Remote Data Business Analyst Jobs in Sri Lanka | DailyRemote",
+   "url": "https://dailyremote.com/remote-data-business-analyst-jobs-in-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "international_pathways"
+  },
+  {
+   "evidence_id": "E006",
+   "title": "Information systems degree programs in Sri Lanka - StudentLanka.com – Your Pathway to Exams, Careers and AI Skills",
+   "url": "https://studentlanka.com/2023/09/29/information-systems-degree-programs-in-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "further_study"
+  },
+  {
+   "evidence_id": "E007",
+   "title": "Information Services Group: Global Enterprises Strengthen Sustainability Data Systems (NASDAQ:III) | 6ix",
+   "url": "https://6ix.com/news/global-enterprises-strengthen-sustainability-data-systems",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E008",
+   "title": "Sri Lanka Advantage – SLASSCOM",
+   "url": "https://old.slasscom.lk/srilanka-advantage",
+   "source_tier": "local_professional_body",
+   "trusted": true,
+   "query_category": "field_sources"
+  },
+  {
+   "evidence_id": "E009",
+   "title": "Best IT Course in Sri Lanka (2025–2026)- Online",
+   "url": "https://syscare.lk/blogs/best-it-course-sri-lanka-2025-2026",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "career_paths"
+  },
+  {
+   "evidence_id": "E010",
+   "title": "IT Jobs in Sri Lanka",
+   "url": "https://lk.mustakbil.com/jobs/sri-lanka/information-technology",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E011",
+   "title": "Information Communication Technology Agency of Sri Lanka",
+   "url": "https://www.icta.lk/resources/monitoring-and-evaluation/monitoring-and-evaluation-reports",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E012",
+   "title": "The Sri Lankan IT Entry-Level Job Market Analysis (2022-2025) · Miyuru Sanjana",
+   "url": "https://mydiary.msanjana.com/articles/sri-lanka-it-market-report-2025",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_challenges"
+  },
+  {
+   "evidence_id": "E013",
+   "title": "IT Talent Shortage in 2026: Where the US Skills Gap Really Is | MSPowerhouse",
+   "url": "https://www.mspowerhouse.com/blog/it-talent-shortage-in-2026-where-the-us-skills-gap-really-is",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E014",
+   "title": "Business Analyst Jobs in Sri Lanka | Ceylon Open Campus",
+   "url": "https://www.coccampus.lk/business-analyst-jobs-in-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "international_pathways"
+  },
+  {
+   "evidence_id": "E015",
+   "title": "Best IT degrees in sri lanka - StudyWay.lk",
+   "url": "https://www.studyway.lk/blog/best-it-degrees-in-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "further_study"
+  },
+  {
+   "evidence_id": "E016",
+   "title": "Information Services Group: U.S. Firms Adapt to Shifting Sustainability Requirements (NASDAQ:III) | 6ix",
+   "url": "https://6ix.com/news/us-firms-adapt-to-shifting-sustainability-requirements",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E017",
+   "title": "Spotlight Sri Lanka - SLASSCOM",
+   "url": "https://slasscom.lk/spotlight-sri-lanka",
+   "source_tier": "local_professional_body",
+   "trusted": true,
+   "query_category": "field_sources"
+  },
+  {
+   "evidence_id": "E018",
+   "title": "Information Technology Degree in Sri Lanka 2026 | Ceylon Open Campus",
+   "url": "https://www.coccampus.lk/information-technology-degree-in-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "career_paths"
+  },
+  {
+   "evidence_id": "E019",
+   "title": "IT Job Vacancies in Sri Lanka 2026 | Ceylon Open Campus",
+   "url": "https://www.coccampus.lk/it-job-vacancies-in-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E020",
+   "title": "Sri Lanka's IT labour market in 2026: decoding employer ...",
+   "url": "https://www.researchgate.net/publication/408624378_Sri_Lanka's_IT_labour_market_in_2026_decoding_employer_skill_demands_through_LinkedIn_data_analysis",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E021",
+   "title": "15 DevSecOps Tools: Software Features & Pricing Review",
+   "url": "https://cloudaware.com/blog/devsecops-tools",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E022",
+   "title": "11 Best Open-Source DevSecOps Tools for 2026 | Orca Security",
+   "url": "https://orca.security/resources/blog/11-best-open-source-devsecops-tools-for-2026",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E023",
+   "title": "DevSecOps Automation: 6 CI/CD Stages, Framework & Strategies",
+   "url": "https://cloudaware.com/blog/devsecops-automation",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E024",
+   "title": "ISO 27001: What It Is, Why It Matters, and How Organizations Use It | Coursera",
+   "url": "https://www.coursera.org/articles/iso-27001",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E025",
+   "title": "What Is ISO 27001? ISMS & Certification Guide | Formalize",
+   "url": "https://formalize.com/en/blog/what-is-iso-27001",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E026",
+   "title": "What Are the ISO 27001 Compliance Requirements in 2026? A Guide to ISO/IEC 27001:2022",
+   "url": "https://drata.com/learn/iso-27001/compliance-requirements",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E027",
+   "title": "Green Data Centers, Standards, and Certifications - Newtech",
+   "url": "https://www.newtechapac.com/understanding-green-data-centers-standards-and-certifications",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E028",
+   "title": "Green Hosting: How Data Center Efficiency Affects Cost and Environment | MassiveGRID",
+   "url": "https://massivegrid.com/blog/green-hosting-data-center-efficiency",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E029",
+   "title": "Green Data Centre Checklist: 7 Efficiency Indicators | Schneider Electric India",
+   "url": "https://www.se.com/in/en/knowledge-center/local/green-data-centre-checklist",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  }
+ ]
+}
