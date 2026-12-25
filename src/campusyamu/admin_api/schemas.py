@@ -303,6 +303,22 @@ class UserList(BaseModel):
     per_page: int
 
 
+class SharedAccount(BaseModel):
+    user: dict[str, Any] = Field(description="The account (as in the directory; only `id` if it can't be read)")
+    profiles: int = Field(description="Different results searched with (any change: grades, Z-score, ...)")
+    cores: int = Field(description="Different students by stream, A/L subject names and district: above 1 is the "
+                                   "strong sign of several students")
+    searches: int
+    first_seen: str | None = None
+    last_seen: str | None = None
+
+
+class SharedAccounts(BaseModel):
+    accounts: list[SharedAccount]
+    min_profiles: int
+    days: int
+
+
 class UserDetail(UserSummary):
     model_config = ConfigDict(extra="allow")
     supabase_banned_until: str | None = None

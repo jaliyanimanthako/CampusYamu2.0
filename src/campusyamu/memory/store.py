@@ -17,6 +17,8 @@ Three tables (supabase/migrations/ has the Postgres version):
     app_flags           site switches set in the admin panel: maintenance, sign-ups, languages, paused features, budget
     announcements       site-wide notices (in English, Sinhala, Tamil) with a start and an end
     llm_spend           what the AI calls cost, per day, feature and model (tokens, calls, USD), for budgets
+    search_prints       short fingerprints of the results each account searched with (api/account_sharing.py):
+                        one row per account and profile, to spot one account searching for many students
 
 MemoryStore keeps them in a SQLite file (development and tests). PostgresMemoryStore keeps them in
 Supabase Postgres; open_store() picks it when SUPABASE_DB_URL is set. Both run the same SQL (only the
@@ -188,6 +190,16 @@ CREATE TABLE IF NOT EXISTS daily_usage (
     used INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (user_id, day, action)
 );
+CREATE TABLE IF NOT EXISTS search_prints (
+    user_id TEXT NOT NULL,
+    profile TEXT NOT NULL,
+    core TEXT NOT NULL,
+    first_seen TEXT NOT NULL,
+    last_seen TEXT NOT NULL,
+    searches INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (user_id, profile)
+);
+CREATE INDEX IF NOT EXISTS search_prints_last_seen ON search_prints (last_seen);
 """
 
 JSON_COLUMNS = ("sources", "form", "report", "detail", "limits", "value", "uni_codes")             # JSON text in SQLite, jsonb in Postgres
@@ -407,6 +419,28 @@ class MemoryStore:
         if row is not None:
             row["used_llm"] = bool(row["used_llm"])
         return row
+
+    # --- fingerprints of the results each account searched with (account sharing, stage 1: measure only) -----
+    def note_search_print(self, user_id: str, profile: str, core: str) -> None:
+        """Count one more search with this profile (api/account_sharing.prints) for the account."""
+
+        now = _now()
+        with self._tx() as conn:
+            self._run(conn, "INSERT INTO search_prints (user_id, profile, core, first_seen, last_seen, searches) "
+                            "VALUES (?, ?, ?, ?, ?, 1) ON CONFLICT (user_id, profile) DO UPDATE SET "
+                            "last_seen = excluded.last_seen, searches = search_prints.searches + 1",
+                      (user_id, profile, core, now, now))
+
+    def shared_accounts(self, since: str, min_profiles: int = 3, limit: int = 50) -> list[dict[str, Any]]:
+        """Accounts that searched with at least `min_profiles` different profiles seen since `since` (ISO time):
+        {user_id, profiles, cores, searches, first_seen, last_seen}, most different students (cores) first."""
+
+        with self._read() as conn:
+            return self._all(conn, "SELECT user_id, COUNT(*) AS profiles, COUNT(DISTINCT core) AS cores, "
+                                   "SUM(searches) AS searches, MIN(first_seen) AS first_seen, MAX(last_seen) AS last_seen "
+                                   "FROM search_prints WHERE last_seen >= ? GROUP BY user_id HAVING COUNT(*) >= ? "
+                                   "ORDER BY cores DESC, profiles DESC, last_seen DESC LIMIT ?",
+                             (since, int(min_profiles), int(limit)))
 
     # --- the student's saved list of courses (their final list) ---------------------------
     def course_list(self, user_id: str) -> dict[str, Any] | None:
@@ -816,6 +850,11 @@ class MemoryStore:
                 self._run(conn, "DELETE FROM quota_grants WHERE user_id = ?", (user_id,))
                 self._run(conn, "DELETE FROM subscriptions WHERE user_id = ?", (user_id,))
                 self._run(conn, "DELETE FROM student_lists WHERE user_id = ?", (user_id,))
+        except Exception:        # pragma: no cover - table missing; the auth.users cascade covers it once it exists
+            pass
+        try:                     # its own step too: the search_prints migration may not be run yet
+            with self._tx() as conn:
+                self._run(conn, "DELETE FROM search_prints WHERE user_id = ?", (user_id,))
         except Exception:        # pragma: no cover - table missing; the auth.users cascade covers it once it exists
             pass
 

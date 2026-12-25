@@ -19,6 +19,12 @@ interface SignInViewProps {
   signupsOpen?: boolean;
 }
 
+/** Supabase's password rule for this project (Authentication -> Providers -> Email): at least 10 characters with
+ * letters and digits. Checked here too so students get a clear message in their language before sign-up. */
+export function passwordMeetsRule(password: string): boolean {
+  return password.length >= 10 && /[A-Za-z]/.test(password) && /\d/.test(password);
+}
+
 export function SignInView({
   onSignedIn,
   onContinueGuest,
@@ -49,12 +55,12 @@ export function SignInView({
       return;
     }
     if (mode === "signup") {
-      if (password.length < 6) {
-        onToast("Password must be at least 6 characters.");
+      if (!passwordMeetsRule(password)) {
+        onToast(t("signup.pwRule"));
         return;
       }
       if (password !== confirmPassword) {
-        onToast("Passwords do not match.");
+        onToast(t("signup.pwMismatch"));
         return;
       }
     } else if (!password) {
@@ -237,6 +243,7 @@ export function SignInView({
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    aria-describedby={mode === "signup" ? "pw-rule" : undefined}
                   />
                   <button
                     type="button"
@@ -260,6 +267,11 @@ export function SignInView({
                     )}
                   </button>
                 </div>
+                {mode === "signup" && (
+                  <span className="hint" id="pw-rule">
+                    {t("signup.pwRule")}
+                  </span>
+                )}
               </div>
 
               {mode === "signup" && (

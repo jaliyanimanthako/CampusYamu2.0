@@ -278,7 +278,8 @@ textarea.input { height: auto; min-height: 100px; padding: 14px 16px; resize: ve
 .notice { display: flex; align-items: center; gap: 14px; padding: 14px 18px; margin-bottom: 8px; border-radius: var(--r); background: var(--lilac); }
 .notice .chip { background: var(--surface); }
 .notice { flex-wrap: wrap; }
-.notice .muted { flex: 1 1 180px; }            /* phones: the text keeps a sensible width; the button wraps below */
+.notice .muted { flex: 1 1 180px; }
+.notice.warn-notice { background: var(--mustard-soft); margin: 4px 0 18px; }            /* phones: the text keeps a sensible width; the button wraps below */
 
 /* ---------- analysing ---------- */
 .analysing .split { min-height: 560px; margin-top: 32px; }
