@@ -19,6 +19,7 @@ from campusyamu.core import chat_stream, llm, settings, tracing
 from campusyamu.knowledge_graph.al_clause_parsers import canonical_subject
 from campusyamu.knowledge_graph.handbook_prose import OWNER_INTERPRETATIONS
 from campusyamu.memory import ChatMemory
+from campusyamu.memory.store import report_codes
 from campusyamu.pipeline.graph import build_pipeline, run_pipeline
 
 from campusyamu.web.career_outlook import CareerOutlookStore, CareerResearchJobs, missing_keys
@@ -68,16 +69,7 @@ def course_from_report(report: dict[str, Any], uni_code: str) -> dict[str, Any] 
 MAX_LIST = 125                       # handbook: a candidate can mark up to 125 Uni-Codes, none twice
 
 
-def report_uni_codes(report: dict[str, Any]) -> set[str]:
-    """Every UNI code in a saved report: its bands and the three suggested orders."""
-
-    codes: set[str] = set()
-    for band in (report.get("bands") or {}).values():
-        codes |= {r.get("uni_code") for r in band or [] if isinstance(r, dict)}
-    for order in (report.get("rankings") or {}).values():
-        if isinstance(order, dict):
-            codes |= {x.get("uni_code") for x in order.get("suggestions") or [] if isinstance(x, dict)}
-    return {c for c in codes if c}
+report_uni_codes = report_codes      # every UNI code in a saved report (memory.store, shared with the database query)
 
 
 def student_from_report(report: dict[str, Any]) -> dict[str, Any]:
@@ -114,7 +106,8 @@ class AdvisorService:
         self.memory = ChatMemory()                         # opens its store on first use
         self.chat = CourseChat(outlooks=self.outlooks, websites=self.websites, memory=self.memory,
                                guard=ScopeGuard())        # scope check: Gemini Decision (GEMINI_API_KEY)
-        self.limits = DailyLimits(lambda: self.memory.store)
+        self.limits = DailyLimits(lambda: self.memory.store,   # each student's plan kept 30 s: fewer database trips
+                                  plan_cache_seconds=float(settings.get("limits.plan_cache_seconds", 30)))
         self.site = SiteState(lambda: self.memory.store)      # admin panel switches: maintenance, paused features
         self._pipelines: dict[tuple[bool, int], Any] = {}
         self._io = ThreadPoolExecutor(2, thread_name_prefix="campusyamu-io")   # reads that run side by side
@@ -363,13 +356,17 @@ class AdvisorService:
 
         return self._list_body(self.memory.store.course_list(user_id), user_id)
 
-    def _list_body(self, saved: dict[str, Any] | None, user_id: str) -> dict[str, Any]:
+    def _list_body(self, saved: dict[str, Any] | None, user_id: str,
+                   known: set[str] | None | bool = False) -> dict[str, Any]:
+        """`known`: the codes of the latest search when the caller already read them (None: no search yet);
+        False: read them here (only if the list has codes)."""
+
         codes = list(saved["uni_codes"]) if saved else []
         missing: list[str] = []
         if codes:
-            results = self.memory.store.results(user_id)
-            if results is not None:
-                known = report_uni_codes(results["report"])
+            if known is False:
+                known = self.memory.store.result_codes(user_id)
+            if known is not None:
                 missing = [c for c in codes if c not in known]
         return {"uni_codes": codes, "version": saved["version"] if saved else 0,
                 "updated_at": saved["updated_at"] if saved else None, "not_in_results": missing}
@@ -400,10 +397,10 @@ class AdvisorService:
         if stale:
             return 409, {"errors": ["Your list was saved from another tab or device: showing that one"],
                          "current": self._list_body(saved, user_id)}
-        results = store.results(user_id)
-        if results is None and codes:
+        known = store.result_codes(user_id)                    # read once: checked here, reused in the reply
+        if known is None and codes:
             return 400, {"errors": ["No saved results yet: run a search first"]}
-        allowed = (report_uni_codes(results["report"]) if results else set()) | set(saved["uni_codes"] if saved else [])
+        allowed = (known or set()) | set(saved["uni_codes"] if saved else [])
         unknown = [c for c in codes if c not in allowed]       # codes already in the list stay, even if a new search dropped them
         if unknown:
             return 400, {"errors": ["Not in your results: " + ", ".join(unknown[:10])
@@ -412,7 +409,7 @@ class AdvisorService:
         if new is None:                                          # someone saved between the check and the write
             return 409, {"errors": ["Your list was saved from another tab or device: showing that one"],
                          "current": self._list_body(store.course_list(user_id), user_id)}
-        return 200, self._list_body(new, user_id)
+        return 200, self._list_body(new, user_id, known)
 
     def delete_course_list(self, user_id: str) -> tuple[int, dict[str, Any]]:
         self.memory.store.delete_course_list(user_id)             # nothing saved is fine: the result is the same
@@ -426,11 +423,9 @@ class AdvisorService:
                      limit: int = 50) -> tuple[int, dict[str, Any]]:
         """One course chat's messages, oldest first: the newest `limit`, or those before seq `before`."""
 
-        store = self.memory.store
-        conversation = store.conversation(user_id, uni_code)
+        conversation, messages = self.memory.store.chat_page(user_id, uni_code, limit + 1, before)
         if conversation is None:
             return 404, {"errors": [f"No chat for {uni_code}"]}
-        messages = store.messages(conversation["id"], limit=limit + 1, before=before)
         more = len(messages) > limit
         return 200, {**{k: conversation[k] for k in ("uni_code", "course_code", "course_name", "university")},
                      "messages": messages[1:] if more else messages, "has_more": more}

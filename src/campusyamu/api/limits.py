@@ -14,11 +14,16 @@ months follow Sri Lanka time (limits.timezone). Counts live in the daily_usage t
 Without sign-in (no user id) nothing is limited.
 
 `DailyLimits(store, limits={...})` fixes the day limits instead of reading plans (tests, simple set-ups).
+`plan_cache_seconds` keeps each student's plan that long (the student API: 30, so a page doesn't read it from the
+database every time; an admin's change shows within that time). 0 (the default, the admin API) reads it every time.
 """
 
 from __future__ import annotations
 
+import copy
 import logging
+import threading
+import time
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable
 from zoneinfo import ZoneInfo
@@ -38,8 +43,11 @@ def _next_month(day: date) -> date:
 
 class DailyLimits:
     def __init__(self, store: Callable[[], Any], limits: dict[str, int] | None = None,
-                 timezone: str | None = None) -> None:
+                 timezone: str | None = None, plan_cache_seconds: float = 0) -> None:
         self._store = store                                     # called on use: the store opens lazily
+        self.plan_cache_seconds = plan_cache_seconds
+        self._plans: dict[str, tuple[float, dict[str, Any]]] = {}      # user_id -> (expires, plan)
+        self._plans_lock = threading.Lock()                     # several API threads read plans at once
         configured = settings.get("limits", {}) or {}
         self.fixed = limits is not None
         # the actions limited, and the day limits used when plans can't be read (or are fixed)
@@ -62,14 +70,46 @@ class DailyLimits:
 
         if self.fixed:
             return self._fallback()
+        now = time.monotonic()
+        if self.plan_cache_seconds > 0:
+            with self._plans_lock:
+                hit = self._plans.get(user_id)
+            if hit and hit[0] > now:
+                return copy.deepcopy(hit[1])                    # callers may change what they get
         try:
             found = plans.effective(self._store(), user_id)
         except Exception as exc:                                # e.g. the plans migration not run yet
             log.warning("plans not read, using settings.yaml limits: %s", exc)
-            return self._fallback()
+            return self._fallback()                             # not kept: read again next time
         plan = found["plan"]
-        return {"id": plan["id"], "name": plan["name"], "limits": plan["limits"] or {},
-                "subscription": found["subscription"], "source": found["source"]}
+        out = {"id": plan["id"], "name": plan["name"], "limits": plan["limits"] or {},
+               "subscription": found["subscription"], "source": found["source"]}
+        if self.plan_cache_seconds > 0:
+            with self._plans_lock:
+                if len(self._plans) > 10_000:                   # drop the expired ones now and then
+                    self._plans = {u: v for u, v in self._plans.items() if v[0] > now}
+                self._plans[user_id] = (now + self.plan_cache_seconds, copy.deepcopy(out))
+        return out
+
+    def forget(self, user_id: str) -> None:
+        """Read this student's plan again next time (after a change to their subscription in this process)."""
+
+        with self._plans_lock:
+            self._plans.pop(user_id, None)
+
+    def _usage(self, user_id: str, month: bool = True) -> tuple[dict[str, int], dict[str, int], dict[str, int]]:
+        """(today's use, this month's use, running bonus) in one database round trip; the separate reads if that
+        fails (e.g. the quota_grants migration not run yet: then no bonus, as before)."""
+
+        store = self._store()
+        try:
+            over = store.usage_overview(user_id, self.today(), self.month_start(),
+                                        datetime.now(timezone.utc).isoformat())
+            return over["today"], over["month"] if month else {}, over["bonus"]   # as before: no month limit, 0
+        except Exception:
+            used = store.usage(user_id, self.today())
+            months = store.usage_between(user_id, self.month_start(), self.today()) if month else {}
+            return used, months, self.bonus(user_id)
 
     def bonus(self, user_id: str) -> dict[str, int]:
         """{action: extra calls today} from an admin's running grants; {} when there are none or the table is missing."""
@@ -98,10 +138,7 @@ class DailyLimits:
         0 = no limit."""
 
         plan = self.plan(user_id)
-        used = self._store().usage(user_id, self.today())
-        bonus = self.bonus(user_id)
-        month_needed = any(self._of(plan, a, "month") for a in self.limits)
-        month = self._store().usage_between(user_id, self.month_start(), self.today()) if month_needed else {}
+        used, month, bonus = self._usage(user_id, month=any(self._of(plan, a, "month") for a in self.limits))
         out = {}
         for action in self.limits:
             day = self.limit_for(user_id, action, bonus, plan)
@@ -126,11 +163,12 @@ class DailyLimits:
         plan = self.plan(user_id)
         on = f" on the {plan['name']} plan" if plan["name"] else ""
         what = WHAT.get(action, action)
-        day = self.limit_for(user_id, action, plan=plan)
-        if day and self._store().usage(user_id, self.today()).get(action, 0) >= day:
-            return f"Daily limit reached: {day} {what} a day{on}. Try again tomorrow."
         month = self._of(plan, action, "month")
-        if month and self._store().usage_between(user_id, self.month_start(), self.today()).get(action, 0) >= month:
+        used, months, bonus = self._usage(user_id, month=bool(month))
+        day = self.limit_for(user_id, action, bonus, plan)
+        if day and used.get(action, 0) >= day:
+            return f"Daily limit reached: {day} {what} a day{on}. Try again tomorrow."
+        if month and months.get(action, 0) >= month:
             resets = _next_month(date.fromisoformat(self.today())).strftime("%-d %B")
             return f"Monthly limit reached: {month} {what} a month{on}. It resets on {resets}."
         return None

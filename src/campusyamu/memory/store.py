@@ -213,6 +213,18 @@ def _now(step: int = 0) -> str:
     return (datetime.now(timezone.utc) + timedelta(microseconds=step)).isoformat()
 
 
+def report_codes(report: dict[str, Any]) -> set[str]:
+    """Every UNI code in a saved report: its bands and the three suggested orders."""
+
+    codes: set[str] = set()
+    for band in (report.get("bands") or {}).values():
+        codes |= {r.get("uni_code") for r in band or [] if isinstance(r, dict)}
+    for order in (report.get("rankings") or {}).values():
+        if isinstance(order, dict):
+            codes |= {x.get("uni_code") for x in order.get("suggestions") or [] if isinstance(x, dict)}
+    return {c for c in codes if c}
+
+
 def default_db_path() -> Path:
     path = Path(settings.get("memory.db", "data/memory/chat_memory.db"))
     return path if path.is_absolute() else PROJECT_ROOT / path
@@ -311,6 +323,26 @@ class MemoryStore:
                                    "(SELECT COUNT(*) FROM chat_messages m WHERE m.conversation_id = c.id) AS messages "
                                    "FROM chat_conversations c WHERE c.user_id = ? ORDER BY c.updated_at DESC",
                              (user_id,))
+
+    def chat_page(self, user_id: str, uni_code: str, limit: int,
+                  before: int | None = None) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
+        """(the conversation or None, its newest `limit` messages before seq `before`, oldest first) in one query:
+        the course page reads both, and every query is a round trip to the database."""
+
+        sql = ("SELECT c.id, c.uni_code, c.course_code, c.course_name, c.university, m.seq, m.role, m.content, "
+               "m.sources, m.created_at FROM chat_conversations c LEFT JOIN chat_messages m "
+               "ON m.conversation_id = c.id" + (" AND m.seq < ?" if before is not None else "") +
+               " WHERE c.user_id = ? AND c.uni_code = ? ORDER BY m.seq DESC LIMIT ?")
+        params = ((before,) if before is not None else ()) + (user_id, uni_code, int(limit))
+        with self._read() as conn:
+            rows = self._all(conn, sql, params)
+        if not rows:
+            return None, []
+        first = rows[0]
+        conversation = {k: first[k] for k in ("id", "uni_code", "course_code", "course_name", "university")}
+        messages = [{k: r[k] for k in ("seq", "role", "content", "sources", "created_at")}
+                    for r in rows if r["seq"] is not None]
+        return conversation, list(reversed(messages))
 
     def delete_conversation(self, user_id: str, uni_code: str) -> bool:
         with self._tx() as conn:
@@ -442,6 +474,13 @@ class MemoryStore:
                                    "ORDER BY cores DESC, profiles DESC, last_seen DESC LIMIT ?",
                              (since, int(min_profiles), int(limit)))
 
+    def result_codes(self, user_id: str) -> set[str] | None:
+        """The UNI codes in the student's latest search (report_codes), or None before the first search. Postgres
+        picks them out inside the database, so the ~250 KB report doesn't travel for a handful of codes."""
+
+        saved = self.results(user_id)
+        return None if saved is None else report_codes(saved["report"])
+
     # --- the student's saved list of courses (their final list) ---------------------------
     def course_list(self, user_id: str) -> dict[str, Any] | None:
         """{uni_codes, version, updated_at} of the student's saved list, or None before the first save."""
@@ -481,6 +520,21 @@ class MemoryStore:
         with self._read() as conn:
             rows = self._all(conn, "SELECT action, used FROM daily_usage WHERE user_id = ? AND day = ?", (user_id, day))
         return {r["action"]: int(r["used"]) for r in rows}
+
+    def usage_overview(self, user_id: str, today: str, month_start: str, at: str) -> dict[str, dict[str, int]]:
+        """{today: {action: used}, month: {action: used from month_start to today}, bonus: {action: extra a day from
+        the grants running at `at`}} in one query (usage, usage_between and bonus together: one round trip)."""
+
+        sql = ("SELECT 'today' AS kind, action, used AS n FROM daily_usage WHERE user_id = ? AND day = ? "
+               "UNION ALL SELECT 'month' AS kind, action, SUM(used) AS n FROM daily_usage "
+               "WHERE user_id = ? AND day >= ? AND day <= ? GROUP BY action "
+               "UNION ALL SELECT 'bonus' AS kind, action, SUM(extra) AS n FROM quota_grants "
+               "WHERE user_id = ? AND revoked_at IS NULL AND expires_at > ? GROUP BY action")
+        out: dict[str, dict[str, int]] = {"today": {}, "month": {}, "bonus": {}}
+        with self._read() as conn:
+            for r in self._all(conn, sql, (user_id, today, user_id, month_start, today, user_id, at)):
+                out[r["kind"]][r["action"]] = int(r["n"] or 0)
+        return out
 
     def add_usage(self, user_id: str, action: str, day: str) -> int:
         """Count one more; returns the new count for that day."""
@@ -886,6 +940,27 @@ class PostgresMemoryStore(MemoryStore):
                                    kwargs={"row_factory": dict_row, "prepare_threshold": None, "autocommit": True,
                                            **self.KEEPALIVES})
 
+    RESULT_CODES_SQL = (
+        "SELECT EXISTS (SELECT 1 FROM student_results WHERE user_id = ?) AS found, ARRAY("
+        "SELECT DISTINCT code FROM ("
+        " SELECT r->>'uni_code' AS code FROM student_results s"
+        "  CROSS JOIN LATERAL jsonb_each(CASE WHEN jsonb_typeof(s.report->'bands') = 'object'"
+        "   THEN s.report->'bands' ELSE '{}'::jsonb END) b"
+        "  CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(b.value) = 'array'"
+        "   THEN b.value ELSE '[]'::jsonb END) r WHERE s.user_id = ?"
+        " UNION"
+        " SELECT x->>'uni_code' FROM student_results s"
+        "  CROSS JOIN LATERAL jsonb_each(CASE WHEN jsonb_typeof(s.report->'rankings') = 'object'"
+        "   THEN s.report->'rankings' ELSE '{}'::jsonb END) o"
+        "  CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(o.value->'suggestions') = 'array'"
+        "   THEN o.value->'suggestions' ELSE '[]'::jsonb END) x WHERE s.user_id = ?"
+        ") t WHERE code IS NOT NULL AND code <> '') AS codes")
+
+    def result_codes(self, user_id: str) -> set[str] | None:
+        with self._read() as conn:
+            row = self._one(conn, self.RESULT_CODES_SQL, (user_id, user_id, user_id))
+        return set(row["codes"] or []) if row and row["found"] else None
+
     def ping(self) -> None:
         """One trivial query: opens the first connection now instead of at the first student's question."""
 
@@ -1001,4 +1076,5 @@ def open_store() -> MemoryStore:
     """Supabase Postgres when SUPABASE_DB_URL is set, otherwise the SQLite file (memory.db in settings)."""
 
     url = os.getenv("SUPABASE_DB_URL")
-    return PostgresMemoryStore(url) if url else MemoryStore()
+    # pool: one connection per API thread that may query at once (the account and chat lanes, api/app.py)
+    return PostgresMemoryStore(url, max_size=int(settings.get("memory.pool_size", 20))) if url else MemoryStore()
