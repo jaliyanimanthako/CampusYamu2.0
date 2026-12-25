@@ -157,16 +157,34 @@ def signed_in_user(user: str | None = Depends(current_user)) -> str:
     return user
 
 
+LANES = ("search", "chat", "account")
+
+
 class Service:
-    """Runs every call on one worker thread: the pipeline's SQLite connections are bound to it."""
+    """Runs the service's calls in three lanes, so one kind of wait never holds up the others:
+
+        search   1 thread: searches (and start-up). The pipeline's SQLite connections are bound to this thread.
+        chat     api.lanes.chat threads (4): the course chat and starting career research, which wait seconds
+                 for the AI; a slow answer no longer stops everyone else's pages
+        account  api.lanes.account threads (8): the student's own pages (me, saved results, list, chats, plans,
+                 career section, site status): quick database reads that can run side by side
+
+    Only the search lane may touch the course finder; the others use the database (thread-safe), files and the AI."""
 
     def __init__(self, factory: Callable[[], Any]) -> None:
         self.factory = factory
-        self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="campusyamu-api")
+        self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="campusyamu-api")    # the search lane
+        self.lanes = {
+            "search": self.executor,
+            "chat": ThreadPoolExecutor(max_workers=max(1, int(settings.get("api.lanes.chat", 4))),
+                                       thread_name_prefix="campusyamu-chat-lane"),
+            "account": ThreadPoolExecutor(max_workers=max(1, int(settings.get("api.lanes.account", 8))),
+                                          thread_name_prefix="campusyamu-account-lane"),
+        }
         self.app: Any = None
 
-    async def call(self, fn: Callable[..., Any], *args: Any) -> Any:
-        return await asyncio.get_running_loop().run_in_executor(self.executor, partial(fn, *args))
+    async def call(self, fn: Callable[..., Any], *args: Any, lane: str = "search") -> Any:
+        return await asyncio.get_running_loop().run_in_executor(self.lanes[lane], partial(fn, *args))
 
     async def start(self) -> None:
         self.app = await self.call(self.factory)
@@ -187,7 +205,8 @@ class Service:
                     if part is not None and hasattr(part, "close"):
                         part.close()
             await self.call(close)
-        self.executor.shutdown(wait=False)
+        for executor in self.lanes.values():
+            executor.shutdown(wait=False)
 
 
 def _reply(response: Response, status: int, data: dict[str, Any]) -> Any:
@@ -285,7 +304,7 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         sign-ups are open, which languages to offer, paused features (with their messages), and the announcements
         showing now (warnings first). Read it at app start and every few minutes; it is cached on the server for 30 s."""
         web = service.app
-        return await service.call(web.site_status) if web is not None and hasattr(web, "site_status") else {
+        return await service.call(web.site_status, lane="account") if web is not None and hasattr(web, "site_status") else {
             "maintenance": {"on": False, "message": None}, "signups_open": True,
             "languages": {"en": True, "si": True, "ta": True}, "paused": {}, "announcements": []}
 
@@ -322,7 +341,7 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
     async def plans() -> Any:
         """The plans on offer, for a pricing page: name, prices, and per-day / per-month limits of each paid call.
         No sign-in needed. GET /v1/me says which plan the student is on."""
-        return await service.call(service.app.plans)
+        return await service.call(service.app.plans, lane="account")
 
     @v1.get("/options", response_model=s.Options, tags=["form"])
     async def options() -> dict[str, Any]:
@@ -341,7 +360,8 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         status, data = await service.call(service.app.run, body.model_dump(), user)
         return _reply(response, status, data)
 
-    def sse_response(work: Callable[[Callable[[str, dict[str, Any]], None]], Any]) -> StreamingResponse:
+    def sse_response(work: Callable[[Callable[[str, dict[str, Any]], None]], Any],
+                     lane: str = "search") -> StreamingResponse:
         """Run `work(send)` on the worker thread; every send(event, data) becomes one server-sent event,
         and the (status, data) it returns becomes the final `result` event: data plus `http_status`
         (a separate field, since the chat result has its own `status`)."""
@@ -354,7 +374,7 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
 
         async def run() -> None:
             try:
-                status, data = await service.call(work, send)
+                status, data = await service.call(work, send, lane=lane)
                 result = {**data, "http_status": status}
             except Exception:                                     # report it in the stream; keep the server up
                 traceback.print_exc()                             # the details go to the server log only
@@ -405,7 +425,7 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         the chat (memory per student and course) and `history` is ignored; with sign-in off, send the
         earlier turns in `history`. If `career.job.state` is `running`, poll GET /v1/career-outlook.
         """
-        status, data = await service.call(service.app.ask, body.model_dump(), user)
+        status, data = await service.call(service.app.ask, body.model_dump(), user, lane="chat")
         return _reply(response, status, data)
 
     @v1.post("/chat/stream", tags=["chat"], response_class=StreamingResponse, dependencies=busy,
@@ -428,12 +448,13 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         the final text. A message outside the chat's scope gets its refusal in the result with no tokens.
         """
         payload = body.model_dump()
-        return sse_response(lambda send: service.app.ask(payload, user, lambda text: send("token", {"text": text})))
+        return sse_response(lambda send: service.app.ask(payload, user, lambda text: send("token", {"text": text})),
+                            lane="chat")
 
     @v1.get("/career-outlook", response_model=s.CareerStatus, tags=["career"])
     async def career_outlook(course: str = Query(min_length=1, examples=["Quantity Surveying"])) -> Any:
         """Cached career outlook and research-job status for one course. Poll every few seconds while running."""
-        return await service.call(service.app.career, course)
+        return await service.call(service.app.career, course, lane="account")
 
     @v1.post("/career-outlook/research", response_model=s.CareerResearchResponse, status_code=202,
              dependencies=busy,
@@ -441,7 +462,7 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
     async def career_research(body: s.CareerResearchRequest, response: Response,
                               user: str | None = Depends(current_user)) -> Any:
         """Start web research for one course in the background (paid; minutes). 409 if another is running."""
-        status, data = await service.call(service.app.start_career, body.model_dump(), user)
+        status, data = await service.call(service.app.start_career, body.model_dump(), user, lane="chat")
         return _reply(response, status, data)
 
     @v1.get("/me", response_model=s.Me, tags=["account"])
@@ -450,20 +471,20 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         """The signed-in student: their name for greetings (first_name is the first word of display_name, e.g.
         "Jaliya" from "Jaliya Nimantha"; null when the sign-in has no name) and today's use of the paid calls
         (limits reset at midnight, Sri Lanka time)."""
-        return {**await service.call(service.app.me, user), **profile}
+        return {**await service.call(service.app.me, user, lane="account"), **profile}
 
     @v1.get("/me/results", response_model=s.SavedResults, tags=["account"])
     async def my_results(response: Response, user: str = Depends(signed_in_user)) -> Any:
         """The student's latest search (saved by POST /v1/recommendations): fill the form and show the report
         again after a reload or on another device. 404 before the first search."""
-        status, data = await service.call(service.app.results, user)
+        status, data = await service.call(service.app.results, user, lane="account")
         return _reply(response, status, data)
 
     @v1.get("/me/list", response_model=s.CourseList, tags=["account"])
     async def my_list(user: str = Depends(signed_in_user)) -> Any:
         """The student's saved list of courses, in their order. Never 404: before the first save it is empty with
         `version` 0. `not_in_results` names codes that a newer search no longer contains."""
-        return await service.call(service.app.course_list, user)
+        return await service.call(service.app.course_list, user, lane="account")
 
     @v1.put("/me/list", response_model=s.CourseList, tags=["account"],
             responses={409: {"description": "Saved elsewhere since `base_version`: `errors` plus `current`, "
@@ -473,32 +494,32 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         last received (0 for a first save); a save from a stale screen gets 409 with the current list in `current`.
         Sending the saved list again changes nothing. 400: a code not in the student's results, a repeated code, or
         more than 125 codes (the UGC application's limit). Free: no daily limit."""
-        status, data = await service.call(service.app.save_course_list, user, body.model_dump())
+        status, data = await service.call(service.app.save_course_list, user, body.model_dump(), lane="account")
         return _reply(response, status, data)
 
     @v1.delete("/me/list", response_model=s.Deleted, tags=["account"])
     async def delete_my_list(user: str = Depends(signed_in_user)) -> Any:
         """Clear the saved list (also fine when none is saved)."""
-        status, data = await service.call(service.app.delete_course_list, user)
+        status, data = await service.call(service.app.delete_course_list, user, lane="account")
         return data
 
     @v1.get("/me/chats", response_model=list[s.ChatSummary], tags=["account"])
     async def my_chats(user: str = Depends(signed_in_user)) -> Any:
         """The student's course chats, most recent first. Open one with GET /v1/me/chats/{uni_code}."""
-        return await service.call(service.app.chats, user)
+        return await service.call(service.app.chats, user, lane="account")
 
     @v1.get("/me/chats/{uni_code}", response_model=s.ChatHistory, tags=["account"])
     async def my_chat(uni_code: str, response: Response, user: str = Depends(signed_in_user),
                       before: int | None = Query(None, ge=1, description="Only messages with a smaller seq"),
                       limit: int = Query(50, ge=1, le=200)) -> Any:
         """One course chat's saved messages (newest `limit`, oldest first): show them when the chat opens."""
-        status, data = await service.call(service.app.chat_history, user, uni_code, before, limit)
+        status, data = await service.call(service.app.chat_history, user, uni_code, before, limit, lane="account")
         return _reply(response, status, data)
 
     @v1.delete("/me/chats/{uni_code}", response_model=s.Deleted, tags=["account"])
     async def delete_my_chat(uni_code: str, response: Response, user: str = Depends(signed_in_user)) -> Any:
         """Delete one course chat for good: its messages and summary. Student facts stay."""
-        status, data = await service.call(service.app.delete_chat, user, uni_code)
+        status, data = await service.call(service.app.delete_chat, user, uni_code, lane="account")
         return _reply(response, status, data)
 
     app.include_router(public)

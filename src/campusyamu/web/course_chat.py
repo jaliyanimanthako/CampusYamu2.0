@@ -215,6 +215,7 @@ class CourseChat:
         self.guard = guard                              # None: no scope check (the prompt's rules only)
         self._pool: ThreadPoolExecutor | None = None
         self._pool_lock = threading.Lock()
+        self._search_lock = threading.Lock()            # several chats may open the handbook search at once
         self.outlooks = outlooks or CareerOutlookStore()
         self.websites = websites
         self.model = model or settings.model("chat")
@@ -245,6 +246,12 @@ class CourseChat:
         if not self.use_search:
             self._search_error = "handbook search disabled"
             return None
+        if self._retriever is not None:
+            return self._retriever
+        with self._search_lock:                         # one opens it; the others then use the same one
+            return self._open_retriever()
+
+    def _open_retriever(self):
         if self._retriever is not None:
             return self._retriever
         if time.time() - self._search_failed_at < SEARCH_RETRY_SECONDS:

@@ -1,7 +1,9 @@
 """The CampusYamu backend logic behind the API (campusyamu.api.app).
 
 Course finder + LangGraph pipeline, course chat and career-outlook jobs, wrapped in
-one object. Holds SQLite connections, so it must be used from a single thread.
+one object. The course finder holds SQLite connections, so searches (run) and anything else that uses it must stay on
+one thread (the API's search lane). The account pages, the chat and career research use only the shared database,
+files and the AI, so the API runs them on their own threads side by side (api/app.py, the lanes).
 """
 
 from __future__ import annotations
@@ -147,8 +149,9 @@ class PendingSaves:
 
 
 class AdvisorService:
-    """Everything the API serves; methods return (status, body) or plain dicts. Not thread-safe:
-    the API calls it from one worker thread (see app.Service)."""
+    """Everything the API serves; methods return (status, body) or plain dicts. The API calls it from three lanes
+    (see app.Service): searches on one thread (the course finder's SQLite connections belong to it), chats and
+    account pages on their own threads."""
 
     def __init__(self) -> None:
         self.finder = CourseFinder()
