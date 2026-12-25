@@ -180,6 +180,7 @@ export function CourseDetailView({
   const [busy, setBusy] = useState(false);
   const [career, setCareer] = useState<CareerStatus | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const prevJobStateRef = useRef<string | undefined>(undefined);
 
   const area = courseArea(course.course_name);
   const bandLabel = BANDS.find((b) => b.id === course.band)?.label ?? course.band;
@@ -209,6 +210,7 @@ export function CourseDetailView({
 
   useEffect(() => {
     let active = true;
+    prevJobStateRef.current = undefined;
     setLocalMessages([]);
     getCareerOutlook(course.course_name)
       .then((res) => {
@@ -236,6 +238,14 @@ export function CourseDetailView({
       window.clearInterval(interval);
     };
   }, [career?.job?.state, course.course_name]);
+
+  useEffect(() => {
+    const nextState = career?.job?.state;
+    if (prevJobStateRef.current === "running" && nextState === "done") {
+      onToast("Career research ready");
+    }
+    prevJobStateRef.current = nextState;
+  }, [career?.job?.state, onToast]);
 
   useEffect(() => {
     const el = bodyRef.current;
@@ -433,6 +443,35 @@ export function CourseDetailView({
               )}
             </section>
           )}
+
+          {job?.state === "done" && outlookOverall && (
+            <section className="card panel reveal" style={{ ["--i" as string]: 3 }}>
+              <div className="panel-head">
+                <h3 style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                  Career research
+                </h3>
+                {outlookOverall.label && <span className="chip">{outlookOverall.label}</span>}
+              </div>
+              {outlookOverall.summary && (
+                <p className="muted" style={{ fontSize: 14.5, lineHeight: 1.65, margin: 0 }}>
+                  {outlookOverall.summary}
+                </p>
+              )}
+            </section>
+          )}
         </div>
 
         <aside className="card chat reveal" style={{ ["--i" as string]: 1 }}>
@@ -559,34 +598,6 @@ export function CourseDetailView({
               <div>
                 <b style={{ fontWeight: 550 }}>Researching careers</b>
                 <div style={{ fontSize: 12.5 }}>{job.message}…</div>
-              </div>
-            </div>
-          )}
-
-          {job?.state === "done" && outlookOverall && (
-            <div className="research">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M5 12.5l4.5 4.5L19 7.5" />
-              </svg>
-              <div>
-                <b style={{ fontWeight: 550 }}>Career research ready</b>{" "}
-                {outlookOverall.label && (
-                  <span className="chip" style={{ marginLeft: 4 }}>
-                    {outlookOverall.label}
-                  </span>
-                )}
-                {outlookOverall.summary && (
-                  <div style={{ fontSize: 12.5, marginTop: 4 }}>{outlookOverall.summary}</div>
-                )}
               </div>
             </div>
           )}
