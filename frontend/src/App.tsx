@@ -9,7 +9,6 @@ import {
   postRecommendations,
   postRecommendationsStream,
   StreamUnsupportedError,
-  setDemoMode,
 } from "./api/client.ts";
 import {
   BAND_ORDER,
@@ -37,6 +36,7 @@ import { CourseDetailView } from "./components/CourseDetailView.tsx";
 import { DEFAULT_FORM_STATE, FormWizard, type FormState } from "./components/FormWizard.tsx";
 import { HomeView } from "./components/HomeView.tsx";
 import { LanguageView } from "./components/LanguageView.tsx";
+import { NotFoundView } from "./components/NotFoundView.tsx";
 import { RankingsView } from "./components/RankingsView.tsx";
 import { ResultsView } from "./components/ResultsView.tsx";
 import { Shell, type AppRoute } from "./components/Shell.tsx";
@@ -58,8 +58,11 @@ const queryClient = new QueryClient({
 function parseHash(): { route: AppRoute; arg?: string } {
   const raw = window.location.hash.replace(/^#\/?/, "");
   const [head, arg] = raw.split("/");
-  if (!head && window.location.pathname.replace(/\/+$/, "") === "/ctrl") {
-    return { route: "ctrl" };
+  const path = window.location.pathname.replace(/\/+$/, "");
+  if (!head) {
+    if (path === "/ctrl") return { route: "ctrl" };
+    if (path && path !== "/") return { route: "notfound" };
+    return { route: "home" };
   }
   switch (head) {
     case "lang":
@@ -75,7 +78,7 @@ function parseHash(): { route: AppRoute; arg?: string } {
     case "ctrl":
       return { route: head, arg: arg ? decodeURIComponent(arg) : undefined };
     default:
-      return { route: "home" };
+      return { route: "notfound" };
   }
 }
 
@@ -269,18 +272,16 @@ function AppShell() {
     return () => sub.subscription.unsubscribe();
   }, [supabaseEnabled]);
 
-  const { data: options } = useQuery({
+  const {
+    data: options,
+    error: optionsError,
+    isFetching: optionsLoading,
+    refetch: refetchOptions,
+  } = useQuery({
     queryKey: ["options"],
-    queryFn: async () => {
-      try {
-        return await getOptions();
-      } catch {
-        setDemoMode(true);
-        showToast("API offline, running with sample data.");
-        return await getOptions();
-      }
-    },
+    queryFn: () => getOptions(),
     enabled: signedIn,
+    retry: 1,
   });
 
   useEffect(() => {
@@ -317,29 +318,24 @@ function AppShell() {
       .finally(() => setRestoringResults(false));
   }, [hasAccount, authChecked, accountId]);
 
+  const [runError, setRunError] = useState<string | null>(null);
+  const lastRequestRef = useRef<RecommendationRequest | null>(null);
+
   const runMutation = useMutation({
     mutationFn: async (req: RecommendationRequest) => {
+      lastRequestRef.current = req;
+      setRunError(null);
       setProgress([]);
       const onProgress = (event: ProgressEvent) => setProgress((prev) => [...prev, event]);
-      const run = async () => {
-        try {
-          return await postRecommendationsStream(req, onProgress);   // live steps for the analysing screen
-        } catch (err) {
-          if (err instanceof StreamUnsupportedError) return await postRecommendations(req);   // older backend
-          throw err;
-        }
-      };
       try {
-        return await run();
+        return await postRecommendationsStream(req, onProgress);   // live steps for the analysing screen
       } catch (err) {
-        if (err instanceof Error && err.message.includes("Unable to reach")) {
-          setDemoMode(true);
-          return await run();
-        }
+        if (err instanceof StreamUnsupportedError) return await postRecommendations(req);   // older backend
         throw err;
       }
     },
     onSuccess: (res) => {
+      setRunError(null);
       saveReport(res.report, res.used_llm);
       setReport(res.report);
       if (hasAccount) {
@@ -348,8 +344,12 @@ function AppShell() {
       }
     },
     onError: (err) => {
-      showToast(err instanceof Error ? err.message : "Failed to run recommendations");
-      navigate("#/form");
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : "Unable to generate courses right now. Please check your connection and try again.";
+      setRunError(msg);
+      showToast(msg);
     },
   });
 
@@ -410,6 +410,28 @@ function AppShell() {
           </p>
         </section>
       </main>
+    );
+  }
+
+  if (activeRoute === "notfound") {
+    const dest = signedIn ? (report ? "#/results" : "#/form") : "#/home";
+    const label = signedIn ? (report ? "View results" : "Go to form") : "Go home";
+    return (
+      <>
+        <NotFoundView
+          primaryLabel={label}
+          onPrimary={() => {
+            if (window.location.pathname !== "/") {
+              window.history.replaceState(null, "", "/");
+            }
+            navigate(dest);
+          }}
+          onBack={() => window.history.back()}
+        />
+        <div id="toast" className={toastMsg ? "show" : ""} role="status">
+          {toastMsg ?? ""}
+        </div>
+      </>
     );
   }
 
@@ -496,8 +518,21 @@ function AppShell() {
     content = (
       <AnalysingView
         isDone={runMutation.isSuccess}
+        error={runError}
         progress={progress}
         onCompleteAnimation={() => navigate("#/results")}
+        onRetry={() => {
+          if (lastRequestRef.current) {
+            runMutation.mutate(lastRequestRef.current);
+          } else {
+            setRunError(null);
+            navigate("#/form");
+          }
+        }}
+        onBackToForm={() => {
+          setRunError(null);
+          navigate("#/form");
+        }}
       />
     );
   } else if (activeRoute === "results") {
@@ -601,6 +636,17 @@ function AppShell() {
         onViewSaved={() => navigate("#/results")}
         onToast={showToast}
       />
+    ) : optionsError ? (
+      <div className="card empty" role="alert">
+        <p style={{ margin: "0 0 12px" }}>
+          {optionsError instanceof Error
+            ? optionsError.message
+            : "Unable to load form options. Check your connection and try again."}
+        </p>
+        <button type="button" className="btn sm" disabled={optionsLoading} onClick={() => void refetchOptions()}>
+          {optionsLoading ? "Retrying…" : "Try again"}
+        </button>
+      </div>
     ) : (
       <div className="card empty">Loading options…</div>
     );

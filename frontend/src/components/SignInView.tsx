@@ -174,7 +174,7 @@ export function SignInView({
         <div className="card split">
           <div className="side">
             <span className="label">{t("signin.kicker")}</span>
-            <h1 style={{ marginTop: 14 }}>
+            <h1 className="auth-title">
               {mode === "signin" ? (
                 <>
                   {t("signin.h1a")}
