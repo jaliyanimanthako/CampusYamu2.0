@@ -9,6 +9,7 @@ import {
   type AdminUserList,
   type AdminUserSummary,
 } from "../../api/adminClient";
+import { AdminSharingCard } from "./AdminSharingCard";
 
 interface AdminUsersTabProps {
   sb: SupabaseClient | null;
@@ -627,6 +628,7 @@ export function AdminUsersTab({
   const totalPages = list ? Math.max(1, Math.ceil(list.total / list.per_page)) : 1;
 
   return (
+    <>
     <section className="card">
       <div className="adm-row-between">
         <div>
@@ -767,5 +769,7 @@ export function AdminUsersTab({
         </>
       )}
     </section>
+    <AdminSharingCard sb={sb} onSelectUser={onSelectUser} onAuthFailure={onAuthFailure} />
+    </>
   );
 }

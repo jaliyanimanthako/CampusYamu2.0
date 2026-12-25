@@ -9,6 +9,7 @@ import os
 import tempfile
 import unittest
 import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from campusyamu.memory import ChatMemory, MemoryStore, PostgresMemoryStore, tokens
@@ -86,6 +87,22 @@ class StoreContract:
         self.assertEqual(self.store.usage(user, "2026-11-14"), {"chat": 3, "research": 1})
         self.store.delete_user(user)
         self.assertEqual(self.store.usage(user, "2026-11-15"), {})
+
+    def test_search_prints(self) -> None:
+        user, other = self.user(), self.user()
+        since = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+        for profile, core in (("p1", "c1"), ("p1", "c1"), ("p2", "c1"), ("p3", "c2")):
+            self.store.note_search_print(user, profile, core)
+        self.store.note_search_print(other, "p1", "c1")
+        mine = [r for r in self.store.shared_accounts(since, min_profiles=2) if r["user_id"] == user]
+        self.assertEqual([(r["profiles"], r["cores"], r["searches"]) for r in mine], [(3, 2, 4)])
+        self.assertTrue(mine[0]["first_seen"] <= mine[0]["last_seen"])
+        self.assertNotIn(other, [r["user_id"] for r in self.store.shared_accounts(since, min_profiles=2)])
+        later = (datetime.now(timezone.utc) + timedelta(minutes=5)).isoformat()
+        self.assertNotIn(user, [r["user_id"] for r in self.store.shared_accounts(later, min_profiles=2)])
+        self.store.delete_user(user)
+        self.assertNotIn(user, [r["user_id"] for r in self.store.shared_accounts(since, min_profiles=1)])
+        self.store.delete_user(other)
 
     def test_latest_results(self) -> None:
         user = self.user()

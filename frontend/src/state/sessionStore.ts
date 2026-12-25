@@ -23,6 +23,7 @@ const KEYS = {
   usedLlm: "campusyamu_used_llm_v1",
   shortlist: "campusyamu_shortlist_v1",
   chatPrefix: "campusyamu_chat_v1_",
+  owner: "campusyamu_owner_v1",
 } as const;
 
 function safeReadJson<T>(key: string): T | null {
@@ -77,15 +78,47 @@ export function clearReport(): void {
   }
 }
 
+/** Forget everything this browser keeps about a student: their form, results, list, course chats and whose they
+ * were. Run on sign-out, and by claimSessionData when a different account signs in. */
 export function resetAllSessionData(): void {
   try {
-    window.localStorage.removeItem(KEYS.form);
-    window.localStorage.removeItem(KEYS.report);
-    window.localStorage.removeItem(KEYS.usedLlm);
-    window.localStorage.removeItem(KEYS.shortlist);
+    const store = window.localStorage;
+    for (const key of [KEYS.form, KEYS.report, KEYS.usedLlm, KEYS.shortlist, KEYS.owner]) store.removeItem(key);
+    for (let i = store.length - 1; i >= 0; i--) {
+      const key = store.key(i);
+      if (key?.startsWith(KEYS.chatPrefix)) store.removeItem(key);
+    }
   } catch {
     // Ignore storage errors
   }
+}
+
+/** The browser keeps one student's copy (results, list, chats) so pages open fast. Call this with the signed-in
+ * account (its id) as soon as it is known, before using that copy: when the copy belongs to someone else, or to
+ * nobody known (written before copies had an owner), it is wiped first, so a shared computer never shows, or
+ * uploads, the previous student's data. Returns true when something was wiped. */
+export function claimSessionData(owner: string): boolean {
+  const current = safeReadJson<string>(KEYS.owner);
+  let wiped = false;
+  if (current !== owner) {
+    wiped = hasSessionData();
+    resetAllSessionData();
+  }
+  safeWriteJson(KEYS.owner, owner);
+  return wiped;
+}
+
+function hasSessionData(): boolean {
+  try {
+    const store = window.localStorage;
+    if ([KEYS.form, KEYS.report, KEYS.shortlist].some((key) => store.getItem(key) !== null)) return true;
+    for (let i = 0; i < store.length; i++) {
+      if (store.key(i)?.startsWith(KEYS.chatPrefix)) return true;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return false;
 }
 
 export function loadShortlist(): string[] {

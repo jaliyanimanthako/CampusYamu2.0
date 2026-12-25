@@ -62,7 +62,8 @@ from .users import AdminRecheck, UserAdmin, UserAdminError
 
 # tables the admin panel reads or writes in the shared database (supabase/migrations/ creates them in Postgres)
 REQUIRED_TABLES = ("daily_usage", "student_results", "chat_conversations", "admin_audit", "account_status",
-                   "quota_grants", "plans", "subscriptions", "app_flags", "announcements", "llm_spend", "student_lists")
+                   "quota_grants", "plans", "subscriptions", "app_flags", "announcements", "llm_spend", "student_lists",
+                   "search_prints")
 
 try:
     from importlib.metadata import PackageNotFoundError, version
@@ -489,6 +490,17 @@ def create_app(auth: AdminAuth | None = None, runs: Runs | None = None, store: A
         last sign-in and last active. Needs Supabase Postgres (SUPABASE_DB_URL): 503 otherwise."""
 
         return users_call(people.list, q, role, status, page, per_page, plan)
+
+    @users_r.get("/sharing", response_model=s.SharedAccounts)           # before /{user_id}, or it would match
+    def shared_accounts(min_profiles: int = Query(3, ge=2, le=100, description="At least this many different "
+                                                  "results searched with"),
+                        days: int = Query(90, ge=1, le=3650, description="Results searched with in the last N days"),
+                        limit: int = Query(50, ge=1, le=200)) -> dict[str, Any]:
+        """Accounts that searched with several different students' results: maybe one account used for many
+        students. Measure only (nothing is blocked); a person decides. `cores` above 1 is the strong sign: one
+        student can't change their stream, subjects or district. Needs the search_prints migration."""
+
+        return users_call(people.sharing, min_profiles, days, limit)
 
     @users_r.get("/{user_id}", response_model=s.UserDetail)
     def user_detail(user_id: str) -> dict[str, Any]:
