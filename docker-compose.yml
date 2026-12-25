@@ -131,6 +131,7 @@ services:
       - ./data:/app/data                  # the update writes here (staging, archive, live edition, uploaded PDFs)
       - ./tests:/app/tests:ro             # the update runs the test suite on the staged build
       - ./outputs:/app/outputs
+      - ./deploy/state:/app/deploy-state:ro   # what the server's deploys report (Deploy card); read only
     ports:
       - "127.0.0.1:8790:8790"             # this machine only; put a VPN or SSH tunnel in front, never the internet
     healthcheck:

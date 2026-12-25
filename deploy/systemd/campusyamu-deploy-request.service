@@ -1,0 +1,16 @@
+# Carries out one request from the admin panel (deploy/request.py). Started by campusyamu-deploy-request.path.
+[Unit]
+Description=CampusYamu: carry out a deploy request from the admin panel
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+# a few presses in a row are fine; systemd's default (5 in 10 s) would switch the watcher off
+StartLimitIntervalSec=60
+StartLimitBurst=30
+
+[Service]
+Type=oneshot
+User=azureuser
+WorkingDirectory=/home/azureuser/campusyamu
+ExecStart=/usr/bin/python3 /home/azureuser/campusyamu/deploy/request.py
+TimeoutStartSec=45min
+Nice=5

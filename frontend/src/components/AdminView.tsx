@@ -24,6 +24,7 @@ import { AdminUsersTab } from "./admin/AdminUsersTab.tsx";
 import { AdminPlansTab } from "./admin/AdminPlansTab.tsx";
 import { AdminSiteTab } from "./admin/AdminSiteTab.tsx";
 import { AdminCostsTab } from "./admin/AdminCostsTab.tsx";
+import { AdminDeployTab } from "./admin/AdminDeployTab.tsx";
 import type { AdminSiteOverview } from "../api/adminClient.ts";
 
 interface AdminViewProps {
@@ -31,7 +32,7 @@ interface AdminViewProps {
   onToast: (msg: string) => void;
 }
 
-type AdminTab = "update" | "users" | "plans" | "site" | "costs" | "usage";
+type AdminTab = "update" | "users" | "plans" | "site" | "costs" | "usage" | "deploy";
 type ReviewTab = "findings" | "cards" | "categories";
 
 const STAGES: readonly [string, string][] = [
@@ -1851,6 +1852,18 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
         </svg>
       ),
     },
+    {
+      id: "deploy",
+      href: "#/ctrl/deploy",
+      label: "Deploy",
+      icon: (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 16V4" />
+          <path d="m6 10 6-6 6 6" />
+          <path d="M4 20h16" />
+        </svg>
+      ),
+    },
   ];
 
   return (
@@ -1920,6 +1933,8 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
                 onAuthFailure={onAuthFail}
                 onToast={onToast}
               />
+            ) : view === "deploy" ? (
+              <AdminDeployTab sb={sb} onAuthFailure={onAuthFail} onToast={onToast} />
             ) : view === "costs" || view === "usage" ? (
               <>
                 <AdminCostsTab

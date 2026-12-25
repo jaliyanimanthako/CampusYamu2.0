@@ -250,6 +250,11 @@
 .admin .adm-modal .field { display: grid; gap: 6px; }
 .admin .adm-modal label { font-size: 13.5px; font-weight: 600; color: var(--muted); }
 
+.admin .adm-commits { list-style: none; margin: 16px 0 8px; padding: 0; display: grid; }
+.admin .adm-commits li { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); overflow-wrap: anywhere; }
+.admin .adm-commits li .muted { font-size: 13px; }
+.admin .adm-deploys :is(th, td) { white-space: nowrap; }
+
 /* admin sidebar layout */
 .admin .adm-layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 22px; align-items: start; }
 .admin .adm-sidebar { position: sticky; top: 88px; padding: 14px; display: grid; gap: 8px; }
@@ -272,7 +277,7 @@
 .admin .adm-side-link.active { background: var(--lilac); color: var(--blue-ink); font-weight: 650; }
 .admin .adm-side-meta { margin-top: 6px; padding: 10px 12px 2px; border-top: 1px solid var(--line-soft); font-size: 12.5px; display: grid; gap: 2px; }
 .admin .adm-side-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.admin .adm-content { display: grid; gap: 22px; min-width: 0; }
+.admin .adm-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; min-width: 0; }
 @media (max-width: 900px) {
   .admin .adm-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .admin .adm-sidebar { position: static; padding: 10px; }
