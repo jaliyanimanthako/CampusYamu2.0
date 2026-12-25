@@ -25,6 +25,8 @@ GET  /admin/v1/runs/{id}/events          its output live (server-sent events: li
 GET  /admin/v1/editions                  the live edition and the saved ones
 POST /admin/v1/editions/{name}/switch    put a saved edition live (a run; the live one is saved first)
 GET  /admin/v1/usage?days=30&year=       usage & costs from Langfuse
+GET  /admin/v1/deploy                    what the server runs, what is new on uat/all, the last deploys
+POST /admin/v1/deploy/check, /deploy     ask the server to look for changes / to deploy them
 GET  /admin/v1/audit?limit=100           what admins did, newest first
 Every change is written to data/admin_audit.log (audit.py).
 
@@ -54,6 +56,7 @@ from campusyamu.core import edition, settings
 from . import audit, books
 from . import schemas as s
 from .auth import Admin, AdminAuth, AdminAuthError
+from .deploys import DeployRefused, Deploys
 from .runs import Runs
 from .supabase_admin import SupabaseAdmin
 from .plans_admin import PlanAdmin
@@ -104,7 +107,7 @@ def cors_origins() -> list[str]:
 
 
 def create_app(auth: AdminAuth | None = None, runs: Runs | None = None, store: Any = None,
-               user_admin: Any = None) -> FastAPI:
+               user_admin: Any = None, deploys: Deploys | None = None) -> FastAPI:
     """`store`: the database shared with the student API (memory.store.open_store(); the entry point passes it).
     Without one (tests, a bare create_app()) the audit log stays in data/admin_audit.log and user data is off.
     `user_admin`: Supabase's admin endpoints (supabase_admin.SupabaseAdmin, needs SUPABASE_SECRET_KEY)."""
@@ -124,6 +127,7 @@ def create_app(auth: AdminAuth | None = None, runs: Runs | None = None, store: A
     app.state.users = UserAdmin(store, app.state.user_admin)
     app.state.plans = PlanAdmin(store, app.state.users)
     app.state.site = SiteAdmin(store)
+    app.state.deploys = deploys or Deploys()
     app.state.admin_recheck = AdminRecheck(store)
     if store is not None:
         audit.configure(store)
@@ -685,8 +689,40 @@ def create_app(auth: AdminAuth | None = None, runs: Runs | None = None, store: A
 
         return users_call(site.budget, admin, body.model_dump(exclude={"reason"}), body.reason)
 
+    # --- deploys (section 16 of docs/ADMIN_API.md) ----------------------------------------------------------------
+    deploy_r = APIRouter(prefix=f"{PREFIX}/deploy", tags=["deploy"], dependencies=signed_in)
+    server: Deploys = app.state.deploys
+
+    def deploy_call(fn, *args):
+        try:
+            return fn(*args)
+        except DeployRefused as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @deploy_r.get("", response_model=s.Deploy)
+    def deploy_state() -> dict[str, Any]:
+        """The version the server runs, what is new on uat/all (from the last check), the deploy going on and the last
+        ones. Ask again every few seconds while `state` is `requested` or `running`. A deploy restarts this API, so a
+        few calls fail meanwhile: keep asking."""
+
+        return server.overview()
+
+    @deploy_r.post("/check", response_model=s.Deploy, status_code=202)
+    def deploy_check(admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Look for changes on uat/all. The answer comes a second or two later: `pending.checked_at` changes."""
+
+        return deploy_call(server.check, admin)
+
+    @deploy_r.post("", response_model=s.Deploy, status_code=202)
+    def deploy_now(body: s.DeployRequest, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Deploy now: the same run as at 23:00, with its health check and rollback. 409 when nothing is new, a deploy
+        is running, `commit` is no longer the newest, or new migrations are not confirmed (`migrations_run`)."""
+
+        return deploy_call(server.deploy, admin, body.commit, body.migrations_run)
+
     app.include_router(usage_r)
     app.include_router(users_r)
     app.include_router(plans_r)
     app.include_router(site_r)
+    app.include_router(deploy_r)
     return app

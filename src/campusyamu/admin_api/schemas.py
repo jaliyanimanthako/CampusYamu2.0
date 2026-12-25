@@ -505,3 +505,30 @@ class Costs(BaseModel):
     alerts: list[dict[str, Any]] = Field(description="The budget's alerts and pauses, newest first")
     notes: list[str]
 
+
+class DeployRequest(BaseModel):
+    commit: str = Field(pattern=r"^[0-9a-f]{40}$", description="`pending.newest.commit`, as shown to the admin: "
+                                                               "nothing newer is ever deployed unseen")
+    migrations_run: bool = Field(False, description="The admin ran `pending.by_hand.migrations` in Supabase. Needed "
+                                                    "when that list is not empty")
+
+
+class Deploy(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    state: Literal["idle", "requested", "running", "unavailable"] = Field(
+        description="unavailable: deploying is not set up on this machine (e.g. a Mac)")
+    can_deploy: bool
+    why_not: str | None = Field(description="Why Deploy now is off, in words")
+    pending: dict[str, Any] | None = Field(description="From the last check: checked_at, error, server and newest "
+        "{commit, author, date, title}, up_to_date, commits (newest first, at most 50), commit_count, files_changed, "
+        "by_hand {migrations, settings, systemd}, refills_neo4j, longer_build. After an error only checked_at, branch, "
+        "nightly_on and error")
+    running: dict[str, Any] | None = Field(description="step (fetching | building | refilling | checking | "
+                                                       "rolling_back), label, to, started_at, by")
+    requested: dict[str, Any] | None = Field(description="Asked for, not started yet: action (check | deploy), by, at")
+    last: dict[str, Any] | None = Field(description="The last run: status (deployed | up_to_date | blocked | "
+                                                    "rolled_back | failed), message, from, to, at, by (null: the "
+                                                    "nightly run, or by hand on the server)")
+    history: list[dict[str, Any]] = Field(description="The last 10 runs, newest first (short commit ids)")
+    nightly: dict[str, Any] = Field(description="on (null: unknown), next (ISO time of the next 23:00)")
+    warnings: list[str]

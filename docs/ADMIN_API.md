@@ -26,6 +26,7 @@ used only by admins, and is never on the public internet.
 13. [Plans and billing](#13-plans-and-billing)
 14. [Site and costs](#14-site-and-costs)
 15. [Suggested screens](#15-suggested-screens)
+16. [Deploy](#16-deploy)
 
 ---
 
@@ -214,6 +215,9 @@ It returns 403 for non-admins, so call it once after sign-in to decide whether t
 | `POST /announcements/{id}` | change it (only the fields sent), or `{end_now: true, reason}` | announcement |
 | `GET /costs?days=30` | AI spend per day, feature and model; budget status; the budget's alerts | `Costs` |
 | `POST /costs/budget` | `{daily_usd?, monthly_usd?, alert_at?, auto_pause?, reason}` | `Costs` |
+| `GET /deploy` | the server's version, what is new on `uat/all`, the deploy going on, the last 10 (section 16) | `Deploy` |
+| `POST /deploy/check` | look for changes on `uat/all` | 202 `Deploy` |
+| `POST /deploy` | `{commit, migrations_run?}`: deploy now | 202 `Deploy` |
 
 Every `POST` that changes something is recorded in the audit log (section 10).
 
@@ -610,3 +614,24 @@ one way to lay this out:
 
 The mockup is for checking only. It runs behind a small server that adds `ADMIN_TOKEN`; the real UI signs in with
 Supabase instead.
+
+## 16. Deploy
+
+Puts the newest `uat/all` live without waiting for 23:00. The admin API never controls the server: it leaves a request,
+and the server does the same run as at night, with its health check and rollback ([DEPLOY.md](DEPLOY.md)).
+
+**Flow for the UI:**
+
+1. `GET /deploy` when the card opens. If `pending.checked_at` is older than about 10 minutes, `POST /deploy/check`.
+2. Show `pending.server`, `pending.commits` and `warnings`. **Deploy now** is on when `can_deploy`; otherwise show `why_not`.
+3. `pending.by_hand` lists what the deploy does **not** do. When `migrations` is not empty, the admin must tick "I ran
+   these in Supabase" (`migrations_run: true`); without it the answer is 409. Show `settings` and `systemd` as reminders.
+4. After a confirm dialog: `POST /deploy {commit: pending.newest.commit, migrations_run}`.
+5. Ask `GET /deploy` every 3 seconds while `state` is `requested` or `running`, and show `running.label`.
+   **The deploy restarts the admin API and the page's own server**: calls fail for a while. Show "restarting…" and keep asking.
+6. When `state` is `idle` again, show `last`: `deployed`, `rolled_back` (the old version is running), `blocked` (nothing
+   was changed) or `failed` (check the server), with its `message`.
+
+`state: "unavailable"` means this machine doesn't deploy (a Mac): hide the buttons. A request nobody picks up within a
+minute gives a warning that the server's watcher is off. Every request is in the audit log: `deploy.check` and
+`deploy.request` (from, to, number of commits, migrations).
