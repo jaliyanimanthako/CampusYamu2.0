@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951   # v10.4.2 (no moving v10 tag exists)
         with:
           version: "0.9.21"                # the same uv as docker/Dockerfile
           python-version: "3.12"           # the same Python as the server's image
