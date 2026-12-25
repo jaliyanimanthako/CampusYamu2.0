@@ -53,6 +53,7 @@ from campusyamu.core import edition, settings, tracing
 from . import schemas as s
 from .account_status import AccountStatusCheck
 from .auth import AccountExistsError, AuthError, LocalAuthStore, SupabaseAuth
+from .rate_limit import RateLimiter
 
 try:
     VERSION = version("campusyamu")
@@ -133,6 +134,19 @@ def current_profile(request: Request,
         return source.profile(credentials.credentials)
     except AuthError:
         return empty            # current_user has already rejected a bad token
+
+
+def rate_limit(kind: str) -> Callable[..., None]:
+    """A dependency counting this request against the student's per-minute limit of `kind` (api/rate_limit.py)."""
+
+    def check(request: Request, user: str | None = Depends(current_user)) -> None:
+        key = f"user:{user}" if user else f"ip:{request.client.host if request.client else 'unknown'}"
+        wait = request.app.state.rate_limiter.hit(kind, key)
+        if wait is not None:
+            raise StarletteHTTPException(429, f"Too many requests. Please wait {wait} seconds and try again.",
+                                         headers={"Retry-After": str(wait)})
+
+    return check
 
 
 def signed_in_user(user: str | None = Depends(current_user)) -> str:
@@ -219,12 +233,14 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         return memory.store if memory is not None else None
 
     app.state.account_status = AccountStatusCheck(account_store)
+    app.state.rate_limiter = RateLimiter.from_settings()
     app.add_middleware(CORSMiddleware, allow_origins=cors_origins(), allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
                        allow_headers=["Content-Type", "Authorization"])
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
-        return JSONResponse(status_code=exc.status_code, content={"errors": [str(exc.detail)]})
+        return JSONResponse(status_code=exc.status_code, content={"errors": [str(exc.detail)]},
+                            headers=getattr(exc, "headers", None))      # e.g. Retry-After on a 429
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
@@ -249,7 +265,9 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         return app.state.local_auth
 
     public = APIRouter(prefix="/v1", tags=["meta"])
-    v1 = APIRouter(prefix="/v1", dependencies=[Depends(not_in_maintenance), Depends(current_user)])
+    v1 = APIRouter(prefix="/v1", dependencies=[Depends(not_in_maintenance), Depends(current_user),
+                                               Depends(rate_limit("all"))])
+    busy = [Depends(rate_limit("busy"))]              # the calls that keep the worker busy for a second or more
 
     @public.get("/health", response_model=s.Health)
     async def health() -> dict[str, Any]:
@@ -312,7 +330,8 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
     async def courses() -> list[str]:
         return sorted(service.app.course_names)
 
-    @v1.post("/recommendations", response_model=s.RecommendationResponse, tags=["recommendations"])
+    @v1.post("/recommendations", response_model=s.RecommendationResponse, tags=["recommendations"],
+             dependencies=busy)
     async def recommendations(body: s.RecommendationRequest, response: Response,
                               user: str | None = Depends(current_user)) -> Any:
         """Eligible courses in bands plus ranked suggestions. Takes ~1 s, or 20–40 s with `use_llm`."""
@@ -334,9 +353,9 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
             try:
                 status, data = await service.call(work, send)
                 result = {**data, "http_status": status}
-            except Exception as exc:                              # report it in the stream; keep the server up
-                traceback.print_exc()
-                result = {"http_status": 500, "errors": [f"Request failed: {exc}"]}
+            except Exception:                                     # report it in the stream; keep the server up
+                traceback.print_exc()                             # the details go to the server log only
+                result = {"http_status": 500, "errors": ["Something went wrong. Please try again."]}
             await queue.put(("result", result))
 
         task = asyncio.create_task(run())
@@ -354,6 +373,7 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
                                  headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
     @v1.post("/recommendations/stream", tags=["recommendations"], response_class=StreamingResponse,
+             dependencies=busy,
              responses={200: {"content": {"text/event-stream": {}},
                               "description": "Server-sent events: `progress` per finished step, then one `result`"}})
     async def recommendations_stream(body: s.RecommendationRequest,
@@ -374,7 +394,7 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         form = body.model_dump()
         return sse_response(lambda send: service.app.run(form, user, lambda event: send("progress", event)))
 
-    @v1.post("/chat", response_model=s.ChatResponse, tags=["chat"])
+    @v1.post("/chat", response_model=s.ChatResponse, tags=["chat"], dependencies=busy)
     async def chat(body: s.ChatRequest, response: Response, user: str | None = Depends(current_user)) -> Any:
         """Answer one question about one course, from the handbook and the student's results.
 
@@ -385,7 +405,7 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         status, data = await service.call(service.app.ask, body.model_dump(), user)
         return _reply(response, status, data)
 
-    @v1.post("/chat/stream", tags=["chat"], response_class=StreamingResponse,
+    @v1.post("/chat/stream", tags=["chat"], response_class=StreamingResponse, dependencies=busy,
              responses={200: {"content": {"text/event-stream": {}},
                               "description": "Server-sent events: `token` pieces of the answer, then one `result`"}})
     async def chat_stream(body: s.ChatRequest, user: str | None = Depends(current_user)) -> StreamingResponse:
@@ -413,6 +433,7 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         return await service.call(service.app.career, course)
 
     @v1.post("/career-outlook/research", response_model=s.CareerResearchResponse, status_code=202,
+             dependencies=busy,
              tags=["career"])
     async def career_research(body: s.CareerResearchRequest, response: Response,
                               user: str | None = Depends(current_user)) -> Any:

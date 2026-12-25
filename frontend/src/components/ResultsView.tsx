@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { BandKey, CourseRow, RecommendationReport } from "../api/types.ts";
 import { abbrevSubject, BANDS, courseArea, fmtMinutes, pad2 } from "../utils/course.ts";
 import { ArrowRightIcon, FigureImg } from "./BrandMark.tsx";
+import { keepTabInView } from "../utils/tabs.ts";
 
 interface ResultsViewProps {
   report: RecommendationReport;
@@ -57,6 +58,7 @@ export function ResultsView({
       if (!activeBtn) return;
       inkEl.style.width = `${activeBtn.offsetWidth}px`;
       inkEl.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+      keepTabInView(tabsEl, activeBtn);
     };
     const raf = requestAnimationFrame(updateInk);
     window.addEventListener("resize", updateInk);

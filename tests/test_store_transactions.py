@@ -87,6 +87,23 @@ def plan_rows(sql: str) -> list[dict]:
 
 
 class ReadsAndWritesTests(unittest.TestCase):
+    def test_saved_results_bind_student_and_form_values_separately(self) -> None:
+        store = fake_store()
+        student, interest = "sample-student", "Children's literature"
+        with mock.patch.object(FakeConnection, "execute", autospec=True,
+                               side_effect=FakeConnection.execute) as execute:
+            store.save_results(student, {"preferences": interest}, {}, False)
+            store.results(student)
+
+        self.assertEqual(execute.call_count, 2)
+        for call in execute.call_args_list:
+            _, sql, params = call.args
+            self.assertNotIn(student, sql)
+            self.assertNotIn(interest, sql)
+            self.assertEqual(sql.count("%s"), len(params))
+            self.assertEqual(params[0], student)
+        self.assertIn(interest, execute.call_args_list[0].args[2][1])
+
     def test_read_methods_only_select(self) -> None:
         """Guard for later changes: a method using _read() must never write (it would lose all-or-nothing)."""
 

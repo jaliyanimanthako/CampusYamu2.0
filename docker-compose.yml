@@ -93,12 +93,18 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    # Not the whole .env: this service faces the browser, so it gets only the public values it serves
+    # (no API keys, database URL or ADMIN_TOKEN). The ${...} values are still read from .env by Compose.
+    env_file: []
     environment:
       CAMPUSYAMU_HOME: /app
-      NEO4J_URI: ${NEO4J_URI_DOCKER:-bolt://neo4j:7687}
+      CAMPUSYAMU_ENV: ${CAMPUSYAMU_ENV:-}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
       CAMPUSYAMU_API_BASE_URL: ${CAMPUSYAMU_API_BASE_URL:-http://127.0.0.1:8780}
       CAMPUSYAMU_ADMIN_API: ${CAMPUSYAMU_ADMIN_API:-http://admin-api:8790}
-      CAMPUSYAMU_ADMIN_PROXY_INJECT_TOKEN: "1"
+      CAMPUSYAMU_ADMIN_PROXY_INJECT_TOKEN: "0"   # never add ADMIN_TOKEN for a caller (it has none anyway)
     ports:
       - "127.0.0.1:8770:8770"
     healthcheck:

@@ -1,0 +1,58 @@
+# Tests for every pull request into uat/all, the branch the Azure server deploys every night at 23:00
+# (docs/DEPLOY.md). With branch protection on uat/all requiring these two checks, a change that breaks the tests
+# cannot be merged, so it never reaches the server.
+#
+# No secrets are used: the tests never call OpenAI, Gemini, Supabase or Langfuse. Pull requests from forks of this
+# public repo run with a read-only token and no secrets, so they can't reach anything either.
+name: tests
+
+on:
+  pull_request:
+    branches: [uat/all]
+  workflow_dispatch:                       # run by hand from the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:                               # a newer push to the same pull request cancels the older run
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.9.21"                # the same uv as docker/Dockerfile
+          python-version: "3.12"           # the same Python as the server's image
+      - name: Settings (config/settings.yaml is not in git)
+        run: cp config/settings.example.yaml config/settings.yaml
+      - name: Install
+        run: uv sync --frozen
+      - name: Test
+        env:
+          LANGFUSE_PUBLIC_KEY: ""
+          LANGFUSE_SECRET_KEY: ""
+        run: uv run --frozen python -m unittest discover -s tests
+
+  frontend:
+    name: Front-end build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"               # the same Node as docker/Dockerfile
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Type check and build
+        run: npm run build

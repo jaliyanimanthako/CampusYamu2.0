@@ -1,0 +1,14 @@
+# Runs deploy/deploy.sh once: the newest uat/all, rebuilt and restarted, rolled back on failure (docs/DEPLOY.md).
+# Started every night by campusyamu-deploy.timer, or by hand: sudo systemctl start campusyamu-deploy
+[Unit]
+Description=CampusYamu: deploy the newest uat/all
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+User=azureuser
+WorkingDirectory=/home/azureuser/campusyamu
+ExecStart=/home/azureuser/campusyamu/deploy/deploy.sh
+TimeoutStartSec=45min
+Nice=5
