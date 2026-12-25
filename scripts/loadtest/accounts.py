@@ -126,7 +126,7 @@ def cmd_create(args) -> None:
     existing = {u["email"]: u["id"] for u in test_accounts(call)}
     accounts = []
     for n in range(1, args.count + 1):
-        email, password = EMAIL.format(n), secrets.token_urlsafe(18) + "a1"
+        email, password = EMAIL.format(n), secrets.token_urlsafe(18) + "aA1!"        # lower, upper, digit, symbol: Supabase's rule
         fields = {"password": password, "email_confirm": True,
                   "user_metadata": {"full_name": f"Load test {n:02d}", "avatar": "fox", "avatar_locked": True}}
         if email in existing:

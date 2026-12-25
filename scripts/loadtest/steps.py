@@ -3,6 +3,7 @@ Use with: -f scripts/loadtest/locustfile.py,scripts/loadtest/steps.py
 
     LOADTEST_STEPS="10,20,40"     students at once, one step after another (default 10,25,50,100,150,200)
     LOADTEST_STEP_SECONDS=120     how long each step lasts (default 75)
+    LOADTEST_SPAWN_RATE=1         new students a second when a step starts (default 10; 1 = arriving one by one)
     LOADTEST_MAX_FAIL=0.01        stop when more than this share of requests failed (after 50 requests)
     LOADTEST_MAX_P95_MS=5000      stop when the slowest 5% of the last ~10 seconds took longer than this
 """
@@ -20,10 +21,11 @@ MAX_P95_MS = float(os.environ.get("LOADTEST_MAX_P95_MS", "5000"))
 class Steps(LoadTestShape):
     steps = [int(n) for n in os.environ.get("LOADTEST_STEPS", "10,25,50,100,150,200").split(",")]
     seconds = int(os.environ.get("LOADTEST_STEP_SECONDS", "75"))
+    spawn_rate = float(os.environ.get("LOADTEST_SPAWN_RATE", "10"))
 
     def tick(self):
         step = int(self.get_run_time() // self.seconds)
-        return (self.steps[step], 10) if step < len(self.steps) else None
+        return (self.steps[step], self.spawn_rate) if step < len(self.steps) else None
 
 
 def _guard(environment):

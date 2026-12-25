@@ -43,10 +43,13 @@ uv run python scripts/loadtest/accounts.py tokens
 
 ```bash
 LOADTEST_TOKENS_FILE=~/.campusyamu-loadtest/tokens.json LOADTEST_STEPS=10,20,40 LOADTEST_STEP_SECONDS=120 \
+LOADTEST_SPAWN_RATE=1 \
 uvx --with pyjwt --from locust locust -f scripts/loadtest/locustfile.py,scripts/loadtest/steps.py \
   --host https://campusyamu.indonesiacentral.cloudapp.azure.com \
   --headless --only-summary --csv ~/.campusyamu-loadtest/live1 --csv-full-history
 ```
+
+`LOADTEST_SPAWN_RATE=1` lets students arrive one a second, as real ones do (the default, 10 a second, sends a whole step at once: searches then queue behind each other).
 
 Stop it yourself (Ctrl+C) if, in `docker stats`, neo4j memory goes over about 950 MB or anything looks wrong.
 
@@ -55,6 +58,7 @@ under about 70%) and less than an hour has passed since step 3:
 
 ```bash
 LOADTEST_TOKENS_FILE=~/.campusyamu-loadtest/tokens.json LOADTEST_STEPS=60 LOADTEST_STEP_SECONDS=120 \
+LOADTEST_SPAWN_RATE=1 \
 uvx --with pyjwt --from locust locust -f scripts/loadtest/locustfile.py,scripts/loadtest/steps.py \
   --host https://campusyamu.indonesiacentral.cloudapp.azure.com \
   --headless --only-summary --csv ~/.campusyamu-loadtest/live2 --csv-full-history
