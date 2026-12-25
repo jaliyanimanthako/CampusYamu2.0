@@ -20,5 +20,7 @@ data/staging
 data/archive
 data/admin_audit.log
 scripts
+deploy
+.github
 frontend/node_modules
 frontend/dist
