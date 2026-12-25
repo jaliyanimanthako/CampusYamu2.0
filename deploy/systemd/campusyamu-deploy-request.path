@@ -1,0 +1,10 @@
+# Watches for a request from the admin panel (Check for changes / Deploy now) and starts the service below at once.
+# Turn the buttons off: sudo systemctl disable --now campusyamu-deploy-request.path
+[Unit]
+Description=CampusYamu: watch for deploy requests from the admin panel
+
+[Path]
+PathExists=/home/azureuser/campusyamu/outputs/deploy/request.json
+
+[Install]
+WantedBy=multi-user.target

@@ -22,9 +22,29 @@ pull request into uat/all ──► GitHub runs the tests ──► merge ──
 5. It checks health: the API must answer `/v1/health` with `"ok":true`, and the web app must serve `/config.js`.
 6. If step 3, 4 or 5 fails, it goes back to the previous commit and starts that version again ("rolled_back"). The next night it tries again.
 
+If a run is cut off halfway (stopped by hand, or the server went down), the next run goes back to the commit it started from and does the deploy again.
+
+## Deploy from the admin panel
+
+> The server side and the admin API ([ADMIN_API.md, section 16](ADMIN_API.md#16-deploy)) are built. The Deploy card in `/ctrl` comes next.
+
+The panel runs in a container, and a container must never control Docker. So it only leaves a request, and the server does the work:
+
+```
+admin panel ──► outputs/deploy/request.json ──► campusyamu-deploy-request.path (systemd, sees it at once)
+                                                      └─► deploy/request.py ──► deploy/check.py    look for changes
+                                                                            └─► deploy/deploy.sh   the same run as at 23:00
+```
+
+- **Check for changes** writes `deploy/state/pending.json`: the new commits, and what must be done by hand first (new migrations, new settings, changed systemd files). It changes nothing.
+- **Deploy now** deploys only the commit the admin saw. If `uat/all` has moved since, the result is `blocked`, with the message "check for changes again".
+- The request can't choose a branch or run any other command. One older than 15 minutes only checks.
+- Containers can't write to `deploy/state/`. The admin API sees it read-only.
+- Turn the buttons off: `sudo systemctl disable --now campusyamu-deploy-request.path`. The nightly deploy is not affected.
+
 ## Results
 
-Every run writes `outputs/deploy/status.json` (the latest result) and adds a line to `outputs/deploy/history.log`.
+Every run writes `deploy/state/status.json` (the latest result) and adds a line to `deploy/state/history.log`.
 
 | status | meaning | what to do |
 |---|---|---|
@@ -37,9 +57,11 @@ Every run writes `outputs/deploy/status.json` (the latest result) and adds a lin
 ## On the server
 
 ```bash
-cat ~/campusyamu/outputs/deploy/status.json            # the latest result
-tail ~/campusyamu/outputs/deploy/history.log           # one line per run
+cat ~/campusyamu/deploy/state/status.json            # the latest result
+tail ~/campusyamu/deploy/state/history.log           # one line per run
+cat ~/campusyamu/deploy/state/pending.json             # what is new on uat/all (from the last check)
 journalctl -u campusyamu-deploy -n 200 --no-pager      # the full output of the runs (build output included)
+journalctl -u campusyamu-deploy-request -n 200 --no-pager   # the same for runs started from the admin panel
 systemctl list-timers campusyamu-deploy.timer          # when it runs next
 
 sudo systemctl start campusyamu-deploy                 # deploy now (waits until it is done)
@@ -75,7 +97,7 @@ sudo -n true && echo "sudo ok"                 # the script needs sudo without a
 git fetch origin uat/all
 git show origin/uat/all:deploy/deploy.sh > /tmp/deploy.sh
 bash /tmp/deploy.sh                            # the first deploy: takes a few minutes (rebuild)
-cat outputs/deploy/status.json                 # expect "deployed"
+cat deploy/state/status.json                 # expect "deployed"
 
 sudo cp deploy/systemd/campusyamu-deploy.service deploy/systemd/campusyamu-deploy.timer /etc/systemd/system/
 sudo systemctl daemon-reload
@@ -83,7 +105,17 @@ sudo systemctl enable --now campusyamu-deploy.timer
 systemctl list-timers campusyamu-deploy.timer  # NEXT should be 23:00 Sri Lanka time (17:30 UTC)
 
 sudo systemctl start campusyamu-deploy         # a run through systemd: expect "up_to_date"
-cat outputs/deploy/status.json
+cat deploy/state/status.json
+```
+
+Then turn on the watcher for the admin panel's buttons (also one time only):
+
+```bash
+cd ~/campusyamu
+sudo cp deploy/systemd/campusyamu-deploy-request.path deploy/systemd/campusyamu-deploy-request.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now campusyamu-deploy-request.path
+python3 deploy/check.py && cat deploy/state/pending.json   # what the Deploy card will show
 ```
 
 If the unit files in `deploy/systemd/` change later, run the `cp` and `daemon-reload` lines again. Changes to `deploy.sh` itself need no setup; the next run uses them.
