@@ -193,6 +193,27 @@ class UserAdmin:
             "subscriptions": self._subscriptions(user_id),
         }
 
+    def sharing(self, min_profiles: int = 3, days: int = 90, limit: int = 50) -> dict[str, Any]:
+        """Accounts that searched with several students' results (api/account_sharing.py), for a person to look at:
+        measure only, nothing here blocks anyone."""
+
+        store = self._need_store()
+        since = (_now() - timedelta(days=days)).isoformat()
+        try:
+            rows = store.shared_accounts(since, min_profiles, limit)
+        except Exception as exc:                  # e.g. the search_prints migration not run yet
+            raise UserAdminError(503, f"Fingerprints can't be read (run the search_prints migration?): {exc}") from exc
+        accounts = []
+        for row in rows:
+            try:
+                user = self.summary_of(str(row["user_id"]))
+            except UserAdminError:                # no such account any more, or no auth.users (SQLite): ids only
+                user = {"id": str(row["user_id"])}
+            accounts.append({"user": user, "profiles": int(row["profiles"]), "cores": int(row["cores"]),
+                             "searches": int(row["searches"] or 0), "first_seen": _iso(row["first_seen"]),
+                             "last_seen": _iso(row["last_seen"])})
+        return {"accounts": accounts, "min_profiles": min_profiles, "days": days}
+
     def _subscriptions(self, user_id: str) -> list[dict[str, Any]]:
         try:
             return self.store.subscriptions(user_id)

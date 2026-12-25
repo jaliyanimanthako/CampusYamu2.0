@@ -212,6 +212,22 @@ export interface AdminUserList {
   per_page: number;
 }
 
+/** GET /users/sharing: accounts that searched with several students' results (measure only). */
+export interface AdminSharedAccount {
+  user: Partial<AdminUserSummary> & { id: string };
+  profiles: number;
+  cores: number;
+  searches: number;
+  first_seen: string | null;
+  last_seen: string | null;
+}
+
+export interface AdminSharedAccounts {
+  accounts: AdminSharedAccount[];
+  min_profiles: number;
+  days: number;
+}
+
 export interface AdminUserUsageToday {
   used: number;
   limit: number;

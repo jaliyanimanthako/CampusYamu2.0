@@ -26,6 +26,7 @@ from campusyamu.web.course_chat import CourseChat
 from campusyamu.web.guardrail import ScopeGuard
 from campusyamu.web.university_pages import UniversityPages
 
+from . import account_sharing
 from .limits import DailyLimits
 from .site import SiteState
 
@@ -439,6 +440,17 @@ class AdvisorService:
             return 404, {"errors": [f"No chat for {uni_code}"]}
         return 200, {"deleted": uni_code}
 
+    def _note_search_print(self, user_id: str, form: dict[str, Any]) -> None:
+        """Account sharing, stage 1: keep the fingerprint of the results searched with (measure only). On its own,
+        after the save: a missing search_prints table (migration not run yet) must not lose the saved search."""
+
+        try:
+            found = account_sharing.prints(form)
+            if found:
+                self.memory.store.note_search_print(user_id, *found)
+        except Exception as exc:
+            log.warning("could not note the search fingerprint: %s", exc)
+
     def run(self, form: dict[str, Any], user_id: str | None = None,
             on_progress: Callable[[dict[str, Any]], None] | None = None) -> tuple[int, dict[str, Any]]:
         try:
@@ -492,6 +504,7 @@ class AdvisorService:
                 self.memory.store.save_results(user_id, form, state["report"], use_llm)
             except Exception as exc:                            # the student still gets their results
                 log.warning("could not save the results: %s", exc)
+            self._note_search_print(user_id, form)
         if ai_paused:
             state["report"].setdefault("notes", []).append(ai_paused + " Your interests were matched by keywords.")
         return 200, {"report": state["report"], "used_llm": use_llm}

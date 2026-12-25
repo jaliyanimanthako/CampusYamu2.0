@@ -496,6 +496,15 @@ match, for paging.
 `subscriptions` (all of them, newest first). Each usage entry has `used, limit, bonus` (today) and `month_used,
 month_limit` (0 = no limit).
 
+**Shared accounts (measure only):** `GET /users/sharing?min_profiles=3&days=90&limit=50` lists accounts that searched
+with several different students' results, most first. Nothing is blocked; a person decides. Each saved search leaves
+two short hashes (never the marks; `search_prints` table, `campusyamu.api.account_sharing`): `profiles` counts
+different results (any change of grades or Z-score, so one student trying "what if" adds some too); `cores` counts
+different stream + A/L subject names + district, which one student can't change, so `cores` above 1 is the strong
+sign. Each entry: `user` (as in the directory; only `id` if the account can't be read), `profiles`, `cores`,
+`searches`, `first_seen`, `last_seen`. 503 until the `20261225000000_search_prints.sql` migration has been run
+(searches are still saved before that). The Users screen shows it under the directory.
+
 **Actions:** every one takes a `reason` (3+ characters, kept in the audit log with the user it was about) and answers
 `{done, user, notes}`. `done: false` means nothing needed changing. `notes` says what happened and when it takes
 effect: show them.
