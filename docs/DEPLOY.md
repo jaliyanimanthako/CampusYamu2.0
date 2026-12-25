@@ -26,7 +26,7 @@ If a run is cut off halfway (stopped by hand, or the server went down), the next
 
 ## Deploy from the admin panel
 
-> The server side and the admin API ([ADMIN_API.md, section 16](ADMIN_API.md#16-deploy)) are built. The Deploy card in `/ctrl` comes next.
+Open `/ctrl` → **Deploy**. How the page and the API work together: [ADMIN_API.md, section 16](ADMIN_API.md#16-deploy).
 
 The panel runs in a container, and a container must never control Docker. So it only leaves a request, and the server does the work:
 
