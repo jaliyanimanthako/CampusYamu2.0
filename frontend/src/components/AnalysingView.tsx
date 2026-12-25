@@ -1,14 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ProgressEvent, ProgressStep } from "../api/types.ts";
 import { ANALYSING_AGENTS, pad2 } from "../utils/course.ts";
-import { FigureImg } from "./BrandMark.tsx";
+import { BackIcon, FigureImg } from "./BrandMark.tsx";
 
 interface AnalysingViewProps {
   /** The results have arrived. */
   isDone: boolean;
+  /** Error message when course generation fails (connection drop, timeout, server error, etc.). */
+  error?: string | null;
   /** Live steps from POST /v1/recommendations/stream, in arrival order (empty if the server can't stream). */
   progress: ProgressEvent[];
   onCompleteAnimation: () => void;
+  onRetry?: () => void;
+  onBackToForm?: () => void;
 }
 
 type StepState = "pending" | "running" | "done" | "skipped";
@@ -21,20 +25,42 @@ function nextMilestone(events: ProgressEvent[], from: number): number {
   return i;
 }
 
-export function AnalysingView({ isDone, progress, onCompleteAnimation }: AnalysingViewProps) {
+export function AnalysingView({
+  isDone,
+  error = null,
+  progress,
+  onCompleteAnimation,
+  onRetry,
+  onBackToForm,
+}: AnalysingViewProps) {
   const reduced = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
   // Show the server's steps one by one (at least STEP_MS apart) so a fast run is still readable.
   const [shown, setShown] = useState(0);
+  const [slow, setSlow] = useState(false);
   const STEP_MS = reduced ? 40 : 220;
+
   useEffect(() => {
-    if (shown >= progress.length) return;
+    if (error || isDone) {
+      setSlow(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlow(true), 12_000);
+    return () => window.clearTimeout(timer);
+  }, [error, isDone]);
+
+  useEffect(() => {
+    if (progress.length === 0) {
+      setShown(0);
+      return;
+    }
+    if (error || shown >= progress.length) return;
     const timer = window.setTimeout(() => setShown((n) => nextMilestone(progress, n)), STEP_MS);
     return () => window.clearTimeout(timer);
-  }, [shown, progress, STEP_MS]);
+  }, [error, shown, progress, STEP_MS]);
 
   const visible = progress.slice(0, shown);
   const caughtUp = shown >= progress.length;
-  const finished = isDone && caughtUp;
+  const finished = !error && isDone && caughtUp;
 
   const states = useMemo(() => {
     const map = new Map<ProgressStep, ProgressEvent>();
@@ -76,6 +102,39 @@ export function AnalysingView({ isDone, progress, onCompleteAnimation }: Analysi
     const timer = window.setTimeout(onCompleteAnimation, 450);
     return () => window.clearTimeout(timer);
   }, [finished, onCompleteAnimation]);
+
+  if (error) {
+    return (
+      <section className="analysing">
+        <div className="card split">
+          <div className="side">
+            <span className="chip" style={{ alignSelf: "flex-start" }}>
+              Could not load courses
+            </span>
+            <h2 style={{ marginTop: 14 }}>Something went wrong.</h2>
+            <p className="muted" role="alert" style={{ marginTop: 10 }}>
+              {error}
+            </p>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 22 }}>
+              {onRetry && (
+                <button type="button" className="btn" onClick={onRetry}>
+                  Try again
+                </button>
+              )}
+              {onBackToForm && (
+                <button type="button" className="btn outline" onClick={onBackToForm}>
+                  <BackIcon /> Back to form
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="side fig-side">
+            <FigureImg name="empty-chats" />
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const zscore = states.get("zscore");
   let message: string = firstOpen?.msg ?? ANALYSING_AGENTS[ANALYSING_AGENTS.length - 1].msg;
@@ -122,6 +181,11 @@ export function AnalysingView({ isDone, progress, onCompleteAnimation }: Analysi
           <div className="status-line" aria-live="polite">
             <span>{message}</span>
           </div>
+          {slow && (
+            <p className="muted" style={{ fontSize: 13, margin: "8px 0 0" }}>
+              Still working — this is taking longer than usual due to a slow connection or high demand.
+            </p>
+          )}
         </div>
         <div className="side fig-side">
           <FigureImg name="analysing" />

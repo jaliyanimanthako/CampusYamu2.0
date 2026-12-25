@@ -1,0 +1,532 @@
+{
+ "course": "Surveying Science",
+ "region": "Sri Lanka",
+ "generated_at": "2026-12-25T15:08:56.712016+00:00",
+ "status": "success",
+ "model": "gemini-3.5-flash",
+ "web_source": "TavilyClient",
+ "horizon_years": 5,
+ "collection": {
+  "retained_after_deduplication": 29,
+  "trusted_sources": 7,
+  "career_paths": [
+   "land surveyor",
+   "geospatial analyst",
+   "remote sensing specialist",
+   "gis specialist",
+   "hydrographic surveyor",
+   "building surveyor",
+   "engineering surveyor",
+   "architect"
+  ],
+  "emerging_areas": [
+   "mobile mapping",
+   "3d cadastre",
+   "climate risk modelling",
+   "building information modelling (bim)"
+  ]
+ },
+ "analysis": {
+  "course": "Surveying Science",
+  "status": "success",
+  "analysis_context": {
+   "analysis_year": 2026,
+   "expected_entry_year": 2031,
+   "horizon_years": 5,
+   "evidence_collected_at": "2026-12-25T15:08:28.921986+00:00",
+   "confidence_ratings_lowered": 0,
+   "specificity_problems_found": 0,
+   "revised": false,
+   "generic_items_dropped": 0,
+   "advice_or_advert_sentences_removed": 0,
+   "remaining_problems": []
+  },
+  "evidence_synthesis": [
+   {
+    "theme": "Surveying Education and Professional Pathways in Sri Lanka",
+    "key_details": [
+     "Sabaragamuwa University of Sri Lanka (SUSL) Faculty of Geomatics offers BSc Hons in Surveying Sciences (established 2004)",
+     "General Sir John Kotelawala Defence University (KDU) offers Surveying Engineering / Spatial Sciences",
+     "Survey Department of Sri Lanka and Land Survey Council handle official registration for Licensed Land Surveyors",
+     "Diyatalawa Institute of Surveying & Mapping (ISMD) and Survey Department carry historical training roles"
+    ],
+    "takeaway": "Sri Lankan surveying education centers around UGC-accredited state programs like Sabaragamuwa University and KDU, preparing graduates for official licensure under the Land Survey Council and Survey Department.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E001",
+     "E005",
+     "E006",
+     "E019"
+    ]
+   },
+   {
+    "theme": "Core Employment Sectors and Specialized Sub-Fields",
+    "key_details": [
+     "Sectors: Sri Lanka Survey Department, Urban Development Authority (UDA), Sri Lanka Ports Authority, private survey firms, engineering consultancies",
+     "Sub-fields: Cadastral surveying, engineering surveying, hydrographic surveying (FIG/IHO/ICA Category B certified), GIS and Remote Sensing",
+     "Tools: GNSS/GPS receivers, Total Stations, QGIS, ArcGIS, Google Earth Engine, HYPACK, R, Python"
+    ],
+    "takeaway": "Graduates enter diverse technical domains ranging from maritime hydrography and port development to land subdivision, infrastructure construction, and remote sensing analytics.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E001",
+     "E003",
+     "E005",
+     "E006",
+     "E019"
+    ]
+   },
+   {
+    "theme": "Evolving Technology and Emerging Specialisations",
+    "key_details": [
+     "Drone and Mobile LiDAR scanning for 3D point clouds, digital twins, earthwork volume calculation",
+     "ISO 19152 Land Administration Domain Model (LADM) for 3D cadastre registration",
+     "Geospatial carbon project mapping and Measurement, Reporting, and Verification (MRV) for climate targets"
+    ],
+    "takeaway": "The profession is evolving from traditional 2D optical surveying toward 3D digital spatial data, AI-driven LiDAR processing, 3D property cadastres, and environmental carbon mapping.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E016",
+     "E021",
+     "E024",
+     "E027",
+     "E028"
+    ]
+   },
+   {
+    "theme": "Compensation Dynamics and Local Market Structure",
+    "key_details": [
+     "Entry-level roles (GIS Technicians / Trainees): modest starting pay",
+     "Public sector: provides structured increments and regulatory stability",
+     "Private consultancies, telecommunications, international development projects, and freelance roles (e.g. Fiverr): yield higher earnings",
+     "Senior specialists and licensed land surveyors command premium earnings"
+    ],
+    "takeaway": "While entry-level roles offer modest remuneration, professional licensure, private consultancy, and advanced technical skills significantly improve long-term earning potential.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E001",
+     "E003",
+     "E005",
+     "E014"
+    ]
+   }
+  ],
+  "course_introduction": {
+   "overview": "Surveying Science trains you to capture, analyze, and manage spatial data describing the Earth's surface, oceans, and built environment. You learn to perform land measurements, map topography, evaluate geospatial data, and design digital maps using modern positioning technologies.",
+   "career_paths": [
+    {
+     "role": "Registered Land Surveyor",
+     "what_you_do": "Measures land boundaries and produces legally valid survey plans for land registration and construction."
+    },
+    {
+     "role": "GIS Analyst",
+     "what_you_do": "Processes location data into digital maps and spatial models to guide urban planning and infrastructure development."
+    },
+    {
+     "role": "Hydrographic Surveyor",
+     "what_you_do": "Maps underwater terrain and ocean conditions to support port operations, maritime navigation, and coastal engineering."
+    },
+    {
+     "role": "Remote Sensing Specialist",
+     "what_you_do": "Analyzes satellite and aerial imagery to monitor land cover change, vegetation growth, and natural resources."
+    }
+   ],
+   "evidence_refs": [
+    "E001",
+    "E005",
+    "E006",
+    "E019"
+   ]
+  },
+  "future_swot": {
+   "strengths": [
+    {
+     "course_specifics": [
+      "BSc Hons in Surveying Sciences",
+      "Land Survey Council",
+      "Survey Department of Sri Lanka"
+     ],
+     "finding": "Graduates completing a recognized BSc Hons in Surveying Sciences hold a clear statutory route to statutory registration with the Land Survey Council, unlocking legally protected land boundary verification roles.",
+     "evidence_refs": [
+      "E001",
+      "E006",
+      "E019"
+     ],
+     "reasoning_type": "direct_evidence",
+     "confidence": "high"
+    },
+    {
+     "course_specifics": [
+      "FIG/IHO/ICA Category B certification",
+      "HYPACK software",
+      "Sri Lanka Ports Authority"
+     ],
+     "finding": "Specialised qualifications, such as FIG/IHO/ICA Category B hydrographic certification, provide direct pathways into maritime infrastructure projects and port authority roles using tools like HYPACK.",
+     "evidence_refs": [
+      "E005"
+     ],
+     "reasoning_type": "direct_evidence",
+     "confidence": "high"
+    }
+   ],
+   "weaknesses": [
+    {
+     "course_specifics": [
+      "GIS Technician",
+      "Survey Department",
+      "Urban Development Authority"
+     ],
+     "finding": "Starting compensation for entry-level GIS technicians and junior state sector recruits remains modest compared to non-surveying technical roles.",
+     "evidence_refs": [
+      "E003",
+      "E014"
+     ],
+     "reasoning_type": "direct_evidence",
+     "confidence": "medium"
+    }
+   ],
+   "opportunities": [
+    {
+     "course_specifics": [
+      "Drone LiDAR",
+      "AutoCAD / Civil 3D",
+      "Digital twins"
+     ],
+     "finding": "The rapid adoption of drone-mounted LiDAR scanning creates expanding scope for high-precision 3D digital twin modeling and automated volumetric analysis in infrastructure projects.",
+     "evidence_refs": [
+      "E021",
+      "E022",
+      "E023"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    },
+    {
+     "course_specifics": [
+      "ISO 19152 LADM standard",
+      "3D Cadastre"
+     ],
+     "finding": "Growing urban density demands 3D cadastre frameworks structured around international ISO 19152 LADM standards to handle multi-level property rights above and below ground.",
+     "evidence_refs": [
+      "E024",
+      "E025"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    }
+   ],
+   "threats": [
+    {
+     "course_specifics": [
+      "Python",
+      "ArcGIS Pro",
+      "ArcGIS Enterprise"
+     ],
+     "finding": "Basic 2D map production risks obsolescence as automated geospatial workflows, GeoAI, and Python scripting replace manual digitising tasks.",
+     "evidence_refs": [
+      "E003",
+      "E013",
+      "E016"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    }
+   ]
+  },
+  "local_vs_overseas": {
+   "label": "balanced",
+   "explanation": "Sri Lanka offers steady local public and private land surveying roles, while international consultancies and remote geospatial platforms present opportunities abroad.",
+   "evidence_refs": [
+    "E001",
+    "E003",
+    "E005",
+    "E013"
+   ]
+  },
+  "further_study": {
+   "role": "helpful",
+   "explanation": "Postgraduate degrees, such as an MSc in GIS and Remote Sensing, significantly assist progression into specialist, managerial, or international geospatial consultant roles.",
+   "evidence_refs": [
+    "E001",
+    "E003"
+   ]
+  },
+  "niche_specialisations": [
+   {
+    "area": "Drone and Mobile LiDAR Scanning",
+    "why_it_matters": "High-density laser point clouds generate precise digital twins and earthwork calculations across construction and mining operations.",
+    "evidence_refs": [
+     "E021",
+     "E023"
+    ]
+   },
+   {
+    "area": "ISO 19152 Land Administration Domain Model (LADM)",
+    "why_it_matters": "This standard provides the conceptual architecture needed to establish modern 3D cadastre systems for complex urban property rights.",
+    "evidence_refs": [
+     "E024",
+     "E025"
+    ]
+   },
+   {
+    "area": "Carbon Project Mapping and MRV",
+    "why_it_matters": "Satellite remote sensing and spatial monitoring verify land cover baselines and carbon sequestration rates for environmental offset projects.",
+    "evidence_refs": [
+     "E027",
+     "E028"
+    ]
+   }
+  ],
+  "overall_outlook": {
+   "label": "positive",
+   "summary": "The outlook for Surveying Science graduates entering the market by 2031 is positive. Current hiring patterns show consistent demand across public entities like the Survey Department and private infrastructure consultancies. While starting pay in junior GIS technician roles is modest, statutory registration with the Land Survey Council and expertise in advanced tools like LiDAR or ISO 19152 LADM standards unlock higher-paying career tiers. Note that current job listings represent a snapshot of today that may shift by 2031.",
+   "evidence_refs": [
+    "E001",
+    "E003",
+    "E006",
+    "E019",
+    "E021",
+    "E024"
+   ],
+   "confidence": "high"
+  },
+  "limitations": [
+   "Community and social profile data reflect individual career histories and may not capture full sector-wide employment trends in Sri Lanka.",
+   "Long-term local salary benchmarks rely on third-party analytical reports rather than official government wage publications."
+  ]
+ },
+ "evidence_index": [
+  {
+   "evidence_id": "E001",
+   "title": "https://www.linkedin.com/in/nipuni-anjana-4b843015a",
+   "url": "https://www.linkedin.com/in/nipuni-anjana-4b843015a",
+   "source_tier": "local_live_jobs",
+   "trusted": true,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E002",
+   "title": "Sri Lanka - Labour Force Survey 2024",
+   "url": "https://nada.statistics.gov.lk/index.php/catalog/490",
+   "source_tier": "local_official",
+   "trusted": true,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E003",
+   "title": "GIS Analyst Salary in Sri Lanka 2026",
+   "url": "https://www.coccampus.lk/gis-analyst-salary-in-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_challenges"
+  },
+  {
+   "evidence_id": "E004",
+   "title": "Career Outlook: GIS Specialists | Continuing and Professional Education",
+   "url": "https://cpe.ucdavis.edu/news/career-outlook-gis-specialists",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E005",
+   "title": "Saratha Sandeepa Gamage - Hydrographic & Land Surveyor ‍♂️",
+   "url": "https://lk.linkedin.com/in/saratha-sandeepa-gamage-949025221",
+   "source_tier": "local_live_jobs",
+   "trusted": true,
+   "query_category": "international_pathways"
+  },
+  {
+   "evidence_id": "E006",
+   "title": "isprs-annals-X-5-W1-2023-51-2023.pdf",
+   "url": "https://isprs-annals.copernicus.org/articles/X-5-W1-2023/51/2023/isprs-annals-X-5-W1-2023-51-2023.pdf",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "further_study"
+  },
+  {
+   "evidence_id": "E007",
+   "title": "Sustainable Development in the Surveying Profession",
+   "url": "https://arrow.tudublin.ie/cgi/viewcontent.cgi?article=1023&context=beschrecrep",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E008",
+   "title": "PROSPECTUS - Construction Industry Development Authority",
+   "url": "https://www.cida.gov.lk/content/files/prospectus/CHPB%20-%20Prospectus%202021.pdf",
+   "source_tier": "local_official",
+   "trusted": true,
+   "query_category": "field_sources"
+  },
+  {
+   "evidence_id": "E009",
+   "title": "Quantity Surveying Degree in Sri Lanka: Course and Chartered Route | Uplift.lk",
+   "url": "https://uplift.lk/articles/quantity-surveying-degree-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "career_paths"
+  },
+  {
+   "evidence_id": "E010",
+   "title": "Gis jobs in sri lanka jobs",
+   "url": "https://www.indeed.com/q-gis-jobs-in-sri-lanka-jobs.html",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E011",
+   "title": "Sri Lanka Labour Force Survey Annual Report - 2023",
+   "url": "https://www.statistics.gov.lk/Resource/en/LabourForce/Annual_Reports/LFS2023.pdf",
+   "source_tier": "local_official",
+   "trusted": true,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E012",
+   "title": "Skills Gap and Structural Weaknesses: What Is Holding Back Sri Lanka's Job Market? - Lanka Newspapers",
+   "url": "https://www.lankanewspapers.com/2026/10/11/skills-gap-and-structural-weaknesses-what-is-holding-back-sri-lanka-s-job-market",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_challenges"
+  },
+  {
+   "evidence_id": "E013",
+   "title": "Top 10 Geomatics, Surveying & GIS Jobs in 2026— Where the Opportunities Are - TechGEO Mapping",
+   "url": "https://techgeo.org/top-10-geomatics-surveying-gis-jobs-in-2025-where-the-opportunities-are",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E014",
+   "title": "GIS & Remote Sensing Specialist Jobs in Sri Lanka",
+   "url": "https://www.paths.lk/career-paths/gis-remote-sensing-specialist",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "international_pathways"
+  },
+  {
+   "evidence_id": "E015",
+   "title": "What to Study After A/L Science in Sri Lanka 2026 | Ceylon Open Campus",
+   "url": "https://www.coccampus.lk/what-to-study-after-al-science-in-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "further_study"
+  },
+  {
+   "evidence_id": "E016",
+   "title": "Zamile Mdaka South Africa and Gloria Ruhanya Zimbabwe",
+   "url": "https://fig.net/resources/proceedings/fig_proceedings/fig2026/papers/ts04c/TS04C_mdaka_ruhanya_13825.pdf",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E017",
+   "title": "CIDA JOURNAL 2018 - Construction Industry Development Authority",
+   "url": "https://www.cida.gov.lk/content/files/publications/441)%20cida%20journal%202018.pdf",
+   "source_tier": "local_official",
+   "trusted": true,
+   "query_category": "field_sources"
+  },
+  {
+   "evidence_id": "E018",
+   "title": "UNIVOTEC State Bachelor of Technology Degrees (B.Tech) (2026/2027) Sri Lanka - Entry Requirements, How to Apply & Career Guide",
+   "url": "https://www.edudoc.lk/2026/12/univotec-state-bachelor-of-technology-degrees-b-tech-2026-2027-sri-lanka-entry-requirements-how-to-apply-career-guide.html",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "career_paths"
+  },
+  {
+   "evidence_id": "E019",
+   "title": "Survey Sat | Licensed Land Surveyors in Colombo & Gampaha - Sri Lanka",
+   "url": "https://www.surveysat.lk",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E020",
+   "title": "Sources and Methods Volume 3: Household Surveys",
+   "url": "https://webapps.ilo.org/ilostat-files/SSM/SSM3/E/LK.html",
+   "source_tier": "global_official",
+   "trusted": true,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E021",
+   "title": "Drone and Mobile LiDAR Scanning Services | Darling",
+   "url": "https://www.darlingltd.com/services/lidar-scanning",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E022",
+   "title": "Medium",
+   "url": "https://medium.com/@indexfonds1/what-is-uav-mapping-and-how-does-drone-surveying-work-on-industrial-sites-c9c099fcdb73",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E023",
+   "title": "LiDAR Sensor in Drone Technology",
+   "url": "https://beyondsky.xyz/blog/Software/lidar-sensor-in-drone-technology",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E024",
+   "title": "Geospatial Data in Support of 3D Cadastre | GIM International",
+   "url": "https://www.gim-international.com/content/article/geospatial-data-in-support-of-3d-cadastre-2",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E025",
+   "title": "Capacitação reúne especialistas para avançar a modelagem conceitual e ontológica do Cadastro Territorial Nacional",
+   "url": "https://www.gov.br/planejamento/pt-br/assuntos/planejamento/comissao-nacional-de-geoinformacao-congeo/noticias/capacitacao-reune-especialistas-para-avancar-a-modelagem-conceitual-e-ontologica-do-cadastro-territorial-nacional",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E026",
+   "title": "A technical solution for 3D crowdsourced cadastral surveys",
+   "url": "https://www.sciencedirect.com/science/article/abs/pii/S0264837719306660",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E027",
+   "title": "How GIS Is Supporting India’s Net Zero Goals: Mapping Carbon Footprint and Emissions",
+   "url": "https://www.esri.in/en-in/newsroom/blog/gis-for-carbon-footprint-mapping",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E028",
+   "title": "GIS and Remote Sensing for Land-Based Carbon Projects",
+   "url": "https://infisolutions.org/individual-services/gis-remote-sensing",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E029",
+   "title": "Mapping and Estimation of Carbon Dioxide (CO₂) Emissions in ...",
+   "url": "https://acrs-aars.org/proceeding/ACRS2025/fp_abs-366.pdf",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  }
+ ]
+}

@@ -340,7 +340,6 @@ export function CourseDetailView({
   };
 
   const job = career?.job;
-  const outlookOverall = career?.outlook?.overall as { label?: string; summary?: string } | undefined;
   const jobStep = typeof job?.step === "number" ? job.step : 0;
   const jobSteps = typeof job?.steps === "number" && job.steps > 0 ? job.steps : 6;
   const ringCirc = 2 * Math.PI * 9;
@@ -440,35 +439,6 @@ export function CourseDetailView({
                 <div className="md">
                   <ReactMarkdown>{sanitizeDisplayText(block.text)}</ReactMarkdown>
                 </div>
-              )}
-            </section>
-          )}
-
-          {job?.state === "done" && outlookOverall && (
-            <section className="card panel reveal" style={{ ["--i" as string]: 3 }}>
-              <div className="panel-head">
-                <h3 style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 12.5l4.5 4.5L19 7.5" />
-                  </svg>
-                  Career research
-                </h3>
-                {outlookOverall.label && <span className="chip">{outlookOverall.label}</span>}
-              </div>
-              {outlookOverall.summary && (
-                <p className="muted" style={{ fontSize: 14.5, lineHeight: 1.65, margin: 0 }}>
-                  {outlookOverall.summary}
-                </p>
               )}
             </section>
           )}
