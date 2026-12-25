@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QueryClient, QueryClientProvider, useMutation, useQuery } from "@tanstack/react-query";
 import {
+  ApiError,
   getMe,
   getMyResults,
   getOptions,
@@ -41,7 +42,7 @@ import { ResultsView } from "./components/ResultsView.tsx";
 import { Shell, type AppRoute } from "./components/Shell.tsx";
 import { SignInView } from "./components/SignInView.tsx";
 import { MockupI18nProvider, useMockupI18n } from "./i18n/mockupI18n.tsx";
-import { loadReport, resetAllSessionData, saveReport } from "./state/sessionStore.ts";
+import { claimSessionData, clearReport, loadReport, resetAllSessionData, saveReport } from "./state/sessionStore.ts";
 import { useCourseList } from "./state/useCourseList.ts";
 import { AppThemeProvider } from "./theme/appTheme.tsx";
 
@@ -134,10 +135,12 @@ function AppShell() {
   });
   const [showAvatarPopup, setShowAvatarPopup] = useState(false);
   const [hashState, setHashState] = useState(() => parseHash());
-  const [report, setReport] = useState<RecommendationReport | null>(() => loadReport());
-  const [restoringResults, setRestoringResults] = useState<boolean>(
-    () => (supabaseEnabled || hasLocalAccountToken()) && !loadReport(),
-  );
+  // With accounts, the browser copy is shown only once we know it belongs to the signed-in student (claimSessionData).
+  const accountMode = supabaseEnabled || hasLocalAccountToken();
+  const [report, setReport] = useState<RecommendationReport | null>(() => (accountMode ? null : loadReport()));
+  const [restoringResults, setRestoringResults] = useState<boolean>(() => accountMode);
+  const [authChecked, setAuthChecked] = useState<boolean>(() => !supabaseEnabled);
+  const [accountId, setAccountId] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(DEFAULT_FORM_STATE);
   const [me, setMe] = useState<Me | null>(null);
   const [siteStatus, setSiteStatus] = useState<SiteStatus | null>(null);
@@ -206,12 +209,26 @@ function AppShell() {
     };
   }, []);
 
+  const courseListResetRef = useRef<() => void>(() => {});
+  // Called as soon as we know who is signed in: a browser copy left by anyone else is dropped (claimSessionData)
+  // before it can be shown or synced into this account.
+  const adoptAccount = (id: string) => {
+    if (claimSessionData(id)) {
+      setReport(null);
+      setForm(DEFAULT_FORM_STATE);
+      courseListResetRef.current();
+    }
+    setAccountId(id);
+  };
+
   useEffect(() => {
     if (!supabaseEnabled) return;
     const sb = getSupabase();
     if (!sb) return;
 
     getCurrentUser().then((user) => {
+      if (user) adoptAccount(user.id);
+      setAuthChecked(true);
       setHasAccount(Boolean(user));
       setUserEmail(user?.email ?? null);
       setUserName(
@@ -231,6 +248,8 @@ function AppShell() {
 
     const { data: sub } = sb.auth.onAuthStateChange((_event, session) => {
       const user = session?.user ?? null;
+      if (user) adoptAccount(user.id);
+      else setAccountId(null);
       setHasAccount(Boolean(user));
       setUserEmail(user?.email ?? null);
       setUserName(
@@ -265,10 +284,19 @@ function AppShell() {
   });
 
   useEffect(() => {
+    if (!authChecked) return;                       // Supabase has not said yet whether anyone is signed in
     if (!hasAccount) {
       setRestoringResults(false);
       return;
     }
+    if (!supabaseEnabled) {                         // local accounts (development): known only from the stored login
+      const localId = `local:${getLocalAuthUser()?.email ?? ""}`;
+      if (localId !== accountId) {
+        adoptAccount(localId);                      // sets accountId, so this effect runs again with it
+        return;
+      }
+    }
+    setRestoringResults(true);
     getMe()
       .then(setMe)
       .catch(() => {});
@@ -278,9 +306,16 @@ function AppShell() {
         setReport(saved.report);
         if (saved.form) setForm(formStateFromSaved(saved.form));
       })
-      .catch(() => {})
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 404) {
+          clearReport();                            // no saved search on the server: nothing to show
+          setReport(null);
+        } else {
+          setReport(loadReport());                  // server unreachable: this student's own copy, if any
+        }
+      })
       .finally(() => setRestoringResults(false));
-  }, [hasAccount]);
+  }, [hasAccount, authChecked, accountId]);
 
   const runMutation = useMutation({
     mutationFn: async (req: RecommendationRequest) => {
@@ -324,6 +359,7 @@ function AppShell() {
     hasResults: Boolean(report),
     onToast: showToast,
   });
+  courseListResetRef.current = courseList.resetLocalState;
 
   const handleSignOut = async () => {
     const sb = getSupabase();
@@ -435,6 +471,7 @@ function AppShell() {
           onContinueGuest={
             !supabaseEnabled
               ? () => {
+                  if (claimSessionData("guest")) setReport(null);
                   setGuestMode(true);
                   navigate("#/form");
                 }

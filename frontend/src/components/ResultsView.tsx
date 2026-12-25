@@ -40,7 +40,10 @@ export function ResultsView({
   const counts = report.counts ?? {};
   const profile = report.profile;
   const eligible = (counts.can_apply ?? 0) + (counts.with_conditions ?? 0);
-  const bandedTotal = BANDS.reduce((sum, b) => sum + (report.bands[b.id]?.length ?? 0), 0) || 1;
+  const bandedTotal = BANDS.reduce((sum, b) => sum + (report.bands[b.id]?.length ?? 0), 0);
+  // University entry needs at least 30 in the Common General Test (UGC handbook); below that no course is open.
+  const cgt = report.profile?.common_general_test;
+  const cgtTooLow = typeof cgt === "number" && cgt < 30;
   const nearCount = useMemo(
     () => allRows.filter((r) => r.car_min != null && r.car_min <= 45).length,
     [allRows],
@@ -117,6 +120,19 @@ export function ResultsView({
         </div>
       </section>
 
+      {cgtTooLow && (
+        <div className="notice warn-notice reveal" role="status">
+          <span className="chip">General Test</span>
+          <span className="muted">
+            You entered <b>{cgt}</b> for the Common General Test. University entry needs at least <b>30</b>, so no
+            course is open with this mark. If that was a typo, fix it and search again.
+          </span>
+          <button type="button" className="btn sm outline" onClick={onEditResults}>
+            Edit results <ArrowRightIcon />
+          </button>
+        </div>
+      )}
+
       <section className="stats">
         <div className="card stat lead reveal" style={{ ["--i" as string]: 1 }}>
           <span className="mono">Strong chance</span>
@@ -150,7 +166,7 @@ export function ResultsView({
         </div>
         <div className="dist-bar">
           {BANDS.map((b) => {
-            const w = ((report.bands[b.id]?.length ?? 0) / bandedTotal) * 100;
+            const w = bandedTotal ? ((report.bands[b.id]?.length ?? 0) / bandedTotal) * 100 : 0;
             return (
               <i
                 key={b.id}
