@@ -277,6 +277,8 @@ textarea.input { height: auto; min-height: 100px; padding: 14px 16px; resize: ve
 .interest-tags button:hover { border-style: solid; border-color: var(--blue); color: var(--blue-ink); background: var(--lilac-2); }
 .notice { display: flex; align-items: center; gap: 14px; padding: 14px 18px; margin-bottom: 8px; border-radius: var(--r); background: var(--lilac); }
 .notice .chip { background: var(--surface); }
+.notice { flex-wrap: wrap; }
+.notice .muted { flex: 1 1 180px; }            /* phones: the text keeps a sensible width; the button wraps below */
 
 /* ---------- analysing ---------- */
 .analysing .split { min-height: 560px; margin-top: 32px; }
@@ -846,7 +848,7 @@ h3:lang(ta) { font-size: 17px; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1020px) {
-  .detail-grid, .rank-layout { grid-template-columns: 1fr; }
+  .detail-grid, .rank-layout { grid-template-columns: minmax(0, 1fr); }   /* minmax: wide rows scroll, the page does not */
   .chat { position: relative; top: 0; height: 640px; }
   .advice { position: relative; top: 0; }
   .stats { grid-template-columns: 1fr 1fr; }
@@ -863,7 +865,7 @@ h3:lang(ta) { font-size: 17px; }
   .split > .fig-side .fig { height: 240px; }
   .auth .split > .fig-side .fig { height: 190px; min-height: 190px; }
   .analysing .split > .fig-side .fig { height: 220px; }
-  .form-layout { grid-template-columns: 1fr; gap: 16px; margin-top: 24px; }
+  .form-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 24px; }   /* minmax: the step row scrolls instead of widening the page */
   .steps { position: relative; top: 0; display: flex; overflow-x: auto; scrollbar-width: none; }
   .steps button { flex: none; grid-template-columns: 30px auto; }
   .steps button .mono { width: 30px; height: 30px; }

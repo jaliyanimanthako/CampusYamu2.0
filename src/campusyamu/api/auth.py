@@ -123,6 +123,10 @@ class SupabaseAuth:
             raise AuthError("Invalid sign-in token") from exc
         if claims.get("role") != "authenticated" or not claims.get("sub"):
             raise AuthError("Sign in as a student")
+        # Supabase anonymous sign-ins also get role "authenticated". Refuse them even if they are switched on in
+        # the dashboard: each one would be a new "student" with a fresh daily AI allowance and no account.
+        if claims.get("is_anonymous") is True:
+            raise AuthError("Sign in with your account to use CampusYamu")
         return claims
 
 

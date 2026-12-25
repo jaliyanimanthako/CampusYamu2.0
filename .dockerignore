@@ -11,5 +11,16 @@ docs
 *.egg-info
 .DS_Store
 data/raw/handbook/student_handbook_english.pdf
+# Data the app writes while running: accounts, chat memory, the local signing secret, uploaded PDFs,
+# staged and archived handbook editions, the admin audit log. Never baked into an image; the containers
+# mount ./data at run time instead.
+data/memory
+data/incoming
+data/staging
+data/archive
+data/admin_audit.log
+scripts
+deploy
+.github
 frontend/node_modules
 frontend/dist

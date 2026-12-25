@@ -12,7 +12,7 @@ Complete these checks before deploying **CampusYamu** to a public or production 
   - `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`
   - `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST` (if tracing is enabled)
 - [ ] **Set a strong `ADMIN_TOKEN`** (minimum 32 random characters, e.g. `openssl rand -hex 32`) if token-based admin CLI/API access is needed.
-- [ ] **Remove `CAMPUSYAMU_ADMIN_PROXY_INJECT_TOKEN: "1"`** from `docker-compose.yml` (or override to `"0"` in production) so `campusyamu.web` never auto-injects `ADMIN_TOKEN` on behalf of incoming requests.
+- [x] **The web service never auto-injects `ADMIN_TOKEN`.** In `docker-compose.yml` it gets only the public values (Supabase URL and publishable key, API address), not `.env`, and `CAMPUSYAMU_ADMIN_PROXY_INJECT_TOKEN` is `"0"`. Admins sign in with Supabase; the token is for scripts that call the admin API directly.
 
 ---
 

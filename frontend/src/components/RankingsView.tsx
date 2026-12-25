@@ -6,6 +6,7 @@ import {
   type CourseListSyncChoice,
 } from "../state/useCourseList.ts";
 import { BANDS, fmtMinutes, pad2, RANKING_MODES, type RankingMode } from "../utils/course.ts";
+import { keepTabInView } from "../utils/tabs.ts";
 
 type RankingsTab = RankingMode | "my_list";
 
@@ -72,6 +73,7 @@ export function RankingsView({
       if (!activeBtn) return;
       inkEl.style.width = `${activeBtn.offsetWidth}px`;
       inkEl.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+      keepTabInView(tabsEl, activeBtn);
     };
     const raf = requestAnimationFrame(updateInk);
     window.addEventListener("resize", updateInk);

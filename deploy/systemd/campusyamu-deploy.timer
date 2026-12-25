@@ -1,0 +1,11 @@
+# Every night at 23:00 Sri Lanka time (the server's clock is UTC). Persistent: if the VM was off at 23:00, it runs
+# once when the VM starts. Pause: sudo systemctl stop campusyamu-deploy.timer   (start = resume)
+[Unit]
+Description=CampusYamu: nightly deploy at 23:00 Sri Lanka time
+
+[Timer]
+OnCalendar=*-*-* 23:00:00 Asia/Colombo
+Persistent=true
+
+[Install]
+WantedBy=timers.target

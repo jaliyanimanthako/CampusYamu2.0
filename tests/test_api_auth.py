@@ -60,6 +60,15 @@ class SupabaseAuthTests(unittest.TestCase):
         with self.assertRaisesRegex(AuthError, "expired"):
             self.auth.user_id(cases["expired"])
 
+    def test_anonymous_sessions_are_refused(self) -> None:
+        """Supabase anonymous sign-ins carry role "authenticated" too; only is_anonymous tells them apart."""
+        with self.assertRaisesRegex(AuthError, "Sign in with your account"):
+            self.auth.user_id(self.es256(is_anonymous=True))
+        for value in (False, None):                       # real accounts: false, or the claim missing (older tokens)
+            with self.subTest(is_anonymous=value):
+                token = self.es256(is_anonymous=value) if value is not None else self.es256()
+                self.assertEqual(self.auth.user_id(token), "3f2a9c1e-7b4d-4e2a-9f1c-0a1b2c3d4e5f")
+
     def test_legacy_shared_secret(self) -> None:
         secret = "legacy-jwt-secret-of-the-project-0123456789"
         token = jwt.encode(claims(), secret, algorithm="HS256")
