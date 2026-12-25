@@ -128,6 +128,7 @@ class AfterSearchTests(unittest.TestCase):
         store = self.web.memory._store = MemoryStore(self.tmp / "m.db")
         status, _ = self.web.run(FORM, user_id="u1")
         self.assertEqual(status, 200)
+        self.web._settled("u1")                                                # saved after the answer
         self.assertIsNotNone(store.results("u1"))
         rows = store.shared_accounts("2000-01-01", min_profiles=1)
         self.assertEqual([(r["user_id"], r["searches"]) for r in rows], [("u1", 1)])
@@ -142,6 +143,7 @@ class AfterSearchTests(unittest.TestCase):
         store = self.web.memory._store = NoPrintsTable(self.tmp / "m.db")
         with self.assertLogs("campusyamu.api.service", "WARNING") as logs:
             status, data = self.web.run(FORM, user_id="u1")
+            self.web._settled("u1")
         self.assertEqual(status, 200)
         self.assertIn("report", data)
         self.assertIsNotNone(store.results("u1"))

@@ -140,23 +140,28 @@ class FakeWeb:
                         "ol_grades": [], "districts": [], "towns": {}, "llm_available": True}
         self.course_names = {"Law"}
         self.threads: set[int] = set()
+        self.lanes: dict[str, set[str]] = {}            # method -> names of the threads it ran on
         self.closed = False
         self.finder = self
 
     def close(self) -> None:
         self.closed = True
 
-    def career(self, course):
+    def _ran(self, what: str) -> None:
         self.threads.add(threading.get_ident())
+        self.lanes.setdefault(what, set()).add(threading.current_thread().name.rsplit("_", 1)[0])
+
+    def career(self, course):
+        self._ran("career")
         return {"course": course, "available": True, "missing_keys": [], "outlook": None,
                 "job": {"course": course, "state": "running", "started": 1.0, "message": "starting…"}}
 
     def start_career(self, body, user=None):
-        self.threads.add(threading.get_ident())
+        self._ran("start_career")
         return 202, {"message": "started", **self.career(body["course"])}
 
     def ask(self, body, user=None):
-        self.threads.add(threading.get_ident())
+        self._ran("ask")
         self.last_ask, self.last_user = body, user
         return 200, {"answer": "Yes.", "status": "answered", "notes": [], "model": "m", "career_research": False,
                      "sources": [{"id": "h1", "kind": "handbook", "title": "p. 12"}], "career": self.career("Law")}
@@ -164,6 +169,7 @@ class FakeWeb:
     def run(self, form, user=None, on_progress=None):
         if form.get("stream") == "boom":
             raise RuntimeError("pipeline exploded")
+        self._ran("run")
         if on_progress:
             on_progress({"step": "eligibility", "status": "done", "courses_checked": 126, "eligible": 3})
         return 200, {"report": {}, "used_llm": False}
@@ -189,6 +195,69 @@ class FakeWeb:
 
     def delete_chat(self, user, uni_code):
         return 200, {"deleted": uni_code}
+
+
+class LaneTests(unittest.TestCase):
+    """A slow chat or search must not hold up the account pages (they used to share one thread)."""
+
+    def setUp(self) -> None:
+        self.web = FakeWeb()
+        self.release = threading.Event()
+        self.started = threading.Event()
+        import time
+
+        import jwt
+
+        url, secret = "https://proj.supabase.co", "test-secret-that-is-long-enough-for-hs256"
+        self.app = create_app(lambda: self.web, auth=SupabaseAuth(url=url, jwt_secret=secret))
+        claims = {"sub": "user-1", "aud": "authenticated", "role": "authenticated", "iss": f"{url}/auth/v1",
+                  "exp": int(time.time()) + 600}
+        self.headers = {"Authorization": "Bearer " + jwt.encode(claims, secret, algorithm="HS256")}
+
+    def slow(self, real):
+        def held(*args, **kwargs):
+            self.started.set()
+            self.release.wait(5)                     # one shared thread would make every other call wait this out
+            return real(*args, **kwargs)
+        return held
+
+    def hold_while(self, client: TestClient, path: str, body: dict) -> int:
+        """Start a slow call to `path` on another thread; return the account page's status while it still runs."""
+
+        result: list = []
+        busy = threading.Thread(target=lambda: result.append(client.post(path, json=body,
+                                                                         headers=self.headers).status_code))
+        busy.start()
+        try:
+            self.assertTrue(self.started.wait(5), "the slow call did not start")
+            status = client.get("/v1/me/results", headers=self.headers).status_code
+            self.assertTrue(busy.is_alive(), "the account page waited for the slow call")
+            return status
+        finally:
+            self.release.set()
+            busy.join(10)
+            self.assertEqual(result, [200])
+
+    def test_a_slow_search_does_not_hold_up_account_pages(self) -> None:
+        with TestClient(self.app) as client, mock.patch.object(self.web, "run", self.slow(self.web.run)):
+            self.assertEqual(self.hold_while(client, "/v1/recommendations", FORM), 200)
+
+    def test_a_slow_chat_does_not_hold_up_account_pages_or_searches(self) -> None:
+        with TestClient(self.app) as client, mock.patch.object(self.web, "ask", self.slow(self.web.ask)):
+            result: list = []
+            busy = threading.Thread(target=lambda: result.append(
+                client.post("/v1/chat", json={"question": "q", "course": {"course_code": "1"}},
+                            headers=self.headers).status_code))
+            busy.start()
+            try:
+                self.assertTrue(self.started.wait(5))
+                self.assertEqual(client.post("/v1/recommendations", json=FORM, headers=self.headers).status_code, 200)
+                self.assertEqual(client.get("/v1/me/results", headers=self.headers).status_code, 200)
+                self.assertTrue(busy.is_alive(), "the search or the account page waited for the chat")
+            finally:
+                self.release.set()
+                busy.join(10)
+            self.assertEqual(result, [200])
 
 
 class FakeServiceTests(unittest.TestCase):
@@ -249,13 +318,17 @@ class FakeServiceTests(unittest.TestCase):
         self.assertEqual(self.web.last_ask["student"], {})
         self.assertIsNone(self.web.last_user)                       # sign-in off: no memory
 
-    def test_research_is_202_and_every_call_uses_one_thread(self) -> None:
+    def test_research_is_202_and_each_call_runs_on_its_lane(self) -> None:
         with TestClient(self.app) as client:
             self.assertEqual(client.post("/v1/career-outlook/research", json={"course": "Law"}).status_code, 202)
             self.assertEqual(client.get("/v1/career-outlook", params={"course": "Law"}).status_code, 200)
             client.post("/v1/chat", json={"question": "q", "course": {"course_code": "1"}})
-        self.assertEqual(len(self.web.threads), 1)
-        self.assertNotIn(threading.get_ident(), self.web.threads)
+            client.post("/v1/recommendations", json=FORM)
+        self.assertNotIn(threading.get_ident(), self.web.threads)            # never on the server's event loop
+        self.assertEqual(self.web.lanes["run"], {"campusyamu-api"})          # the search lane: one thread
+        self.assertEqual(self.web.lanes["ask"], {"campusyamu-chat-lane"})
+        self.assertEqual(self.web.lanes["start_career"], {"campusyamu-chat-lane"})
+        self.assertIn("campusyamu-account-lane", self.web.lanes["career"])   # the GET reads a file
         self.assertTrue(self.web.closed)
 
     def test_sign_in_is_required_except_for_health(self) -> None:

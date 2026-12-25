@@ -228,6 +228,48 @@ export interface AdminSharedAccounts {
   days: number;
 }
 
+/** GET /deploy (docs/ADMIN_API.md, section 16). */
+export interface AdminDeployCommit {
+  commit: string;
+  author: string;
+  date: string;
+  title: string;
+}
+
+export interface AdminDeployRun {
+  at: string;
+  status: "deployed" | "up_to_date" | "blocked" | "rolled_back" | "failed" | string;
+  message: string | null;
+  from: string | null;
+  to: string | null;
+  by: string | null;
+}
+
+export interface AdminDeploy {
+  state: "idle" | "requested" | "running" | "unavailable";
+  can_deploy: boolean;
+  why_not: string | null;
+  /** After a failed check only checked_at, branch and error are there. */
+  pending: {
+    checked_at: string;
+    branch: string;
+    error: string | null;
+    server?: AdminDeployCommit;
+    newest?: AdminDeployCommit;
+    up_to_date?: boolean;
+    commits?: AdminDeployCommit[];
+    commit_count?: number;
+    by_hand?: { migrations: string[]; settings: string[]; systemd: string[] };
+    refills_neo4j?: boolean;
+    longer_build?: boolean;
+  } | null;
+  running: { step: string; label: string; to: string | null; started_at: string; by: string | null } | null;
+  last: AdminDeployRun | null;
+  history: AdminDeployRun[];
+  nightly: { on: boolean | null; next: string };
+  warnings: string[];
+}
+
 export interface AdminUserUsageToday {
   used: number;
   limit: number;

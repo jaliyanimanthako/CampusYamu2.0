@@ -1,0 +1,3 @@
+# Written by deploy/deploy.sh and deploy/check.py on the server; the admin API reads it (mounted read-only).
+*
+!.gitignore
