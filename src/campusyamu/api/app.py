@@ -180,6 +180,9 @@ class Service:
     async def stop(self) -> None:
         if self.app is not None:
             def close() -> None:
+                flush = getattr(self.app, "flush", None)
+                if callable(flush):                               # searches still being saved
+                    flush()
                 for part in (getattr(self.app, "finder", None), getattr(self.app, "chat", None)):
                     if part is not None and hasattr(part, "close"):
                         part.close()

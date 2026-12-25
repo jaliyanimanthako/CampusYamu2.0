@@ -1,15 +1,18 @@
 """Database round trips per student page. Each one costs ~74 ms from the server to Supabase, so these tests pin how many
-a page makes: /v1/me, the saved list (GET and PUT) and a chat's history."""
+a page makes: /v1/me, the saved list (GET and PUT) and a chat's history. Also: a search is saved after the student
+has the answer, and the pages that read the saved search wait for that save first."""
 
 from __future__ import annotations
 
 import os
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 
 from campusyamu.api.limits import DailyLimits
-from campusyamu.api.service import AdvisorService
+from campusyamu.api.service import AdvisorService, PendingSaves
 from campusyamu.memory import ChatMemory, MemoryStore, PostgresMemoryStore
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,6 +91,82 @@ class Trips(unittest.TestCase):
         self.assertEqual((trips, [m["content"] for m in body["messages"]], body["has_more"]), (1, ["q0", "q1"], False))
         trips, (status, _) = self.count(self.svc.chat_history, "u", "999X", None, 3)
         self.assertEqual((status, trips), (404, 1))
+
+
+class PendingSavesTests(unittest.TestCase):
+    def test_one_students_saves_run_in_order_and_readers_wait(self) -> None:
+        saves = PendingSaves()
+        self.addCleanup(saves.close)
+        done: list[str] = []
+        gate = threading.Event()
+
+        def save(name: str, hold: bool) -> None:
+            if hold:
+                gate.wait(5)
+            done.append(name)
+
+        saves.submit("u", save, "first", True)               # slow
+        saves.submit("u", save, "second", False)             # must still come after the first
+        saves.submit("other", save, "other", False)          # another student is not held up
+        time.sleep(0.2)
+        self.assertEqual(done, ["other"])
+        threading.Timer(0.2, gate.set).start()
+        saves.wait("u")                                      # a reader waits for both
+        self.assertEqual(done, ["other", "first", "second"])
+
+    def test_nothing_pending_is_no_wait(self) -> None:
+        saves = PendingSaves()
+        self.addCleanup(saves.close)
+        started = time.monotonic()
+        saves.wait("nobody")
+        self.assertLess(time.monotonic() - started, 0.05)
+
+    def test_a_failed_save_does_not_block_the_next(self) -> None:
+        saves = PendingSaves()
+        self.addCleanup(saves.close)
+        done: list[str] = []
+
+        def boom() -> None:
+            raise RuntimeError("database down")
+
+        saves.submit("u", boom)
+        saves.submit("u", done.append, "next")
+        saves.wait("u")
+        self.assertEqual(done, ["next"])
+
+
+class SaveAfterAnswerTests(unittest.TestCase):
+    """The service: run() hands the save over; results() and the list wait for it."""
+
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        gate = self.gate = threading.Event()
+
+        class SlowStore(MemoryStore):
+            def save_results(self, *args, **kwargs):
+                gate.wait(5)
+                return super().save_results(*args, **kwargs)
+
+        self.store = SlowStore(Path(tmp.name) / "m.db")
+        svc = object.__new__(AdvisorService)
+        svc.memory = ChatMemory(self.store, model="m", caller=lambda p: {}, background=False)
+        self.svc = svc
+        self.addCleanup(svc.flush)
+
+    def test_results_wait_for_the_save(self) -> None:
+        self.svc._save_later("u", {"stream": "Arts"}, REPORT, False)
+        self.assertIsNone(self.store.results("u"))           # not saved yet: the student already has it
+        threading.Timer(0.2, self.gate.set).start()
+        status, body = self.svc.results("u")                 # waits, then sees this search
+        self.assertEqual(status, 200)
+        self.assertEqual(body["form"], {"stream": "Arts"})
+
+    def test_the_list_checks_against_the_new_search(self) -> None:
+        self.svc._save_later("u", {"stream": "Arts"}, REPORT, False)
+        threading.Timer(0.2, self.gate.set).start()
+        status, body = self.svc.save_course_list("u", {"uni_codes": ["014B"], "base_version": 0})
+        self.assertEqual(status, 200, body)
 
 
 class StoreContract:

@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 import time
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor, wait
 from pathlib import Path
 from typing import Any, Callable
@@ -70,6 +72,7 @@ MAX_LIST = 125                       # handbook: a candidate can mark up to 125 
 
 
 report_uni_codes = report_codes      # every UNI code in a saved report (memory.store, shared with the database query)
+SETTLE_SECONDS = 15                  # longest a page waits for the student's own search to finish saving
 
 
 def student_from_report(report: dict[str, Any]) -> dict[str, Any]:
@@ -94,6 +97,55 @@ def home_from_form(form: dict[str, Any]) -> str:
     return f"{name} ({district})" if name and district else name
 
 
+_PENDING_LOCK = threading.Lock()
+
+
+class PendingSaves:
+    """Saves that run after the student already has the answer (a search save is a database round trip of ~250 KB).
+    Readers of a student's saved search call wait() first, so they never see the search before. One student's saves
+    run one after another, in order; no thread is held waiting for another, so one slow student never holds up
+    the others' saves."""
+
+    def __init__(self, threads: int = 2) -> None:
+        self._pool = ThreadPoolExecutor(threads, thread_name_prefix="campusyamu-save")
+        self._queues: dict[str, deque] = {}                     # student -> saves not started yet
+        self._idle: dict[str, threading.Event] = {}             # student -> set when all their saves are done
+        self._lock = threading.Lock()
+
+    def submit(self, key: str, fn: Callable[..., Any], *args: Any) -> None:
+        with self._lock:
+            queue = self._queues.get(key)
+            if queue is not None:                               # this student's saves are running: join the line
+                queue.append((fn, args))
+                return
+            self._queues[key] = deque([(fn, args)])
+            self._idle[key] = threading.Event()
+        self._pool.submit(self._drain, key)
+
+    def wait(self, key: str) -> None:
+        with self._lock:
+            idle = self._idle.get(key)
+        if idle is not None:
+            idle.wait(SETTLE_SECONDS)
+
+    def close(self) -> None:
+        self._pool.shutdown(wait=True)
+
+    def _drain(self, key: str) -> None:
+        while True:
+            with self._lock:
+                queue = self._queues[key]
+                if not queue:                                   # all done: readers may go on
+                    del self._queues[key]
+                    self._idle.pop(key).set()
+                    return
+                fn, args = queue.popleft()
+            try:
+                fn(*args)
+            except Exception as exc:                            # the next save still runs
+                log.warning("a save after the answer failed: %s", exc)
+
+
 class AdvisorService:
     """Everything the API serves; methods return (status, body) or plain dicts. Not thread-safe:
     the API calls it from one worker thread (see app.Service)."""
@@ -109,6 +161,7 @@ class AdvisorService:
         self.limits = DailyLimits(lambda: self.memory.store,   # each student's plan kept 30 s: fewer database trips
                                   plan_cache_seconds=float(settings.get("limits.plan_cache_seconds", 30)))
         self.site = SiteState(lambda: self.memory.store)      # admin panel switches: maintenance, paused features
+        self._saves = PendingSaves()                          # searches are saved after the student has them
         self._pipelines: dict[tuple[bool, int], Any] = {}
         self._io = ThreadPoolExecutor(2, thread_name_prefix="campusyamu-io")   # reads that run side by side
         self.warm: dict[str, float | None] = {}               # what warm_up() opened (seconds), None = failed
@@ -210,6 +263,7 @@ class AdvisorService:
         course = body.get("course") or {}
         student = body.get("student") or {}
         if not course.get("course_code") and body.get("uni_code") and user_id:
+            self._settled(user_id)
             saved = self.memory.store.results(user_id)          # the course from the student's saved search
             course = course_from_report(saved["report"], str(body["uni_code"])) if saved else None
             if course is None:
@@ -344,6 +398,7 @@ class AdvisorService:
     def results(self, user_id: str) -> tuple[int, dict[str, Any]]:
         """The student's latest search: the form they sent and the report."""
 
+        self._settled(user_id)
         saved = self.memory.store.results(user_id)
         if saved is None:
             return 404, {"errors": ["No saved results yet: run a search first"]}
@@ -354,6 +409,7 @@ class AdvisorService:
         """The saved list (empty, version 0, before the first save); `not_in_results`: codes the latest search no
         longer has, so the screen can say so."""
 
+        self._settled(user_id)
         return self._list_body(self.memory.store.course_list(user_id), user_id)
 
     def _list_body(self, saved: dict[str, Any] | None, user_id: str,
@@ -388,6 +444,7 @@ class AdvisorService:
         if problems:
             return 400, {"errors": problems}
         store = self.memory.store
+        self._settled(user_id)
         saved = store.course_list(user_id)
         if saved is None and not codes:
             return 200, self._list_body(None, user_id)             # an empty list, nothing saved: stays version 0
@@ -434,6 +491,36 @@ class AdvisorService:
         if not self.memory.store.delete_conversation(user_id, uni_code):
             return 404, {"errors": [f"No chat for {uni_code}"]}
         return 200, {"deleted": uni_code}
+
+    @property
+    def _pending(self) -> "PendingSaves":
+        found = self.__dict__.get("_saves")
+        if found is None:                                       # services built without __init__ (tests)
+            with _PENDING_LOCK:
+                found = self.__dict__.setdefault("_saves", PendingSaves())
+        return found
+
+    def _save_later(self, user_id: str, form: dict[str, Any], report: dict[str, Any], used_llm: bool) -> None:
+        """Save the search on the saver threads; the student gets the results without waiting for it."""
+
+        self._pending.submit(user_id, self._save, user_id, form, report, used_llm)
+
+    def _save(self, user_id: str, form: dict[str, Any], report: dict[str, Any], used_llm: bool) -> None:
+        try:
+            self.memory.store.save_results(user_id, form, report, used_llm)
+        except Exception as exc:                                # the student already has their results
+            log.warning("could not save the results: %s", exc)
+        self._note_search_print(user_id, form)
+
+    def _settled(self, user_id: str) -> None:
+        """Wait (at most SETTLE_SECONDS) until this student's last search is saved; at once when nothing is pending."""
+
+        self._pending.wait(user_id)
+
+    def flush(self) -> None:
+        """Finish the saves still running (the API calls it when it stops)."""
+
+        self._pending.close()
 
     def _note_search_print(self, user_id: str, form: dict[str, Any]) -> None:
         """Account sharing, stage 1: keep the fingerprint of the results searched with (measure only). On its own,
@@ -494,12 +581,10 @@ class AdvisorService:
             return 400, {"errors": state["errors"]}
         if use_llm:
             self.limits.record(user_id, "ai_recommendations")
-        if user_id:
-            try:                                                # shown again after a reload / on another device
-                self.memory.store.save_results(user_id, form, state["report"], use_llm)
-            except Exception as exc:                            # the student still gets their results
-                log.warning("could not save the results: %s", exc)
-            self._note_search_print(user_id, form)
-        if ai_paused:
-            state["report"].setdefault("notes", []).append(ai_paused + " Your interests were matched by keywords.")
-        return 200, {"report": state["report"], "used_llm": use_llm}
+        report = state["report"]
+        if user_id:                                             # shown again after a reload / on another device
+            self._save_later(user_id, form, report, use_llm)
+        if ai_paused:                                           # a new dict: the one being saved is never changed
+            report = {**report, "notes": [*(report.get("notes") or []),
+                                          ai_paused + " Your interests were matched by keywords."]}
+        return 200, {"report": report, "used_llm": use_llm}
