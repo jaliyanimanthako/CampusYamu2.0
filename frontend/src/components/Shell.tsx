@@ -18,6 +18,8 @@ export type AppRoute =
   | "course"
   | "me"
   | "ctrl"
+  | "privacy"
+  | "terms"
   | "notfound";
 
 interface ShellProps {

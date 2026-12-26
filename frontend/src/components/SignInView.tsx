@@ -390,6 +390,18 @@ export function SignInView({
                   Continue without an account (guest mode)
                 </button>
               )}
+
+              <p className="faint" style={{ margin: "2px 0 0", fontSize: 12, lineHeight: 1.5, textAlign: "center" }}>
+                By continuing, you agree to our{" "}
+                <a href="#/terms" style={{ color: "var(--blue-ink)", textDecoration: "underline" }}>
+                  Terms of Service
+                </a>{" "}
+                and{" "}
+                <a href="#/privacy" style={{ color: "var(--blue-ink)", textDecoration: "underline" }}>
+                  Privacy Policy
+                </a>
+                .
+              </p>
             </form>
           </div>
           <div className="side fig-side">

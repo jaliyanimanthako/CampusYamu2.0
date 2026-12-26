@@ -31,3 +31,13 @@ opened. The summary has no length limit, so the box can be even taller than abov
 
 After the research finishes, and when coming back to a course that already has research, the chat's message area
 keeps about the same height as before, on desktop and on a phone.
+
+---
+
+## 2. PDPA (Sri Lanka Data Protection Act No. 9 of 2022) — Frontend Tasks (added 2026-12-26)
+
+- [x] **Privacy Policy page (`#/privacy`):** Created `LegalView.tsx` with data collected, purpose, third-party/cross-border processors (Supabase, AI/LLM APIs, Google OAuth, Langfuse), retention, and contact `info@podiguide.lk`.
+- [x] **Terms of Service page (`#/terms`):** Independent guide disclaimer, AI/estimates disclaimer, acceptable use, and contact `info@podiguide.lk`.
+- [x] **Consent notice on `SignInView.tsx`:** Added clickable Terms of Service & Privacy Policy links under the sign-in form.
+- [x] **Footer & Account links:** Added links to Privacy Policy, Terms, and `info@podiguide.lk` in `HomeView.tsx` footer and `AccountView.tsx` (including email request button for data/account deletion).
+- [ ] **In-app Delete my account button (`AccountView.tsx`):** *(Blocked on backend `DELETE /v1/me` — see `docs/BACKEND_TODO.md` #9.)* Replace or supplement the `info@podiguide.lk` request button with a direct confirmation modal calling `DELETE /v1/me` once implemented.
