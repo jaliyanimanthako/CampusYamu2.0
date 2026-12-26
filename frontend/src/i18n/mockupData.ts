@@ -162,8 +162,8 @@ const STR = {
     ],
     "l.faqH": ["Questions", "students ask."],
     "l.faq": [
-      ["Is CampusYamu free?", "Yes. Searching courses and a set number of chat questions every day cost nothing."],
-      ["Is this the official UGC website?", "No. CampusYamu is an independent guide built on the UGC Handbook 2024/25. Always apply through the official UGC process."],
+      ["Is PodiGuide free?", "Yes. Searching courses and a set number of chat questions every day cost nothing."],
+      ["Is this the official UGC website?", "No. PodiGuide is an independent guide built on the UGC Handbook 2024/25. Always apply through the official UGC process."],
       ["My Z-score isn't out yet. Can I still use it?", "Yes. Leave the Z-score empty to see every course you are eligible for, then add it later to see your chances."],
       ["How accurate are the chances?", "They compare your Z-score with six years of past cut-offs for your district. Cut-offs change every year, so treat them as a guide, not a guarantee."],
       ["Which languages can I use?", "The app is in Sinhala, Tamil and English. Course names and handbook text stay in English, as in the official handbook."],
@@ -325,8 +325,8 @@ const STR = {
     ],
     "l.faqH": ["සිසුන් අසන", "ප්‍රශ්න."],
     "l.faq": [
-      ["CampusYamu නොමිලේද?", "ඔව්. පාඨමාලා සෙවීම සහ දිනපතා නියමිත කතාබස් ප්‍රශ්න ගණනක් නොමිලේ."],
-      ["මෙය නිල UGC වෙබ් අඩවියද?", "නැත. CampusYamu යනු UGC අත්පොත 2024/25 මත ගොඩනැගූ ස්වාධීන මාර්ගෝපදේශයකි. අයදුම් කිරීම සැමවිටම නිල UGC ක්‍රමය හරහා කරන්න."],
+      ["PodiGuide නොමිලේද?", "ඔව්. පාඨමාලා සෙවීම සහ දිනපතා නියමිත කතාබස් ප්‍රශ්න ගණනක් නොමිලේ."],
+      ["මෙය නිල UGC වෙබ් අඩවියද?", "නැත. PodiGuide යනු UGC අත්පොත 2024/25 මත ගොඩනැගූ ස්වාධීන මාර්ගෝපදේශයකි. අයදුම් කිරීම සැමවිටම නිල UGC ක්‍රමය හරහා කරන්න."],
       ["මගේ Z අගය තවම නිකුත් වී නැත. මට භාවිත කළ හැකිද?", "ඔව්. Z අගය හිස්ව තැබුවොත් ඔබට සුදුසුකම් ඇති සියලු පාඨමාලා පෙනේ. අවස්ථාව බැලීමට පසුව එය එක් කරන්න."],
       ["අවස්ථා කෙතරම් නිවැරදිද?", "ඒවා ඔබේ Z අගය ඔබේ දිස්ත්‍රික්කයේ පසුගිය වසර හයේ කඩඉම් සමඟ සසඳයි. කඩඉම් සෑම වසරකම වෙනස් වන නිසා මෙය මගපෙන්වීමක් පමණි, සහතිකයක් නොවේ."],
       ["මට භාවිත කළ හැක්කේ කුමන භාෂාද?", "යෙදුම සිංහල, දෙමළ සහ ඉංග්‍රීසි භාෂාවලින් ඇත. නිල අත්පොතේ මෙන් පාඨමාලා නම් සහ අත්පොත් පෙළ ඉංග්‍රීසියෙන් පෙන්වයි."],
@@ -488,8 +488,8 @@ const STR = {
     ],
     "l.faqH": ["மாணவர்கள் கேட்கும்", "கேள்விகள்."],
     "l.faq": [
-      ["CampusYamu இலவசமா?", "ஆம். கற்கைநெறிகளைத் தேடுவதும், நாளொன்றுக்குக் குறிப்பிட்ட எண்ணிக்கை உரையாடல் கேள்விகளும் இலவசம்."],
-      ["இது உத்தியோகபூர்வ UGC இணையதளமா?", "இல்லை. CampusYamu என்பது UGC கைநூல் 2024/25 அடிப்படையிலான சுயாதீன வழிகாட்டி. விண்ணப்பத்தை எப்போதும் உத்தியோகபூர்வ UGC நடைமுறை மூலமே செய்யுங்கள்."],
+      ["PodiGuide இலவசமா?", "ஆம். கற்கைநெறிகளைத் தேடுவதும், நாளொன்றுக்குக் குறிப்பிட்ட எண்ணிக்கை உரையாடல் கேள்விகளும் இலவசம்."],
+      ["இது உத்தியோகபூர்வ UGC இணையதளமா?", "இல்லை. PodiGuide என்பது UGC கைநூல் 2024/25 அடிப்படையிலான சுயாதீன வழிகாட்டி. விண்ணப்பத்தை எப்போதும் உத்தியோகபூர்வ UGC நடைமுறை மூலமே செய்யுங்கள்."],
       ["என் Z புள்ளி இன்னும் வெளிவரவில்லை. பயன்படுத்தலாமா?", "ஆம். Z புள்ளியை வெறுமையாக விட்டால், நீங்கள் தகுதியுள்ள எல்லாக் கற்கைநெறிகளும் காட்டப்படும். வாய்ப்புகளைப் பார்க்கப் பின்னர் சேர்க்கவும்."],
       ["வாய்ப்புகள் எவ்வளவு துல்லியமானவை?", "உங்கள் Z புள்ளியை உங்கள் மாவட்டத்தின் கடந்த ஆறு ஆண்டு வெட்டுப்புள்ளிகளுடன் ஒப்பிடுகின்றன. வெட்டுப்புள்ளிகள் ஆண்டுதோறும் மாறுவதால், இது வழிகாட்டல் மட்டுமே, உத்தரவாதம் அல்ல."],
       ["எந்த மொழிகளில் பயன்படுத்தலாம்?", "செயலி சிங்களம், தமிழ், ஆங்கிலம் ஆகிய மொழிகளில் உள்ளது. உத்தியோகபூர்வ கைநூலில் உள்ளதுபோல் கற்கைநெறிப் பெயர்களும் கைநூல் உரையும் ஆங்கிலத்தில் காட்டப்படும்."],

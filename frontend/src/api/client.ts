@@ -142,7 +142,7 @@ export function networkErrorMessage(): string {
   if (typeof navigator !== "undefined" && !navigator.onLine) {
     return "You appear to be offline. Check your internet connection and try again.";
   }
-  return "Unable to reach CampusYamu right now. Check your internet connection and try again.";
+  return "Unable to reach PodiGuide right now. Check your internet connection and try again.";
 }
 
 async function apiRequest<T>(

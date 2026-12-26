@@ -24,7 +24,7 @@ export function BrandMark({
         />
       </svg>
       <span>
-        campus<b>yamu</b>
+        podi<b>guide</b>
       </span>
     </>
   );
@@ -34,7 +34,7 @@ export function BrandMark({
       <a
         className="brand"
         href={href}
-        aria-label="CampusYamu"
+        aria-label="PodiGuide"
         onClick={(e) => {
           if (onClick) {
             e.preventDefault();
@@ -48,7 +48,7 @@ export function BrandMark({
   }
 
   return (
-    <span className="brand" aria-label="CampusYamu">
+    <span className="brand" aria-label="PodiGuide">
       {inner}
     </span>
   );

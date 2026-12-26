@@ -76,7 +76,7 @@ class SiteState:
         m = self.flags().get("maintenance") or {}
         if not m.get("on"):
             return None
-        return m.get("message") or "CampusYamu is being updated. Please try again in a little while."
+        return m.get("message") or "PodiGuide is being updated. Please try again in a little while."
 
     def paused(self, feature: str) -> str | None:
         """The message when a paid feature is paused now, else None."""

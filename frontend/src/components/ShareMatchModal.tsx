@@ -34,7 +34,7 @@ export function ShareMatchModal({
       (item, idx) => `${idx + 1}. ${item.course_name} - ${item.university}`,
     ),
     "",
-    "Found on CampusYamu",
+    "Found on PodiGuide",
   ];
 
   const handleCopy = async () => {
@@ -81,7 +81,7 @@ export function ShareMatchModal({
         <div className="mt-4 rounded-[8px] border border-[#BFDBFE] bg-[#EFF6FF] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[13px] font-bold text-[#1D4ED8]">
-              CampusYamu
+              PodiGuide
             </span>
             <span className="text-[12px] font-medium text-[#475569]">
               {streamLabel} · {report.profile.admission_district}

@@ -183,7 +183,7 @@ export const si: Translations = {
   "chat.emptyPrompt":
     "{university} හි {course} පිළිබඳ ඕනෑම ප්‍රශ්නයක් අසන්න: අවශ්‍යතා, යෝග්‍යතා පරීක්ෂණ, කාලසීමාව හෝ වෘත්තීය අවස්ථා.",
   "chat.role.user": "ඔබ",
-  "chat.role.assistant": "CampusYamu උපදේශක",
+  "chat.role.assistant": "PodiGuide උපදේශක",
   "chat.sources": "මූලාශ්‍ර",
   "chat.inputPlaceholder": "මෙම පාඨමාලාව ගැන අසන්න…",
   "chat.inputAria": "මෙම පාඨමාලාව ගැන ප්‍රශ්නයක් අසන්න",
@@ -258,7 +258,7 @@ export const si: Translations = {
   "hero.step3.title": "ඕනෑම පාඨමාලාවක් විමසන්න",
   "hero.step3.desc":
     "අත්පොත නීති, AI කතාබහ සහ වෘත්තීය අනාගතය සඳහා පාඨමාලා පැනලය විවෘත කරන්න.",
-  "footer.note": "CampusYamu · UGC ශිෂ්‍ය අත්පොත 2024/2025 මත පදනම්ව.",
+  "footer.note": "PodiGuide · UGC ශිෂ්‍ය අත්පොත 2024/2025 මත පදනම්ව.",
 
   // Wizard, Presets, What-If, Shortlist, Share & Compare
   "form.wizard.step1": "විෂය ධාරාව සහ විෂයයන්",

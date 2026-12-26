@@ -43,7 +43,7 @@ export function ShortlistDrawer({
           `${i + 1}. ${c.course_name} - ${c.university} (${c.uni_code})`,
       ),
       "",
-      "Created with CampusYamu",
+      "Created with PodiGuide",
     ];
     try {
       await navigator.clipboard.writeText(lines.join("\n"));

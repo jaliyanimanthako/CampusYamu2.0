@@ -53,7 +53,7 @@ export function Header({
         <div className="flex flex-col">
           <div className="flex items-center gap-2">
             <span className="text-[20px] font-bold tracking-[-0.02em] text-[#0F172A] sm:text-[22px]">
-              CampusYamu
+              PodiGuide
             </span>
             <span
               role="status"
