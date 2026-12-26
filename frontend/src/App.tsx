@@ -406,7 +406,7 @@ function AppShell() {
           <span className="label">Maintenance</span>
           <h1 style={{ marginTop: 8 }}>We&apos;ll be right back</h1>
           <p className="muted" style={{ marginTop: 10 }}>
-            {siteStatus.maintenance.message || "CampusYamu is undergoing scheduled maintenance. Please check back shortly."}
+            {siteStatus.maintenance.message || "PodiGuide is undergoing scheduled maintenance. Please check back shortly."}
           </p>
         </section>
       </main>

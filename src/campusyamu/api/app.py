@@ -229,7 +229,7 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
             tracing.flush()                             # send buffered Langfuse traces
 
     app = FastAPI(
-        title="CampusYamu API",
+        title="PodiGuide API",
         version=VERSION,
         summary="Course recommendations, course chat and career outlooks for Sri Lankan state universities "
                 f"(UGC {edition.academic_year()} handbook).",

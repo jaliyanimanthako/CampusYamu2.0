@@ -182,7 +182,7 @@ export const en = {
   "chat.emptyPrompt":
     "Ask any question about {course} at {university}: requirements, aptitude tests, duration, or career prospects.",
   "chat.role.user": "You",
-  "chat.role.assistant": "CampusYamu Advisor",
+  "chat.role.assistant": "PodiGuide Advisor",
   "chat.sources": "Sources",
   "chat.inputPlaceholder": "Ask about this course…",
   "chat.inputAria": "Ask a question about this course",
@@ -257,7 +257,7 @@ export const en = {
   "hero.step3.title": "Inspect any course",
   "hero.step3.desc":
     "Open the slide-over drawer for handbook rules, AI Q&A, and career outlook.",
-  "footer.note": "CampusYamu · Based on UGC Student Handbook 2024/2025.",
+  "footer.note": "PodiGuide · Based on UGC Student Handbook 2024/2025.",
 
   // Wizard, Presets, What-If, Shortlist, Share & Compare
   "form.wizard.step1": "Stream & Subjects",

@@ -184,7 +184,7 @@ export const ta: Translations = {
   "chat.emptyPrompt":
     "{university} இல் உள்ள {course} குறித்து எதையும் கேளுங்கள்: தகுதிகள், திறனாய்வுப் பரீட்சைகள், கால அளவு அல்லது தொழில் வாய்ப்புகள்.",
   "chat.role.user": "நீங்கள்",
-  "chat.role.assistant": "CampusYamu ஆலோசகர்",
+  "chat.role.assistant": "PodiGuide ஆலோசகர்",
   "chat.sources": "ஆதாரங்கள்",
   "chat.inputPlaceholder": "இந்தப் பாடநெறி பற்றிக் கேளுங்கள்…",
   "chat.inputAria": "இந்தப் பாடநெறி பற்றி ஒரு கேள்வி கேளுங்கள்",
@@ -259,7 +259,7 @@ export const ta: Translations = {
   "hero.step3.title": "எந்தப் பாடநெறியையும் திறக்கவும்",
   "hero.step3.desc":
     "கையேடு விதிகள், AI உரையாடல் மற்றும் தொழில் வாய்ப்புகளுக்குப் பாடநெறிப் பலகையைத் திறக்கவும்.",
-  "footer.note": "CampusYamu · UGC மாணவர் கையேடு 2024/2025 அடிப்படையில்.",
+  "footer.note": "PodiGuide · UGC மாணவர் கையேடு 2024/2025 அடிப்படையில்.",
 
   // Wizard, Presets, What-If, Shortlist, Share & Compare
   "form.wizard.step1": "பிரிவு & பாடங்கள்",

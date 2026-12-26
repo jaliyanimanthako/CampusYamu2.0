@@ -89,4 +89,4 @@ class AccountStatusCheck:
         if until is not None and until <= datetime.now(timezone.utc):
             return None                           # the suspension has run out
         return ("This account is suspended" + (f" until {until.date().isoformat()}" if until else "")
-                + ". Contact CampusYamu support if you think this is a mistake.")
+                + ". Contact PodiGuide support if you think this is a mistake.")

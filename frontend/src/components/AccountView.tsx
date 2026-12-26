@@ -50,7 +50,7 @@ export function AccountView({
     };
   }, [authOn]);
 
-  const email = userEmail || "student@campusyamu.lk";
+  const email = userEmail || "student@podiguide.lk";
   const displayName = (userName?.trim() || email.split("@")[0]).trim();
 
   const meters = [

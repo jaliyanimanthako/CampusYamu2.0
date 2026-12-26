@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, deleteMyList, getMyList, isDemoMode, putMyList } from "../api/client.ts";
+import { ApiError, deleteMyList, getMyList, putMyList } from "../api/client.ts";
 import type { CourseList } from "../api/types.ts";
 import { loadShortlist, saveShortlist } from "./sessionStore.ts";
 
@@ -123,7 +123,7 @@ export function useCourseList({ hasAccount, hasResults, onToast }: UseCourseList
   );
 
   const refreshFromServer = useCallback(async () => {
-    if (!hasAccount && !isDemoMode()) {
+    if (!hasAccount) {
       setSaveState("local");
       return;
     }

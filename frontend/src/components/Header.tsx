@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Bookmark, Moon, PenLine, RotateCcw, Sun } from "lucide-react";
-import { getHealth, isDemoMode } from "../api/client.ts";
+import { getHealth } from "../api/client.ts";
 import { LOCALE_OPTIONS, useTranslation } from "../i18n/index.tsx";
 import { useTheme } from "../theme/index.tsx";
 
@@ -33,14 +33,11 @@ export function Header({
     retry: 1,
   });
 
-  const demo = isDemoMode();
   const isOnline = !isError && Boolean(health?.ok);
 
   let statusLabel = t("header.status.checking");
   if (!isLoading) {
-    if (demo) {
-      statusLabel = t("header.status.demo");
-    } else if (!isOnline) {
+    if (!isOnline) {
       statusLabel = t("header.status.offline");
     } else {
       statusLabel = t("header.status.online");
@@ -53,7 +50,7 @@ export function Header({
         <div className="flex flex-col">
           <div className="flex items-center gap-2">
             <span className="text-[20px] font-bold tracking-[-0.02em] text-[#0F172A] sm:text-[22px]">
-              CampusYamu
+              PodiGuide
             </span>
             <span
               role="status"

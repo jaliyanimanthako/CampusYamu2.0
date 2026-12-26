@@ -1,14 +1,4 @@
 import { getAccessToken, getRuntimeConfig } from "../auth/supabase.ts";
-import {
-  buildMockCareerStatus,
-  buildMockChatResponse,
-  buildMockRecommendationResponse,
-  deleteMockCourseList,
-  getMockCourseList,
-  MOCK_OPTIONS,
-  saveMockCourseList,
-  startMockCareerResearch,
-} from "./mockData.ts";
 import type {
   AuthResponse,
   AuthUser,
@@ -40,31 +30,6 @@ export function getApiBaseUrl(): string {
     return "";
   }
   return "http://127.0.0.1:8780";
-}
-
-const DEMO_MODE_KEY = "campusyamu_demo_mode";
-
-export function isDemoMode(): boolean {
-  if ((import.meta.env.VITE_USE_MOCK as string | undefined)?.trim() === "true") {
-    return true;
-  }
-  try {
-    return window.sessionStorage.getItem(DEMO_MODE_KEY) === "true";
-  } catch {
-    return false;
-  }
-}
-
-export function setDemoMode(enabled: boolean): void {
-  try {
-    if (enabled) {
-      window.sessionStorage.setItem(DEMO_MODE_KEY, "true");
-    } else {
-      window.sessionStorage.removeItem(DEMO_MODE_KEY);
-    }
-  } catch {
-    // Ignore storage errors
-  }
 }
 
 export const DEFAULT_TIMEOUT_MS = 15_000;
@@ -142,7 +107,7 @@ export function networkErrorMessage(): string {
   if (typeof navigator !== "undefined" && !navigator.onLine) {
     return "You appear to be offline. Check your internet connection and try again.";
   }
-  return "Unable to reach CampusYamu right now. Check your internet connection and try again.";
+  return "Unable to reach PodiGuide right now. Check your internet connection and try again.";
 }
 
 async function apiRequest<T>(
@@ -222,13 +187,6 @@ async function apiRequest<T>(
 }
 
 export async function getHealth(): Promise<Health> {
-  if (isDemoMode()) {
-    return {
-      ok: true,
-      version: "demo",
-      llm_available: MOCK_OPTIONS.llm_available,
-    };
-  }
   return apiRequest<Health>("/v1/health", {
     method: "GET",
     includeApiKey: false,
@@ -237,9 +195,6 @@ export async function getHealth(): Promise<Health> {
 }
 
 export async function getOptions(): Promise<Options> {
-  if (isDemoMode()) {
-    return MOCK_OPTIONS;
-  }
   return apiRequest<Options>("/v1/options", {
     method: "GET",
     timeoutMs: DEFAULT_TIMEOUT_MS,
@@ -255,22 +210,6 @@ export function getCourses(): Promise<string[]> {
 
 /** The server has no /v1/recommendations/stream (an older backend): use postRecommendations instead. */
 export class StreamUnsupportedError extends Error {}
-
-async function simulateProgress(onProgress: (event: ProgressEvent) => void): Promise<void> {
-  const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
-  onProgress({ step: "eligibility", status: "done", courses_checked: 126, eligible: 55 });
-  onProgress({ step: "travel", status: "done", offerings: 89 });
-  onProgress({ step: "interests", status: "running" });
-  for (let i = 0; i <= 55; i += 11) {
-    onProgress({ step: "zscore", status: "running", done: i, total: 55 });
-    await wait(90);
-  }
-  onProgress({ step: "interests", status: "done" });
-  onProgress({ step: "zscore", status: "done", done: 55, total: 55 });
-  onProgress({ step: "ranking", status: "running" });
-  await wait(250);
-  onProgress({ step: "ranking", status: "done" });
-}
 
 /**
  * POST a JSON body to a server-sent-events endpoint (/v1/recommendations/stream, /v1/chat/stream).
@@ -369,10 +308,6 @@ export async function postRecommendationsStream(
   payload: RecommendationRequest,
   onProgress: (event: ProgressEvent) => void,
 ): Promise<RecommendationResponse> {
-  if (isDemoMode()) {
-    await simulateProgress(onProgress);
-    return buildMockRecommendationResponse(payload);
-  }
   return postSse<RecommendationResponse>("/v1/recommendations/stream", payload, (kind, data) => {
     if (kind === "progress") onProgress(data as unknown as ProgressEvent);
   });
@@ -383,14 +318,6 @@ export async function postChatStream(
   payload: ChatRequest,
   onToken: (text: string) => void,
 ): Promise<ChatResponse> {
-  if (isDemoMode()) {
-    const res = buildMockChatResponse(payload);
-    for (const word of res.answer.split(/(?<= )/)) {
-      onToken(word);
-      await new Promise((resolve) => window.setTimeout(resolve, 35));
-    }
-    return res;
-  }
   return postSse<ChatResponse>("/v1/chat/stream", payload, (kind, data) => {
     if (kind === "token" && typeof data.text === "string") onToken(data.text);
   });
@@ -399,10 +326,6 @@ export async function postChatStream(
 export async function postRecommendations(
   payload: RecommendationRequest,
 ): Promise<RecommendationResponse> {
-  if (isDemoMode()) {
-    await new Promise((resolve) => window.setTimeout(resolve, 650));
-    return buildMockRecommendationResponse(payload);
-  }
   return apiRequest<RecommendationResponse>("/v1/recommendations", {
     method: "POST",
     body: JSON.stringify(payload),
@@ -411,10 +334,6 @@ export async function postRecommendations(
 }
 
 export async function postChat(payload: ChatRequest): Promise<ChatResponse> {
-  if (isDemoMode()) {
-    await new Promise((resolve) => window.setTimeout(resolve, 500));
-    return buildMockChatResponse(payload);
-  }
   return apiRequest<ChatResponse>("/v1/chat", {
     method: "POST",
     body: JSON.stringify(payload),
@@ -423,9 +342,6 @@ export async function postChat(payload: ChatRequest): Promise<ChatResponse> {
 }
 
 export async function getCareerOutlook(course: string): Promise<CareerStatus> {
-  if (isDemoMode()) {
-    return buildMockCareerStatus(course);
-  }
   const query = encodeURIComponent(course);
   return apiRequest<CareerStatus>(`/v1/career-outlook?course=${query}`, {
     method: "GET",
@@ -436,9 +352,6 @@ export async function getCareerOutlook(course: string): Promise<CareerStatus> {
 export async function postCareerResearch(
   payload: CareerResearchRequest,
 ): Promise<CareerResearchResponse> {
-  if (isDemoMode()) {
-    return startMockCareerResearch(payload.course);
-  }
   return apiRequest<CareerResearchResponse>("/v1/career-outlook/research", {
     method: "POST",
     body: JSON.stringify(payload),
@@ -455,12 +368,10 @@ export function getMyResults(): Promise<SavedResults> {
 }
 
 export function getMyList(): Promise<CourseList> {
-  if (isDemoMode()) return Promise.resolve(getMockCourseList());
   return apiRequest<CourseList>("/v1/me/list", { method: "GET", timeoutMs: DEFAULT_TIMEOUT_MS });
 }
 
 export function putMyList(payload: CourseListSave): Promise<CourseList> {
-  if (isDemoMode()) return Promise.resolve(saveMockCourseList(payload));
   return apiRequest<CourseList>("/v1/me/list", {
     method: "PUT",
     body: JSON.stringify(payload),
@@ -469,7 +380,6 @@ export function putMyList(payload: CourseListSave): Promise<CourseList> {
 }
 
 export function deleteMyList(): Promise<Deleted> {
-  if (isDemoMode()) return Promise.resolve(deleteMockCourseList());
   return apiRequest<Deleted>("/v1/me/list", { method: "DELETE", timeoutMs: DEFAULT_TIMEOUT_MS });
 }
 

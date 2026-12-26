@@ -484,7 +484,7 @@ export function CourseDetailView({
 
           <div className="chat-body" ref={bodyRef}>
             <div className="msg bot">
-              <span className="who mono">CampusYamu</span>
+              <span className="who mono">PodiGuide</span>
               <div className="text">
                 {firstName ? `Hi ${firstName}! ` : "Hi! "}Ask me anything about <b>{course.course_name}</b> at{" "}
                 {course.university}: entry rules, your chances, the journey, or careers.
@@ -509,7 +509,7 @@ export function CourseDetailView({
                 </div>
               ) : (
                 <div key={idx} className={`msg bot ${m.refused ? "refused" : ""}`}>
-                  <span className="who mono">CampusYamu</span>
+                  <span className="who mono">PodiGuide</span>
                   <AnswerWithCitations text={sanitizeDisplayText(m.content)} />
                   {m.sources && m.sources.length > 0 && (
                     <div className="sources">
@@ -532,12 +532,12 @@ export function CourseDetailView({
 
             {busy && streamingText ? (
               <div className="msg bot" aria-live="polite">
-                <span className="who mono">CampusYamu</span>
+                <span className="who mono">PodiGuide</span>
                 <AnswerWithCitations text={sanitizeDisplayText(streamingText)} />
               </div>
             ) : busy ? (
               <div className="msg bot">
-                <span className="who mono">CampusYamu</span>
+                <span className="who mono">PodiGuide</span>
                 <div className="typing">
                   <i />
                   <i />
