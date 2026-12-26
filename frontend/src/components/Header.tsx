@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Bookmark, Moon, PenLine, RotateCcw, Sun } from "lucide-react";
-import { getHealth, isDemoMode } from "../api/client.ts";
+import { getHealth } from "../api/client.ts";
 import { LOCALE_OPTIONS, useTranslation } from "../i18n/index.tsx";
 import { useTheme } from "../theme/index.tsx";
 
@@ -33,14 +33,11 @@ export function Header({
     retry: 1,
   });
 
-  const demo = isDemoMode();
   const isOnline = !isError && Boolean(health?.ok);
 
   let statusLabel = t("header.status.checking");
   if (!isLoading) {
-    if (demo) {
-      statusLabel = t("header.status.demo");
-    } else if (!isOnline) {
+    if (!isOnline) {
       statusLabel = t("header.status.offline");
     } else {
       statusLabel = t("header.status.online");
