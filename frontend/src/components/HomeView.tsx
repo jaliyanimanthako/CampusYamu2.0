@@ -682,7 +682,7 @@ export function HomeView({ onStart }: HomeViewProps) {
                 <div className="msg user">{t("l.demoQ")}</div>
                 <div className="msg bot">
                   <span className="who mono" lang="en">
-                    CampusYamu
+                    PodiGuide
                   </span>
                   <div className="text" lang="en">
                     Yes. Architecture needs a practical aptitude test before selection{" "}

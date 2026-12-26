@@ -548,7 +548,7 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
             <section className="auth view-enter">
               <div className="card split">
                 <div className="side">
-                  <span className="label">CampusYamu admin</span>
+                  <span className="label">PodiGuide admin</span>
                   <h1>
                     Sign in to the
                     <br />

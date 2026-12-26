@@ -99,7 +99,7 @@ export function RankingsView({
           : `${i + 1}. Course ${code}`;
       }),
       "",
-      "Created with CampusYamu",
+      "Created with PodiGuide",
     ];
     try {
       await navigator.clipboard.writeText(lines.join("\n"));
@@ -371,7 +371,7 @@ export function RankingsView({
                 <section className="print-sheet" aria-label="Printable course list">
                   <div className="print-head">
                     <div>
-                      <div className="print-brand">CampusYamu</div>
+                      <div className="print-brand">PodiGuide</div>
                       <div className="print-meta">
                         My UGC Course List · {report.profile.stream} ({report.profile.admission_district})
                       </div>

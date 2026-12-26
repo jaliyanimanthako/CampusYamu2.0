@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   AlertCircle,
   ArrowLeft,
@@ -13,9 +13,7 @@ import {
 import {
   ApiError,
   getOptions,
-  isDemoMode,
   postRecommendations,
-  setDemoMode,
 } from "../api/client.ts";
 import type {
   Options,
@@ -132,8 +130,6 @@ function getStreamSoftNotice(
 
 export function ProfileForm({ onSuccess }: ProfileFormProps) {
   const { locale, t } = useTranslation();
-  const queryClient = useQueryClient();
-  const [demoActive, setDemoActive] = useState<boolean>(() => isDemoMode());
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
   const {
@@ -142,7 +138,7 @@ export function ProfileForm({ onSuccess }: ProfileFormProps) {
     isError: isOptionsError,
     refetch: refetchOptions,
   } = useQuery({
-    queryKey: ["options", demoActive],
+    queryKey: ["options"],
     queryFn: getOptions,
     staleTime: Infinity,
     retry: 1,
@@ -202,12 +198,6 @@ export function ProfileForm({ onSuccess }: ProfileFormProps) {
       options.stream_hints[form.stream],
     );
   }, [locale, t, options, form]);
-
-  const handleEnableDemo = () => {
-    setDemoMode(true);
-    setDemoActive(true);
-    void queryClient.invalidateQueries({ queryKey: ["health"] });
-  };
 
   const handleStreamChange = (newStream: string) => {
     if (!options || !form) return;
@@ -383,13 +373,6 @@ export function ProfileForm({ onSuccess }: ProfileFormProps) {
             <RefreshCw className="h-3.5 w-3.5 text-[#475569]" strokeWidth={1.5} />
             <span>{t("form.retryConnection")}</span>
           </button>
-          <button
-            type="button"
-            onClick={handleEnableDemo}
-            className="inline-flex items-center rounded-[6px] bg-[#1D4ED8] px-4 py-2 text-[13px] font-medium text-[#FFFFFF] hover:bg-[#1E40AF]"
-          >
-            {t("form.useDemoData")}
-          </button>
         </div>
       </div>
     );
@@ -434,24 +417,6 @@ export function ProfileForm({ onSuccess }: ProfileFormProps) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
-      {demoActive ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 text-[13px] text-[#0F172A]">
-          <span>{t("form.demoBanner")}</span>
-          <button
-            type="button"
-            onClick={() => {
-              setDemoMode(false);
-              setDemoActive(false);
-              setForm(null);
-              void queryClient.invalidateQueries({ queryKey: ["health"] });
-            }}
-            className="rounded-[6px] border border-[#BFDBFE] bg-[#FFFFFF] px-3 py-1 text-[12px] font-medium text-[#1D4ED8] hover:bg-[#F8FAFC]"
-          >
-            {t("form.switchLiveApi")}
-          </button>
-        </div>
-      ) : null}
-
       {/* 3-Step Wizard Progress Bar */}
       <nav aria-label="Form steps" className="grid grid-cols-3 gap-2">
         {wizardSteps.map((ws) => {
