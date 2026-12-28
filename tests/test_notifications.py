@@ -22,6 +22,7 @@ from campusyamu.api.app import create_app
 from campusyamu.api.auth import SupabaseAuth
 from campusyamu.api.site import SiteState
 from campusyamu.memory import MemoryStore, PostgresMemoryStore
+from tests.pg_database import migrate
 from tests.test_admin_users import ANNA, BOSS, GHOST, KAMAL, SECRET, TOKEN, URL, FakeSupabase, Store, admin_token
 from tests.test_delete_account import SupabaseStandIn, service_on
 
@@ -98,10 +99,7 @@ class PostgresStoreTests(StoreContract, unittest.TestCase):
         import psycopg
 
         cls.db = psycopg.connect(os.environ["CAMPUSYAMU_TEST_PG_URL"], autocommit=True)
-        cls.db.execute("create schema if not exists auth")
-        cls.db.execute("create table if not exists auth.users (id uuid primary key)")
-        for migration in sorted((ROOT / "supabase/migrations").glob("*.sql")):
-            cls.db.execute(migration.read_text())
+        migrate(cls.db)
         cls.store = PostgresMemoryStore(os.environ["CAMPUSYAMU_TEST_PG_URL"])
 
     @classmethod
