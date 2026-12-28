@@ -1,11 +1,17 @@
-"""Read-only access to historical cutoff records."""
+"""Read-only access to historical cutoff records.
+
+A search compares the student with ~50 courses, so the whole table (about 1,300 rows) is read once, grouped by course
+and kept in memory; it used to be read and its names cleaned again for every course, which was nearly all of a
+search's CPU. The file is checked on each use: after a publish adds a year or an edition is switched, it is read again.
+"""
 
 from __future__ import annotations
 
 import sqlite3
+import threading
 from contextlib import closing
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from .constants import DEFAULT_DATABASE_PATH, DISTRICTS
 from .models import CutoffPoint, ZScoreRequest
@@ -20,8 +26,25 @@ from .text import (
 )
 
 
+class CutoffRow(NamedTuple):
+    """One printed line of one year's table: a course at an institution, with every district's cut-off."""
+
+    academic_year: str
+    title: str
+    institution: str
+    letter: str | None
+    variant: str | None
+    cutoffs: dict[str, Any]                       # district -> as printed
+
+
+class CutoffTable(NamedTuple):
+    version: tuple[int, ...]                      # which state of the file this was read from
+    by_course: dict[str, list[CutoffRow]]         # course_key -> rows, by year and title
+    academic_years: tuple[str, ...]
+
+
 class SQLScoreStore:
-    """Retrieve application-owned, parameterized queries from SQLite."""
+    """Retrieve application-owned, parameterized queries from SQLite. Safe to use from several threads."""
 
     def __init__(self, database_path: str | Path = DEFAULT_DATABASE_PATH) -> None:
         self.database_path = Path(database_path).expanduser().resolve()
@@ -34,6 +57,45 @@ class SQLScoreStore:
                 "The z_scores_all table is missing required columns: "
                 + ", ".join(missing_columns)
             )
+        self._table: CutoffTable | None = None
+        self._table_lock = threading.Lock()
+
+    @property
+    def version(self) -> tuple[int, ...]:
+        """Changes when the database file is replaced or written to."""
+
+        stat = self.database_path.stat()
+        return stat.st_ino, stat.st_mtime_ns, stat.st_size
+
+    def table(self) -> CutoffTable:
+        """The cut-off table in memory, read again when the file has changed. Shared: never change what it holds."""
+
+        table = self._table
+        if table is not None and table.version == self.version:
+            return table
+        with self._table_lock:                    # courses are analysed side by side: one of them reads, the rest wait
+            version = self.version                # before reading: a write meanwhile is then seen as a change
+            if self._table is None or self._table.version != version:
+                self._table = self._read_table(version)
+            return self._table
+
+    def _read_table(self, version: tuple[int, ...]) -> CutoffTable:
+        district_columns = ", ".join(f'"{district}"' for district in DISTRICTS)
+        with closing(self._connect()) as connection:
+            rows = connection.execute(
+                f'SELECT academic_year, "Course of Study", {district_columns} '
+                'FROM z_scores_all ORDER BY academic_year, "Course of Study"'
+            ).fetchall()
+        by_course: dict[str, list[CutoffRow]] = {}
+        for row in rows:
+            title = str(row["Course of Study"])
+            course, institution = split_course_title(title)
+            base, letter, variant = split_course_variant(course)
+            by_course.setdefault(course_key(base), []).append(CutoffRow(
+                str(row["academic_year"]), title, institution, letter, variant,
+                {district: row[district] for district in DISTRICTS}))
+        years = sorted({str(row["academic_year"]) for row in rows if row["academic_year"] is not None})
+        return CutoffTable(version, by_course, tuple(years))
 
     def fetch_history(self, request: ZScoreRequest) -> dict[str, Any]:
         """Return every published year for a course and applicant district."""
@@ -46,28 +108,13 @@ class SQLScoreStore:
                 message=f"Unknown Sri Lankan district: {request.district}.",
             )
 
-        # District is interpolated only after validation against the fixed allowlist.
-        # Every row is read (the table is small) because names vary across years;
-        # courses are compared by course_key and institutions by canonical_institution.
-        sql = (
-            f'SELECT academic_year, "Course of Study", "{district}" AS cutoff '
-            'FROM z_scores_all ORDER BY academic_year, "Course of Study"'
-        )
-        with closing(self._connect()) as connection:
-            rows = connection.execute(sql).fetchall()
-
-        wanted_course = course_key(request.course)
+        # Names vary across years: courses are compared by course_key, institutions by canonical_institution.
         candidates = []
-        for row in rows:
-            title = str(row["Course of Study"])
-            course, institution = split_course_title(title)
-            base, letter, variant = split_course_variant(course)
-            if course_key(base) != wanted_course:
-                continue
-            cutoff = row["cutoff"]
+        for row in self.table().by_course.get(course_key(request.course), ()):
+            cutoff = row.cutoffs[district]
             if cutoff is None or not str(cutoff).strip():
                 continue
-            candidates.append((str(row["academic_year"]), title, institution, letter, variant,
+            candidates.append((row.academic_year, row.title, row.institution, row.letter, row.variant,
                                str(cutoff).strip()))
 
         variants = {(letter, variant) for *_, letter, variant, _ in candidates if letter}
@@ -128,16 +175,7 @@ class SQLScoreStore:
 
     @property
     def academic_years(self) -> tuple[str, ...]:
-        with closing(self._connect()) as connection:
-            rows = connection.execute(
-                """
-                SELECT DISTINCT academic_year
-                FROM z_scores_all
-                WHERE academic_year IS NOT NULL
-                ORDER BY academic_year
-                """
-            ).fetchall()
-        return tuple(str(row[0]) for row in rows)
+        return self.table().academic_years
 
     def all_numeric_histories(self) -> tuple[tuple[CutoffPoint, ...], ...]:
         """Load usable histories for one global forecast calibration."""

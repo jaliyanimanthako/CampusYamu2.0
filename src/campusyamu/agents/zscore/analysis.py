@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from dataclasses import asdict
 from typing import Any, Sequence
 
@@ -18,14 +19,21 @@ class HistoricalAnalyzer:
 
     def __init__(self, store: SQLScoreStore) -> None:
         self.store = store
-        self._calibration: CalibrationProfile | None = None
+        self._calibration: tuple[tuple[int, ...], CalibrationProfile] | None = None      # (file version, fitted)
+        self._calibration_lock = threading.Lock()
 
     @property
     def calibration(self) -> CalibrationProfile:
-        if self._calibration is None:
-            all_histories = self.store.all_numeric_histories()
-            self._calibration = fit_calibration(all_histories)
-        return self._calibration
+        """Fitted once on every course's history; again when the cut-off file has changed."""
+
+        fitted = self._calibration
+        if fitted is not None and fitted[0] == self.store.version:
+            return fitted[1]
+        with self._calibration_lock:              # courses are analysed side by side: fit it once, not 14 times
+            version = self.store.version
+            if self._calibration is None or self._calibration[0] != version:
+                self._calibration = (version, fit_calibration(self.store.all_numeric_histories()))
+            return self._calibration[1]
 
     def analyze(
         self,
