@@ -28,7 +28,7 @@ from typing import Any
 
 from campusyamu.api.limits import WHAT, DailyLimits
 
-from . import audit
+from . import audit, notices
 from .auth import Admin, is_admin
 from .supabase_admin import FOREVER, SupabaseAdmin, SupabaseAdminError
 
@@ -352,8 +352,12 @@ class UserAdmin:
         audit.record(admin, "user.quota_grant", {"grant": grant["id"], "action": action, "extra": extra,
                                                  "expires_at": expires, "email": before["email"]},
                      target_user=user_id, reason=reason)
+        what = WHAT.get(action, action)
+        told = notices.automatic(self.store, user_id, "quota_grant", f"You have extra {what}",
+                                 f"You get {extra} more {what} a day until {notices.local_day(expires)}.",
+                                 {"action": action, "extra": extra, "until": expires}, admin.id)
         return {"done": True, "user": before, "grant": grant,
-                "notes": [f"+{extra} {WHAT.get(action, action)} a day until {expires[:10]}."]}
+                "notes": [f"+{extra} {what} a day until {expires[:10]}.", told]}
 
     def revoke_grant(self, admin: Admin, user_id: str, grant_id: str, reason: str) -> dict[str, Any]:
         reason = self._reason(reason)
@@ -363,6 +367,31 @@ class UserAdmin:
         audit.record(admin, "user.quota_revoke", {"grant": grant_id, "email": before["email"]}, target_user=user_id,
                      reason=reason)
         return {"done": True, "user": before, "notes": ["The grant no longer counts."]}
+
+    def notify(self, admin: Admin, user_id: str, fields: dict[str, Any], reason: str) -> dict[str, Any]:
+        """Send a notification to this one student (to everyone: an announcement)."""
+
+        reason = self._reason(reason)
+        texts = {k: (fields.get(k) or "").strip() or None
+                 for k in ("title_en", "body_en", "title_si", "body_si", "title_ta", "body_ta")}
+        if not texts["title_en"] or not texts["body_en"]:
+            raise UserAdminError(400, "The English title and text can't be empty")
+        for lang, name in (("si", "Sinhala"), ("ta", "Tamil")):
+            if bool(texts[f"title_{lang}"]) != bool(texts[f"body_{lang}"]):
+                raise UserAdminError(400, f"Give both the {name} title and text, or neither")
+        user = summary(self._user(user_id))
+        level = fields.get("level") or "info"
+        try:
+            sent = self.store.add_notification({**texts, "user_id": user_id, "kind": "message", "level": level,
+                                                "created_by": admin.id})
+        except Exception as exc:
+            if not notices.table_missing(exc):
+                raise
+            raise UserAdminError(503, f"Not sent: run {notices.MIGRATION} in Supabase first") from exc
+        audit.record(admin, "user.notify", {"notification": sent["id"], "level": level, "title": texts["title_en"],
+                                            "email": user["email"]}, target_user=user_id, reason=reason)
+        return {"done": True, "user": user, "notification": sent,
+                "notes": ["Sent: they see it the next time the app checks their notifications."]}
 
 
 class AdminRecheck:

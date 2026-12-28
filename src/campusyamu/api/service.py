@@ -380,6 +380,34 @@ class AdvisorService:
                                                                                            "ta": True},
                                                        "paused": {}, "announcements": []}
 
+    def announcements(self) -> list[dict[str, Any]]:
+        site = getattr(self, "site", None)
+        return site.recent() if site is not None else []
+
+    def notifications(self, user_id: str, limit: int = 50) -> dict[str, Any]:
+        try:
+            items, unread = self.memory.store.notifications(user_id, limit)
+        except Exception as exc:
+            if getattr(exc, "sqlstate", None) != "42P01":          # Postgres: undefined table
+                raise
+            log.warning("notifications: run the 20261228000000_notifications.sql migration")
+            items, unread = [], 0
+        return {"notifications": [{k: v for k, v in n.items() if k not in ("user_id", "created_by")} for n in items],
+                "unread_count": unread}
+
+    def read_notifications(self, user_id: str, notification_id: str | None) -> tuple[int, dict[str, Any]]:
+        """Mark one read, or all of them (no id)."""
+
+        try:
+            unread = self.memory.store.read_notifications(user_id, notification_id)
+        except Exception as exc:
+            if getattr(exc, "sqlstate", None) != "42P01":
+                raise
+            unread = None if notification_id else 0
+        if unread is None:
+            return 404, {"errors": ["No such notification"]}
+        return 200, {"unread_count": unread}
+
     def me(self, user_id: str) -> dict[str, Any]:
         return {"user_id": user_id, "plan": self.limits.summary(user_id), "usage": self.limits.status(user_id)}
 

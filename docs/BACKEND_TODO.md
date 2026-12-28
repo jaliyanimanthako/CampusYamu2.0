@@ -125,6 +125,11 @@ Still using `CampusYamu` (safe to update whenever convenient):
 
 ## 10. Announcements history & per-user notifications (Feature)
 
+> **Backend built 2026-12-28.** Student: `GET /v1/me/notifications`, `POST /v1/me/notifications/read`,
+> `GET /v1/announcements` (docs/API.md 6.19 to 6.21). Admin: `POST /admin/v1/users/{id}/notifications`, plus automatic
+> ones for extra calls and plan changes (docs/ADMIN_API.md section 12). Run `20261228000000_notifications.sql` in
+> Supabase before deploying. Messages to all users are announcements. Not built: "plan expiring soon" reminders.
+
 - **Strict admin-only authorization:** Ensure **only admins** (via the SSH-tunnel `/admin/v1` API) can create, edit, end, or send announcements and notifications. Any non-admin / student token attempting write endpoints must receive `403 Forbidden` (never expose announcement creation on the student `/v1` API).
 - **Student read endpoints (`/v1`):**
   - **Announcements:** `GET /v1/site` already returns active announcements (`text_en`, `text_si`, `text_ta`, `level`, `dismissible`). Optionally add `GET /v1/announcements` returning active + recent past announcements (so students can see them in the notifications popup even after dismissing the banner).

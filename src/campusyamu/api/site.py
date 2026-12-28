@@ -10,7 +10,8 @@
                   a paused paid feature answers 503 with the message (AI recommendations fall back to keyword
                   matching instead). A pause with `until` ends by itself then (the budget's pauses do).
 
-Plus the announcements showing now. GET /v1/site gives all of it to the app, without sign-in.
+Plus the announcements showing now. GET /v1/site gives all of it to the app, without sign-in. GET /v1/announcements
+adds those that ended lately, for the app's announcements list.
 If the tables can't be read, nothing is switched off (logged).
 """
 
@@ -19,10 +20,12 @@ from __future__ import annotations
 import logging
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
 
 TTL_SECONDS = 30
+RECENT_DAYS = 30                     # how long an ended announcement stays in GET /v1/announcements
+PUBLIC_FIELDS = ("id", "text_en", "text_si", "text_ta", "level", "dismissible", "starts_at", "ends_at")
 FEATURES = ("chat", "ai_recommendations", "research")
 WHAT = {"chat": "The course chat", "ai_recommendations": "AI reading of your interests",
         "research": "Career and university research"}
@@ -44,12 +47,14 @@ class SiteState:
         self._store = store
         self.ttl = ttl
         self._cache: tuple[float, dict[str, Any], list[dict[str, Any]]] | None = None
+        self._recent: tuple[float, list[dict[str, Any]]] | None = None
         self._lock = threading.Lock()
         self._next_warning = 0.0
 
     def forget(self) -> None:
         with self._lock:
             self._cache = None
+            self._recent = None
 
     def _load(self) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         now = time.monotonic()
@@ -102,10 +107,30 @@ class SiteState:
             "languages": {"en": True, "si": languages.get("si", True) is not False,
                           "ta": languages.get("ta", True) is not False},
             "paused": {f: msg for f in FEATURES if (msg := self.paused(f))},
-            "announcements": [{k: n[k] for k in ("id", "text_en", "text_si", "text_ta", "level", "dismissible",
-                                                 "starts_at", "ends_at")}
+            "announcements": [{k: n[k] for k in PUBLIC_FIELDS}
                               for n in sorted(notes, key=lambda n: n["level"] != "warning")],
         }
+
+    def recent(self) -> list[dict[str, Any]]:
+        """What GET /v1/announcements returns: showing now (`active`) or ended in the last RECENT_DAYS, newest first."""
+
+        clock = time.monotonic()
+        with self._lock:
+            if self._recent and self._recent[0] > clock:
+                return self._recent[1]
+        now = datetime.now(timezone.utc)
+        try:
+            store = self._store()
+            rows = store.recent_announcements(now.isoformat(), (now - timedelta(days=RECENT_DAYS)).isoformat()) \
+                if store is not None else []
+        except Exception as exc:
+            log.warning("announcements not read: %s", exc)
+            rows = []
+        out = [{**{k: r[k] for k in PUBLIC_FIELDS}, "active": r["ends_at"] is None or _active_until(r["ends_at"], now)}
+               for r in rows]
+        with self._lock:
+            self._recent = (clock + self.ttl, out)
+        return out
 
 
 __all__ = ["FEATURES", "SiteState"]
