@@ -29,6 +29,7 @@ import {
 } from "./auth/supabase.ts";
 import { AnalysingView } from "./components/AnalysingView.tsx";
 import { AVATARS, loadSavedAvatar, saveAvatar, type AvatarId } from "./components/AnimalAvatar.tsx";
+import { AnnouncementPopup } from "./components/AnnouncementPopup.tsx";
 import { AvatarPickerModal } from "./components/AvatarPickerModal.tsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import { DEFAULT_FORM_STATE, FormWizard, type FormState } from "./components/FormWizard.tsx";
@@ -58,6 +59,7 @@ import { MockupI18nProvider, useMockupI18n } from "./i18n/mockupI18n.tsx";
 import { claimSessionData, clearReport, loadReport, resetAllSessionData, saveReport } from "./state/sessionStore.ts";
 import { useCourseList } from "./state/useCourseList.ts";
 import { AppThemeProvider } from "./theme/appTheme.tsx";
+import { pickText } from "./utils/pickText.ts";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -735,9 +737,8 @@ function AppShell() {
     );
   }
 
-  const visibleAnnouncements = (siteStatus?.announcements ?? []).filter(
-    (a) => !a.dismissible || !dismissedAnnouncements.includes(a.id),
-  );
+  // every announcement opens as a popup; only those that can't be dismissed also stay as a banner
+  const bannerAnnouncements = (siteStatus?.announcements ?? []).filter((a) => !a.dismissible);
 
   return (
     <>
@@ -748,38 +749,19 @@ function AppShell() {
         listCount={courseList.uniCodes.length}
         onNavigate={navigate}
       >
-        {visibleAnnouncements.length > 0 && (
+        {bannerAnnouncements.length > 0 && (
           <div style={{ display: "grid", gap: 10, marginBottom: 18 }}>
-            {visibleAnnouncements.map((a) => (
+            {bannerAnnouncements.map((a) => (
               <div
                 key={a.id}
                 className="card"
                 role="status"
                 style={{
                   padding: "12px 16px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 12,
                   borderLeft: a.level === "warning" ? "4px solid #E5484D" : "4px solid var(--blue)",
                 }}
               >
-                <span style={{ fontSize: 14.5 }}>
-                  {lang === "si" && a.text_si
-                    ? a.text_si
-                    : lang === "ta" && a.text_ta
-                      ? a.text_ta
-                      : a.text_en}
-                </span>
-                {a.dismissible && (
-                  <button
-                    type="button"
-                    className="btn outline sm"
-                    onClick={() => dismissAnnouncement(a.id)}
-                  >
-                    Dismiss
-                  </button>
-                )}
+                <span style={{ fontSize: 14.5 }}>{pickText(lang, a.text_en, a.text_si, a.text_ta)}</span>
               </div>
             ))}
           </div>
@@ -788,6 +770,13 @@ function AppShell() {
           {content}
         </Suspense>
       </Shell>
+      <AnnouncementPopup
+        announcements={siteStatus?.announcements}
+        dismissedIds={dismissedAnnouncements}
+        onDismiss={dismissAnnouncement}
+        page={window.location.hash}
+        hold={showAvatarPopup || activeRoute === "analysing"}
+      />
       {showAvatarPopup && (
         <AvatarPickerModal
           initialAvatar={avatarId}
