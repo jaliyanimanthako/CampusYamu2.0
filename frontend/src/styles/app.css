@@ -154,6 +154,15 @@ b, strong { font-weight: 700; }
 .profile-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .modal-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: color-mix(in srgb, #0B0E2B 58%, transparent); backdrop-filter: blur(4px); animation: viewIn .25s var(--ease) both; }
 .modal-card { width: 100%; max-width: 520px; padding: clamp(24px, 4vw, 34px); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-hover); display: grid; gap: 16px; }
+.ann-card { max-width: 440px; max-height: calc(100dvh - 40px); overflow-y: auto; justify-items: center; text-align: center; gap: 14px; animation: annIn .38s var(--ease) both; }
+.ann-card h2 { font-size: clamp(24px, 3vw, 30px); }
+.ann-card p { margin: 0; font-size: 17px; line-height: 1.6; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+.ann-card .btn { width: 100%; margin-top: 6px; }
+.ann-icon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--lilac); color: var(--blue-ink); }
+.ann-card.warning .ann-icon { background: color-mix(in srgb, #E5484D 15%, var(--surface)); color: #E5484D; }
+.ann-foot { font-size: 12.5px; }
+@keyframes annIn { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .ann-card { animation: none; } }
 main.page { padding: 52px 0 120px; }
 
 /* ---------- primitives ---------- */
