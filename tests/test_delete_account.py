@@ -72,6 +72,7 @@ def fill(store: MemoryStore, user: str) -> None:
     store.save_course_list(user, ["023G"], 0)
     store.add_usage(user, "chat", "2026-12-28")
     store.note_search_print(user, "p", "c")
+    store.add_notification({"user_id": user, "kind": "message", "title_en": "Hi", "body_en": "Hello", "created_by": "a"})
 
 
 class DeleteMeTests(unittest.TestCase):
@@ -105,6 +106,7 @@ class DeleteMeTests(unittest.TestCase):
         self.assertEqual(self.call("GET", "/v1/me/results", "ben").status_code, 200)       # the other student's stay
         self.assertEqual(len(self.store.conversations("ben")), 1)
         self.assertEqual(len(self.store.facts("ben")), 1)
+        self.assertEqual([self.store.notifications(u)[1] for u in ("ann", "ben")], [0, 1])
 
     def test_nothing_happens_without_the_confirmation_or_a_sign_in(self) -> None:
         for body in ({}, {"json": {}}, {"json": {"confirm": "delete"}}, {"json": {"confirm": True}}):
@@ -182,7 +184,7 @@ class CascadeTests(unittest.TestCase):
             for line in re.findall(r"^\s*user_id\s+uuid\b.*$", migration.read_text(), re.M | re.I):
                 found += 1
                 self.assertRegex(line, r"(?i)references auth\.users \(id\) on delete cascade", migration.name)
-        self.assertGreaterEqual(found, 9)
+        self.assertGreaterEqual(found, 10)
 
 
 class DocsInProductionTests(unittest.TestCase):

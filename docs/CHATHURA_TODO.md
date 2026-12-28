@@ -52,4 +52,7 @@ keeps about the same height as before, on desktop and on a phone.
   - Clicking a notification marks it as read.
   - Include a clear empty state when there are no notifications/announcements.
 - [ ] **Read-only for students:** Never show any "Add announcement" or create/edit UI on the student side — only admins can create/manage announcements in `/ctrl` (SSH-tunnel only).
-- [ ] *(Depends on backend `docs/BACKEND_TODO.md` #10)* Wire `GET /v1/me/notifications`, mark-as-read, and optional `GET /v1/announcements` once implemented (can build the Announcements popup tab immediately using existing `GET /v1/site` data).
+- [ ] **Backend is ready (2026-12-28):** wire `GET /v1/me/notifications` (list + `unread_count`), `POST /v1/me/notifications/read` (`{"id": "..."}` or `{"all": true}`) and `GET /v1/announcements` (active + ended in the last 30 days). Payloads and examples: `docs/API.md` 6.19 to 6.21.
+  - Automatic notifications come in English with a `kind` and `detail`, so the app can word them in Sinhala / Tamil.
+  - Show the texts as plain text, never as HTML.
+- [ ] **`/ctrl` user page:** a "Send notification" button next to the other user actions: `POST /admin/v1/users/{id}/notifications` (title and text in English, optional Sinhala / Tamil, level, reason). See `docs/ADMIN_API.md` section 12.

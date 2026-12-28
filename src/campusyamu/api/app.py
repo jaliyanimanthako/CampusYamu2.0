@@ -314,6 +314,13 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
             "maintenance": {"on": False, "message": None}, "signups_open": True,
             "languages": {"en": True, "si": True, "ta": True}, "paused": {}, "announcements": []}
 
+    @public.get("/announcements", response_model=list[s.RecentAnnouncement], dependencies=[Depends(not_in_maintenance)])
+    async def announcements() -> Any:
+        """The announcements showing now and those that ended in the last 30 days, newest first (at most 50), for the
+        app's announcements list. No sign-in; cached on the server for 30 s. The banners use GET /v1/site."""
+        web = service.app
+        return await service.call(web.announcements, lane="account") if hasattr(web, "announcements") else []
+
     @public.post("/auth/signup", response_model=s.AuthResponse, status_code=201, tags=["auth"],
                  dependencies=[Depends(not_in_maintenance)])
     async def auth_signup(body: s.SignUpRequest) -> dict[str, Any]:
@@ -529,6 +536,21 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         """Clear the saved list (also fine when none is saved)."""
         status, data = await service.call(service.app.delete_course_list, user, lane="account")
         return data
+
+    @v1.get("/me/notifications", response_model=s.Notifications, tags=["account"])
+    async def my_notifications(user: str = Depends(signed_in_user), limit: int = Query(50, ge=1, le=100)) -> Any:
+        """The student's notifications, newest first, and how many are unread. Read-only for students: only admins
+        (and the admin actions themselves) create them."""
+        return await service.call(service.app.notifications, user, limit, lane="account")
+
+    @v1.post("/me/notifications/read", response_model=s.UnreadCount, tags=["account"])
+    async def read_my_notifications(body: s.NotificationsRead, response: Response,
+                                    user: str = Depends(signed_in_user)) -> Any:
+        """Mark one notification read (`{"id": "..."}`) or all (`{"all": true}`); returns the new unread count.
+        Marking a read one again changes nothing. 404: the student has no such notification."""
+        status, data = await service.call(service.app.read_notifications, user, str(body.id) if body.id else None,
+                                          lane="account")
+        return _reply(response, status, data)
 
     @v1.get("/me/chats", response_model=list[s.ChatSummary], tags=["account"])
     async def my_chats(user: str = Depends(signed_in_user)) -> Any:

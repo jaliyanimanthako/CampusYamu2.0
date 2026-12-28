@@ -199,6 +199,7 @@ It returns 403 for non-admins, so call it once after sign-in to decide whether t
 | `POST /users/{id}/usage/reset` | `{action, reason}`: today's count of one action back to 0 | `UserActionResult` |
 | `POST /users/{id}/quota-grants` | `{action, extra, days, reason}`: extra calls a day for a while | 201 `UserActionResult` |
 | `POST /users/{id}/quota-grants/{grant}/revoke` | `{reason}`: stop a grant early | `UserActionResult` |
+| `POST /users/{id}/notifications` | `{title_en, body_en, title_si?, body_si?, title_ta?, body_ta?, level?, reason}`: a message to this student (section 12) | 201 `UserActionResult` |
 | `POST /users/{id}/subscriptions` | `{plan_id, days, trial?, reason}`: put a student on a plan (section 13) | 201 `UserActionResult` |
 | `POST /users/{id}/subscriptions/{sub}/extend` | `{days, reason}` | `UserActionResult` |
 | `POST /users/{id}/subscriptions/{sub}/cancel` | `{reason}`: ends now, back on the default plan | `UserActionResult` |
@@ -522,6 +523,14 @@ effect: show them.
 | sign-out | can't refresh their sign-in: signed out when it runs out (≤ 1 hour); suspend to stop them at once | — |
 | usage reset | today's count of one action → 0 | unknown action (400) |
 | quota grant | `extra` calls a day for `days` (≤ 90), added to the daily limit; shown as `bonus` in their usage | an action with no limit (400) |
+| notification | a message to this one student, shown in the app's bell | a blank English text, or a Sinhala / Tamil title without its text (400) |
+
+**Notifications:** `POST /users/{id}/notifications` writes to one student; for everyone, use an announcement (section
+14). English is required (title up to 120 characters, text up to 1000), Sinhala and Tamil are optional. The `reason`
+stays in the audit log (`user.notify`) and is never shown to the student. A sent notification can't be edited or taken
+back. The student is also told automatically when an admin gives extra calls, or gives, extends or ends a plan; the last
+of the `notes` says whether that worked. Needs the `20261228000000_notifications.sql` migration: until it has been run,
+sending answers 503, while extra calls and plan changes still work without telling the student.
 
 Removed admins are refused because the admin API re-reads the role from `auth.users` (cached for a minute) for every
 Supabase sign-in, instead of trusting only the token. The machine token (`ADMIN_TOKEN`) isn't affected.
@@ -578,7 +587,8 @@ Give plan / Extend / Cancel buttons.
 
 **Announcements:** site-wide notices with English text (Sinhala and Tamil optional; the app falls back to English), a
 level (info or warning), a start, an optional end, and whether students may dismiss them. `end_now: true` stops one.
-`GET /v1/site` gives the app the ones showing now, warnings first.
+`GET /v1/site` gives the app the ones showing now, warnings first. An ended one stays in the app's announcements list
+(`GET /v1/announcements`) for 30 days, so correct the text of a wrong one before ending it.
 
 **AI costs:** the student API records every AI call in `llm_spend` (day in Sri Lanka time, feature, model, calls,
 tokens, USD from settings.yaml `tracing.prices`). This doesn't wait for Langfuse, so budgets act within a minute.

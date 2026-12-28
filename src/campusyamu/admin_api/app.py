@@ -66,7 +66,7 @@ from .users import AdminRecheck, UserAdmin, UserAdminError
 # tables the admin panel reads or writes in the shared database (supabase/migrations/ creates them in Postgres)
 REQUIRED_TABLES = ("daily_usage", "student_results", "chat_conversations", "admin_audit", "account_status",
                    "quota_grants", "plans", "subscriptions", "app_flags", "announcements", "llm_spend", "student_lists",
-                   "search_prints")
+                   "search_prints", "notifications")
 
 try:
     from importlib.metadata import PackageNotFoundError, version
@@ -565,6 +565,13 @@ def create_app(auth: AdminAuth | None = None, runs: Runs | None = None, store: A
         """Stop a grant early."""
 
         return users_call(people.revoke_grant, admin, user_id, grant_id, body.reason)
+
+    @users_r.post("/{user_id}/notifications", response_model=s.UserActionResult, status_code=201)
+    def notify_user(user_id: str, body: s.NotificationCreate, admin: Admin = Depends(current_admin)) -> dict[str, Any]:
+        """Send a notification to this one student (English required; Sinhala and Tamil optional). For everyone, use
+        an announcement. Needs the notifications migration: 503 until it has been run."""
+
+        return users_call(people.notify, admin, user_id, body.model_dump(exclude={"reason"}), body.reason)
 
     @users_r.post("/{user_id}/subscriptions", response_model=s.UserActionResult, status_code=201)
     def grant_subscription(user_id: str, body: s.SubscriptionGrant,

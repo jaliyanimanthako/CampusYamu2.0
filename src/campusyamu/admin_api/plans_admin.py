@@ -21,7 +21,7 @@ from typing import Any
 
 from campusyamu.api import plans as catalog
 
-from . import audit
+from . import audit, notices
 from .auth import Admin
 from .users import UserAdminError, UserAdmin, _utc
 
@@ -159,13 +159,32 @@ class PlanAdmin:
         notes = [f"{plan['name']} until {sub['current_period_end'][:10]}; the new limits count at once."]
         if replaced:
             notes.append("Their previous subscription ended now.")
+        notes.append(self._tell(admin, user_id, "given", plan, trial, sub["current_period_end"]))
         return {"done": True, "user": user, "subscription": sub, "notes": notes}
+
+    def _tell(self, admin: Admin, user_id: str, change: str, plan: dict[str, Any], trial: bool,
+              until: str | None) -> str:
+        """Notify the student about their plan (never the admin's reason); the sentence for the admin's notes."""
+
+        name, day = plan["name"], notices.local_day(until) if until else None
+        title, body = {
+            "given": (f"You are now on the {name} plan",
+                      f"Your {name} {'trial' if trial else 'plan'} runs until {day}. Its limits count from now."),
+            "extended": (f"Your {name} plan was extended", f"It now runs until {day}."),
+            "ended": (f"Your {name} plan has ended", "You are back on the standard limits."),
+        }[change]
+        return notices.automatic(self.store, user_id, "plan", title, body,
+                                 {"change": change, "plan": plan["id"], "plan_name": name, "trial": trial,
+                                  "until": until}, admin.id)
 
     def _own(self, user_id: str, sub_id: str) -> dict[str, Any]:
         sub = self._need_store().subscription(sub_id)
         if sub is None or str(sub["user_id"]) != user_id:
             raise UserAdminError(404, "No such subscription for this user")
         return sub
+
+    def _plan_of(self, sub: dict[str, Any]) -> dict[str, Any]:
+        return self.store.plan(sub["plan_id"]) or {"id": sub["plan_id"], "name": sub["plan_id"]}
 
     def extend(self, admin: Admin, user_id: str, sub_id: str, days: int, reason: str) -> dict[str, Any]:
         reason = self._reason(reason)
@@ -183,7 +202,8 @@ class PlanAdmin:
         audit.record(admin, "user.subscription_extend", {"subscription": sub_id, "plan": sub["plan_id"], "days": days,
                                                          "from": sub["current_period_end"], "to": end,
                                                          "email": user["email"]}, target_user=user_id, reason=reason)
-        return {"done": True, "user": user, "subscription": updated, "notes": [f"Now until {end[:10]}."]}
+        told = self._tell(admin, user_id, "extended", self._plan_of(sub), status == "trialing", end)
+        return {"done": True, "user": user, "subscription": updated, "notes": [f"Now until {end[:10]}.", told]}
 
     def cancel(self, admin: Admin, user_id: str, sub_id: str, reason: str) -> dict[str, Any]:
         reason = self._reason(reason)
@@ -191,14 +211,17 @@ class PlanAdmin:
         sub = self._own(user_id, sub_id)
         if sub["status"] == "canceled":
             return {"done": False, "user": user, "subscription": sub, "notes": ["Already canceled"]}
+        counted = any(str(s["id"]) == str(sub["id"]) for s in self._live(user_id))
         now = _now().isoformat()
         updated = self.store.update_subscription(sub_id, {"status": "canceled", "canceled_at": now,
                                                           "current_period_end": now})
         audit.record(admin, "user.subscription_cancel", {"subscription": sub_id, "plan": sub["plan_id"],
                                                          "was_until": sub["current_period_end"],
                                                          "email": user["email"]}, target_user=user_id, reason=reason)
-        return {"done": True, "user": user, "subscription": updated,
-                "notes": ["Ended now: they are back on the default plan."]}
+        notes = ["Ended now: they are back on the default plan."]
+        if counted:                                   # one that had run out already changes nothing for the student
+            notes.append(self._tell(admin, user_id, "ended", self._plan_of(sub), sub["status"] == "trialing", None))
+        return {"done": True, "user": user, "subscription": updated, "notes": notes}
 
     # --- billing summary (manual stage) -----------------------------------------------------------------------------
     def summary(self) -> dict[str, Any]:
