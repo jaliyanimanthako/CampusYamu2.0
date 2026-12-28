@@ -13,63 +13,88 @@ function seenThisVisit(): string[] {
   }
 }
 
+const TYPING_MS = 5_000;
+
 interface AnnouncementPopupProps {
   /** Showing now; undefined until the site status has loaded. */
   announcements?: SiteAnnouncement[];
   /** Closed for good on this device. */
   dismissedIds: string[];
   onDismiss: (id: string) => void;
-  /** The current page: new announcements open on arrival or on a page change, never while the student is typing. */
-  page: string;
   /** Wait: another popup is open or a search is running. */
   hold: boolean;
 }
 
 /**
- * Announcements as a popup, one at a time, when the student arrives. "Got it" closes a dismissible one for good on
- * this device; one that can't be dismissed comes back on the next visit (and stays as a banner).
+ * Announcements as a popup, one at a time: when the student arrives, and the moment a new one is published. A normal
+ * one waits until the student has stopped typing for a few seconds; a warning doesn't. "Got it" closes a dismissible
+ * one for good on this device; one that can't be dismissed comes back on the next visit (and stays as a banner).
  */
-export function AnnouncementPopup({ announcements, dismissedIds, onDismiss, page, hold }: AnnouncementPopupProps) {
+export function AnnouncementPopup({ announcements, dismissedIds, onDismiss, hold }: AnnouncementPopupProps) {
   const { lang } = useMockupI18n();
-  const [queue, setQueue] = useState<SiteAnnouncement[]>([]);
-  const [index, setIndex] = useState(0);
+  const [shown, setShown] = useState<SiteAnnouncement | null>(null);
+  const [position, setPosition] = useState(1);
   const [seen, setSeen] = useState(seenThisVisit);
+  const cardRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const loaded = announcements !== undefined;
-  const current = hold ? undefined : queue[index];
+  const typedAt = useRef(-Infinity);
+
+  const waiting = (announcements ?? []).filter(
+    (a) => a.id !== shown?.id && !seen.includes(a.id) && !dismissedIds.includes(a.id),
+  );
+  const next = waiting.find((a) => a.level === "warning") ?? waiting[0];
 
   useEffect(() => {
-    if (!loaded || hold || current) return;
-    setQueue(announcements.filter((a) => !seen.includes(a.id) && !dismissedIds.includes(a.id)));
-    setIndex(0);
-    // only on arrival and on a page change, not when the status is read again every two minutes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, loaded, hold]);
+    const onInput = () => {
+      typedAt.current = performance.now();
+    };
+    document.addEventListener("input", onInput, true);
+    return () => document.removeEventListener("input", onInput, true);
+  }, []);
 
+  useEffect(() => {
+    if (shown || hold || !next) return;
+    const quietIn = next.level === "warning" ? 0 : typedAt.current + TYPING_MS - performance.now();
+    if (quietIn <= 0) {
+      setPosition(1);
+      setShown(next);
+      return;
+    }
+    const id = window.setInterval(() => {
+      if (performance.now() - typedAt.current < TYPING_MS) return;
+      setPosition(1);
+      setShown(next);
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [shown, hold, next]);
+
+  const current = hold ? null : shown;
   const currentId = current?.id;
   useEffect(() => {
     if (!currentId) return;
     const before = document.activeElement as HTMLElement | null;
-    buttonRef.current?.focus();
+    // the card, not the button: a student who is still typing must not press "Got it" with the space bar
+    cardRef.current?.focus();
     return () => before?.focus?.();
   }, [currentId]);
 
   if (!current) return null;
 
   const close = () => {
-    const next = [...seen, current.id];
-    setSeen(next);
+    const nowSeen = [...seen, current.id];
+    setSeen(nowSeen);
     try {
-      sessionStorage.setItem(VISIT_KEY, JSON.stringify(next));
+      sessionStorage.setItem(VISIT_KEY, JSON.stringify(nowSeen));
     } catch {
       // ignore storage errors
     }
     if (current.dismissible) onDismiss(current.id);
-    setIndex((i) => i + 1);
+    setShown(next ?? null);
+    setPosition((n) => n + 1);
   };
 
   const warning = current.level === "warning";
-  const last = index === queue.length - 1;
+  const total = position + waiting.length;
   return (
     <div
       className="modal-backdrop"
@@ -79,10 +104,13 @@ export function AnnouncementPopup({ announcements, dismissedIds, onDismiss, page
       aria-describedby="ann-text"
       onKeyDown={(e) => {
         if (e.key === "Escape") close();
-        if (e.key === "Tab") e.preventDefault(); // the button is the only control: keep the focus in the popup
+        if (e.key === "Tab") {
+          e.preventDefault(); // the button is the only control: keep the focus in the popup
+          buttonRef.current?.focus();
+        }
       }}
     >
-      <div key={current.id} className={`modal-card ann-card${warning ? " warning" : ""}`}>
+      <div key={current.id} ref={cardRef} tabIndex={-1} className={`modal-card ann-card${warning ? " warning" : ""}`}>
         <span className="ann-icon" aria-hidden="true">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             {warning ? (
@@ -95,10 +123,10 @@ export function AnnouncementPopup({ announcements, dismissedIds, onDismiss, page
         <h2 id="ann-title">{warning ? "Important notice" : "Announcement"}</h2>
         <p id="ann-text">{pickText(lang, current.text_en, current.text_si, current.text_ta)}</p>
         <button ref={buttonRef} type="button" className="btn" onClick={close}>
-          {last ? "Got it" : "Next"}
+          {waiting.length > 0 ? "Next" : "Got it"}
         </button>
         <span className="faint ann-foot">
-          {queue.length > 1 ? `${index + 1} of ${queue.length} · ` : ""}You can read this again under the bell.
+          {total > 1 ? `${position} of ${total} · ` : ""}You can read this again under the bell.
         </span>
       </div>
     </div>

@@ -6,6 +6,7 @@ import {
   getMyResults,
   getOptions,
   getSiteStatus,
+  openLiveSite,
   postRecommendations,
   postRecommendationsStream,
   StreamUnsupportedError,
@@ -197,9 +198,13 @@ function AppShell() {
         .catch(() => {});
     };
     loadSite();
-    const id = window.setInterval(loadSite, 120_000);
+    const id = window.setInterval(loadSite, 120_000);      // backup for when the open line can't be used
+    const closeLive = openLiveSite((s) => {
+      if (active) setSiteStatus(s);
+    });
     return () => {
       active = false;
+      closeLive();
       window.clearInterval(id);
     };
   }, []);
@@ -774,7 +779,6 @@ function AppShell() {
         announcements={siteStatus?.announcements}
         dismissedIds={dismissedAnnouncements}
         onDismiss={dismissAnnouncement}
-        page={window.location.hash}
         hold={showAvatarPopup || activeRoute === "analysing"}
       />
       {showAvatarPopup && (
