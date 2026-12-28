@@ -380,6 +380,10 @@ class AdvisorService:
                                                                                            "ta": True},
                                                        "paused": {}, "announcements": []}
 
+    def refresh_site(self) -> dict[str, Any] | None:
+        site = getattr(self, "site", None)
+        return site.refresh() if site is not None else None
+
     def announcements(self) -> list[dict[str, Any]]:
         site = getattr(self, "site", None)
         return site.recent() if site is not None else []

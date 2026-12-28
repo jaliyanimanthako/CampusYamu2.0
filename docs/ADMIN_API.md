@@ -587,7 +587,8 @@ Give plan / Extend / Cancel buttons.
 
 **Announcements:** site-wide notices with English text (Sinhala and Tamil optional; the app falls back to English), a
 level (info or warning), a start, an optional end, and whether students may dismiss them. `end_now: true` stops one.
-`GET /v1/site` gives the app the ones showing now, warnings first. An ended one stays in the app's announcements list
+Students on the site see a new one as a popup within a few seconds (`GET /v1/site/live`): a warning at once, a normal one
+when they aren't typing. `GET /v1/site` gives the app the ones showing now, warnings first. An ended one stays in the app's announcements list
 (`GET /v1/announcements`) for 30 days, so correct the text of a wrong one before ending it.
 
 **AI costs:** the student API records every AI call in `llm_spend` (day in Sri Lanka time, feature, model, calls,
