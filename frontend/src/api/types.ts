@@ -250,6 +250,34 @@ export interface SiteAnnouncement {
   ends_at?: string | null;
 }
 
+export interface RecentAnnouncement extends SiteAnnouncement {
+  active: boolean;
+}
+
+export interface StudentNotification {
+  id: string;
+  kind: string;
+  level: "info" | "warning";
+  title_en: string;
+  title_si?: string | null;
+  title_ta?: string | null;
+  body_en: string;
+  body_si?: string | null;
+  body_ta?: string | null;
+  detail?: Record<string, unknown> | null;
+  created_at: string;
+  read_at?: string | null;
+}
+
+export interface NotificationsResponse {
+  notifications: StudentNotification[];
+  unread_count: number;
+}
+
+export interface UnreadCountResponse {
+  unread_count: number;
+}
+
 export interface SiteStatus {
   maintenance: { on: boolean; message?: string | null };
   signups_open: boolean;

@@ -14,13 +14,16 @@ import type {
   Deleted,
   Health,
   Me,
+  NotificationsResponse,
   Options,
   ProgressEvent,
   PublicPlan,
+  RecentAnnouncement,
   RecommendationRequest,
   RecommendationResponse,
   SiteStatus,
   SavedResults,
+  UnreadCountResponse,
 } from "./types.ts";
 
 export function getApiBaseUrl(): string {
@@ -461,6 +464,34 @@ export function getSiteStatus(): Promise<SiteStatus> {
   return apiRequest<SiteStatus>("/v1/site", {
     method: "GET",
     includeApiKey: false,
+    timeoutMs: DEFAULT_TIMEOUT_MS,
+  });
+}
+
+export function getAnnouncements(): Promise<RecentAnnouncement[]> {
+  return apiRequest<RecentAnnouncement[]>("/v1/announcements", {
+    method: "GET",
+    includeApiKey: false,
+    timeoutMs: DEFAULT_TIMEOUT_MS,
+  });
+}
+
+export function getMyNotifications(limit = 50): Promise<NotificationsResponse> {
+  return apiRequest<NotificationsResponse>(
+    `/v1/me/notifications?limit=${encodeURIComponent(String(limit))}`,
+    {
+      method: "GET",
+      timeoutMs: DEFAULT_TIMEOUT_MS,
+    },
+  );
+}
+
+export function markNotificationsRead(
+  payload: { id: string } | { all: true },
+): Promise<UnreadCountResponse> {
+  return apiRequest<UnreadCountResponse>("/v1/me/notifications/read", {
+    method: "POST",
+    body: JSON.stringify(payload),
     timeoutMs: DEFAULT_TIMEOUT_MS,
   });
 }

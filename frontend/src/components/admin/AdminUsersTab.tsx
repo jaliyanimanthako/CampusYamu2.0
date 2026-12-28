@@ -29,7 +29,8 @@ type ModalAction =
   | { kind: "revoke_quota"; grantId: string }
   | { kind: "grant_sub" }
   | { kind: "extend_sub"; subId: string }
-  | { kind: "cancel_sub"; subId: string };
+  | { kind: "cancel_sub"; subId: string }
+  | { kind: "notify" };
 
 const ACTION_LABELS: Record<string, string> = {
   chat: "Course chat",
@@ -84,6 +85,13 @@ export function AdminUsersTab({
   const [subDays, setSubDays] = useState("30");
   const [subTrial, setSubTrial] = useState(false);
   const [extendDays, setExtendDays] = useState("30");
+  const [notifTitleEn, setNotifTitleEn] = useState("");
+  const [notifBodyEn, setNotifBodyEn] = useState("");
+  const [notifTitleSi, setNotifTitleSi] = useState("");
+  const [notifBodySi, setNotifBodySi] = useState("");
+  const [notifTitleTa, setNotifTitleTa] = useState("");
+  const [notifBodyTa, setNotifBodyTa] = useState("");
+  const [notifLevel, setNotifLevel] = useState<"info" | "warning">("info");
   const [submitting, setSubmitting] = useState(false);
   const [modalError, setModalError] = useState("");
 
@@ -245,6 +253,22 @@ export function AdminUsersTab({
           { days: Number(extendDays), reason: reason.trim() },
           onAuthFailure,
         );
+      } else if (modal.kind === "notify") {
+        res = await adminApi<AdminUserActionResult>(
+          `/users/${uid}/notifications`,
+          sb,
+          {
+            title_en: notifTitleEn.trim(),
+            body_en: notifBodyEn.trim(),
+            ...(notifTitleSi.trim() ? { title_si: notifTitleSi.trim() } : {}),
+            ...(notifBodySi.trim() ? { body_si: notifBodySi.trim() } : {}),
+            ...(notifTitleTa.trim() ? { title_ta: notifTitleTa.trim() } : {}),
+            ...(notifBodyTa.trim() ? { body_ta: notifBodyTa.trim() } : {}),
+            level: notifLevel,
+            reason: reason.trim(),
+          },
+          onAuthFailure,
+        );
       } else {
         res = await adminApi<AdminUserActionResult>(
           `/users/${uid}/subscriptions/${encodeURIComponent(modal.subId)}/cancel`,
@@ -337,6 +361,22 @@ export function AdminUsersTab({
                 </button>
                 <button type="button" className="btn outline sm" onClick={() => openModal({ kind: "grant_quota" })}>
                   Give extra quota
+                </button>
+                <button
+                  type="button"
+                  className="btn outline sm"
+                  onClick={() => {
+                    setNotifTitleEn("");
+                    setNotifBodyEn("");
+                    setNotifTitleSi("");
+                    setNotifBodySi("");
+                    setNotifTitleTa("");
+                    setNotifBodyTa("");
+                    setNotifLevel("info");
+                    openModal({ kind: "notify" });
+                  }}
+                >
+                  Send notification
                 </button>
                 <button type="button" className="btn sm" onClick={() => openModal({ kind: "grant_sub" })}>
                   Give plan
@@ -592,6 +632,95 @@ export function AdminUsersTab({
                   <label htmlFor="ext-days">Extra days</label>
                   <input id="ext-days" className="input" type="number" min={1} max={3650} value={extendDays} onChange={(e) => setExtendDays(e.target.value)} />
                 </div>
+              )}
+
+              {modal.kind === "notify" && (
+                <>
+                  <div className="field">
+                    <label htmlFor="notif-level">Level</label>
+                    <select
+                      id="notif-level"
+                      className="input"
+                      value={notifLevel}
+                      onChange={(e) => setNotifLevel(e.target.value === "warning" ? "warning" : "info")}
+                    >
+                      <option value="info">Info</option>
+                      <option value="warning">Warning</option>
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label htmlFor="notif-title-en">Title (English, required)</label>
+                    <input
+                      id="notif-title-en"
+                      className="input"
+                      type="text"
+                      required
+                      maxLength={120}
+                      value={notifTitleEn}
+                      onChange={(e) => setNotifTitleEn(e.target.value)}
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="notif-body-en">Message (English, required)</label>
+                    <textarea
+                      id="notif-body-en"
+                      className="input"
+                      required
+                      maxLength={1000}
+                      rows={3}
+                      value={notifBodyEn}
+                      onChange={(e) => setNotifBodyEn(e.target.value)}
+                    />
+                  </div>
+                  <div className="two">
+                    <div className="field">
+                      <label htmlFor="notif-title-si">Title (Sinhala, optional)</label>
+                      <input
+                        id="notif-title-si"
+                        className="input"
+                        type="text"
+                        maxLength={120}
+                        value={notifTitleSi}
+                        onChange={(e) => setNotifTitleSi(e.target.value)}
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="notif-title-ta">Title (Tamil, optional)</label>
+                      <input
+                        id="notif-title-ta"
+                        className="input"
+                        type="text"
+                        maxLength={120}
+                        value={notifTitleTa}
+                        onChange={(e) => setNotifTitleTa(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <div className="two">
+                    <div className="field">
+                      <label htmlFor="notif-body-si">Message (Sinhala, optional)</label>
+                      <textarea
+                        id="notif-body-si"
+                        className="input"
+                        maxLength={1000}
+                        rows={2}
+                        value={notifBodySi}
+                        onChange={(e) => setNotifBodySi(e.target.value)}
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="notif-body-ta">Message (Tamil, optional)</label>
+                      <textarea
+                        id="notif-body-ta"
+                        className="input"
+                        maxLength={1000}
+                        rows={2}
+                        value={notifBodyTa}
+                        onChange={(e) => setNotifBodyTa(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </>
               )}
 
               <div className="field">

@@ -133,7 +133,7 @@ function formStateFromSaved(savedForm: RecommendationRequest): FormState {
 }
 
 function AppShell() {
-  const { langChosen } = useMockupI18n();
+  const { lang, langChosen } = useMockupI18n();
   const supabaseEnabled = isAuthEnabled();
   const [hasAccount, setHasAccount] = useState<boolean>(
     () => (supabaseEnabled ? false : hasLocalAccountToken()),
@@ -764,7 +764,13 @@ function AppShell() {
                   borderLeft: a.level === "warning" ? "4px solid #E5484D" : "4px solid var(--blue)",
                 }}
               >
-                <span style={{ fontSize: 14.5 }}>{a.text_en}</span>
+                <span style={{ fontSize: 14.5 }}>
+                  {lang === "si" && a.text_si
+                    ? a.text_si
+                    : lang === "ta" && a.text_ta
+                      ? a.text_ta
+                      : a.text_en}
+                </span>
                 {a.dismissible && (
                   <button
                     type="button"
