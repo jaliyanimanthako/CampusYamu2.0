@@ -41,3 +41,15 @@ keeps about the same height as before, on desktop and on a phone.
 - [x] **Consent notice on `SignInView.tsx`:** Added clickable Terms of Service & Privacy Policy links under the sign-in form.
 - [x] **Footer & Account links:** Added links to Privacy Policy, Terms, and `info@podiguide.lk` in `HomeView.tsx` footer and `AccountView.tsx` (including email request button for data/account deletion).
 - [x] **In-app Delete my account button (`AccountView.tsx`):** Wired confirmation modal (requires typing `DELETE`) to `DELETE /v1/me` (`{"confirm": "DELETE"}`), handles `403`/`500`/`503` errors, signs out locally (`scope: "local"`), clears client state/cache, navigates to `#/home`, and shows `"Your account was deleted"`.
+
+---
+
+## 3. Announcements & Notifications Section with Popups (added 2026-12-28)
+
+- [ ] **Localized announcement banners (`App.tsx`):** Show `text_si` / `text_ta` based on the student's selected language (falling back to `text_en`) instead of always rendering `text_en`.
+- [ ] **Notification & Announcements bell icon + popup (`Shell.tsx`):** Add a clean bell icon with an unread badge in the top bar that opens a **website popup/popover** with two tabs: **Notifications** (per-user) and **Announcements** (site-wide active + recent).
+  - Keep urgent (`warning`, non-dismissible) announcements visible as top banners as well.
+  - Clicking a notification marks it as read.
+  - Include a clear empty state when there are no notifications/announcements.
+- [ ] **Read-only for students:** Never show any "Add announcement" or create/edit UI on the student side — only admins can create/manage announcements in `/ctrl` (SSH-tunnel only).
+- [ ] *(Depends on backend `docs/BACKEND_TODO.md` #10)* Wire `GET /v1/me/notifications`, mark-as-read, and optional `GET /v1/announcements` once implemented (can build the Announcements popup tab immediately using existing `GET /v1/site` data).
