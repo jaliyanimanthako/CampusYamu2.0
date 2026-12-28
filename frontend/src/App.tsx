@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QueryClient, QueryClientProvider, useMutation, useQuery } from "@tanstack/react-query";
 import {
   ApiError,
@@ -27,20 +27,33 @@ import {
   hasLocalAccountToken,
   isAuthEnabled,
 } from "./auth/supabase.ts";
-import { AccountView } from "./components/AccountView.tsx";
-import { AdminView } from "./components/AdminView.tsx";
 import { AnalysingView } from "./components/AnalysingView.tsx";
 import { AVATARS, loadSavedAvatar, saveAvatar, type AvatarId } from "./components/AnimalAvatar.tsx";
 import { AvatarPickerModal } from "./components/AvatarPickerModal.tsx";
-import { CourseDetailView } from "./components/CourseDetailView.tsx";
+import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import { DEFAULT_FORM_STATE, FormWizard, type FormState } from "./components/FormWizard.tsx";
 import { HomeView } from "./components/HomeView.tsx";
 import { LanguageView } from "./components/LanguageView.tsx";
 import { NotFoundView } from "./components/NotFoundView.tsx";
-import { RankingsView } from "./components/RankingsView.tsx";
 import { ResultsView } from "./components/ResultsView.tsx";
 import { Shell, type AppRoute } from "./components/Shell.tsx";
 import { SignInView } from "./components/SignInView.tsx";
+
+const AccountView = lazy(() =>
+  import("./components/AccountView.tsx").then((m) => ({ default: m.AccountView })),
+);
+const AdminView = lazy(() =>
+  import("./components/AdminView.tsx").then((m) => ({ default: m.AdminView })),
+);
+const CourseDetailView = lazy(() =>
+  import("./components/CourseDetailView.tsx").then((m) => ({ default: m.CourseDetailView })),
+);
+const RankingsView = lazy(() =>
+  import("./components/RankingsView.tsx").then((m) => ({ default: m.RankingsView })),
+);
+const LegalView = lazy(() =>
+  import("./components/LegalView.tsx").then((m) => ({ default: m.LegalView })),
+);
 import { MockupI18nProvider, useMockupI18n } from "./i18n/mockupI18n.tsx";
 import { claimSessionData, clearReport, loadReport, resetAllSessionData, saveReport } from "./state/sessionStore.ts";
 import { useCourseList } from "./state/useCourseList.ts";
@@ -76,6 +89,8 @@ function parseHash(): { route: AppRoute; arg?: string } {
     case "course":
     case "me":
     case "ctrl":
+    case "privacy":
+    case "terms":
       return { route: head, arg: arg ? decodeURIComponent(arg) : undefined };
     default:
       return { route: "notfound" };
@@ -353,7 +368,37 @@ function AppShell() {
     },
   });
 
+  const safeBack = useCallback(
+    (fallbackHash: string) => {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        if (window.location.pathname !== "/") {
+          window.history.replaceState(null, "", "/");
+        }
+        navigate(fallbackHash);
+      }
+    },
+    [navigate],
+  );
+
   const courseByCode = useMemo(() => buildCourseMap(report), [report]);
+  const missingReportRedirect =
+    !restoringResults && (hashState.route === "rankings" || hashState.route === "list") && !report;
+  const missingCourseRedirect =
+    !restoringResults &&
+    hashState.route === "course" &&
+    (!report || !hashState.arg || !courseByCode.has(hashState.arg));
+
+  useEffect(() => {
+    if (!signedIn) return;
+    if (missingReportRedirect) {
+      navigate("#/form");
+    } else if (missingCourseRedirect) {
+      navigate("#/results");
+    }
+  }, [signedIn, missingReportRedirect, missingCourseRedirect, navigate]);
+
   const courseList = useCourseList({
     hasAccount,
     hasResults: Boolean(report),
@@ -380,18 +425,20 @@ function AppShell() {
   if (activeRoute === "ctrl") {
     return (
       <>
-        <AdminView
-          onExitAdmin={() => {
-            if (window.location.pathname.startsWith("/ctrl")) {
-              window.history.replaceState(null, "", "/#/home");
-            } else {
-              window.location.hash = "#/home";
-            }
-            setHashState({ route: "home" });
-            window.scrollTo({ top: 0 });
-          }}
-          onToast={showToast}
-        />
+        <Suspense fallback={<div className="card empty" style={{ margin: 32 }}>Loading admin…</div>}>
+          <AdminView
+            onExitAdmin={() => {
+              if (window.location.pathname.startsWith("/ctrl")) {
+                window.history.replaceState(null, "", "/#/home");
+              } else {
+                window.location.hash = "#/home";
+              }
+              setHashState({ route: "home" });
+              window.scrollTo({ top: 0 });
+            }}
+            onToast={showToast}
+          />
+        </Suspense>
         <div id="toast" className={toastMsg ? "show" : ""} role="status">
           {toastMsg ?? ""}
         </div>
@@ -413,6 +460,24 @@ function AppShell() {
     );
   }
 
+  if (activeRoute === "privacy" || activeRoute === "terms") {
+    const dest = signedIn ? (report ? "#/results" : "#/form") : "#/home";
+    return (
+      <>
+        <Suspense fallback={<div className="card empty" style={{ margin: 32 }}>Loading…</div>}>
+          <LegalView
+            mode={activeRoute}
+            onBack={() => safeBack(dest)}
+            onNavigate={navigate}
+          />
+        </Suspense>
+        <div id="toast" className={toastMsg ? "show" : ""} role="status">
+          {toastMsg ?? ""}
+        </div>
+      </>
+    );
+  }
+
   if (activeRoute === "notfound") {
     const dest = signedIn ? (report ? "#/results" : "#/form") : "#/home";
     const label = signedIn ? (report ? "View results" : "Go to form") : "Go home";
@@ -426,7 +491,7 @@ function AppShell() {
             }
             navigate(dest);
           }}
-          onBack={() => window.history.back()}
+          onBack={() => safeBack(dest)}
         />
         <div id="toast" className={toastMsg ? "show" : ""} role="status">
           {toastMsg ?? ""}
@@ -565,7 +630,7 @@ function AppShell() {
     }
   } else if (activeRoute === "rankings" || activeRoute === "list") {
     if (!report) {
-      navigate("#/form");
+      content = <div className="card empty">Redirecting…</div>;
     } else {
       content = (
         <RankingsView
@@ -590,7 +655,7 @@ function AppShell() {
   } else if (activeRoute === "course") {
     const course = hashState.arg ? courseByCode.get(hashState.arg) : undefined;
     if (!report || !course) {
-      navigate("#/results");
+      content = <div className="card empty">Redirecting…</div>;
     } else {
       content = (
         <CourseDetailView
@@ -605,7 +670,7 @@ function AppShell() {
               prev ? { ...prev, usage: { ...prev.usage, chat: usage } } : prev,
             )
           }
-          onBack={() => window.history.back()}
+          onBack={() => safeBack("#/results")}
           onToast={showToast}
         />
       );
@@ -695,7 +760,9 @@ function AppShell() {
             ))}
           </div>
         )}
-        {content}
+        <Suspense fallback={<div className="card empty">Loading…</div>}>
+          {content}
+        </Suspense>
       </Shell>
       {showAvatarPopup && (
         <AvatarPickerModal
@@ -716,13 +783,15 @@ function AppShell() {
 
 export function App() {
   return (
-    <AppThemeProvider>
-      <MockupI18nProvider>
-        <QueryClientProvider client={queryClient}>
-          <AppShell />
-        </QueryClientProvider>
-      </MockupI18nProvider>
-    </AppThemeProvider>
+    <ErrorBoundary>
+      <AppThemeProvider>
+        <MockupI18nProvider>
+          <QueryClientProvider client={queryClient}>
+            <AppShell />
+          </QueryClientProvider>
+        </MockupI18nProvider>
+      </AppThemeProvider>
+    </ErrorBoundary>
   );
 }
 

@@ -1,7 +1,7 @@
 """CampusYamu public API (FastAPI), separate from the web front end.
 
 One HTTP API for every client (the web app, the mobile app, anything else).
-Interactive docs: /docs  ·  OpenAPI spec: /openapi.json
+Interactive docs: /docs  ·  OpenAPI spec: /openapi.json  (both off when CAMPUSYAMU_ENV=production)
 
     uv run python -m campusyamu.api                 # http://127.0.0.1:8780/docs
     uv run python -m campusyamu.api --host 0.0.0.0 --port 8780
@@ -16,6 +16,7 @@ POST /v1/chat                     one question about one course from the report
 GET  /v1/career-outlook?course=   cached career outlook + background research status
 POST /v1/career-outlook/research  start career research for one course (runs for minutes; poll the GET)
 GET  /v1/me                       the signed-in student: name for greetings, today's use of the paid calls
+DELETE /v1/me                     delete the account and everything kept about the student
 GET  /v1/me/results               their latest search: the form and the report (saved by /recommendations)
 GET  /v1/me/list                  their saved list of courses (the final list, in their order)
 PUT  /v1/me/list                  replace the whole list (carries the version it started from: 409 if stale)
@@ -104,6 +105,8 @@ def current_user(request: Request,
             user = auth.user_id(credentials.credentials)
         except AuthError as exc:
             raise StarletteHTTPException(401, str(exc)) from exc
+    if request.app.state.account_status.deleted(user):
+        raise StarletteHTTPException(401, "This account has been deleted")
     if message := request.app.state.account_status.blocked(user):
         raise StarletteHTTPException(403, message)
     site = getattr(request.app.state.service.app, "site", None)
@@ -218,6 +221,7 @@ def _reply(response: Response, status: int, data: dict[str, Any]) -> Any:
 
 def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseAuth | None = None) -> FastAPI:
     service = Service(service_factory or _default_service)
+    live = settings.production()
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
@@ -235,6 +239,8 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
                 f"(UGC {edition.academic_year()} handbook).",
         lifespan=lifespan,
         responses=ERRORS,
+        # the live server doesn't hand out a map of its endpoints; the docs are for development
+        **({"docs_url": None, "redoc_url": None, "openapi_url": None} if live else {}),
     )
     app.state.service = service
     app.state.auth = auth or SupabaseAuth()
@@ -278,8 +284,8 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         return JSONResponse(status_code=500, content={"errors": ["Internal server error"]})
 
     @app.get("/", include_in_schema=False)
-    async def root() -> RedirectResponse:
-        return RedirectResponse("/docs")
+    async def root() -> Response:
+        return JSONResponse({"name": "PodiGuide API"}) if live else RedirectResponse("/docs")
 
     def local_accounts() -> LocalAuthStore:
         if app.state.local_auth is None:
@@ -472,6 +478,27 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         "Jaliya" from "Jaliya Nimantha"; null when the sign-in has no name) and today's use of the paid calls
         (limits reset at midnight, Sri Lanka time)."""
         return {**await service.call(service.app.me, user, lane="account"), **profile}
+
+    @v1.delete("/me", response_model=s.Deleted, tags=["account"],
+               responses={403: {"model": s.ErrorResponse, "description": "A suspended or an admin account"},
+                          503: {"model": s.ErrorResponse, "description": "Not possible on this server"}})
+    async def delete_me(body: s.DeleteAccount, response: Response, user: str = Depends(signed_in_user)) -> Any:
+        """Delete the student's own account for good: the sign-in, results, list, chats, remembered facts and usage.
+        It can't be undone. Afterwards their token gets 401, so sign out in the app. They may sign up again with the
+        same email, as a new student."""
+        accounts = app.state.account_status
+        accounts.mark_deleted(user)                       # first: no other request of theirs starts meanwhile
+        try:
+            supabase = app.state.auth.enabled
+            status, data = await service.call(service.app.delete_account, user, supabase, lane="account")
+            if status < 400 and not supabase:
+                local_accounts().delete(user)
+        except BaseException:
+            accounts.mark_deleted(user, False)
+            raise
+        if status >= 400:
+            accounts.mark_deleted(user, False)
+        return _reply(response, status, data)
 
     @v1.get("/me/results", response_model=s.SavedResults, tags=["account"])
     async def my_results(response: Response, user: str = Depends(signed_in_user)) -> Any:

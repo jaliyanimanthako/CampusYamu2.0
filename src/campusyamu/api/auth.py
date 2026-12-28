@@ -279,6 +279,10 @@ class LocalAuthStore:
             )
             return {"id": row["id"], "email": row["email"], "name": row["name"], "avatar": clean_avatar}
 
+    def delete(self, user_id: str) -> None:
+        with self._connect() as conn:
+            conn.execute("DELETE FROM accounts WHERE id = ?", (user_id,))
+
     def user_id(self, token: str) -> str:
         return str(self.claims(token)["sub"])
 

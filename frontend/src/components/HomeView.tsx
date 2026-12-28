@@ -761,6 +761,17 @@ export function HomeView({ onStart }: HomeViewProps) {
         <footer className="l-foot">
           <BrandMark href="#/home" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} />
           <span className="faint">{t("l.foot")}</span>
+          <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 13.5 }}>
+            <a href="#/privacy" className="faint" style={{ textDecoration: "underline" }}>
+              Privacy Policy
+            </a>
+            <a href="#/terms" className="faint" style={{ textDecoration: "underline" }}>
+              Terms of Service
+            </a>
+            <a href="mailto:info@podiguide.lk" className="faint" style={{ textDecoration: "underline" }}>
+              info@podiguide.lk
+            </a>
+          </div>
         </footer>
       </div>
     </div>

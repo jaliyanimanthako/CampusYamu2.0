@@ -286,6 +286,27 @@ export function AccountView({
           <p style={{ margin: 0 }}>No chats yet. Open a course and ask a question.</p>
         </div>
       )}
+
+      <section className="card panel reveal" style={{ marginTop: 40 }}>
+        <h3 style={{ margin: "0 0 8px" }}>Data &amp; privacy</h3>
+        <p className="muted" style={{ margin: "0 0 14px", fontSize: 14 }}>
+          Read how PodiGuide handles your information, or email us to request a copy or deletion of your account and data.
+        </p>
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+          <a href="#/privacy" className="btn sm outline">
+            Privacy Policy
+          </a>
+          <a href="#/terms" className="btn sm outline">
+            Terms of Service
+          </a>
+          <a
+            href="mailto:info@podiguide.lk?subject=Data%20or%20account%20deletion%20request"
+            className="btn sm outline"
+          >
+            Request data / account deletion
+          </a>
+        </div>
+      </section>
     </>
   );
 }
