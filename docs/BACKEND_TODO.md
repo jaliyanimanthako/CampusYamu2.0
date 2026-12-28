@@ -8,6 +8,8 @@ This doc lists the backend improvements identified during the pre-launch review,
 
 ## 1. Disable interactive API docs in production (Security — High)
 
+> **Done 2026-12-28:** `/docs`, `/redoc` and `/openapi.json` are off when `CAMPUSYAMU_ENV=production`; `/` returns a short JSON.
+
 **Where:** `src/campusyamu/api/app.py` (around lines 231–282)
 
 - Currently `/docs`, `/redoc`, and `/openapi.json` are exposed unconditionally in production, and `/` redirects to `/docs`.
@@ -17,6 +19,8 @@ This doc lists the backend improvements identified during the pre-launch review,
 ---
 
 ## 2. Add HTTP security headers (Security — High)
+
+> **Done on the server (Caddy) 2026-12-25.** The CSP only reports for now; switch it to enforcing after about a week without warnings.
 
 **Where:** Reverse proxy / Nginx (recommended) or FastAPI middleware in `src/campusyamu/api/app.py`
 
@@ -46,6 +50,8 @@ This doc lists the backend improvements identified during the pre-launch review,
 ---
 
 ## 4. Worker concurrency & capacity (Performance — Medium)
+
+> **Done 2026-12-25:** searches, chats and account pages run in three separate lanes. More API processes stay a later option.
 
 **Where:** `src/campusyamu/api/service.py` / worker executor and `src/campusyamu/api/rate_limit.py`
 
@@ -95,6 +101,8 @@ Still using `CampusYamu` (safe to update whenever convenient):
 
 ## 8. Admin panel access (SSH tunnel only — confirm public blocking)
 
+> **Done 2026-12-25:** `/ctrl` and `/admin/v1` answer 404 on the public site.
+
 - Admin view (`/ctrl`) and `/admin/v1` are intended to be accessed **only via SSH tunnel**, never on public URLs.
 - **Check:** Confirm the reverse proxy / firewall blocks `/ctrl` and `/admin/v1` on the public domain (and keeps the admin API bound to `127.0.0.1` only).
 - **Frontend dependency:** None — `AdminView` is already lazy-loaded as a separate chunk (`AdminView-*.js`), so public users never download it unless they navigate to `/ctrl`.
@@ -102,6 +110,9 @@ Still using `CampusYamu` (safe to update whenever convenient):
 ---
 
 ## 9. PDPA (Sri Lanka Data Protection Act No. 9 of 2022) readiness (High)
+
+> **`DELETE /v1/me` is built (2026-12-28), ready for the button:** see [API.md, 6.18](API.md#618-delete-v1me). It needs no secret key.
+> Data export and the retention limits below are still open.
 
 - **Account deletion (`DELETE /v1/me`):** Add an authenticated endpoint to delete the user's Supabase Auth account (all related tables already have `ON DELETE CASCADE`, so results, lists, chats, and facts are wiped automatically).
   - **Note:** Keep `SUPABASE_SECRET_KEY` out of the student API if possible (or use a controlled deletion queue/service endpoint triggered via admin/internal worker).

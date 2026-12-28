@@ -247,6 +247,10 @@ class Deleted(BaseModel):
     deleted: str
 
 
+class DeleteAccount(BaseModel):
+    confirm: Literal["DELETE"] = Field(description='Exactly "DELETE": what the student typed to confirm')
+
+
 class StreamHint(BaseModel):
     model_config = ConfigDict(extra="allow")
     defaults: list[str]
