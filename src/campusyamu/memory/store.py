@@ -886,6 +886,9 @@ class MemoryStore:
     def delete_sessions(self, user_id: str) -> int:
         raise NotImplementedError("Signing a user out needs Supabase Postgres (SUPABASE_DB_URL)")
 
+    def delete_account(self, user_id: str) -> str:
+        raise NotImplementedError("Deleting an account needs Supabase Postgres (SUPABASE_DB_URL)")
+
     @property
     def kind(self) -> str:
         return "sqlite" if self.marker == "?" else "postgres"
@@ -1070,6 +1073,22 @@ class PostgresMemoryStore(MemoryStore):
 
         with self._tx() as conn:
             return self._run(conn, "DELETE FROM auth.sessions WHERE user_id = ?", (user_id,))
+
+    def delete_account(self, user_id: str) -> str:
+        """Delete the Supabase account itself, for good. Every table with student data points at auth.users with ON
+        DELETE CASCADE (as do Supabase's sessions and identities), so one statement removes everything or nothing,
+        and a save still under way fails afterwards instead of writing data back. "deleted", "missing" (no such
+        account any more), or "admin" / "suspended": those are refused and nothing changes."""
+
+        with self._tx() as conn:
+            row = self._one(conn, f"SELECT {self.ADMIN_SQL} AS admin, {self.SUSPENDED_SQL} AS suspended "
+                                  f"{self.USER_FROM} WHERE u.id = ? FOR UPDATE OF u", (user_id,))
+            if row is None:
+                return "missing"
+            if row["admin"] or row["suspended"]:
+                return "admin" if row["admin"] else "suspended"
+            self._run(conn, "DELETE FROM auth.users WHERE id = ?", (user_id,))
+            return "deleted"
 
 
 def open_store() -> MemoryStore:

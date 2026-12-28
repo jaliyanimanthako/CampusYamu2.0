@@ -50,7 +50,7 @@ Two pages are always available on a running server:
 
 | URL | What it is |
 |---|---|
-| `http://<host>:8780/docs` | Interactive docs. You can send real requests from the browser |
+| `http://<host>:8780/docs` | Interactive docs. You can send real requests from the browser. Off on the live server (`CAMPUSYAMU_ENV=production`), like `/openapi.json` |
 | `http://<host>:8780/openapi.json` | The machine-readable contract (OpenAPI 3) |
 
 If this guide and `/openapi.json` ever disagree, `/openapi.json` is correct. Tell the backend owner
@@ -318,6 +318,7 @@ Base path: `/v1`. All bodies are JSON.
 | 6.15 | GET | `/v1/me/list` | sign-in | instant |
 | 6.16 | PUT | `/v1/me/list` | sign-in | instant |
 | 6.17 | DELETE | `/v1/me/list` | sign-in | instant |
+| 6.18 | DELETE | `/v1/me` | sign-in | instant |
 | 6.8b | GET | `/v1/plans` | none | instant |
 | 6.8c | GET | `/v1/site` | none | instant |
 
@@ -836,6 +837,25 @@ student: when they sign in, show a choice if it differs from the server's list.
 
 Clears the saved list. Ask the student to confirm first. Returns `{"deleted": "list"}`; also `200` when nothing was
 saved. The next `GET` is empty, with `version` `0`.
+
+### 6.18 `DELETE /v1/me`
+
+Deletes the student's **whole account** for good: the sign-in, results, saved list, chats, remembered facts and usage.
+It can't be undone. Show a warning, let the student type `DELETE`, and send it as the body:
+
+```json
+{"confirm": "DELETE"}
+```
+
+| Answer | Meaning | What the app should do |
+|---|---|---|
+| `200` `{"deleted": "account"}` | Done | `supabase.auth.signOut({ scope: "local" })`, clear what the app keeps on the device, show the home page with a short "Your account was deleted" |
+| `422` | `confirm` is missing or not exactly `DELETE` | A bug in the client |
+| `403` | A suspended account, or an admin account | Show `errors` (a suspended student must email support) |
+| `500`, `503` | Not deleted; the account still works | Show "Your account was not deleted. Please try again." |
+
+After a `200` the old token gets `401` "This account has been deleted", so don't call the API again with it. The
+student may sign up again with the same email; they start as a new student.
 
 ---
 

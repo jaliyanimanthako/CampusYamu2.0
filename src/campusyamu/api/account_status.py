@@ -36,6 +36,7 @@ class AccountStatusCheck:
         self.ttl = ttl
         self._cache: dict[str, tuple[float, str | None]] = {}
         self._created: dict[str, str] = {}
+        self._deleted: set[str] = set()           # accounts deleted since this server started
         self._lock = threading.Lock()
 
     def created_after(self, user_id: str, since: str) -> bool:
@@ -62,6 +63,16 @@ class AccountStatusCheck:
     def forget(self, user_id: str) -> None:
         with self._lock:
             self._cache.pop(user_id, None)
+
+    # A deleted account's sign-in token stays valid until it runs out (at most an hour): refuse it here. After a
+    # restart such a token is let in again, but there is nothing to read and the database refuses to save for it.
+    def mark_deleted(self, user_id: str, deleted: bool = True) -> None:
+        with self._lock:
+            (self._deleted.add if deleted else self._deleted.discard)(user_id)
+
+    def deleted(self, user_id: str) -> bool:
+        with self._lock:
+            return user_id in self._deleted
 
     def blocked(self, user_id: str) -> str | None:
         """The message for a suspended account, else None."""

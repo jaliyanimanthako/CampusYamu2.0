@@ -495,6 +495,26 @@ class AdvisorService:
             return 404, {"errors": [f"No chat for {uni_code}"]}
         return 200, {"deleted": uni_code}
 
+    def delete_account(self, user_id: str, supabase: bool = True) -> tuple[int, dict[str, Any]]:
+        """Delete the student's account and everything kept about them, for good. `supabase` False: a local account,
+        whose sign-in row the caller deletes."""
+
+        store = self.memory.store
+        if supabase and store.kind != "postgres":               # sign-in with Supabase, data in a local file: a Mac
+            return 503, {"errors": ["Accounts can't be deleted on this server (no SUPABASE_DB_URL)"]}
+        self._settled(user_id)                                  # a search or chat turn still being saved goes in first
+        self.memory.settle(user_id)
+        if not supabase:
+            store.delete_user(user_id)
+            return 200, {"deleted": "account"}
+        done = store.delete_account(user_id)
+        if done == "admin":
+            return 403, {"errors": ["This is an admin account. Remove its admin role first."]}
+        if done == "suspended":
+            return 403, {"errors": ["This account is suspended. Contact PodiGuide support to have it deleted."]}
+        log.info("a student deleted their account (%s)", done)  # never who
+        return 200, {"deleted": "account"}
+
     @property
     def _pending(self) -> "PendingSaves":
         found = self.__dict__.get("_saves")

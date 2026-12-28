@@ -223,6 +223,11 @@ class ChatMemory:
         with self._lock:
             self._saving[user_id] = future
 
+    def settle(self, user_id: str) -> None:
+        """Wait (a few seconds at most) until this student's last chat turn is saved."""
+
+        self._wait_saved(user_id)
+
     def _wait_saved(self, user_id: str, timeout: float = 8.0) -> None:
         with self._lock:
             future = self._saving.get(user_id)
