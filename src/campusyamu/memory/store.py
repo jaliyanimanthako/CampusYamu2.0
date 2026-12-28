@@ -16,6 +16,7 @@ Three tables (supabase/migrations/ has the Postgres version):
     subscriptions       which student is on which plan until when (manual now; a payment gateway later)
     app_flags           site switches set in the admin panel: maintenance, sign-ups, languages, paused features, budget
     announcements       site-wide notices (in English, Sinhala, Tamil) with a start and an end
+    notifications       messages to one student (the bell): from an admin, or about extra calls or their plan
     llm_spend           what the AI calls cost, per day, feature and model (tokens, calls, USD), for budgets
     search_prints       short fingerprints of the results each account searched with (api/account_sharing.py):
                         one row per account and profile, to spot one account searching for many students
@@ -200,6 +201,23 @@ CREATE TABLE IF NOT EXISTS search_prints (
     PRIMARY KEY (user_id, profile)
 );
 CREATE INDEX IF NOT EXISTS search_prints_last_seen ON search_prints (last_seen);
+CREATE TABLE IF NOT EXISTS notifications (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    level TEXT NOT NULL DEFAULT 'info',
+    title_en TEXT NOT NULL,
+    title_si TEXT,
+    title_ta TEXT,
+    body_en TEXT NOT NULL,
+    body_si TEXT,
+    body_ta TEXT,
+    detail TEXT,
+    created_by TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    read_at TEXT
+);
+CREATE INDEX IF NOT EXISTS notifications_user ON notifications (user_id, created_at DESC);
 """
 
 JSON_COLUMNS = ("sources", "form", "report", "detail", "limits", "value", "uni_codes")             # JSON text in SQLite, jsonb in Postgres
@@ -844,6 +862,60 @@ class MemoryStore:
             row = self._one(conn, f"SELECT {', '.join(cols)} FROM announcements WHERE id = ?", (values["id"],))
         return {**row, "dismissible": bool(row["dismissible"])}
 
+    def recent_announcements(self, now: str, since: str, limit: int = 50) -> list[dict[str, Any]]:
+        """Those showing at `now` and those that ended after `since`, newest first. One stopped before it started was
+        never shown, so it is left out."""
+
+        with self._read() as conn:
+            rows = self._all(conn, f"SELECT {', '.join(self.ANNOUNCEMENT_COLUMNS)} FROM announcements WHERE starts_at <= ? "
+                                   "AND (ends_at IS NULL OR (ends_at > ? AND ends_at > starts_at)) "
+                                   "ORDER BY starts_at DESC LIMIT ?", (now, since, int(limit)))
+        return [{**r, "dismissible": bool(r["dismissible"])} for r in rows]
+
+    # --- notifications: messages to one student --------------------------------------------------------------------
+    NOTIFICATION_COLUMNS = ("id", "user_id", "kind", "level", "title_en", "title_si", "title_ta", "body_en", "body_si",
+                            "body_ta", "detail", "created_by", "created_at", "read_at")
+
+    def add_notification(self, item: dict[str, Any]) -> dict[str, Any]:
+        """{user_id, kind, title_en, body_en, created_by} and optionally level, the si / ta texts and detail."""
+
+        cols = self.NOTIFICATION_COLUMNS
+        values = {**dict.fromkeys(cols), "level": "info", **item, "id": str(uuid.uuid4()), "created_at": _now(),
+                  "read_at": None}
+        detail = values["detail"]
+        stored = {**values, "detail": None if detail is None else json.dumps(detail, ensure_ascii=False)}
+        with self._tx() as conn:
+            self._run(conn, f"INSERT INTO notifications ({', '.join(cols)}) VALUES ({', '.join('?' for _ in cols)})",
+                      tuple(stored[c] for c in cols))
+        return {c: values[c] for c in cols}
+
+    def notifications(self, user_id: str, limit: int = 50) -> tuple[list[dict[str, Any]], int]:
+        """(the student's newest `limit`, how many are unread in all): one query."""
+
+        with self._read() as conn:
+            rows = self._all(conn, f"SELECT {', '.join(self.NOTIFICATION_COLUMNS)}, (SELECT COUNT(*) FROM notifications u "
+                                   "WHERE u.user_id = ? AND u.read_at IS NULL) AS unread FROM notifications "
+                                   "WHERE user_id = ? ORDER BY created_at DESC, id LIMIT ?",
+                             (user_id, user_id, int(limit)))
+        return [{k: v for k, v in r.items() if k != "unread"} for r in rows], int(rows[0]["unread"]) if rows else 0
+
+    def read_notifications(self, user_id: str, notification_id: str | None = None) -> int | None:
+        """Mark one (or, without an id, all) of the student's notifications read; returns how many are still unread,
+        or None when they have no such notification. One already read keeps its first read_at."""
+
+        with self._tx() as conn:
+            if notification_id is not None:
+                if not self._one(conn, "SELECT id FROM notifications WHERE id = ? AND user_id = ?",
+                                 (notification_id, user_id)):
+                    return None
+                self._run(conn, "UPDATE notifications SET read_at = ? WHERE id = ? AND user_id = ? AND read_at IS NULL",
+                          (_now(), notification_id, user_id))
+            else:
+                self._run(conn, "UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL",
+                          (_now(), user_id))
+            return int(self._one(conn, "SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND read_at IS NULL",
+                                 (user_id,))["n"])
+
     def add_spend(self, day: str, feature: str, model: str, input_tokens: int, output_tokens: int,
                   cost_usd: float | None) -> None:
         """Count one AI call (cost None: the model has no price, so only its tokens count)."""
@@ -909,11 +981,12 @@ class MemoryStore:
                 self._run(conn, "DELETE FROM student_lists WHERE user_id = ?", (user_id,))
         except Exception:        # pragma: no cover - table missing; the auth.users cascade covers it once it exists
             pass
-        try:                     # its own step too: the search_prints migration may not be run yet
-            with self._tx() as conn:
-                self._run(conn, "DELETE FROM search_prints WHERE user_id = ?", (user_id,))
-        except Exception:        # pragma: no cover - table missing; the auth.users cascade covers it once it exists
-            pass
+        for table in ("search_prints", "notifications"):        # own steps too: their migrations may not be run yet
+            try:
+                with self._tx() as conn:
+                    self._run(conn, f"DELETE FROM {table} WHERE user_id = ?", (user_id,))
+            except Exception:    # pragma: no cover - table missing; the auth.users cascade covers it once it exists
+                pass
 
     def close(self) -> None:
         pass

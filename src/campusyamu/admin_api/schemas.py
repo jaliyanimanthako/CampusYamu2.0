@@ -355,6 +355,16 @@ class QuotaGrantRequest(Reason):
     days: int = Field(ge=1, le=90, description="For how many days")
 
 
+class NotificationCreate(Reason):
+    title_en: str = Field(min_length=3, max_length=120)
+    body_en: str = Field(min_length=3, max_length=1000)
+    title_si: str | None = Field(None, max_length=120, description="Sinhala: title and body together, or neither")
+    body_si: str | None = Field(None, max_length=1000)
+    title_ta: str | None = Field(None, max_length=120, description="Tamil: title and body together, or neither")
+    body_ta: str | None = Field(None, max_length=1000)
+    level: Literal["info", "warning"] = "info"
+
+
 class UserActionResult(BaseModel):
     model_config = ConfigDict(extra="allow")
     done: bool = Field(description="false when nothing needed changing (see notes)")

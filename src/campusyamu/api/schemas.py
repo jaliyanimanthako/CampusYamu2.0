@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any, Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -143,6 +144,49 @@ class Announcement(BaseModel):
     dismissible: bool = Field(description="May the student close it (remember that on the device)")
     starts_at: str
     ends_at: str | None = None
+
+
+class RecentAnnouncement(Announcement):
+    active: bool = Field(description="Showing now; false: ended in the last 30 days")
+
+
+class Notification(BaseModel):
+    id: str
+    kind: str = Field(description="message (from an admin) | quota_grant (extra daily calls) | plan (plan changed)")
+    level: str = Field(description="info | warning")
+    title_en: str
+    title_si: str | None = Field(None, description="Sinhala; fall back to title_en when null")
+    title_ta: str | None = Field(None, description="Tamil; fall back to title_en when null")
+    body_en: str
+    body_si: str | None = None
+    body_ta: str | None = None
+    detail: dict[str, Any] | None = Field(None, description="The facts of an automatic one, to word it in the "
+                                          "student's language. quota_grant: action, extra, until. plan: change (given | "
+                                          "extended | ended), plan, plan_name, trial, until")
+    created_at: str
+    read_at: str | None = Field(None, description="null = unread")
+
+
+class Notifications(BaseModel):
+    notifications: list[Notification] = Field(description="Newest first")
+    unread_count: int = Field(description="All unread ones, also those past `limit`: the number on the bell")
+
+
+class NotificationsRead(BaseModel):
+    """Exactly one of the two."""
+
+    id: UUID | None = Field(None, description="Mark this one read")
+    all: Literal[True] | None = Field(None, description="Mark every one read")
+
+    @model_validator(mode="after")
+    def _one_of(self) -> "NotificationsRead":
+        if (self.id is None) == (self.all is None):
+            raise ValueError('send {"id": "..."} or {"all": true}')
+        return self
+
+
+class UnreadCount(BaseModel):
+    unread_count: int
 
 
 class SiteStatus(BaseModel):

@@ -319,6 +319,9 @@ Base path: `/v1`. All bodies are JSON.
 | 6.16 | PUT | `/v1/me/list` | sign-in | instant |
 | 6.17 | DELETE | `/v1/me/list` | sign-in | instant |
 | 6.18 | DELETE | `/v1/me` | sign-in | instant |
+| 6.19 | GET | `/v1/me/notifications` | sign-in | instant |
+| 6.20 | POST | `/v1/me/notifications/read` | sign-in | instant |
+| 6.21 | GET | `/v1/announcements` | none | instant |
 | 6.8b | GET | `/v1/plans` | none | instant |
 | 6.8c | GET | `/v1/site` | none | instant |
 
@@ -856,6 +859,47 @@ It can't be undone. Show a warning, let the student type `DELETE`, and send it a
 
 After a `200` the old token gets `401` "This account has been deleted", so don't call the API again with it. The
 student may sign up again with the same email; they start as a new student.
+
+### 6.19 `GET /v1/me/notifications`
+
+Messages to this one student, newest first (`?limit=` 1 to 100, default 50). Messages to everyone are announcements
+(6.21). Students can only read them; admins, and some admin actions, create them.
+
+```json
+{"unread_count": 2,
+ "notifications": [
+   {"id": "5b0e…", "kind": "quota_grant", "level": "info",
+    "title_en": "You have extra chat questions", "title_si": null, "title_ta": null,
+    "body_en": "You get 5 more chat questions a day until 2026-12-31.", "body_si": null, "body_ta": null,
+    "detail": {"action": "chat", "extra": 5, "until": "2026-12-31T06:30:00+00:00"},
+    "created_at": "2026-12-28T06:30:00+00:00", "read_at": null}]}
+```
+
+- **`unread_count`** is the number for the bell. It counts every unread one, also those past `limit`.
+- **Language:** show `title_si` / `body_si` (or `_ta`) when present, else the English text.
+- **`kind`** and **`detail`:** automatic ones have English text only. `detail` has the facts, so the app can word them
+  in Sinhala or Tamil itself:
+
+| `kind` | When | `detail` |
+|---|---|---|
+| `message` | an admin wrote to the student | `null` |
+| `quota_grant` | an admin gave extra daily calls | `action` (`chat`, `ai_recommendations`, `research`), `extra`, `until` |
+| `plan` | an admin gave, extended or ended their plan | `change` (`given`, `extended`, `ended`), `plan`, `plan_name`, `trial`, `until` (`null` when ended) |
+
+- Read it when the app opens and when the bell is opened. To refresh in between, every few minutes is enough.
+- The texts are plain text: never put them in the page as HTML.
+
+### 6.20 `POST /v1/me/notifications/read`
+
+Send exactly one of `{"id": "<notification id>"}` (mark that one read) or `{"all": true}` (mark every one read). Returns
+the new count: `{"unread_count": 1}`. Marking a read one again changes nothing. `404`: the student has no such
+notification. `422`: neither or both were sent.
+
+### 6.21 `GET /v1/announcements`
+
+For the announcements list in the bell popup: those showing now and those that ended in the last 30 days, newest first
+(at most 50). Same fields as `announcements` in `GET /v1/site` (6.8c), plus `active` (`false` = ended). No sign-in; the
+server caches it for 30 seconds. Keep using `GET /v1/site` for the banners.
 
 ---
 
