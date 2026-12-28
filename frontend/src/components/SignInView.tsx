@@ -21,10 +21,48 @@ interface SignInViewProps {
   initialNotice?: string | null;
 }
 
-/** Supabase's password rule for this project (Authentication -> Providers -> Email): at least 10 characters with
- * letters and digits. Checked here too so students get a clear message in their language before sign-up. */
+/** Matches Supabase's password rule: 10+ chars, lowercase, uppercase, number, and symbol. */
 export function passwordMeetsRule(password: string): boolean {
-  return password.length >= 10 && /[A-Za-z]/.test(password) && /\d/.test(password);
+  return (
+    password.length >= 10 &&
+    /[a-z]/.test(password) &&
+    /[A-Z]/.test(password) &&
+    /\d/.test(password) &&
+    /[^A-Za-z0-9]/.test(password)
+  );
+}
+
+function getPasswordFeedback(password: string): string | null {
+  const missing: string[] = [];
+  if (password.length < 10) missing.push("at least 10 characters");
+  if (!/[a-z]/.test(password)) missing.push("a lowercase letter");
+  if (!/[A-Z]/.test(password)) missing.push("an uppercase letter");
+  if (!/\d/.test(password)) missing.push("a number");
+  if (!/[^A-Za-z0-9]/.test(password)) missing.push("a symbol (like @, #, or !)");
+  if (missing.length === 0) return null;
+  if (missing.length === 1) return `Password needs ${missing[0]}.`;
+  const last = missing.pop();
+  return `Password needs ${missing.join(", ")} and ${last}.`;
+}
+
+function friendlyAuthError(message: string): string {
+  const m = message.toLowerCase();
+  if (m.includes("password should contain")) {
+    return "Use at least 10 characters with an uppercase letter, a lowercase letter, a number, and a symbol (like @, #, or !).";
+  }
+  if (m.includes("invalid login credentials")) {
+    return "Wrong email or password. Please check and try again.";
+  }
+  if (m.includes("already registered") || m.includes("already exists")) {
+    return "An account with this email already exists. Try signing in instead.";
+  }
+  if (m.includes("email not confirmed")) {
+    return "Please verify your email first — check your inbox for the confirmation link.";
+  }
+  if (m.includes("rate limit") || m.includes("too many")) {
+    return "Too many attempts. Please wait a minute and try again.";
+  }
+  return message;
 }
 
 export function SignInView({
@@ -49,27 +87,30 @@ export function SignInView({
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(initialNotice);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setNotice(null);
+    setFormError(null);
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !trimmedEmail.includes("@")) {
-      onToast("Enter a valid email address.");
+      setFormError("Please enter a valid email address.");
       return;
     }
     if (mode === "signup") {
-      if (!passwordMeetsRule(password)) {
-        onToast(t("signup.pwRule"));
+      const pwFeedback = getPasswordFeedback(password);
+      if (pwFeedback) {
+        setFormError(pwFeedback);
         return;
       }
       if (password !== confirmPassword) {
-        onToast(t("signup.pwMismatch"));
+        setFormError(t("signup.pwMismatch"));
         return;
       }
     } else if (!password) {
-      onToast("Enter your password.");
+      setFormError("Please enter your password.");
       return;
     }
 
@@ -83,7 +124,7 @@ export function SignInView({
             password,
           });
           if (error) {
-            onToast(error.message);
+            setFormError(friendlyAuthError(error.message));
             return;
           }
           const metaAvatar = data.user?.user_metadata?.avatar as AvatarId | undefined;
@@ -101,7 +142,7 @@ export function SignInView({
             },
           });
           if (error) {
-            onToast(error.message);
+            setFormError(friendlyAuthError(error.message));
             return;
           }
           if (data.session) {
@@ -133,7 +174,7 @@ export function SignInView({
         );
       }
     } catch (err) {
-      onToast(err instanceof Error ? err.message : t("error"));
+      setFormError(friendlyAuthError(err instanceof Error ? err.message : t("error")));
     } finally {
       setBusy(false);
     }
@@ -142,6 +183,7 @@ export function SignInView({
   const switchMode = (next: "signin" | "signup") => {
     setMode(next);
     setNotice(null);
+    setFormError(null);
   };
 
   const handleGoogleSignIn = async () => {
@@ -308,6 +350,12 @@ export function SignInView({
                       )}
                     </button>
                   </div>
+                </div>
+              )}
+
+              {formError && (
+                <div className="field-err" role="alert">
+                  {formError}
                 </div>
               )}
 
