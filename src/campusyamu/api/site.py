@@ -3,8 +3,8 @@
     maintenance   {"on": true, "message": "..."}: every /v1 call answers 503 with the message, except /v1/health,
                   /v1/site and /v1/plans (the app can still show the notice). The admin API is not affected.
     signups       {"paused": true, "since": "<ISO time>"}: accounts created after `since` are refused (403). The
-                  real off switch is Supabase's "Allow new users to sign up" (Authentication -> Sign In / Providers);
-                  this one stops new accounts from using the app even before that is turned off.
+                  real block is Supabase's "Before User Created" hook (migration 20261228010000), which reads this flag;
+                  the refusal here is the second lock, for when that hook is off.
     languages     {"si": true, "ta": true}: which interface languages the app offers (English always)
     features      {"chat": {"paused": true, "by": "admin" | "budget", "message": "...", "until": "<ISO>" | null}}:
                   a paused paid feature answers 503 with the message (AI recommendations fall back to keyword

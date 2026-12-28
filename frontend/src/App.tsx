@@ -28,6 +28,7 @@ import {
   hasLocalAccountToken,
   isAuthEnabled,
 } from "./auth/supabase.ts";
+import { redirectError } from "./auth/redirectError.ts";
 import { AnalysingView } from "./components/AnalysingView.tsx";
 import { AVATARS, loadSavedAvatar, saveAvatar, type AvatarId } from "./components/AnimalAvatar.tsx";
 import { AnnouncementPopup } from "./components/AnnouncementPopup.tsx";
@@ -591,6 +592,7 @@ function AppShell() {
           onBackHome={() => navigate("#/home")}
           onToast={showToast}
           signupsOpen={siteStatus?.signups_open ?? true}
+          initialNotice={redirectError}
         />
         <div id="toast" className={toastMsg ? "show" : ""} role="status">
           {toastMsg ?? ""}

@@ -20,6 +20,7 @@ from campusyamu.api.app import create_app
 from campusyamu.api.auth import AuthError, LocalAuthStore
 from campusyamu.api.service import AdvisorService
 from campusyamu.memory import ChatMemory, MemoryStore, PostgresMemoryStore
+from tests.pg_database import migrate
 
 ROOT = Path(__file__).resolve().parents[1]
 COURSE = {"course_code": "023", "uni_code": "023G", "course_name": "Architecture", "university": "University of Moratuwa"}
@@ -209,11 +210,8 @@ class PostgresTests(unittest.TestCase):
         import psycopg
 
         cls.db = psycopg.connect(os.environ["CAMPUSYAMU_TEST_PG_URL"], autocommit=True)
-        cls.db.execute("create schema if not exists auth")
-        cls.db.execute("create table if not exists auth.users (id uuid primary key)")
         cls.db.execute("alter table auth.users add column if not exists raw_app_meta_data jsonb")
-        for migration in sorted((ROOT / "supabase/migrations").glob("*.sql")):
-            cls.db.execute(migration.read_text())
+        migrate(cls.db)
         cls.store = PostgresMemoryStore(os.environ["CAMPUSYAMU_TEST_PG_URL"])
         cls.tables = [r[0] for r in cls.db.execute(
             "select table_name from information_schema.columns where table_schema = 'public' and column_name = 'user_id'")]

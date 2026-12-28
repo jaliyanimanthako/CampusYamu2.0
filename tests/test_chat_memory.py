@@ -15,6 +15,7 @@ from pathlib import Path
 from campusyamu.memory import ChatMemory, MemoryStore, PostgresMemoryStore, tokens
 from campusyamu.web.career_outlook import CareerOutlookStore
 from campusyamu.web.course_chat import CourseChat
+from tests.pg_database import migrate
 
 ROOT = Path(__file__).resolve().parents[1]
 COURSE = {"course_code": "023", "uni_code": "023G", "course_name": "Architecture",
@@ -157,10 +158,7 @@ class PostgresStoreTests(StoreContract, unittest.TestCase):
 
         url = os.environ["CAMPUSYAMU_TEST_PG_URL"]
         with psycopg.connect(url, autocommit=True) as conn:
-            conn.execute("create schema if not exists auth")
-            conn.execute("create table if not exists auth.users (id uuid primary key)")
-            for migration in sorted((ROOT / "supabase/migrations").glob("*.sql")):
-                conn.execute(migration.read_text())
+            migrate(conn)
         cls.store = PostgresMemoryStore(url)
         cls.url = url
 

@@ -18,6 +18,7 @@ from campusyamu.api import create_app
 from campusyamu.api.auth import SupabaseAuth
 from campusyamu.api.service import MAX_LIST, AdvisorService, report_uni_codes
 from campusyamu.memory import ChatMemory, MemoryStore, PostgresMemoryStore
+from tests.pg_database import migrate
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = {"bands": {"safe": [{"uni_code": "008G"}, {"uni_code": "023G"}], "reach": [{"uni_code": "001A"}]},
@@ -96,10 +97,7 @@ class PostgresStoreTests(StoreContract, unittest.TestCase):
 
         url = os.environ["CAMPUSYAMU_TEST_PG_URL"]
         with psycopg.connect(url, autocommit=True) as conn:
-            conn.execute("create schema if not exists auth")
-            conn.execute("create table if not exists auth.users (id uuid primary key)")
-            for migration in sorted((ROOT / "supabase/migrations").glob("*.sql")):
-                conn.execute(migration.read_text())
+            migrate(conn)
         cls.store = PostgresMemoryStore(url)
         cls.url = url
 
