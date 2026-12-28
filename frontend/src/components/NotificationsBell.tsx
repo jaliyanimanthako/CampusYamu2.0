@@ -2,23 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getAnnouncements, getMyNotifications, markNotificationsRead } from "../api/client.ts";
 import type { RecentAnnouncement, StudentNotification } from "../api/types.ts";
 import { useMockupI18n } from "../i18n/mockupI18n.tsx";
+import { pickText } from "../utils/pickText.ts";
 
 interface NotificationsBellProps {
   signedIn: boolean;
 }
 
 type BellTab = "notifications" | "announcements";
-
-function pickText(
-  lang: string,
-  en: string,
-  si?: string | null,
-  ta?: string | null,
-): string {
-  if (lang === "si" && si) return si;
-  if (lang === "ta" && ta) return ta;
-  return en;
-}
 
 function fmtRelative(iso?: string | null): string {
   if (!iso) return "";
