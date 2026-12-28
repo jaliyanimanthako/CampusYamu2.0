@@ -14,6 +14,7 @@ from pathlib import Path
 from campusyamu.api.limits import DailyLimits
 from campusyamu.api.service import AdvisorService, PendingSaves
 from campusyamu.memory import ChatMemory, MemoryStore, PostgresMemoryStore
+from tests.pg_database import migrate
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -236,10 +237,7 @@ class PostgresStoreTests(StoreContract, unittest.TestCase):
 
         cls.url = os.environ["CAMPUSYAMU_TEST_PG_URL"]
         with psycopg.connect(cls.url, autocommit=True) as conn:
-            conn.execute("create schema if not exists auth")
-            conn.execute("create table if not exists auth.users (id uuid primary key)")
-            for migration in sorted((ROOT / "supabase/migrations").glob("*.sql")):
-                conn.execute(migration.read_text())
+            migrate(conn)
         cls.store = PostgresMemoryStore(cls.url)
 
     @classmethod

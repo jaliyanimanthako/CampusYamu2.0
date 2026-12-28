@@ -17,6 +17,8 @@ interface SignInViewProps {
   onBackHome: () => void;
   onToast: (msg: string) => void;
   signupsOpen?: boolean;
+  /** Why the student was sent back here, e.g. a refused Google sign-in. */
+  initialNotice?: string | null;
 }
 
 /** Supabase's password rule for this project (Authentication -> Providers -> Email): at least 10 characters with
@@ -31,11 +33,14 @@ export function SignInView({
   onBackHome,
   onToast,
   signupsOpen = true,
+  initialNotice = null,
 }: SignInViewProps) {
   const { t } = useMockupI18n();
   const supabaseOn = isSupabaseEnabled();
 
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [chosenMode, setMode] = useState<"signin" | "signup">("signin");
+  // while an admin has paused sign-ups there is only the sign-in, also for someone already on the create form
+  const mode = signupsOpen ? chosenMode : "signin";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -43,7 +48,7 @@ export function SignInView({
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(initialNotice);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -193,17 +198,11 @@ export function SignInView({
 
             {notice && (
               <div className="notice" style={{ marginTop: 20 }}>
-                <span className="chip blue">Info</span>
                 <span style={{ fontSize: 13.5 }}>{notice}</span>
               </div>
             )}
 
             <form onSubmit={handleSubmit} noValidate>
-              {mode === "signup" && !signupsOpen && (
-                <div className="field-err" role="status">
-                  New sign-ups are currently paused. Please try again later.
-                </div>
-              )}
               {mode === "signup" && (
                 <div className="field">
                   <label htmlFor="name">Name (optional)</label>
@@ -354,7 +353,11 @@ export function SignInView({
                 </button>
               )}
 
-              {mode === "signin" ? (
+              {!signupsOpen ? (
+                <p className="muted" role="status" style={{ margin: "4px 0", fontSize: 14.5, lineHeight: 1.5, textAlign: "center" }}>
+                  Already have an account? Sign in above.
+                </p>
+              ) : mode === "signin" ? (
                 <button
                   className="btn outline block"
                   type="button"

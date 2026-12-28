@@ -128,9 +128,9 @@ class SiteAdmin:
         value = {"paused": paused, "since": _now().isoformat() if paused else None}
         out = self._set(admin, "signups", value, reason, "site.signups")
         if paused:
-            out["notes"].append("Also turn off \"Allow new users to sign up\" in the Supabase dashboard "
-                                "(Authentication -> Sign In / Providers): this switch only stops new accounts from "
-                                "using the app.")
+            out["notes"].append("Supabase refuses new accounts too when the \"Before User Created\" hook is on "
+                                "(Supabase dashboard: Authentication -> Hooks). Without it, accounts can still be "
+                                "made but can't use the app until you resume.")
         return out
 
     def languages(self, admin: Admin, si: bool, ta: bool, reason: str) -> dict[str, Any]:

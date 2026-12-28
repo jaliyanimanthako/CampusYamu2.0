@@ -581,7 +581,7 @@ Give plan / Extend / Cancel buttons.
 | Switch | What students get |
 |---|---|
 | maintenance `{on, message}` | every `/v1` call answers **503** with the message, except `/v1/health`, `/v1/site` and `/v1/plans` (the app can still show the notice). The admin API keeps working |
-| sign-ups paused | accounts created after the pause get **403** "New sign-ups are paused…". Also turn off "Allow new users to sign up" in the Supabase dashboard (Authentication → Sign In / Providers): the notes say so |
+| sign-ups paused | accounts created after the pause get **403** "New sign-ups are paused…". With the "Before User Created" hook on, Supabase refuses to create any new account during the pause (email, Google or a direct call). Set up once: run `20261228010000_block_signups_while_paused.sql`, then Supabase dashboard → Authentication → Hooks → Before User Created → Postgres function `refuse_signups_while_paused` |
 | languages `{si, ta}` | `GET /v1/site` tells the app which interface languages to offer (English always) |
 | a paid feature paused | chat and research answer **503** with the message; AI recommendations still search, matching interests by keywords, with the message in the report's notes |
 
