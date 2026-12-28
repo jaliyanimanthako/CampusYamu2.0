@@ -105,6 +105,13 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
   const [yesPaid, setYesPaid] = useState(false);
   const [skipNeo4j, setSkipNeo4j] = useState(false);
   const [reloadNeo4j, setReloadNeo4j] = useState(true);
+  const [confirmDlg, setConfirmDlg] = useState<{
+    title: string;
+    message: string;
+    confirmLabel: string;
+    confirmClass?: string;
+    onConfirm: () => void;
+  } | null>(null);
   const [days, setDays] = useState(30);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -865,20 +872,21 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
               <button
                 type="button"
                 className="btn good"
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      `Put ${status.year} live now? The current live edition is backed up first.`,
-                    )
-                  ) {
-                    void startRun("/runs", {
-                      action: "go_live",
-                      year: yearKey,
-                      yes: yesPaid,
-                      no_neo4j: skipNeo4j,
-                    });
-                  }
-                }}
+                onClick={() =>
+                  setConfirmDlg({
+                    title: `Put ${status.year} live?`,
+                    message: `Put ${status.year} live now? The current live edition is backed up first.`,
+                    confirmLabel: "Go live now",
+                    confirmClass: "btn sm good",
+                    onConfirm: () =>
+                      void startRun("/runs", {
+                        action: "go_live",
+                        year: yearKey,
+                        yes: yesPaid,
+                        no_neo4j: skipNeo4j,
+                      }),
+                  })
+                }
               >
                 Go live now <span className="arr">→</span>
               </button>
@@ -1404,9 +1412,14 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
                                 ? "\nNeo4j is reloaded too."
                                 : "\nNeo4j is NOT reloaded (the box is unticked)."
                             }\nRestart the API afterwards.`;
-                            if (!window.confirm(msg)) return;
-                            void startRun(`/editions/${encodeURIComponent(ed.name)}/switch`, {
-                              reload_neo4j: reloadNeo4j,
+                            setConfirmDlg({
+                              title: `Switch to ${ed.academic_year}?`,
+                              message: msg,
+                              confirmLabel: "Switch edition",
+                              onConfirm: () =>
+                                void startRun(`/editions/${encodeURIComponent(ed.name)}/switch`, {
+                                  reload_neo4j: reloadNeo4j,
+                                }),
                             });
                           }}
                         >
@@ -1956,6 +1969,46 @@ export function AdminView({ onExitAdmin, onToast }: AdminViewProps) {
           </div>
         </div>
       </main>
+
+      {confirmDlg && (
+        <div
+          className="adm-modal-backdrop"
+          role="presentation"
+          onClick={() => setConfirmDlg(null)}
+        >
+          <div
+            className="card adm-modal"
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3>{confirmDlg.title}</h3>
+            <p className="muted" style={{ whiteSpace: "pre-line", margin: "8px 0 0", fontSize: 14, lineHeight: 1.6 }}>
+              {confirmDlg.message}
+            </p>
+            <div className="actions" style={{ justifyContent: "flex-end", marginTop: 16 }}>
+              <button
+                type="button"
+                className="btn outline sm"
+                onClick={() => setConfirmDlg(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className={confirmDlg.confirmClass ?? "btn sm"}
+                onClick={() => {
+                  const run = confirmDlg.onConfirm;
+                  setConfirmDlg(null);
+                  run();
+                }}
+              >
+                {confirmDlg.confirmLabel}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

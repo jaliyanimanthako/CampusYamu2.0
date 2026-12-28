@@ -123,6 +123,20 @@ Still using `CampusYamu` (safe to update whenever convenient):
 
 ---
 
+## 10. Announcements history & per-user notifications (Feature)
+
+- **Strict admin-only authorization:** Ensure **only admins** (via the SSH-tunnel `/admin/v1` API) can create, edit, end, or send announcements and notifications. Any non-admin / student token attempting write endpoints must receive `403 Forbidden` (never expose announcement creation on the student `/v1` API).
+- **Student read endpoints (`/v1`):**
+  - **Announcements:** `GET /v1/site` already returns active announcements (`text_en`, `text_si`, `text_ta`, `level`, `dismissible`). Optionally add `GET /v1/announcements` returning active + recent past announcements (so students can see them in the notifications popup even after dismissing the banner).
+  - **Per-user notifications (new table + endpoints):**
+    - `GET /v1/me/notifications` — list notifications for the signed-in student (`id`, `title`, `body`, `level`, `created_at`, `read_at`) plus `unread_count`.
+    - `POST /v1/me/notifications/read` (or `/{id}/read`) — mark one or all notifications as read.
+    - Trigger examples: bonus quota granted, plan changed/expiring, account warnings, handbook updated.
+- **Admin endpoint (`/admin/v1`):** Add an admin endpoint to send a notification to one user (or all users) with audit logging.
+- **Frontend dependency:** **Yes** — once the read/mark-read endpoints exist, the frontend will wire up the bell icon popup/section in `Shell.tsx` (see `docs/CHATHURA_TODO.md` #3).
+
+---
+
 ## Quick Dependency Summary
 
 | Item | Needs frontend change? | Coordination needed |
@@ -136,3 +150,4 @@ Still using `CampusYamu` (safe to update whenever convenient):
 | 7. `CORS_ORIGINS` for new domain | Required for launch | Set exact live frontend origin |
 | 8. Admin SSH-only access | No | Confirm `/ctrl` & `/admin/v1` blocked publicly |
 | 9. PDPA: `DELETE /v1/me` & retention | **Yes** | Confirm endpoint shape for account deletion |
+| 10. Announcements & notifications API (admin-only writes) | **Yes** | Confirm `GET /v1/me/notifications` & mark-read payloads |

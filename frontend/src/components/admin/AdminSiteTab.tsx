@@ -54,6 +54,9 @@ export function AdminSiteTab({
   const [annDismissible, setAnnDismissible] = useState(true);
   const [annReason, setAnnReason] = useState("");
   const [annError, setAnnError] = useState("");
+  const [endModal, setEndModal] = useState<AdminAnnouncement | null>(null);
+  const [endReason, setEndReason] = useState("No longer needed");
+  const [endError, setEndError] = useState("");
   const onSiteChangedRef = useRef(onSiteChanged);
   onSiteChangedRef.current = onSiteChanged;
 
@@ -223,20 +226,36 @@ export function AdminSiteTab({
     }
   };
 
-  const endAnnouncementNow = async (item: AdminAnnouncement) => {
-    const why = window.prompt("Reason for ending this announcement now (3+ chars):", "No longer needed");
-    if (!why || why.trim().length < 3) return;
+  const endAnnouncementNow = (item: AdminAnnouncement) => {
+    setEndReason("No longer needed");
+    setEndError("");
+    setEndModal(item);
+  };
+
+  const confirmEndAnnouncement = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!endModal) return;
+    const why = endReason.trim();
+    if (why.length < 3) {
+      setEndError("Enter a reason (at least 3 characters).");
+      return;
+    }
+    setSaving(true);
+    setEndError("");
     try {
       await adminApi(
-        `/announcements/${encodeURIComponent(item.id)}`,
+        `/announcements/${encodeURIComponent(endModal.id)}`,
         sb,
-        { end_now: true, reason: why.trim() },
+        { end_now: true, reason: why },
         onAuthFailure,
       );
       onToast("Announcement ended.");
+      setEndModal(null);
       await load();
     } catch (err) {
-      onToast(err instanceof Error ? err.message : "Could not end announcement.");
+      setEndError(err instanceof Error ? err.message : "Could not end announcement.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -536,6 +555,53 @@ export function AdminSiteTab({
               </button>
               <button type="submit" className="btn sm" disabled={saving}>
                 {saving ? "Saving…" : "Save"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {endModal && (
+        <div
+          className="adm-modal-backdrop"
+          role="presentation"
+          onClick={() => !saving && setEndModal(null)}
+        >
+          <form
+            className="card adm-modal"
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={confirmEndAnnouncement}
+          >
+            <h3>End announcement now?</h3>
+            <p className="muted" style={{ margin: "6px 0 0", fontSize: 13.5 }}>
+              {endModal.text_en}
+            </p>
+            <div className="field" style={{ marginTop: 12 }}>
+              <label htmlFor="end-ann-reason">Reason (audit log, 3+ chars)</label>
+              <input
+                id="end-ann-reason"
+                className="input"
+                required
+                minLength={3}
+                disabled={saving}
+                value={endReason}
+                onChange={(e) => setEndReason(e.target.value)}
+              />
+            </div>
+            {endError && <p className="warn-text">{endError}</p>}
+            <div className="actions" style={{ justifyContent: "flex-end", marginTop: 12 }}>
+              <button
+                type="button"
+                className="btn outline sm"
+                disabled={saving}
+                onClick={() => setEndModal(null)}
+              >
+                Cancel
+              </button>
+              <button type="submit" className="btn sm" disabled={saving}>
+                {saving ? "Ending…" : "End now"}
               </button>
             </div>
           </form>
