@@ -363,6 +363,14 @@ export function getMe(): Promise<Me> {
   return apiRequest<Me>("/v1/me", { method: "GET", timeoutMs: DEFAULT_TIMEOUT_MS });
 }
 
+export function deleteMyAccount(): Promise<Deleted> {
+  return apiRequest<Deleted>("/v1/me", {
+    method: "DELETE",
+    body: JSON.stringify({ confirm: "DELETE" }),
+    timeoutMs: DEFAULT_TIMEOUT_MS,
+  });
+}
+
 export function getMyResults(): Promise<SavedResults> {
   return apiRequest<SavedResults>("/v1/me/results", { method: "GET", timeoutMs: DEFAULT_TIMEOUT_MS });
 }

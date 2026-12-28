@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getMyChats, getPlans } from "../api/client.ts";
+import { ApiError, deleteMyAccount, getMyChats, getPlans } from "../api/client.ts";
 import type { ChatSummary, Me, PublicPlan } from "../api/types.ts";
 import { hasLocalAccountToken, isAuthEnabled } from "../auth/supabase.ts";
 import { ENABLED_LANGS, useMockupI18n, type LangId } from "../i18n/mockupI18n.tsx";
@@ -15,6 +15,7 @@ interface AccountViewProps {
   avatarId: AvatarId;
   onOpenCourse: (uniCode: string) => void;
   onSignOut: () => void;
+  onAccountDeleted: () => void;
 }
 
 export function AccountView({
@@ -24,12 +25,37 @@ export function AccountView({
   avatarId,
   onOpenCourse,
   onSignOut,
+  onAccountDeleted,
 }: AccountViewProps) {
   const { lang, setLanguage, t } = useMockupI18n();
   const { theme, setTheme } = useAppTheme();
   const [chats, setChats] = useState<ChatSummary[]>([]);
   const [plans, setPlans] = useState<PublicPlan[]>([]);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [confirmText, setConfirmText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const authOn = isAuthEnabled() || hasLocalAccountToken();
+
+  const handleConfirmDelete = async () => {
+    if (confirmText !== "DELETE" || deleting) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteMyAccount();
+      setDeleteOpen(false);
+      onAccountDeleted();
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 403 && err.errors.length > 0) {
+        setDeleteError(err.errors.join(" "));
+      } else if (err instanceof ApiError && err.status === 0) {
+        setDeleteError(err.message);
+      } else {
+        setDeleteError("Your account was not deleted. Please try again.");
+      }
+      setDeleting(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -290,7 +316,7 @@ export function AccountView({
       <section className="card panel reveal" style={{ marginTop: 40 }}>
         <h3 style={{ margin: "0 0 8px" }}>Data &amp; privacy</h3>
         <p className="muted" style={{ margin: "0 0 14px", fontSize: 14 }}>
-          Read how PodiGuide handles your information, or email us to request a copy or deletion of your account and data.
+          Read how PodiGuide handles your information, request a copy of your data by email, or permanently delete your account.
         </p>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
           <a href="#/privacy" className="btn sm outline">
@@ -300,13 +326,100 @@ export function AccountView({
             Terms of Service
           </a>
           <a
-            href="mailto:info@podiguide.lk?subject=Data%20or%20account%20deletion%20request"
+            href="mailto:info@podiguide.lk?subject=Data%20export%20request"
             className="btn sm outline"
           >
-            Request data / account deletion
+            Request my data
           </a>
+          {authOn && (
+            <button
+              type="button"
+              className="btn sm outline"
+              style={{ color: "#E5484D", borderColor: "#E5484D" }}
+              onClick={() => {
+                setConfirmText("");
+                setDeleteError(null);
+                setDeleteOpen(true);
+              }}
+            >
+              Delete my account
+            </button>
+          )}
         </div>
       </section>
+
+      {deleteOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-account-title"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 70,
+            background: "rgba(11, 14, 43, 0.55)",
+            display: "grid",
+            placeItems: "center",
+            padding: 16,
+          }}
+          onClick={() => {
+            if (!deleting) setDeleteOpen(false);
+          }}
+        >
+          <div
+            className="card panel"
+            style={{ maxWidth: 440, width: "100%", display: "grid", gap: 14 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="delete-account-title" style={{ margin: 0 }}>
+              Delete your account?
+            </h3>
+            <p className="muted" style={{ margin: 0, fontSize: 14, lineHeight: 1.6 }}>
+              This permanently deletes your sign-in, saved results, shortlist, course chats, and usage history.
+              It cannot be undone.
+            </p>
+            <div className="field">
+              <label htmlFor="delete-confirm">
+                Type <strong>DELETE</strong> to confirm
+              </label>
+              <input
+                id="delete-confirm"
+                className="input"
+                type="text"
+                autoComplete="off"
+                placeholder="DELETE"
+                value={confirmText}
+                disabled={deleting}
+                onChange={(e) => setConfirmText(e.target.value)}
+              />
+            </div>
+            {deleteError && (
+              <div className="field-err" role="alert">
+                {deleteError}
+              </div>
+            )}
+            <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="btn sm outline"
+                disabled={deleting}
+                onClick={() => setDeleteOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn sm"
+                style={{ background: "#E5484D", color: "#fff" }}
+                disabled={confirmText !== "DELETE" || deleting}
+                onClick={() => void handleConfirmDelete()}
+              >
+                {deleting ? "Deleting…" : "Delete permanently"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

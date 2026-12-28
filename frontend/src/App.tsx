@@ -421,6 +421,23 @@ function AppShell() {
     navigate("#/home");
   };
 
+  const handleAccountDeleted = async () => {
+    const sb = getSupabase();
+    if (sb) await sb.auth.signOut({ scope: "local" });
+    queryClient.clear();
+    clearLocalAuthSession();
+    resetAllSessionData();
+    courseList.resetLocalState();
+    setReport(null);
+    setMe(null);
+    setHasAccount(false);
+    setGuestMode(false);
+    setUserEmail(null);
+    setUserName(null);
+    navigate("#/home");
+    showToast("Your account was deleted");
+  };
+
   let activeRoute: AppRoute = hashState.route;
   if (activeRoute === "ctrl") {
     return (
@@ -684,6 +701,7 @@ function AppShell() {
         avatarId={avatarId}
         onOpenCourse={(uni) => navigate(`#/course/${encodeURIComponent(uni)}`)}
         onSignOut={() => void handleSignOut()}
+        onAccountDeleted={() => void handleAccountDeleted()}
       />
     );
   } else {
