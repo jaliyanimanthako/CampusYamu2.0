@@ -54,6 +54,7 @@ from campusyamu.core import edition, settings, tracing
 from . import schemas as s
 from .account_status import AccountStatusCheck
 from .auth import AccountExistsError, AuthError, LocalAuthStore, SupabaseAuth
+from .live import LiveSite
 from .rate_limit import RateLimiter
 
 try:
@@ -229,6 +230,7 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         try:
             yield
         finally:
+            await live_site.stop()
             await service.stop()
             tracing.flush()                             # send buffered Langfuse traces
 
@@ -243,6 +245,12 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         **({"docs_url": None, "redoc_url": None, "openapi_url": None} if live else {}),
     )
     app.state.service = service
+
+    async def read_site() -> dict[str, Any] | None:
+        refresh = getattr(service.app, "refresh_site", None)
+        return await service.call(refresh, lane="account") if callable(refresh) else None
+
+    live_site = app.state.live_site = LiveSite(read_site)
     app.state.auth = auth or SupabaseAuth()
     if settings.production():
         # production: Supabase accounts only (one stable user id for plans and payments), no local accounts, and
@@ -313,6 +321,22 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
         return await service.call(web.site_status, lane="account") if web is not None and hasattr(web, "site_status") else {
             "maintenance": {"on": False, "message": None}, "signups_open": True,
             "languages": {"en": True, "si": True, "ta": True}, "paused": {}, "announcements": []}
+
+    @public.get("/site/live", response_class=StreamingResponse,
+                responses={200: {"content": {"text/event-stream": {}},
+                                 "description": "Server-sent events: `site` now and at every change"}})
+    async def site_live() -> StreamingResponse:
+        """GET /v1/site as an open line (`text/event-stream`, for the browser's EventSource): the status when it opens,
+        then again within about 3 seconds of every change, so announcements show without a refresh.
+
+            event: site
+            data: {the same object as GET /v1/site}
+
+        No sign-in. 503 when too many lines are open or the server is stopping: use GET /v1/site and try again later."""
+        if live_site.full():
+            raise StarletteHTTPException(503, "No open line free right now: use GET /v1/site")
+        return StreamingResponse(live_site.events(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
     @public.get("/announcements", response_model=list[s.RecentAnnouncement], dependencies=[Depends(not_in_maintenance)])
     async def announcements() -> Any:

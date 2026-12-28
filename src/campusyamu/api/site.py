@@ -74,6 +74,27 @@ class SiteState:
             self._cache = (now + self.ttl, flags, notes)
         return flags, notes
 
+    def refresh(self) -> dict[str, Any] | None:
+        """Read the database now and return public(); None when it can't be read (what was cached stays). Used by the
+        open line to the browsers (api/live.py), so everything else finds a fresh cache."""
+
+        try:
+            store = self._store()
+            if store is None:
+                return None
+            flags, notes = store.flags(), store.announcements(live_at=datetime.now(timezone.utc).isoformat())
+        except Exception as exc:
+            now = time.monotonic()
+            if now >= self._next_warning:
+                self._next_warning = now + 60
+                log.warning("site switches not read: %s", exc)
+            return None
+        with self._lock:
+            if self._cache is None or self._cache[2] != notes:
+                self._recent = None                       # the bell's list must show the new one too
+            self._cache = (time.monotonic() + self.ttl, flags, notes)
+        return self.public()
+
     def flags(self) -> dict[str, Any]:
         return self._load()[0]
 

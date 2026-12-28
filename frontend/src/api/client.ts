@@ -495,3 +495,59 @@ export function markNotificationsRead(
     timeoutMs: DEFAULT_TIMEOUT_MS,
   });
 }
+
+const HIDDEN_CLOSE_MS = 60_000;
+
+/**
+ * The open line of GET /v1/site/live: `onStatus` runs when it opens and within seconds of every change. The browser
+ * reconnects a dropped line itself; when the server refuses it (a restart, too many lines) we try again after a
+ * random wait that grows up to 5 minutes. A tab hidden for a minute closes its line and opens it again on return.
+ * Returns a function that closes it.
+ */
+export function openLiveSite(onStatus: (status: SiteStatus) => void): () => void {
+  if (typeof EventSource === "undefined") return () => {};
+  let source: EventSource | null = null;
+  let retryTimer: number | undefined;
+  let hiddenTimer: number | undefined;
+  let wait = 10_000;
+
+  const close = () => {
+    window.clearTimeout(retryTimer);
+    source?.close();
+    source = null;
+  };
+  const open = () => {
+    close();
+    const line = new EventSource(`${getApiBaseUrl()}/v1/site/live`);
+    source = line;
+    line.addEventListener("site", (e) => {
+      wait = 10_000;
+      try {
+        onStatus(JSON.parse((e as MessageEvent<string>).data) as SiteStatus);
+      } catch {
+        // not JSON: ignore this one
+      }
+    });
+    line.onerror = () => {
+      if (line.readyState !== EventSource.CLOSED || source !== line) return;
+      source = null;
+      retryTimer = window.setTimeout(() => {
+        if (!document.hidden) open();
+      }, wait * (1 + Math.random()));
+      wait = Math.min(wait * 2, 300_000);
+    };
+  };
+  const onVisibility = () => {
+    window.clearTimeout(hiddenTimer);
+    if (document.hidden) hiddenTimer = window.setTimeout(close, HIDDEN_CLOSE_MS);
+    else if (!source) open();
+  };
+
+  open();
+  document.addEventListener("visibilitychange", onVisibility);
+  return () => {
+    document.removeEventListener("visibilitychange", onVisibility);
+    window.clearTimeout(hiddenTimer);
+    close();
+  };
+}

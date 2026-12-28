@@ -322,6 +322,7 @@ Base path: `/v1`. All bodies are JSON.
 | 6.19 | GET | `/v1/me/notifications` | sign-in | instant |
 | 6.20 | POST | `/v1/me/notifications/read` | sign-in | instant |
 | 6.21 | GET | `/v1/announcements` | none | instant |
+| 6.22 | GET | `/v1/site/live` | none | stays open |
 | 6.8b | GET | `/v1/plans` | none | instant |
 | 6.8c | GET | `/v1/site` | none | instant |
 
@@ -900,6 +901,23 @@ notification. `422`: neither or both were sent.
 For the announcements list in the bell popup: those showing now and those that ended in the last 30 days, newest first
 (at most 50). Same fields as `announcements` in `GET /v1/site` (6.8c), plus `active` (`false` = ended). No sign-in; the
 server caches it for 30 seconds. Keep using `GET /v1/site` for the banners.
+
+### 6.22 `GET /v1/site/live`
+
+An open line (`text/event-stream`, for the browser's `EventSource`) that sends the `GET /v1/site` object when it opens
+and again within about 3 seconds of every change, so an announcement shows without a refresh:
+
+```
+event: site
+data: {"maintenance": {"on": false, "message": null}, "announcements": [...], ...}
+```
+
+- No sign-in. Lines starting with `:` are pings every 20 seconds; `EventSource` ignores them.
+- A dropped line reconnects by itself. After a refused one (`503`: too many lines, or the server is restarting)
+  `EventSource` gives up, so open a new one after a random wait of 10 seconds or more.
+- Keep reading `GET /v1/site` every few minutes as a backup, and close the line while the tab is hidden.
+- The web app does all of this in `openLiveSite` (`frontend/src/api/client.ts`).
+- At most 1000 lines at once (`api.live.max_lines` in settings.yaml). Server side: `campusyamu/api/live.py`.
 
 ---
 

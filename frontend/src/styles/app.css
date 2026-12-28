@@ -155,6 +155,7 @@ b, strong { font-weight: 700; }
 .modal-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: color-mix(in srgb, #0B0E2B 58%, transparent); backdrop-filter: blur(4px); animation: viewIn .25s var(--ease) both; }
 .modal-card { width: 100%; max-width: 520px; padding: clamp(24px, 4vw, 34px); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-hover); display: grid; gap: 16px; }
 .ann-card { max-width: 440px; max-height: calc(100dvh - 40px); overflow-y: auto; justify-items: center; text-align: center; gap: 14px; animation: annIn .38s var(--ease) both; }
+.ann-card:focus { outline: none; }
 .ann-card h2 { font-size: clamp(24px, 3vw, 30px); }
 .ann-card p { margin: 0; font-size: 17px; line-height: 1.6; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
 .ann-card .btn { width: 100%; margin-top: 6px; }
