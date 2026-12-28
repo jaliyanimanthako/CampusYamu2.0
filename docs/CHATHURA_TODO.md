@@ -46,13 +46,8 @@ keeps about the same height as before, on desktop and on a phone.
 
 ## 3. Announcements & Notifications Section with Popups (added 2026-12-28)
 
-- [ ] **Localized announcement banners (`App.tsx`):** Show `text_si` / `text_ta` based on the student's selected language (falling back to `text_en`) instead of always rendering `text_en`.
-- [ ] **Notification & Announcements bell icon + popup (`Shell.tsx`):** Add a clean bell icon with an unread badge in the top bar that opens a **website popup/popover** with two tabs: **Notifications** (per-user) and **Announcements** (site-wide active + recent).
-  - Keep urgent (`warning`, non-dismissible) announcements visible as top banners as well.
-  - Clicking a notification marks it as read.
-  - Include a clear empty state when there are no notifications/announcements.
-- [ ] **Read-only for students:** Never show any "Add announcement" or create/edit UI on the student side — only admins can create/manage announcements in `/ctrl` (SSH-tunnel only).
-- [ ] **Backend is ready (2026-12-28):** wire `GET /v1/me/notifications` (list + `unread_count`), `POST /v1/me/notifications/read` (`{"id": "..."}` or `{"all": true}`) and `GET /v1/announcements` (active + ended in the last 30 days). Payloads and examples: `docs/API.md` 6.19 to 6.21.
-  - Automatic notifications come in English with a `kind` and `detail`, so the app can word them in Sinhala / Tamil.
-  - Show the texts as plain text, never as HTML.
-- [ ] **`/ctrl` user page:** a "Send notification" button next to the other user actions: `POST /admin/v1/users/{id}/notifications` (title and text in English, optional Sinhala / Tamil, level, reason). See `docs/ADMIN_API.md` section 12.
+- [x] **Localized announcement banners (`App.tsx`):** Shows `text_si` / `text_ta` based on the student's selected language (falling back to `text_en`).
+- [x] **Notification & Announcements bell icon + popup (`NotificationsBell.tsx` in `Shell.tsx`):** Unread count badge + website popover with **Notifications** and **Announcements** tabs, mark one/all read, empty states, plain text only, and urgent warning banners kept at top.
+- [x] **Read-only for students:** Zero create/edit UI anywhere on the student side — only admins can create/manage announcements and send notifications in `/ctrl` (SSH-tunnel only).
+- [x] **Backend API wired:** `GET /v1/me/notifications`, `POST /v1/me/notifications/read`, and `GET /v1/announcements` wired in `client.ts` & `types.ts`.
+- [x] **`/ctrl` user page:** Added **Send notification** button and modal in `AdminUsersTab.tsx` calling `POST /admin/v1/users/{id}/notifications`.

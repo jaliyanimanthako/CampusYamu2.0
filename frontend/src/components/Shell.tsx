@@ -5,6 +5,7 @@ import { ThemeToggleButton } from "../theme/appTheme.tsx";
 import { AnimalAvatar, type AvatarId } from "./AnimalAvatar.tsx";
 import { BrandMark } from "./BrandMark.tsx";
 import { LangMenu } from "./LangMenu.tsx";
+import { NotificationsBell } from "./NotificationsBell.tsx";
 
 export type AppRoute =
   | "lang"
@@ -124,6 +125,7 @@ export function Shell({ active, me, avatarId, listCount = 0, onNavigate, childre
             <div className="nav-right">
               <ThemeToggleButton />
               <LangMenu />
+              <NotificationsBell signedIn={Boolean(me)} />
               {chatUsage && chatUsage.limit > 0 && (
                 <span className="usage" title={t("usage.title")}>
                   <span className="bar">
