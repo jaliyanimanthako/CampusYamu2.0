@@ -1,0 +1,31 @@
+/* Colours shared by the mockup pages (dark first, then light) */
+:root{
+  --bg:#0B0E2B; --surface:#151943; --surface-2:#1C2052; --navy:#262E88; --navy-0:#14185C;
+  --ink:#ECEAFF; --muted:#A8A8BF; --dim:#7C7FA8; --line:#282B47; --line-2:#3A3A7E;
+  --blue:#6A86FF; --blue-ink:#A4B5FF; --lav:#C9B8F5; --lav-2:#DCD0FA; --mustard:#F2B84B;
+  /* hairline grid, drawn as a pattern (flat lines, no gradients) */
+  --grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M40 0H0V40' fill='none' stroke='%23282B47' stroke-width='1' opacity='.55'/%3E%3C/svg%3E");
+  --ease:cubic-bezier(.2,.8,.2,1);
+  /* roles that differ between dark and light */
+  --hub:#ECEAFF; /* light disc: both whale colours show on it */
+  --paper:#ECEAFF; --primary:var(--lav); --on-primary:var(--navy-0); --accent:var(--lav); --script:var(--mustard);
+  --panel:var(--navy); --count:var(--lav-2); --tile:#3A3A7E; --barhi:#3A3A7E; --whybg:var(--navy);
+  --pix:#262E88,#262E88,#14185C,#3A3A7E,#1C2052;
+  --sea1:#1C2052; --sea2:#262E88;
+  --glass:rgba(21,25,67,.58); --glassline:rgba(236,234,255,.18); --glasshi:rgba(236,234,255,.14);
+  color-scheme:dark;
+}
+/* light: the values from frontend/src/styles/app.css */
+:root[data-theme="light"]{
+  --bg:#FAF9FF; --surface:#FFFFFF; --surface-2:#ECE4FD; --navy:#14185C;
+  --ink:#14185C; --muted:color-mix(in srgb,#14185C 70%,#FAF9FF); --dim:color-mix(in srgb,#14185C 64%,#FAF9FF);
+  --line:color-mix(in srgb,#14185C 11%,#FAF9FF); --line-2:color-mix(in srgb,#14185C 20%,#FAF9FF);
+  --blue:#4F6FE8;
+  --grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M40 0H0V40' fill='none' stroke='%2314185C' stroke-width='1' opacity='.08'/%3E%3C/svg%3E");
+  --hub:#ECE4FD; --paper:#FFFFFF; --primary:#14185C; --on-primary:#FFFFFF; --accent:#3550C4; --script:#8A5B00;
+  --panel:#ECE4FD; --count:#14185C; --tile:#3550C4; --barhi:#C9B8F5; --whybg:#ECE4FD;
+  --pix:#ECE4FD,#ECE4FD,#F4F0FE,#DCD0FA,#FAF9FF;
+  --sea1:#DCD0FA; --sea2:#14185C;
+  --glass:rgba(250,249,255,.62); --glassline:rgba(20,24,92,.14); --glasshi:rgba(255,255,255,.9);
+  color-scheme:light;
+}

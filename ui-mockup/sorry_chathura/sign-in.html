@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PodiGuide sign in, tiles mockup</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('podi-mockup-theme')}catch(e){}
+document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();
+</script>
+<link rel="icon" href="logo-whales.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=3">
+<style>
+:root{--err:#FDA29B}
+:root[data-theme="light"]{--err:#B42318}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Plus Jakarta Sans","Noto Sans Sinhala",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+h1{font-weight:600;letter-spacing:-.035em;line-height:1.02;margin:0;font-size:clamp(40px,4.4vw,60px)}
+h1 em{font-style:normal;color:var(--accent)}
+.script{font-weight:700;color:var(--script);letter-spacing:-.01em;font-size:17px;line-height:1.3;margin:0}
+
+header{width:100%;max-width:1180px;margin:16px auto 0;padding:0 16px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line-2);border-radius:999px;padding:10px 12px 10px 22px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:23px;letter-spacing:-.035em;border-radius:8px}
+.brand img{width:36px;height:36px}
+.word{color:var(--ink);line-height:1;padding-bottom:.12em}
+.word b{font-weight:inherit;color:var(--blue)}
+.right{display:flex;align-items:center;gap:10px}
+.home{font-size:14px;font-weight:600;text-decoration:none;padding:8px 6px;border-radius:8px}
+.home:hover{text-decoration:underline;text-underline-offset:4px}
+.lang{font-size:13px;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.mode{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--line-2);background:transparent;padding:0}
+.mode:hover{background:var(--surface-2)}
+.mode svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mode .moon,[data-theme="light"] .mode .sun{display:none}
+[data-theme="light"] .mode .moon{display:block}
+
+main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:20px 16px 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:14px}
+.form,.art{border-radius:28px;overflow:hidden}
+.form{background:var(--surface);border:1px solid var(--line);padding:clamp(24px,3.6vw,48px);display:flex;flex-direction:column}
+.sub{margin:16px 0 0;color:var(--muted);max-width:420px}
+form{margin-top:26px;display:grid;gap:16px}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.box{position:relative}
+.input{width:100%;height:52px;border-radius:14px;border:1px solid var(--dim);background:var(--bg);padding:0 16px;outline:0;transition:border-color .2s}
+.input::placeholder{color:var(--dim);opacity:1}
+.input:focus{border-color:var(--blue);outline:2px solid var(--blue);outline-offset:0}
+.input[aria-invalid="true"]{border-color:var(--err)}
+.pw .input{padding-right:54px}
+.eye{position:absolute;right:6px;top:6px;width:40px;height:40px;border:0;border-radius:10px;background:transparent;display:grid;place-items:center;color:var(--muted);padding:0}
+.eye:hover{color:var(--ink)}
+.eye svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.eye[aria-pressed="false"] .slash{display:none}
+.hint{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.err{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--err)}
+.err:empty{display:none}
+.hint:has(+ .err:not(:empty)){display:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;transition:background-color .2s}
+.main{border:0;background:var(--primary);color:var(--on-primary)}
+.main i{font-style:normal;transition:transform .25s}
+.main:hover i{transform:translateX(4px)}
+.main:disabled{cursor:wait}
+.line{border:1px solid var(--line-2);background:transparent}
+.line:hover{background:var(--surface-2)}
+.or{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--muted)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.swap{margin:0;text-align:center;font-size:15px;color:var(--muted)}
+.swap button{border:0;background:none;padding:6px 4px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:4px;border-radius:6px}
+.legal{margin:0;text-align:center;font-size:12.5px;color:var(--muted)}
+.grow{display:grid;gap:16px}
+.done{outline:0}
+.done .btn{margin-top:28px;max-width:280px}
+
+/* tile panel */
+.art{position:relative;background:var(--panel);display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.say{padding:clamp(24px,3vw,40px) clamp(24px,3vw,40px) 0}
+.say p:last-child{margin:10px 0 0;font-size:clamp(24px,2.5vw,34px);font-weight:600;letter-spacing:-.03em;line-height:1.15;max-width:440px}
+.mosaic{display:grid;grid-template-columns:repeat(6,1fr);border:0;padding:0;background:transparent;width:100%}
+.cell{display:block;position:relative;aspect-ratio:1/1}
+.sh{position:absolute;inset:0;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.5,.5,1),background-color .5s,border-radius .5s,clip-path .5s}
+.mosaic.in .sh{transform:scale(1)}
+.mosaic.gone .sh:not(.logo){transform:scale(0);transition-timing-function:ease-in}
+.mosaic.gone .logo{transform:scale(1.7)}
+.circ{border-radius:50%}
+.triA{clip-path:polygon(0 100%,100% 0,100% 100%)}
+.triB{clip-path:polygon(0 0,100% 100%,0 100%)}
+.arch{border-radius:50% 50% 0 0/50% 50% 0 0}
+.dee{border-radius:0 50% 50% 0/0 50% 50% 0}
+.quar{border-radius:0 100% 0 0}
+.dia{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.none{background:transparent!important}
+.logo{display:grid;place-items:center;border-radius:50%;background:var(--paper);z-index:2}
+.logo img{width:66%;height:66%}
+
+/* desktop: two equal boxes that fit the window; a longer form scrolls inside its own box */
+@media(min-width:861px){
+  body{height:100dvh;min-height:560px}
+  main{min-height:0;grid-template-rows:minmax(0,1fr)}
+  .form{overflow-y:auto;overscroll-behavior:contain}
+  .form>div{margin:auto 0}
+  .form::-webkit-scrollbar{width:14px}
+  .form::-webkit-scrollbar-track{margin:26px 0}
+  .form::-webkit-scrollbar-thumb{background:var(--dim);background-clip:content-box;border:4px solid transparent;border-radius:999px}
+}
+/* shorter windows: fewer tile rows, so the panel still fits */
+@media(min-width:861px) and (max-height:800px){.cell:nth-child(-n+6){display:none}}
+@media(min-width:861px) and (max-height:700px){.cell:nth-child(-n+12){display:none}}
+
+@media(max-width:860px){
+  main{grid-template-columns:minmax(0,1fr);padding-top:14px}
+  .art{order:-1;border-radius:22px}
+  .say{display:none}
+  /* phone: a two-row strip, with the logo in it */
+  .cell:nth-child(-n+6),.cell:nth-child(n+19){display:none}
+  .mosaic.gone .logo{transform:scale(1.25)}
+}
+@media(max-width:760px){
+  .bar{padding-left:14px}
+  .lang{display:none}
+  .brand{font-size:20px;gap:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" aria-label="PodiGuide home" href="index.html"><img src="logo-whales.svg" alt=""><span class="word">podi<b>guide</b></span></a>
+  <div class="right">
+    <a class="home" href="index.html">Back to home</a>
+    <a class="lang" href="language.html" aria-label="Choose your language" style="text-decoration:none">EN · සිං · த</a>
+    <button type="button" class="mode" id="mode">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+    </button>
+  </div>
+</div></header>
+
+<main>
+  <section class="form">
+    <div id="ask">
+      <h1 id="title"></h1>
+      <p class="sub" id="sub"></p>
+      <form id="form" novalidate>
+        <button type="button" class="btn line" id="google">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.39 3.62v3.01h3.87c2.26-2.08 3.58-5.15 3.58-8.84z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.87-3.01c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.27A7.2 7.2 0 0 1 4.89 12c0-.79.14-1.56.38-2.27v-3.1H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.37l4-3.1z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.63l4 3.1C6.22 6.88 8.87 4.77 12 4.77z"/></svg>
+          Continue with Google
+        </button>
+        <div class="or">or</div>
+        <div class="field" data-new>
+          <label for="name">Name (optional)</label>
+          <input class="input" id="name" autocomplete="off" placeholder="Your name">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" id="email" type="email" autocomplete="off" placeholder="you@example.com" aria-describedby="email-err">
+          <p class="err" id="email-err"></p>
+        </div>
+        <div class="field">
+          <label for="pw">Password</label>
+          <div class="box pw"><input class="input" id="pw" type="password" autocomplete="off" aria-describedby="pw-hint pw-err"></div>
+          <p class="hint" id="pw-hint" data-new>At least 10 characters, with letters and numbers.</p>
+          <p class="err" id="pw-err"></p>
+        </div>
+        <div class="field" data-new>
+          <label for="pw2">Confirm password</label>
+          <div class="box pw"><input class="input" id="pw2" type="password" autocomplete="off" aria-describedby="pw2-err"></div>
+          <p class="err" id="pw2-err"></p>
+        </div>
+        <button class="btn main" id="go"><span></span><i aria-hidden="true">→</i></button>
+        <p class="swap"><span id="swapq"></span> <button type="button" id="swap"></button></p>
+        <p class="legal">By continuing, you agree to our <a href="legal.html#terms">Terms of Service</a> and <a href="legal.html#privacy">Privacy Policy</a>.</p>
+      </form>
+    </div>
+    <div class="done" id="done" tabindex="-1" hidden>
+      <p class="script">All set</p>
+      <h1 style="margin-top:12px" id="dtitle"></h1>
+      <p class="sub" id="dsub"></p>
+      <a class="btn main" href="courses.html" id="dgo">See my courses</a>
+      <p class="hint" style="margin-top:16px">This is a mockup. Nothing you typed was sent or saved.</p>
+    </div>
+  </section>
+
+  <aside class="art">
+    <div class="say">
+      <p class="script" id="hey"></p>
+      <p id="line"></p>
+    </div>
+    <button type="button" class="mosaic" id="mosaic" aria-label="Shuffle the tiles"></button>
+  </aside>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+/* Sign in / create account: one form, two modes */
+const TXT = {
+  signin: { title: 'Find your <em>course.</em>', sub: 'Sign in to see the courses you can apply for and the list you saved.', go: 'Sign in', busy: 'Signing in…', q: 'New to PodiGuide?', swap: 'Create an account',
+    hey: 'Welcome back', line: 'Your courses are where you left them.', dt: 'You\u2019re <em>signed in.</em>', ds: 'In the real app, your saved results and courses open next.' },
+  create: { title: 'Create your <em>account.</em>', sub: 'Enter your A/L results once and see every course you can apply for.', go: 'Create account', busy: 'Creating account…', q: 'Already have an account?', swap: 'Sign in',
+    hey: 'Nice to meet you', line: '126 courses. One search.', dt: 'Check your <em>email.</em>', ds: 'In the real app, we send a confirmation link. Open it, then sign in.' }
+};
+let mode;
+const setErr = (id, msg) => { $(id + '-err').textContent = msg; if (msg) $(id).setAttribute('aria-invalid', 'true'); else $(id).removeAttribute('aria-invalid'); };
+function setMode(m) {
+  mode = m; const t = TXT[m];
+  $('title').innerHTML = t.title; $('sub').textContent = t.sub; $('go').firstElementChild.textContent = t.go;
+  $('swapq').textContent = t.q; $('swap').textContent = t.swap; $('hey').textContent = t.hey; $('line').textContent = t.line;
+  document.querySelectorAll('[data-new]').forEach((e) => e.hidden = m !== 'create');
+  ['email', 'pw', 'pw2'].forEach((f) => setErr(f, ''));
+  document.querySelector('.form').scrollTop = 0;
+}
+const fromHash = () => setMode(location.hash === '#create' ? 'create' : 'signin');
+fromHash(); addEventListener('hashchange', () => { fromHash(); shuffle(); });
+$('swap').addEventListener('click', () => { location.hash = mode === 'signin' ? 'create' : 'signin'; });
+
+/* Show / hide password */
+document.querySelectorAll('.pw').forEach((box) => {
+  const input = box.firstElementChild, b = document.createElement('button');
+  const what = input.id === 'pw2' ? 'confirm password' : 'password';
+  b.type = 'button'; b.className = 'eye';
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg>';
+  const set = (on) => { input.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', 'Show ' + what); };
+  set(false); b.addEventListener('click', () => set(input.type === 'password'));
+  box.appendChild(b);
+});
+
+/* Same checks as the real form. Nothing is sent anywhere. */
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const mail = $('email').value.trim(), pw = $('pw').value, create = mode === 'create';
+  setErr('email', /^\S+@\S+$/.test(mail) ? '' : 'Enter a valid email address.');
+  setErr('pw', !pw ? 'Enter a password.' : create && !(pw.length >= 10 && /[A-Za-z]/.test(pw) && /\d/.test(pw)) ? 'Use at least 10 characters, with letters and numbers.' : '');
+  setErr('pw2', create && pw !== $('pw2').value ? 'Passwords do not match.' : '');
+  const bad = document.querySelector('[aria-invalid="true"]');
+  if (bad) { bad.focus(); return; }
+  finish();
+});
+$('form').addEventListener('input', (e) => { if (e.target.hasAttribute('aria-invalid')) setErr(e.target.id, ''); });
+$('google').addEventListener('click', () => { setMode('signin'); finish(); });
+let left = false;
+function finish() {
+  if (left) return; left = true;
+  $('go').disabled = $('google').disabled = $('swap').disabled = true;
+  $('go').firstElementChild.textContent = TXT[mode].busy;
+  cells.forEach((c) => c.style.transitionDelay = c.classList.contains('logo') ? '300ms' : Math.random() * 350 + 'ms');
+  $('mosaic').classList.add('gone');
+  setTimeout(() => {
+    $('dtitle').innerHTML = TXT[mode].dt; $('dsub').textContent = TXT[mode].ds;
+    if (mode === 'create') { $('dgo').href = 'results.html#new'; $('dgo').textContent = 'Enter my results'; }
+    $('ask').hidden = true; $('done').hidden = false; $('done').focus();
+  }, reduce ? 0 : 1000);
+}
+
+/* Tiles */
+const SH = ['sq', 'circ', 'triA', 'triB', 'arch', 'dee', 'quar', 'dia'];
+const PAL = ['--blue', '--blue-ink', '--lav', '--lav-2', '--mustard', '--navy-0', '--tile'].map((v) => `var(${v})`);
+const seed = [
+  ['none'],['none'],['none'],['triA',4],['none'],['quar',1],
+  ['none'],['arch',2],['none'],['sq',0],['dee',3],['none'],
+  ['sq',5],['dia',4],['logo'],['sq',2],['triB',0],['circ',1],
+  ['dee',0],['sq',3],['triA',1],['circ',4],['sq',5],['sq',2],
+  ['sq',4],['arch',0],['sq',2],['sq',6],['quar',4],['sq',1]
+];
+const cells = seed.map(([s, c], i) => {
+  const cell = document.createElement('span'), sh = document.createElement('span'); cell.className = 'cell';
+  sh.className = 'sh ' + s;
+  if (s === 'logo') sh.innerHTML = '<img src="logo-whales.svg" alt="">'; else if (s !== 'none') sh.style.background = PAL[c];
+  sh.style.transitionDelay = (i % 6) * 50 + (4 - Math.floor(i / 6)) * 90 + 'ms';
+  cell.appendChild(sh); $('mosaic').appendChild(cell); return sh;
+});
+const open = cells.filter((c) => !c.classList.contains('logo'));
+setTimeout(() => { $('mosaic').classList.add('in'); setTimeout(() => { if (!left) cells.forEach((c) => c.style.transitionDelay = '0ms'); }, 1300); }, 100);
+function morph(sh) {
+  const s = Math.random() < (open.indexOf(sh) < 11 ? .5 : .1) ? 'none' : pick(SH); // the top rows stay airy
+  sh.className = 'sh ' + s; sh.style.background = s === 'none' ? '' : pick(PAL);
+}
+function shuffle() { if (!left) open.forEach(morph); }
+$('mosaic').addEventListener('click', shuffle);
+if (!reduce) setInterval(() => { if (!left) morph(pick(open)); }, 520);
+
+/* Light / dark */
+const root = document.documentElement;
+const label = () => $('mode').setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+label();
+$('mode').addEventListener('click', () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('podi-mockup-theme', root.dataset.theme); } catch (e) {}
+  label();
+});
+</script>
+</body>
+</html>
