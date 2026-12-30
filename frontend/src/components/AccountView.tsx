@@ -313,40 +313,26 @@ export function AccountView({
         </div>
       )}
 
-      <section className="card panel reveal" style={{ marginTop: 40 }}>
-        <h3 style={{ margin: "0 0 8px" }}>Data &amp; privacy</h3>
-        <p className="muted" style={{ margin: "0 0 14px", fontSize: 14 }}>
-          Read how PodiGuide handles your information, request a copy of your data by email, or permanently delete your account.
-        </p>
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
-          <a href="#/privacy" className="btn sm outline">
-            Privacy Policy
-          </a>
-          <a href="#/terms" className="btn sm outline">
-            Terms of Service
-          </a>
-          <a
-            href="mailto:info@podiguide.lk?subject=Data%20export%20request"
+      {authOn && (
+        <section className="card panel reveal" style={{ marginTop: 40 }}>
+          <h3 style={{ margin: "0 0 8px" }}>Delete account</h3>
+          <p className="muted" style={{ margin: "0 0 14px", fontSize: 14 }}>
+            Permanently delete your account and everything saved in it.
+          </p>
+          <button
+            type="button"
             className="btn sm outline"
+            style={{ color: "#E5484D", borderColor: "#E5484D" }}
+            onClick={() => {
+              setConfirmText("");
+              setDeleteError(null);
+              setDeleteOpen(true);
+            }}
           >
-            Request my data
-          </a>
-          {authOn && (
-            <button
-              type="button"
-              className="btn sm outline"
-              style={{ color: "#E5484D", borderColor: "#E5484D" }}
-              onClick={() => {
-                setConfirmText("");
-                setDeleteError(null);
-                setDeleteOpen(true);
-              }}
-            >
-              Delete my account
-            </button>
-          )}
-        </div>
-      </section>
+            Delete my account
+          </button>
+        </section>
+      )}
 
       {deleteOpen && (
         <div
