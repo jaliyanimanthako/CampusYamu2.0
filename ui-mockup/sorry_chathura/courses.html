@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PodiGuide courses, tiles mockup</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('podi-mockup-theme')}catch(e){}
+document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();
+</script>
+<link rel="icon" href="logo-whales.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=3">
+<link rel="stylesheet" href="app.css?v=3">
+<style>
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:26px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:40px 0 10px}
+.stat{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:30px;border:0;text-align:left;color:#14185C;padding:20px 22px;min-height:164px;border-radius:28px;background:var(--c);font-weight:600;transition:transform .3s var(--ease)}
+.stat:hover{transform:translateY(-4px)}
+.stat>span{padding-right:44px;line-height:1.3}
+.stat b{font-size:clamp(48px,5.4vw,72px);letter-spacing:-.05em;line-height:.9;font-weight:600}
+.stat small{font-size:15px;font-weight:600;letter-spacing:0;margin-left:8px}
+.stat i{position:absolute;right:16px;top:16px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1.5px solid #14185C;font-style:normal;transition:background-color .2s,color .2s}
+.stat:hover i,.stat[aria-pressed="true"] i{background:#14185C;color:#ECEAFF}
+.dist{display:flex;gap:4px;height:34px;margin:20px 0 16px}
+.dist i{background:var(--bc);border-radius:8px;min-width:8px}
+.lg{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px}
+.lg span{display:flex;align-items:center;gap:8px}.lg i{width:14px;height:14px;border-radius:4px;background:var(--bc)}
+.find{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;margin:72px 0 20px}
+.find{scroll-margin-top:104px}.find .input{width:min(340px,100%);border-radius:999px;padding:0 22px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.c{position:relative;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:28px;overflow:hidden;transition:transform .3s var(--ease)}
+.c:hover{transform:translateY(-5px)}
+.c .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.c .crest{width:64px;height:64px}
+.c .in{padding:20px;display:flex;flex-direction:column;flex:1;gap:6px}
+.c h3 a{text-decoration:none}.c h3 a::after{content:"";position:absolute;inset:0}
+.c .z{display:flex;justify-content:space-between;align-items:center;min-height:52px;margin-top:auto;padding:0 16px;border-radius:16px;background:var(--bc);color:#14185C;font-size:14px;font-weight:500}
+.c .z b{font-size:18px;letter-spacing:-.02em}
+.c .in>p{margin-bottom:14px}
+.c .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:13px}
+.save{position:relative;z-index:2;flex:none;border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700}
+.save:hover{background:var(--surface-2)}.save.on{background:var(--mustard);border-color:var(--mustard);color:#14185C}
+.none{padding:60px 20px;text-align:center;grid-column:1/-1}
+.more{text-align:center;margin-top:28px}
+@media(max-width:1000px){.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.stat i{right:12px;top:12px;width:32px;height:32px}.stat{min-height:146px;padding:16px;border-radius:22px;font-size:14px}.grid{grid-template-columns:minmax(0,1fr)}.find{margin-top:48px}.find .input{width:100%}}
+</style>
+</head>
+<body data-page="courses">
+<main class="wrap">
+  <div class="head"><div><p class="kick">2025/2026 intake <span class="tag out" style="margin-left:6px">Example student</span></p><h1><span id="el"></span> courses<br><em>you can apply for</em></h1><div class="facts" id="facts"></div></div>
+  <div class="row"><a class="btn line" href="results.html">Edit results</a><a class="btn" href="order.html#order">Ranked order <i>→</i></a></div></div>
+  <section class="stats" id="stats" aria-label="Summary"></section>
+  <section class="box"><div class="row"><h3>Chance of admission</h3><span class="muted sm push">From past cut-offs in Gampaha. Not a guarantee.</span></div><div class="dist" id="dist" aria-hidden="true"></div><div class="lg" id="lg"></div></section>
+  <div class="find" id="all"><h2>All courses</h2><input class="input" id="q" type="search" placeholder="Search course or university" aria-label="Search course or university"></div>
+  <div class="tabs" id="tabs"></div><p class="muted sm" style="margin-top:14px" id="desc"></p>
+  <div class="grid" id="grid"></div><div class="more"><button type="button" class="btn line" id="more"></button></div>
+  <div class="muted sm" style="margin-top:56px;display:grid;gap:6px" id="notes"></div>
+</main>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=4"></script>
+<script>
+const R = REPORT, by = (b) => R.rows.filter((r) => r.band === b), P = R.profile;
+$('el').textContent = R.counts.can_apply + R.counts.with_conditions;
+$('facts').innerHTML = [P.stream, P.al_results.map(([s, g]) => s.replace('Combined Mathematics', 'C. Maths') + ' ' + g).join(', '), 'Z ' + P.z_score.toFixed(4), R.origin.town + ', ' + P.admission_district].map((t) => `<span class="tag">${t}</span>`).join('');
+/* the four numbers; clicking one shows exactly those courses */
+const STATS = [['Strong chance', (r) => r.band === 'strong', 'lav', 'Your Z-score has cleared the cut-off in past years'], ['Competitive or reach', (r) => r.band === 'competitive' || r.band === 'reach', 'blue-ink', 'Close to the cut-off, or somewhat below it'],
+  ['Within 45 min by car', (r) => r.car <= 45, 'lav-2', `Up to 45 minutes from ${R.origin.town} by car`], ['With conditions', (r) => r.cond, 'mustard', 'You can apply, but there is something extra to check']];
+$('stats').innerHTML = STATS.map((s, i) => `<button type="button" class="stat rise" data-s="${i}" aria-pressed="false" style="--c:var(--${s[2]});--i:${i}"><span>${s[0]}</span><b class="num">${R.rows.filter(s[1]).length}<small>of ${R.rows.length}</small></b><i aria-hidden="true">↓</i></button>`).join('');
+$('dist').innerHTML = BANDS.filter((b) => by(b[0]).length).map((b) => `<i class="b-${b[0]}" style="flex:${by(b[0]).length}"></i>`).join('');
+$('lg').innerHTML = BANDS.map((b) => `<span class="b-${b[0]}"><i></i>${b[1]} <b class="num">${by(b[0]).length}</b></span>`).join('');
+$('notes').innerHTML = R.notes.map((n) => `<p>${n}</p>`).join('');
+let band = 'strong', all = false, stat = null;
+$('tabs').innerHTML = BANDS.map((b) => `<button type="button" data-b="${b[0]}">${b[1]} <small>${by(b[0]).length}</small></button>`).join('');
+const card = (r, i) => `<article class="c b-${r.band} rise" style="--i:${i % 6}"><div class="in"><div class="hd">${crest(r.uni)}<span class="tag band">${bandName(r.band)}</span></div><h3><a href="course.html?c=${r.id}">${r.name}</a></h3><p class="muted sm">${r.uni}</p>
+  <div class="z num">${r.cut == null ? 'No cut-off history to compare' : `<span>Cut-off ${r.cut.toFixed(4)}</span><b>You ${plus(r.margin)}</b>`}</div>
+  <div class="ft"><span class="muted">${[mins(r.car), r.cond ? 'Conditions' : '', r.apt ? 'Aptitude test' : '', r.places ? r.places + ' places' : ''].filter(Boolean).join(' · ')}</span>${saveBtn(r.id)}</div></div></article>`;
+function draw() {
+  const q = $('q').value.trim().toLowerCase();
+  const rows = q ? R.rows.filter((r) => `${r.name} ${r.uni} ${r.id}`.toLowerCase().includes(q)) : stat != null ? R.rows.filter(STATS[stat][1]) : by(band), show = q || all ? rows : rows.slice(0, 12);
+  [...$('tabs').children].forEach((b) => b.setAttribute('aria-pressed', !q && stat == null && b.dataset.b === band));
+  [...$('stats').children].forEach((b, i) => b.setAttribute('aria-pressed', !q && stat === i));
+  $('desc').textContent = q ? `${rows.length} found in all groups.` : stat != null ? `${STATS[stat][0]}: ${rows.length} courses. ${STATS[stat][3]}.` : BANDS.find((b) => b[0] === band)[2] + '. Nearest first.';
+  $('grid').innerHTML = show.map(card).join('') || '<div class="box none">No courses here.</div>';
+  $('more').hidden = show.length === rows.length; $('more').textContent = `Show all ${rows.length}`;
+}
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; band = b.dataset.b; stat = null; all = false; $('q').value = ''; draw(); });
+$('q').addEventListener('input', () => { stat = null; draw(); });
+$('stats').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (!b) return; stat = +b.dataset.s; all = false; $('q').value = ''; draw(); $('all').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }); $('more').addEventListener('click', () => { all = true; draw(); });
+$('grid').addEventListener('click', (e) => { const b = e.target.closest('[data-save]'); if (!b) return; list.toggle(b.dataset.save); document.querySelectorAll('[data-save]').forEach((x) => { const on = x === b; x.outerHTML = saveBtn(x.dataset.save); }); $('grid').querySelector(`[data-save="${b.dataset.save}"]`)?.focus(); });
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PodiGuide page not found, tiles mockup</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('podi-mockup-theme')}catch(e){}
+document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();
+</script>
+<link rel="icon" href="logo-whales.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=3">
+<link rel="stylesheet" href="app.css?v=3">
+<style>
+main{text-align:center}
+.four{display:grid;grid-template-columns:repeat(3,1fr);width:min(680px,100%);margin:0 auto 38px}
+.four>*{aspect-ratio:1/1;display:grid;place-items:center;color:#14185C;font-size:clamp(90px,17vw,190px);font-weight:700;letter-spacing:-.06em;line-height:1}
+.four :nth-child(1){background:var(--lav);border-radius:50% 50% 0 0}.four :nth-child(2){background:var(--hub);border-radius:50%}.four :nth-child(3){background:var(--mustard);border-radius:0 50% 50% 0}
+.four svg{width:74%;background:none!important;border-radius:0!important}
+</style>
+</head>
+<body data-page="404" data-public>
+<main class="wrap"><div class="four" aria-hidden="true"><div>4</div><div id="w"></div><div>4</div></div><h1>Page not <em>found</em></h1><p class="muted" style="margin:14px 0 28px">The page you’re looking for doesn’t exist or may have moved.</p><div class="row" style="justify-content:center"><a class="btn" href="index.html">Go home <i>→</i></a><button type="button" class="btn line" onclick="history.back()">Go back</button></div></main>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=4"></script>
+<script>
+$('w').innerHTML = `<svg viewBox="0 0 110 80">${whale(5, 8, 100, BL, 'a-bob')}</svg>`;
+</script>
+</body>
+</html>
