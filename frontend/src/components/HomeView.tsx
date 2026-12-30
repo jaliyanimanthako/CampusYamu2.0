@@ -699,17 +699,15 @@ export function HomeView({ onStart }: HomeViewProps) {
                   </div>
                 </div>
               </div>
-              <div className="composer">
-                <textarea
-                  rows={1}
-                  disabled
-                  placeholder={t("ask.ph")}
-                  aria-label={t("ask.aria")}
-                />
-                <span className="btn" aria-hidden="true">
-                  <ArrowRightIcon />
-                </span>
-              </div>
+              <button
+                type="button"
+                className="btn block"
+                onClick={onStart}
+                style={{ justifyContent: "space-between", borderRadius: 18 }}
+              >
+                <span>Sign in to ask about your courses</span>
+                <ArrowRightIcon />
+              </button>
             </div>
           </div>
         </div>

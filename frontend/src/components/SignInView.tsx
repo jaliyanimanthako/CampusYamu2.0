@@ -21,10 +21,48 @@ interface SignInViewProps {
   initialNotice?: string | null;
 }
 
-/** Supabase's password rule for this project (Authentication -> Providers -> Email): at least 10 characters with
- * letters and digits. Checked here too so students get a clear message in their language before sign-up. */
+/** Matches Supabase's password rule: 10+ chars, lowercase, uppercase, number, and symbol. */
 export function passwordMeetsRule(password: string): boolean {
-  return password.length >= 10 && /[A-Za-z]/.test(password) && /\d/.test(password);
+  return (
+    password.length >= 10 &&
+    /[a-z]/.test(password) &&
+    /[A-Z]/.test(password) &&
+    /\d/.test(password) &&
+    /[^A-Za-z0-9]/.test(password)
+  );
+}
+
+function getPasswordFeedback(password: string): string | null {
+  const missing: string[] = [];
+  if (password.length < 10) missing.push("at least 10 characters");
+  if (!/[a-z]/.test(password)) missing.push("a lowercase letter");
+  if (!/[A-Z]/.test(password)) missing.push("an uppercase letter");
+  if (!/\d/.test(password)) missing.push("a number");
+  if (!/[^A-Za-z0-9]/.test(password)) missing.push("a symbol (like @, #, or !)");
+  if (missing.length === 0) return null;
+  if (missing.length === 1) return `Password needs ${missing[0]}.`;
+  const last = missing.pop();
+  return `Password needs ${missing.join(", ")} and ${last}.`;
+}
+
+function friendlyAuthError(message: string): string {
+  const m = message.toLowerCase();
+  if (m.includes("password should contain")) {
+    return "Use at least 10 characters with an uppercase letter, a lowercase letter, a number, and a symbol (like @, #, or !).";
+  }
+  if (m.includes("invalid login credentials")) {
+    return "Wrong email or password. Please check and try again.";
+  }
+  if (m.includes("already registered") || m.includes("already exists")) {
+    return "An account with this email already exists. Try signing in instead.";
+  }
+  if (m.includes("email not confirmed")) {
+    return "Please verify your email first — check your inbox for the confirmation link.";
+  }
+  if (m.includes("rate limit") || m.includes("too many")) {
+    return "Too many attempts. Please wait a minute and try again.";
+  }
+  return message;
 }
 
 export function SignInView({
@@ -49,27 +87,30 @@ export function SignInView({
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(initialNotice);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setNotice(null);
+    setFormError(null);
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !trimmedEmail.includes("@")) {
-      onToast("Enter a valid email address.");
+      setFormError("Please enter a valid email address.");
       return;
     }
     if (mode === "signup") {
-      if (!passwordMeetsRule(password)) {
-        onToast(t("signup.pwRule"));
+      const pwFeedback = getPasswordFeedback(password);
+      if (pwFeedback) {
+        setFormError(pwFeedback);
         return;
       }
       if (password !== confirmPassword) {
-        onToast(t("signup.pwMismatch"));
+        setFormError(t("signup.pwMismatch"));
         return;
       }
     } else if (!password) {
-      onToast("Enter your password.");
+      setFormError("Please enter your password.");
       return;
     }
 
@@ -83,7 +124,7 @@ export function SignInView({
             password,
           });
           if (error) {
-            onToast(error.message);
+            setFormError(friendlyAuthError(error.message));
             return;
           }
           const metaAvatar = data.user?.user_metadata?.avatar as AvatarId | undefined;
@@ -101,7 +142,7 @@ export function SignInView({
             },
           });
           if (error) {
-            onToast(error.message);
+            setFormError(friendlyAuthError(error.message));
             return;
           }
           if (data.session) {
@@ -133,7 +174,7 @@ export function SignInView({
         );
       }
     } catch (err) {
-      onToast(err instanceof Error ? err.message : t("error"));
+      setFormError(friendlyAuthError(err instanceof Error ? err.message : t("error")));
     } finally {
       setBusy(false);
     }
@@ -142,6 +183,7 @@ export function SignInView({
   const switchMode = (next: "signin" | "signup") => {
     setMode(next);
     setNotice(null);
+    setFormError(null);
   };
 
   const handleGoogleSignIn = async () => {
@@ -176,7 +218,7 @@ export function SignInView({
             <LangMenu />
           </div>
         </div>
-        <div className="card split">
+        <div className={`card split${mode === "signup" ? " is-signup" : ""}`}>
           <div className="side">
             <span className="label">{t("signin.kicker")}</span>
             <h1 className="auth-title">
@@ -203,97 +245,58 @@ export function SignInView({
             )}
 
             <form onSubmit={handleSubmit} noValidate>
-              {mode === "signup" && (
-                <div className="field">
-                  <label htmlFor="name">Name (optional)</label>
-                  <input
-                    className="input"
-                    id="name"
-                    type="text"
-                    autoComplete="name"
-                    placeholder="Your name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                  />
-                </div>
-              )}
-
-              <div className="field">
-                <label htmlFor="email">{t("email")}</label>
-                <input
-                  className="input"
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-
-              <div className="field">
-                <label htmlFor="pw">{t("password")}</label>
-                <div className="pw-wrap">
-                  <input
-                    className="input"
-                    id="pw"
-                    type={showPassword ? "text" : "password"}
-                    autoComplete={mode === "signin" ? "current-password" : "new-password"}
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    aria-describedby={mode === "signup" ? "pw-rule" : undefined}
-                  />
-                  <button
-                    type="button"
-                    className="pw-toggle"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    aria-pressed={showPassword}
-                    onClick={() => setShowPassword((v) => !v)}
-                  >
-                    {showPassword ? (
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94" />
-                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19" />
-                        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
-                        <path d="M1 1l22 22" />
-                      </svg>
-                    ) : (
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                        <circle cx="12" cy="12" r="3" />
-                      </svg>
-                    )}
-                  </button>
-                </div>
+              <div className={mode === "signup" ? "auth-row" : undefined}>
                 {mode === "signup" && (
-                  <span className="hint" id="pw-rule">
-                    {t("signup.pwRule")}
-                  </span>
+                  <div className="field">
+                    <label htmlFor="name">Name (optional)</label>
+                    <input
+                      className="input"
+                      id="name"
+                      type="text"
+                      autoComplete="name"
+                      placeholder="Your name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </div>
                 )}
+
+                <div className="field">
+                  <label htmlFor="email">{t("email")}</label>
+                  <input
+                    className="input"
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
               </div>
 
-              {mode === "signup" && (
+              <div className={mode === "signup" ? "auth-row" : undefined}>
                 <div className="field">
-                  <label htmlFor="pw2">Confirm password</label>
+                  <label htmlFor="pw">{t("password")}</label>
                   <div className="pw-wrap">
                     <input
                       className="input"
-                      id="pw2"
-                      type={showConfirmPassword ? "text" : "password"}
-                      autoComplete="new-password"
+                      id="pw"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete={mode === "signin" ? "current-password" : "new-password"}
                       placeholder="••••••••"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      aria-describedby={mode === "signup" ? "pw-rule" : undefined}
                     />
                     <button
                       type="button"
                       className="pw-toggle"
-                      aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
-                      aria-pressed={showConfirmPassword}
-                      onClick={() => setShowConfirmPassword((v) => !v)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      aria-pressed={showPassword}
+                      onClick={() => setShowPassword((v) => !v)}
                     >
-                      {showConfirmPassword ? (
+                      {showPassword ? (
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94" />
                           <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19" />
@@ -308,6 +311,56 @@ export function SignInView({
                       )}
                     </button>
                   </div>
+                </div>
+
+                {mode === "signup" && (
+                  <div className="field">
+                    <label htmlFor="pw2">Confirm password</label>
+                    <div className="pw-wrap">
+                      <input
+                        className="input"
+                        id="pw2"
+                        type={showConfirmPassword ? "text" : "password"}
+                        autoComplete="new-password"
+                        placeholder="••••••••"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="pw-toggle"
+                        aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                        aria-pressed={showConfirmPassword}
+                        onClick={() => setShowConfirmPassword((v) => !v)}
+                      >
+                        {showConfirmPassword ? (
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94" />
+                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19" />
+                            <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                            <path d="M1 1l22 22" />
+                          </svg>
+                        ) : (
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {mode === "signup" && (
+                  <span className="hint auth-span" id="pw-rule">
+                    {t("signup.pwRule")}
+                  </span>
+                )}
+              </div>
+
+              {formError && (
+                <div className="field-err" role="alert">
+                  {formError}
                 </div>
               )}
 
