@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /ctrl
+Disallow: /admin/
+Disallow: /v1/
+
+Sitemap: https://podiguide.lk/sitemap.xml
