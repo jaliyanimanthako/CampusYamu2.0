@@ -1,56 +1,59 @@
-import { LANGS, useMockupI18n, type LangId } from "../i18n/mockupI18n.tsx";
-import { ArrowRightIcon, BrandMark } from "./BrandMark.tsx";
+import { ENABLED_LANGS, useMockupI18n, type LangId } from "../i18n/mockupI18n.tsx";
+import { cx } from "../styles/tiles/cx.ts";
+import page from "../styles/tiles/language.module.css";
+import { TopBar } from "./tiles/parts.tsx";
+
+const c = cx(page);
 
 interface LanguageViewProps {
   onSelect: (id: LangId) => void;
+  onNavigate: (hash: string) => void;
 }
 
-export function LanguageView({ onSelect }: LanguageViewProps) {
-  const { lang, langChosen, setLanguage } = useMockupI18n();
+const COLOURS: Record<LangId, string> = { si: "var(--blue-ink)", ta: "var(--lav)", en: "var(--mustard)" };
+
+export function LanguageView({ onSelect, onNavigate }: LanguageViewProps) {
+  const { setLanguage } = useMockupI18n();
 
   return (
-    <div className="wrap">
-      <section className="lang-page view-enter">
-        <BrandMark />
-        <h1 className="lang-title">
-          {LANGS.map((l) => (
+    <div className={c("pg page")}>
+      <TopBar home="#/home" homeLabel="PodiGuide home" onNavigate={onNavigate} />
+      <main className={c("wrap")}>
+        <h1>
+          {ENABLED_LANGS.map((l) => (
             <span key={l.id} lang={l.id}>
               {l.choose}
             </span>
           ))}
         </h1>
-        <div className="lang-cards">
-          {LANGS.map((l, i) => (
+        <div className={c("ls")}>
+          {ENABLED_LANGS.map((l) => (
             <button
               key={l.id}
               type="button"
-              className={`card lang-card reveal ${l.id === lang && langChosen ? "current" : ""}`}
-              style={{ ["--i" as string]: i }}
               lang={l.id}
+              style={{ ["--c" as string]: COLOURS[l.id] }}
               onClick={() => {
-                setLanguage(l.id as LangId);
-                onSelect(l.id as LangId);
+                setLanguage(l.id);
+                onSelect(l.id);
               }}
             >
-              <span className={`glyph g-${l.id}`}>{l.short}</span>
-              <span className="txt">
-                <b>{l.name}</b>
-                <span>
-                  {l.hello} {l.line}
-                </span>
-              </span>
-              <ArrowRightIcon />
+              <span aria-hidden="true">{l.short}</span>
+              <b>{l.name}</b>
+              <small>
+                {l.hello} {l.line}
+              </small>
             </button>
           ))}
         </div>
-        <p className="faint lang-later">
-          {LANGS.map((l) => (
+        <p className={c("muted sm row later")}>
+          {ENABLED_LANGS.map((l) => (
             <span key={l.id} lang={l.id}>
               {l.later}
             </span>
           ))}
         </p>
-      </section>
+      </main>
     </div>
   );
 }

@@ -1,0 +1,16 @@
+.page{min-height:calc(100dvh - 16px)}
+.page main.wrap{text-align:center;padding-top:44px;padding-bottom:56px}
+/* the 0 is a magnifying glass: we looked, and the page is not there */
+.page .four{display:flex;justify-content:center;align-items:center;gap:.05em;font-size:clamp(130px,23vw,290px);font-weight:700;letter-spacing:-.05em;line-height:.9;margin-bottom:30px}
+.page .lens{width:.84em;height:.84em;flex:none;overflow:visible}
+.page main h1{font-size:clamp(38px,4.6vw,64px)}
+.page .say{margin:14px auto 0;max-width:46ch}
+.page .addr{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.page .acts{justify-content:center;margin:26px 0 38px}
+.page .go{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:left;max-width:980px;margin:0 auto}
+.page .go a{display:block;padding:18px 20px;border-radius:22px;background:var(--gc);color:#14185C;text-decoration:none}
+.page .go b{display:flex;justify-content:space-between;font-size:17px}
+.page .go b i{font-style:normal;transition:transform .25s}.page .go a:hover i{transform:translateX(4px)}
+.page .go span{font-size:14px;line-height:1.4;display:block;margin-top:4px}
+@media (max-width:760px){.page main.wrap{padding-top:34px}.page .go{grid-template-columns:1fr 1fr;gap:10px}.page .go a{padding:15px 16px}}
+@media (prefers-reduced-motion:reduce){.page .go b i{transition:none}}

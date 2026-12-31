@@ -37,6 +37,12 @@ export const BAND_ORDER: readonly BandKey[] = [
   "no_history",
 ] as const;
 
+export interface CutoffYear {
+  academic_year: string;
+  cutoff?: number | null;
+  status?: string | null;
+}
+
 export interface CourseRow {
   uni_code: string;
   course_code: string;
@@ -67,6 +73,8 @@ export interface CourseRow {
   preference_score?: number | null;
   details_block?: number | null;
   forecast_year?: string | null;
+  /** Past cut-offs in the student's district, oldest first; `cutoff` is null for a year with no number. */
+  cutoff_history?: CutoffYear[] | null;
   [key: string]: unknown;
 }
 
@@ -108,6 +116,8 @@ export interface DistanceFeedback {
   course_notes?: Record<string, { note?: string }>;
   close_calls?: RankingCloseCall[];
   priorities?: RankingPriority[];
+  /** The AI's advice on the other orders, by order id (zscore, stream, preference); none without AI. */
+  orders?: Record<string, { summary: string; points: { title: string; text: string }[] }>;
 }
 
 export interface RankingList {

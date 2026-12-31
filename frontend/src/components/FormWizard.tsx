@@ -1,7 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Options, RecommendationRequest } from "../api/types.ts";
-import { FORM_STEPS, pad2 } from "../utils/course.ts";
-import { ArrowRightIcon, BackIcon } from "./BrandMark.tsx";
+import { cx } from "../styles/tiles/cx.ts";
+import page from "../styles/tiles/form.module.css";
+import { FORM_STEPS } from "../utils/course.ts";
+
+const c = cx(page);
 
 export interface FormState {
   stream: string;
@@ -40,10 +43,56 @@ interface FormWizardProps {
   onChangeForm: (next: FormState) => void;
   onSubmit: (req: RecommendationRequest) => void;
   onViewSaved: () => void;
-  onToast: (msg: string) => void;
   /** Signed-in student's first name from GET /v1/me; null for guests or before it loads. */
   firstName?: string | null;
 }
+
+const zHint = (z: number): string =>
+  Number.isNaN(z)
+    ? "No Z-score: every course will show as “no history”."
+    : z >= 2.5
+      ? "Wow! Top of the range: most courses are open to you."
+      : z >= 2
+        ? "Top of the range: most courses are open to you."
+        : z >= 1.2
+          ? "A strong score for most science and management courses."
+          : z >= 0.5
+            ? "Good for many courses. Medicine and engineering will be a reach."
+            : "Focus on courses with lower cut-offs and on your interests.";
+
+/** Podi's face shows how good the score is (`public/art/moods`). */
+const MOODS = ["wait", "sad", "neutral", "happy", "joy", "wow"] as const;
+const zMood = (z: number): (typeof MOODS)[number] =>
+  Number.isNaN(z) ? "wait" : z >= 2.5 ? "wow" : z >= 2 ? "joy" : z >= 1.2 ? "happy" : z >= 0.5 ? "neutral" : "sad";
+
+function Grades({
+  name,
+  options,
+  value,
+  onPick,
+}: {
+  name: string;
+  options: readonly string[];
+  value: string | undefined;
+  onPick: (grade: string) => void;
+}) {
+  return (
+    <div className={c("gr")} role="group" aria-label={`${name} grade`}>
+      {options.map((g) => (
+        <button key={g} type="button" aria-pressed={g === value} onClick={() => onPick(g)}>
+          {g}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const Opts = ({ items }: { items: readonly string[] }) =>
+  items.map((x) => (
+    <option key={x} value={x}>
+      {x}
+    </option>
+  ));
 
 const INTEREST_CHIPS = ["medicine", "computing", "law", "management", "architecture", "teaching"];
 
@@ -54,25 +103,36 @@ export function FormWizard({
   onChangeForm,
   onSubmit,
   onViewSaved,
-  onToast,
   firstName = null,
 }: FormWizardProps) {
   const [step, setStep] = useState(0);
 
+  const [error, setError] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
+  const moved = useRef(false);
+
   const zVal = Number.parseFloat(form.z_score);
   const hasZ = !Number.isNaN(zVal);
-  const zProgress = hasZ ? Math.max(0, Math.min(1, (zVal + 1) / 4)) : 0;
-  const zArc = Math.PI * 34;
+  const mood = zMood(zVal);
 
-  const zHint = !hasZ
-    ? "No Z-score: every course will show as “no history”."
-    : zVal >= 2
-      ? "Top of the range: most courses are open to you."
-      : zVal >= 1.2
-        ? "A strong score for most science and management courses."
-        : zVal >= 0.5
-          ? "Good for many courses; medicine and engineering will be a reach."
-          : "Focus on courses with lower cut-offs and on your interests.";
+  const goTo = (next: number, problem = "") => {
+    moved.current = next !== step;
+    setStep(next);
+    setError(problem);
+  };
+
+  // a new step: read its title out and bring the top of the form into view
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    formRef.current?.querySelector("h2")?.focus({ preventScroll: true });
+    if ((formRef.current?.getBoundingClientRect().top ?? 0) < 80) formRef.current?.scrollIntoView();
+  }, [step]);
+
+  // the faces are ready before they are needed
+  useEffect(() => {
+    for (const m of MOODS) new Image().src = `/art/moods/${m}.webp`;
+  }, []);
 
   const handleStreamSelect = (stream: string) => {
     const defaults = options.stream_hints?.[stream]?.defaults ?? [];
@@ -93,26 +153,18 @@ export function FormWizard({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (step < FORM_STEPS.length - 1) {
-      setStep((s) => s + 1);
-      return;
-    }
-    if (new Set(form.al.map(([sub]) => sub)).size !== 3) {
-      onToast("Choose three different A/L subjects");
-      setStep(0);
-      return;
-    }
+    const last = step === FORM_STEPS.length - 1;
     const cgtNum = Number(form.cgt);
-    if (Number.isNaN(cgtNum) || cgtNum < 0 || cgtNum > 100) {
-      onToast("Common General Test mark must be between 0 and 100");
-      setStep(1);
-      return;
+    if ((last || step === 0) && new Set(form.al.map(([sub]) => sub)).size !== 3) {
+      return goTo(0, "Choose three different A/L subjects.");
     }
-    if (!townList.includes(form.home_town)) {
-      onToast("Choose your home town");
-      setStep(2);
-      return;
+    if ((last || step === 1) && (form.cgt.trim() === "" || Number.isNaN(cgtNum) || cgtNum < 0 || cgtNum > 100)) {
+      return goTo(1, "The Common General Test mark must be between 0 and 100.");
     }
+    if ((last || step === 2) && !townList.includes(form.home_town)) {
+      return goTo(2, "Choose your home town.");
+    }
+    if (!last) return goTo(step + 1);
 
     onSubmit({
       stream: form.stream,
@@ -129,121 +181,84 @@ export function FormWizard({
     });
   };
 
+  const setAl = (idx: number, subject: string, grade: string) =>
+    onChangeForm({ ...form, al: form.al.map((x, i) => (i === idx ? [subject, grade] : x)) });
 
   return (
-    <>
+    <div className={c("page")}>
       {hasSavedReport && step === 0 && (
-        <div className="notice reveal">
-          <span className="chip">Saved</span>
-          <span className="muted">You have a saved search from last time.</span>
-          <button
-            type="button"
-            className="btn sm outline"
-            style={{ marginLeft: "auto" }}
-            onClick={onViewSaved}
-          >
-            View results <ArrowRightIcon />
+        <div className={c("saved")}>
+          <span className={c("tag band b-reach")}>Saved</span>
+          <span className={c("muted")}>You have a saved search from last time.</span>
+          <button type="button" className={c("btn line small push")} onClick={onViewSaved}>
+            View courses <i aria-hidden="true">→</i>
           </button>
         </div>
       )}
-
-      <p className="greeting reveal" style={{ ["--i" as string]: 0 }}>
-        Hi <span className="accent">{firstName || "there"}</span>, let's find the courses you can apply for.
-      </p>
-      <h1 className="reveal" style={{ ["--i" as string]: 1, marginTop: 8 }}>
-        Your A/L <span className="accent">results.</span>
+      <p className={c("kick")}>Hi {firstName || "there"}, let’s find the courses you can apply for</p>
+      <h1>
+        Your A/L <em>results</em>
       </h1>
-
-      <div className="form-layout">
-        <aside>
-          <div className="steps">
-            {FORM_STEPS.map((label, i) => (
-              <button
-                key={label}
-                type="button"
-                className={i === step ? "active" : i < step ? "done" : ""}
-                onClick={() => setStep(i)}
-              >
-                <span className="mono">{pad2(i + 1)}</span>
-                <b>{label}</b>
-              </button>
-            ))}
+      <div className={c("lay")}>
+        <div className={c("pie")} data-tip="form-steps" role="group" aria-label="Steps">
+          {FORM_STEPS.map((label, i) => (
+            <button
+              key={label}
+              type="button"
+              className={c(i < step && "done")}
+              aria-current={i === step ? "step" : undefined}
+              onClick={() => goTo(i)}
+            >
+              <span>
+                <i>{i < step ? "✓" : i + 1}</i>
+                {label}
+              </span>
+            </button>
+          ))}
+          <div className={c("mid")} aria-hidden="true">
+            <img src="/brand/logo-whales.svg" alt="" />
           </div>
-        </aside>
+        </div>
 
-        <form
-          className="card form-panel reveal"
-          style={{ ["--i" as string]: 2 }}
-          onSubmit={handleSubmit}
-          noValidate
-        >
+        <form ref={formRef} className={c("box")} onSubmit={handleSubmit} noValidate>
           {step === 0 && (
             <>
-              <header>
-                <span className="label">Step 01</span>
-                <h2 style={{ marginTop: 10 }}>
-                  Stream and <span className="accent">subjects.</span>
-                </h2>
-                <p className="muted">
-                  Pick your stream and we&apos;ll fill in the usual subjects. Change any of them.
+              <div>
+                <h2 tabIndex={-1}>Stream and subjects</h2>
+                <p className={c("muted")}>
+                  Pick your stream and we’ll fill in the usual subjects. Change any of them.
                 </p>
-              </header>
-              <div className="field">
-                <span className="flabel">Stream</span>
-                <div className="streams">
-                  {options.streams.map((st) => (
-                    <button
-                      key={st}
-                      type="button"
-                      className="stream"
-                      aria-pressed={form.stream === st}
-                      onClick={() => handleStreamSelect(st)}
-                    >
-                      {st}
+              </div>
+              <div>
+                <span className={c("lbl")}>Stream</span>
+                <div className={c("chips")} role="group" aria-label="Stream">
+                  {options.streams.map((s) => (
+                    <button key={s} type="button" aria-pressed={form.stream === s} onClick={() => handleStreamSelect(s)}>
+                      {s}
                     </button>
                   ))}
                 </div>
               </div>
               <div>
-                {form.al.map(([sub, grade], idx) => (
-                  <div key={idx} className="subject">
-                    <div className="field">
-                      <span className="flabel">
-                        <span className="mono">{pad2(idx + 1)}</span>&nbsp; A/L subject
-                      </span>
+                {form.al.map(([sub, grade], i) => (
+                  <div key={i} className={c("sub")}>
+                    <div className={c("field")}>
+                      <label htmlFor={`al${i}`}>A/L subject {i + 1}</label>
                       <select
-                        className="select"
+                        className={c("input")}
+                        id={`al${i}`}
                         value={sub}
-                        onChange={(e) => {
-                          const next = [...form.al] as [string, string][];
-                          next[idx] = [e.target.value, grade];
-                          onChangeForm({ ...form, al: next });
-                        }}
+                        onChange={(e) => setAl(i, e.target.value, grade)}
                       >
-                        {options.al_subjects.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
-                          </option>
-                        ))}
+                        <Opts items={options.al_subjects} />
                       </select>
                     </div>
-                    <div className="grades" role="group" aria-label={`A/L subject ${idx + 1} grade`}>
-                      {options.al_grades.map((g) => (
-                        <button
-                          key={g}
-                          type="button"
-                          className="grade"
-                          aria-pressed={grade === g}
-                          onClick={() => {
-                            const next = [...form.al] as [string, string][];
-                            next[idx] = [sub, g];
-                            onChangeForm({ ...form, al: next });
-                          }}
-                        >
-                          {g}
-                        </button>
-                      ))}
-                    </div>
+                    <Grades
+                      name={`Subject ${i + 1}`}
+                      options={options.al_grades}
+                      value={grade}
+                      onPick={(g) => setAl(i, sub, g)}
+                    />
                   </div>
                 ))}
               </div>
@@ -252,20 +267,17 @@ export function FormWizard({
 
           {step === 1 && (
             <>
-              <header>
-                <span className="label">Step 02</span>
-                <h2 style={{ marginTop: 10 }}>
-                  Your <span className="accent">scores.</span>
-                </h2>
-                <p className="muted">
-                  The Z-score sets your chances. Leave it empty if results aren&apos;t out yet.
+              <div>
+                <h2 tabIndex={-1}>Your scores</h2>
+                <p className={c("muted")}>
+                  The Z-score sets your chances. Leave it empty if results aren’t out yet.
                 </p>
-              </header>
-              <div className="row two">
-                <div className="field">
+              </div>
+              <div className={c("two")}>
+                <div className={c("field")}>
                   <label htmlFor="cgt">Common General Test mark</label>
                   <input
-                    className="input num"
+                    className={c("input num")}
                     id="cgt"
                     type="number"
                     min={0}
@@ -273,12 +285,12 @@ export function FormWizard({
                     value={form.cgt}
                     onChange={(e) => onChangeForm({ ...form, cgt: e.target.value })}
                   />
-                  <span className="hint">Required, out of 100.</span>
+                  <p className={c("hint")}>Required, out of 100.</p>
                 </div>
-                <div className="field">
+                <div className={c("field")}>
                   <label htmlFor="z">Z-score</label>
                   <input
-                    className="input num"
+                    className={c("input num")}
                     id="z"
                     type="number"
                     step="0.0001"
@@ -286,60 +298,49 @@ export function FormWizard({
                     value={form.z_score}
                     onChange={(e) => onChangeForm({ ...form, z_score: e.target.value })}
                   />
-                  <span className="hint">Optional.</span>
+                  <p className={c("hint")}>Optional.</p>
                 </div>
               </div>
-              <div className="zbox">
-                <svg width="92" height="56" viewBox="0 0 92 56" style={{ flex: "none" }}>
-                  <path
-                    d="M12 50 A34 34 0 0 1 80 50"
-                    fill="none"
-                    stroke="#fff"
-                    strokeWidth="8"
-                    strokeLinecap="round"
+              <div
+                className={c("z", !hasZ && "no")}
+                style={{ ["--at" as string]: `${(Math.max(0, Math.min(3, hasZ ? zVal : 0)) / 3) * 100}%` }}
+              >
+                <div className={c("zpic")} aria-hidden="true">
+                  <img
+                    key={mood}
+                    src={`/art/moods/${mood}.webp`}
+                    alt=""
+                    className={c((mood === "joy" || mood === "wow") && "hop")}
                   />
-                  <path
-                    d="M12 50 A34 34 0 0 1 80 50"
-                    fill="none"
-                    stroke="var(--blue)"
-                    strokeWidth="8"
-                    strokeLinecap="round"
-                    strokeDasharray={zArc}
-                    strokeDashoffset={zArc * (1 - zProgress)}
-                    style={{ transition: "stroke-dashoffset .7s var(--ease-spring)" }}
-                  />
-                </svg>
-                <div>
-                  <div className="big num">{hasZ ? zVal.toFixed(4) : "—"}</div>
-                  <div className="hint" style={{ marginTop: 6 }}>
-                    {zHint}
+                </div>
+                <div className={c("ztx")}>
+                  <b className={c("num")}>{hasZ ? zVal.toFixed(4) : "—"}</b>
+                  <p className={c("sm zh")}>{zHint(zVal)}</p>
+                  <div aria-hidden="true">
+                    <div className={c("zs")}>
+                      <i />
+                    </div>
+                    <div className={c("zn")}>
+                      <span>0</span>
+                      <span>1</span>
+                      <span>2</span>
+                      <span>3</span>
+                    </div>
                   </div>
                 </div>
               </div>
-              <div className="field">
-                <span className="flabel">O/L grades</span>
-                <div className="row three">
-                  {options.ol_subjects.map((sub) => (
-                    <div key={sub} className="field">
-                      <span className="hint">{sub}</span>
-                      <div className="grades" role="group" aria-label={`${sub} O/L grade`}>
-                        {options.ol_grades.map((g) => (
-                          <button
-                            key={g}
-                            type="button"
-                            className="grade"
-                            aria-pressed={form.ol[sub] === g}
-                            onClick={() =>
-                              onChangeForm({
-                                ...form,
-                                ol: { ...form.ol, [sub]: g },
-                              })
-                            }
-                          >
-                            {g}
-                          </button>
-                        ))}
-                      </div>
+              <div>
+                <span className={c("lbl")}>O/L grades</span>
+                <div className={c("three")}>
+                  {options.ol_subjects.map((s) => (
+                    <div key={s}>
+                      <p>{s}</p>
+                      <Grades
+                        name={s}
+                        options={options.ol_grades}
+                        value={form.ol[s]}
+                        onPick={(g) => onChangeForm({ ...form, ol: { ...form.ol, [s]: g } })}
+                      />
                     </div>
                   ))}
                 </div>
@@ -349,58 +350,43 @@ export function FormWizard({
 
           {step === 2 && (
             <>
-              <header>
-                <span className="label">Step 03</span>
-                <h2 style={{ marginTop: 10 }}>
-                  Where you <span className="accent">live.</span>
-                </h2>
-                <p className="muted">
-                  Your admission district sets the cut-offs. Your home sets travel time.
-                </p>
-              </header>
-              <div className="field">
+              <div>
+                <h2 tabIndex={-1}>Where you live</h2>
+                <p className={c("muted")}>Your admission district sets the cut-offs. Your home sets travel time.</p>
+              </div>
+              <div className={c("field")}>
                 <label htmlFor="adm">Admission district</label>
                 <select
-                  className="select"
+                  className={c("input")}
                   id="adm"
                   value={form.admission_district}
                   onChange={(e) => onChangeForm({ ...form, admission_district: e.target.value })}
                 >
-                  {options.districts.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
+                  <Opts items={options.districts} />
                 </select>
               </div>
-              <div className="row two">
-                <div className="field">
+              <div className={c("two")}>
+                <div className={c("field")}>
                   <label htmlFor="hd">Home district</label>
                   <select
-                    className="select"
+                    className={c("input")}
                     id="hd"
                     value={form.home_district}
-                    onChange={(e) => {
-                      const nextDistrict = e.target.value;
-                      const firstTown = options.towns[nextDistrict]?.[0] ?? "";
+                    onChange={(e) =>
                       onChangeForm({
                         ...form,
-                        home_district: nextDistrict,
-                        home_town: firstTown,
-                      });
-                    }}
+                        home_district: e.target.value,
+                        home_town: options.towns[e.target.value]?.[0] ?? "",
+                      })
+                    }
                   >
-                    {options.districts.map((d) => (
-                      <option key={d} value={d}>
-                        {d}
-                      </option>
-                    ))}
+                    <Opts items={options.districts} />
                   </select>
                 </div>
-                <div className="field">
+                <div className={c("field")}>
                   <label htmlFor="town">Home town</label>
                   <select
-                    className="select"
+                    className={c("input")}
                     id="town"
                     value={townList.includes(form.home_town) ? form.home_town : ""}
                     onChange={(e) => onChangeForm({ ...form, home_town: e.target.value })}
@@ -410,11 +396,7 @@ export function FormWizard({
                         Choose your home town
                       </option>
                     )}
-                    {townList.map((d) => (
-                      <option key={d} value={d}>
-                        {d}
-                      </option>
-                    ))}
+                    <Opts items={townList} />
                   </select>
                 </div>
               </div>
@@ -423,19 +405,14 @@ export function FormWizard({
 
           {step === 3 && (
             <>
-              <header>
-                <span className="label">Step 04</span>
-                <h2 style={{ marginTop: 10 }}>
-                  What you&apos;d like to <span className="accent">study.</span>
-                </h2>
-                <p className="muted">
-                  In your own words. It shapes the ranked order, not your eligibility.
-                </p>
-              </header>
-              <div className="field">
+              <div>
+                <h2 tabIndex={-1}>What you’d like to study</h2>
+                <p className={c("muted")}>In your own words. It shapes the ranked order, not your eligibility.</p>
+              </div>
+              <div className={c("field")}>
                 <label htmlFor="pref">Interests</label>
                 <textarea
-                  className="input"
+                  className={c("input")}
                   id="pref"
                   maxLength={2000}
                   placeholder="e.g. engineering, design, working with people"
@@ -443,62 +420,46 @@ export function FormWizard({
                   onChange={(e) => onChangeForm({ ...form, preferences: e.target.value })}
                 />
               </div>
-              <div className="interest-tags">
+              <div className={c("chips")}>
                 {INTEREST_CHIPS.map((tag) => (
-                  <button
-                    key={tag}
-                    type="button"
-                    onClick={() => handleAddInterestTag(tag)}
-                  >
+                  <button key={tag} type="button" onClick={() => handleAddInterestTag(tag)}>
                     + {tag}
                   </button>
                 ))}
               </div>
               {(options.llm_available || options.preference_ai_available) && (
-                <div className="notice">
+                <div className={c("sw")}>
                   <button
                     type="button"
-                    className="toggle"
                     role="switch"
                     aria-checked={form.use_llm}
                     aria-label="Read my interests with AI"
                     onClick={() => onChangeForm({ ...form, use_llm: !form.use_llm })}
                   />
                   <div>
-                    <b style={{ fontWeight: 500 }}>Read my interests with AI</b>
-                    <div className="hint">
-                      Understands phrasing like &ldquo;something with animals&rdquo;. Takes 20–40 seconds.
-                    </div>
+                    <b>Read my interests with AI</b>
+                    <p className={c("hint")}>
+                      Understands phrases like “something with animals”. Takes 20 to 40 seconds.
+                    </p>
                   </div>
-                  <span className="chip" style={{ marginLeft: "auto" }}>
-                    AI
-                  </span>
                 </div>
               )}
             </>
           )}
 
-          <div className="form-actions">
-            <button
-              type="button"
-              className="btn outline"
-              disabled={step === 0}
-              onClick={() => setStep((s) => Math.max(0, s - 1))}
-            >
-              <BackIcon /> Back
+          <p className={c("err")} role="alert">
+            {error}
+          </p>
+          <div className={c("act")}>
+            <button type="button" className={c("btn line")} disabled={step === 0} onClick={() => goTo(step - 1)}>
+              Back
             </button>
-            {step < FORM_STEPS.length - 1 ? (
-              <button type="submit" className="btn">
-                Continue
-              </button>
-            ) : (
-              <button type="submit" className="btn">
-                Find my courses <ArrowRightIcon />
-              </button>
-            )}
+            <button type="submit" className={c("btn")}>
+              {step < FORM_STEPS.length - 1 ? "Continue" : "Find my courses"} <i aria-hidden="true">→</i>
+            </button>
           </div>
         </form>
       </div>
-    </>
+    </div>
   );
 }

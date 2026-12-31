@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
 import { postSignIn, postSignUp } from "../api/client.ts";
 import {
   getSupabase,
@@ -6,10 +6,33 @@ import {
   setLocalAuthSession,
 } from "../auth/supabase.ts";
 import { useMockupI18n } from "../i18n/mockupI18n.tsx";
-import { ThemeToggleButton } from "../theme/appTheme.tsx";
+import { cx, only } from "../styles/tiles/cx.ts";
+import page from "../styles/tiles/signIn.module.css";
 import { type AvatarId } from "./AnimalAvatar.tsx";
-import { ArrowRightIcon, BrandMark, FigureImg } from "./BrandMark.tsx";
 import { LangMenu } from "./LangMenu.tsx";
+import { ModeButton, Word, linkTo } from "./tiles/parts.tsx";
+import { PeopleTiles } from "./tiles/PeopleTiles.tsx";
+
+const c = only(page);
+const root = `${cx()("pg")} ${c("page")}`;
+
+type Mode = "signin" | "signup";
+type Field = "email" | "pw" | "pw2";
+
+const HEAD: Record<Mode, { title: [string, string]; sub: string; hey: string; line: string }> = {
+  signin: {
+    title: ["Find your", "course."],
+    sub: "Sign in to see the courses you can apply for and the list you saved.",
+    hey: "Welcome back",
+    line: "Your courses are where you left them.",
+  },
+  signup: {
+    title: ["Create your", "account."],
+    sub: "Enter your A/L results once and see every course you can apply for.",
+    hey: "Nice to meet you",
+    line: "126 courses. One search.",
+  },
+};
 
 interface SignInViewProps {
   onSignedIn: (email?: string, avatar?: AvatarId, isNewAccount?: boolean, name?: string) => void;
@@ -19,6 +42,8 @@ interface SignInViewProps {
   signupsOpen?: boolean;
   /** Why the student was sent back here, e.g. a refused Google sign-in. */
   initialNotice?: string | null;
+  /** "Get started" opens the create-account form, "Sign in" the other one. */
+  initialMode?: Mode;
 }
 
 /** Matches Supabase's password rule: 10+ chars, lowercase, uppercase, number, and symbol. */
@@ -57,12 +82,35 @@ function friendlyAuthError(message: string): string {
     return "An account with this email already exists. Try signing in instead.";
   }
   if (m.includes("email not confirmed")) {
-    return "Please verify your email first — check your inbox for the confirmation link.";
+    return "Please verify your email first: check your inbox for the confirmation link.";
   }
   if (m.includes("rate limit") || m.includes("too many")) {
     return "Too many attempts. Please wait a minute and try again.";
   }
   return message;
+}
+
+/** A password box with a button to show what was typed. */
+function PasswordInput({ what, ...input }: { what: string } & InputHTMLAttributes<HTMLInputElement>) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className={c("box pw")}>
+      <input className={c("input")} type={visible ? "text" : "password"} {...input} />
+      <button
+        type="button"
+        className={c("eye")}
+        aria-label={`Show ${what}`}
+        aria-pressed={visible}
+        onClick={() => setVisible((v) => !v)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+          <circle cx="12" cy="12" r="3" />
+          <path className={c("slash")} d="M3 3l18 18" />
+        </svg>
+      </button>
+    </div>
+  );
 }
 
 export function SignInView({
@@ -72,22 +120,31 @@ export function SignInView({
   onToast,
   signupsOpen = true,
   initialNotice = null,
+  initialMode = "signin",
 }: SignInViewProps) {
   const { t } = useMockupI18n();
   const supabaseOn = isSupabaseEnabled();
 
-  const [chosenMode, setMode] = useState<"signin" | "signup">("signin");
+  const [chosenMode, setMode] = useState<Mode>(initialMode);
   // while an admin has paused sign-ups there is only the sign-in, also for someone already on the create form
   const mode = signupsOpen ? chosenMode : "signin";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(initialNotice);
   const [formError, setFormError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({});
+  // the address a confirmation link was sent to: the "Check your email" panel takes the place of the form
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const doneRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => setMode(initialMode), [initialMode]);
+  useEffect(() => {
+    if (sentTo) doneRef.current?.focus();
+  }, [sentTo]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -95,22 +152,16 @@ export function SignInView({
     setFormError(null);
 
     const trimmedEmail = email.trim();
-    if (!trimmedEmail || !trimmedEmail.includes("@")) {
-      setFormError("Please enter a valid email address.");
-      return;
-    }
-    if (mode === "signup") {
-      const pwFeedback = getPasswordFeedback(password);
-      if (pwFeedback) {
-        setFormError(pwFeedback);
-        return;
-      }
-      if (password !== confirmPassword) {
-        setFormError(t("signup.pwMismatch"));
-        return;
-      }
-    } else if (!password) {
-      setFormError("Please enter your password.");
+    const creating = mode === "signup";
+    const wrong: Partial<Record<Field, string>> = {};
+    if (!/^\S+@\S+$/.test(trimmedEmail)) wrong.email = "Enter a valid email address.";
+    const pwProblem = creating ? getPasswordFeedback(password) : password ? null : "Enter your password.";
+    if (pwProblem) wrong.pw = pwProblem;
+    if (creating && password !== confirmPassword) wrong.pw2 = t("signup.pwMismatch");
+    setFieldErrors(wrong);
+    const first = (["email", "pw", "pw2"] as const).find((f) => wrong[f]);
+    if (first) {
+      formRef.current?.querySelector<HTMLInputElement>(`#${first}`)?.focus();
       return;
     }
 
@@ -148,9 +199,7 @@ export function SignInView({
           if (data.session) {
             onSignedIn(data.user?.email ?? trimmedEmail, undefined, true, name.trim() || undefined);
           } else {
-            setNotice(
-              `Account created! Check ${trimmedEmail} for a confirmation link, then sign in.`,
-            );
+            setSentTo(trimmedEmail);
             setMode("signin");
             setPassword("");
             setConfirmPassword("");
@@ -180,11 +229,19 @@ export function SignInView({
     }
   };
 
-  const switchMode = (next: "signin" | "signup") => {
+  const switchMode = (next: Mode) => {
     setMode(next);
     setNotice(null);
     setFormError(null);
+    setFieldErrors({});
   };
+
+  // a field's error goes away as soon as the student corrects it
+  const clearError = (f: Field) => fieldErrors[f] && setFieldErrors({ ...fieldErrors, [f]: undefined });
+  const errorProps = (f: Field, describedBy = "") => ({
+    "aria-invalid": fieldErrors[f] ? true : undefined,
+    "aria-describedby": `${describedBy} ${f}-err`.trim(),
+  });
 
   const handleGoogleSignIn = async () => {
     const sb = getSupabase();
@@ -208,49 +265,72 @@ export function SignInView({
     }
   };
 
+  const head = HEAD[mode];
+
   return (
-    <div className="wrap">
-      <section className="auth view-enter">
-        <div className="auth-top">
-          <BrandMark href="#/home" onClick={onBackHome} />
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <ThemeToggleButton />
+    <div className={root}>
+      <header>
+        <div className={c("bar")}>
+          <a className={c("brand")} aria-label="PodiGuide home" {...linkTo("#/home", onBackHome)}>
+            <img src="/brand/logo-whales.svg" alt="" />
+            <Word />
+          </a>
+          <div className={c("right")}>
+            <a className={c("home")} {...linkTo("#/home", onBackHome)}>
+              Back to home
+            </a>
             <LangMenu />
+            <ModeButton className={c("mode")} />
           </div>
         </div>
-        <div className={`card split${mode === "signup" ? " is-signup" : ""}`}>
-          <div className="side">
-            <span className="label">{t("signin.kicker")}</span>
-            <h1 className="auth-title">
-              {mode === "signin" ? (
-                <>
-                  {t("signin.h1a")}
-                  <br />
-                  <span className="accent">{t("signin.h1b")}</span>
-                </>
-              ) : (
-                <>
-                  Create your
-                  <br />
-                  <span className="accent">account.</span>
-                </>
+      </header>
+
+      <main>
+        <section className={c("form")}>
+          {sentTo ? (
+            <div className={c("done")} ref={doneRef} tabIndex={-1}>
+              <p className={c("script")}>Almost there</p>
+              <h1>
+                Check your <em>email.</em>
+              </h1>
+              <p className={c("sub")}>
+                We sent a confirmation link to <b>{sentTo}</b>. Open it, then sign in.
+              </p>
+              <button type="button" className={c("btn main")} onClick={() => setSentTo(null)}>
+                Back to sign in
+              </button>
+            </div>
+          ) : (
+            <div>
+              <h1>
+                {head.title[0]} <em>{head.title[1]}</em>
+              </h1>
+              <p className={c("sub")}>{head.sub}</p>
+              {notice && (
+                <p className={c("note")} role="status">
+                  {notice}
+                </p>
               )}
-            </h1>
-            <p className="sub">{t("signin.sub")}</p>
-
-            {notice && (
-              <div className="notice" style={{ marginTop: 20 }}>
-                <span style={{ fontSize: 13.5 }}>{notice}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} noValidate>
-              <div className={mode === "signup" ? "auth-row" : undefined}>
+              <form ref={formRef} onSubmit={handleSubmit} noValidate>
+                {supabaseOn && (
+                  <>
+                    <button type="button" className={c("btn line")} disabled={busy} onClick={() => void handleGoogleSignIn()}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"> 
+                  <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.39 3.62v3.01h3.87c2.26-2.08 3.58-5.15 3.58-8.84z" /> 
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.87-3.01c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24z" /> 
+                  <path fill="#FBBC05" d="M5.27 14.27A7.2 7.2 0 0 1 4.89 12c0-.79.14-1.56.38-2.27v-3.1H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.37l4-3.1z" /> 
+                  <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.63l4 3.1C6.22 6.88 8.87 4.77 12 4.77z" />
+                </svg>
+                      Continue with Google
+                    </button>
+                    <div className={c("or")}>{t("or")}</div>
+                  </>
+                )}
                 {mode === "signup" && (
-                  <div className="field">
+                  <div className={c("field")}>
                     <label htmlFor="name">Name (optional)</label>
                     <input
-                      className="input"
+                      className={c("input")}
                       id="name"
                       type="text"
                       autoComplete="name"
@@ -260,211 +340,113 @@ export function SignInView({
                     />
                   </div>
                 )}
-
-                <div className="field">
+                <div className={c("field")}>
                   <label htmlFor="email">{t("email")}</label>
                   <input
-                    className="input"
+                    className={c("input")}
                     id="email"
                     type="email"
                     autoComplete="email"
                     placeholder="you@example.com"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      clearError("email");
+                    }}
+                    {...errorProps("email")}
                   />
+                  <p className={c("err")} id="email-err">
+                    {fieldErrors.email}
+                  </p>
                 </div>
-              </div>
-
-              <div className={mode === "signup" ? "auth-row" : undefined}>
-                <div className="field">
+                <div className={c("field")}>
                   <label htmlFor="pw">{t("password")}</label>
-                  <div className="pw-wrap">
-                    <input
-                      className="input"
-                      id="pw"
-                      type={showPassword ? "text" : "password"}
-                      autoComplete={mode === "signin" ? "current-password" : "new-password"}
-                      placeholder="••••••••"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      aria-describedby={mode === "signup" ? "pw-rule" : undefined}
-                    />
-                    <button
-                      type="button"
-                      className="pw-toggle"
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                      aria-pressed={showPassword}
-                      onClick={() => setShowPassword((v) => !v)}
-                    >
-                      {showPassword ? (
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94" />
-                          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19" />
-                          <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
-                          <path d="M1 1l22 22" />
-                        </svg>
-                      ) : (
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                          <circle cx="12" cy="12" r="3" />
-                        </svg>
-                      )}
-                    </button>
-                  </div>
+                  <PasswordInput
+                    what="password"
+                    id="pw"
+                    autoComplete={mode === "signin" ? "current-password" : "new-password"}
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      clearError("pw");
+                    }}
+                    {...errorProps("pw", mode === "signup" ? "pw-hint" : "")}
+                  />
+                  {mode === "signup" && (
+                    <p className={c("hint")} id="pw-hint">
+                      {t("signup.pwRule")}
+                    </p>
+                  )}
+                  <p className={c("err")} id="pw-err">
+                    {fieldErrors.pw}
+                  </p>
                 </div>
-
                 {mode === "signup" && (
-                  <div className="field">
+                  <div className={c("field")}>
                     <label htmlFor="pw2">Confirm password</label>
-                    <div className="pw-wrap">
-                      <input
-                        className="input"
-                        id="pw2"
-                        type={showConfirmPassword ? "text" : "password"}
-                        autoComplete="new-password"
-                        placeholder="••••••••"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                      />
-                      <button
-                        type="button"
-                        className="pw-toggle"
-                        aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
-                        aria-pressed={showConfirmPassword}
-                        onClick={() => setShowConfirmPassword((v) => !v)}
-                      >
-                        {showConfirmPassword ? (
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94" />
-                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19" />
-                            <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
-                            <path d="M1 1l22 22" />
-                          </svg>
-                        ) : (
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                            <circle cx="12" cy="12" r="3" />
-                          </svg>
-                        )}
-                      </button>
-                    </div>
+                    <PasswordInput
+                      what="confirm password"
+                      id="pw2"
+                      autoComplete="new-password"
+                      value={confirmPassword}
+                      onChange={(e) => {
+                        setConfirmPassword(e.target.value);
+                        clearError("pw2");
+                      }}
+                      {...errorProps("pw2")}
+                    />
+                    <p className={c("err")} id="pw2-err">
+                      {fieldErrors.pw2}
+                    </p>
                   </div>
                 )}
-
-                {mode === "signup" && (
-                  <span className="hint auth-span" id="pw-rule">
-                    {t("signup.pwRule")}
-                  </span>
+                {formError && (
+                  <p className={c("err")} role="alert">
+                    {formError}
+                  </p>
                 )}
-              </div>
-
-              {formError && (
-                <div className="field-err" role="alert">
-                  {formError}
-                </div>
-              )}
-
-              <button className="btn block" type="submit" disabled={busy}>
-                {busy
-                  ? mode === "signin"
-                    ? t("signin.busy")
-                    : "Creating account…"
-                  : mode === "signin"
-                    ? t("signin.btn")
-                    : t("signin.create")}{" "}
-                <ArrowRightIcon />
-              </button>
-
-              <div className="divider">{t("or")}</div>
-
-              {supabaseOn && (
-                <button
-                  className="btn outline block"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void handleGoogleSignIn()}
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      fill="#4285F4"
-                      d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.39 3.62v3.01h3.87c2.26-2.08 3.58-5.15 3.58-8.84z"
-                    />
-                    <path
-                      fill="#34A853"
-                      d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.87-3.01c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24z"
-                    />
-                    <path
-                      fill="#FBBC05"
-                      d="M5.27 14.27A7.2 7.2 0 0 1 4.89 12c0-.79.14-1.56.38-2.27v-3.1H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.37l4-3.1z"
-                    />
-                    <path
-                      fill="#EA4335"
-                      d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.63l4 3.1C6.22 6.88 8.87 4.77 12 4.77z"
-                    />
-                  </svg>
-                  Continue with Google
+                <button type="submit" className={c("btn main")} disabled={busy}>
+                  {mode === "signin"
+                    ? t(busy ? "signin.busy" : "signin.btn")
+                    : busy
+                      ? "Creating account…"
+                      : "Create account"}
+                  <i aria-hidden="true">→</i>
                 </button>
-              )}
-
-              {!signupsOpen ? (
-                <p className="muted" role="status" style={{ margin: "4px 0", fontSize: 14.5, lineHeight: 1.5, textAlign: "center" }}>
-                  Already have an account? Sign in above.
+                {!signupsOpen ? (
+                  <p className={c("swap")} role="status">
+                    Already have an account? Sign in above.
+                  </p>
+                ) : (
+                  <p className={c("swap")}>
+                    {mode === "signin" ? "New to PodiGuide?" : "Already have an account?"}{" "}
+                    <button type="button" disabled={busy} onClick={() => switchMode(mode === "signin" ? "signup" : "signin")}>
+                      {t(mode === "signin" ? "signin.create" : "signin.btn")}
+                    </button>
+                  </p>
+                )}
+                {!supabaseOn && onContinueGuest && (
+                  <button type="button" className={c("guest")} onClick={onContinueGuest}>
+                    Continue without an account (guest mode)
+                  </button>
+                )}
+                <p className={c("legal")}>
+                  By continuing, you agree to our <a href="#/terms">Terms of Service</a> and{" "}
+                  <a href="#/privacy">Privacy Policy</a>.
                 </p>
-              ) : mode === "signin" ? (
-                <button
-                  className="btn outline block"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => switchMode("signup")}
-                >
-                  {t("signin.create")}
-                </button>
-              ) : (
-                <button
-                  className="btn outline block"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => switchMode("signin")}
-                >
-                  Already have an account? {t("signin.btn")}
-                </button>
-              )}
+              </form>
+            </div>
+          )}
+        </section>
 
-              {!supabaseOn && onContinueGuest && (
-                <button
-                  type="button"
-                  className="faint"
-                  style={{
-                    background: "none",
-                    border: 0,
-                    padding: "6px 0",
-                    textAlign: "left",
-                    textDecoration: "underline",
-                  }}
-                  onClick={onContinueGuest}
-                >
-                  Continue without an account (guest mode)
-                </button>
-              )}
-
-              <p className="faint" style={{ margin: "2px 0 0", fontSize: 12, lineHeight: 1.5, textAlign: "center" }}>
-                By continuing, you agree to our{" "}
-                <a href="#/terms" style={{ color: "var(--blue-ink)", textDecoration: "underline" }}>
-                  Terms of Service
-                </a>{" "}
-                and{" "}
-                <a href="#/privacy" style={{ color: "var(--blue-ink)", textDecoration: "underline" }}>
-                  Privacy Policy
-                </a>
-                .
-              </p>
-            </form>
+        <aside className={c("art")}>
+          <div className={c("say")}>
+            <p className={c("script")}>{head.hey}</p>
+            <p>{head.line}</p>
           </div>
-          <div className="side fig-side">
-            <FigureImg name="signin" />
-          </div>
-        </div>
-      </section>
+          <PeopleTiles variant="signin" gone={Boolean(sentTo)} />
+        </aside>
+      </main>
     </div>
   );
 }

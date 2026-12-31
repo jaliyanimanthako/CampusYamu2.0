@@ -1,4 +1,10 @@
-import type { BandKey } from "../api/types.ts";
+import {
+  BAND_ORDER,
+  type BandKey,
+  type CourseRow,
+  type RankingSuggestion,
+  type RecommendationReport,
+} from "../api/types.ts";
 
 export interface BandMeta {
   id: BandKey;
@@ -40,12 +46,9 @@ export const BANDS: readonly BandMeta[] = [
   },
 ] as const;
 
-export const FORM_STEPS = [
-  "Stream & subjects",
-  "Scores",
-  "Where you live",
-  "Interests",
-] as const;
+export const FORM_STEPS = ["Subjects", "Scores", "Home", "Interests"] as const;
+
+export const bandLabel = (id: BandKey): string => BANDS.find((b) => b.id === id)?.label ?? "";
 
 /** The analysing screen's steps, in the order the pipeline runs them (POST /v1/recommendations/stream). */
 export const ANALYSING_AGENTS = [
@@ -57,9 +60,10 @@ export const ANALYSING_AGENTS = [
 ] as const;
 
 export const RANKING_MODES = [
-  { id: "distance", label: "Balanced" },
   { id: "zscore", label: "By chance" },
+  { id: "stream", label: "My stream" },
   { id: "preference", label: "By interest" },
+  { id: "distance", label: "Balanced" },
 ] as const;
 
 export type RankingMode = (typeof RANKING_MODES)[number]["id"];
@@ -90,8 +94,14 @@ export function courseArea(name: string): CourseArea {
 
 export function fmtMinutes(m?: number | null): string {
   if (m == null || Number.isNaN(m)) return "—";
-  if (m < 60) return `${Math.round(m)} min`;
-  return `${Math.floor(m / 60)}h ${Math.round(m % 60)}m`;
+  if (Math.round(m) < 60) return `${Math.round(m)} min`;
+  const all = Math.round(m);
+  return `${Math.floor(all / 60)} h ${pad2(all % 60)}`;
+}
+
+/** How far above (+) or below (−) the cut-off a Z-score is. */
+export function fmtMargin(m: number): string {
+  return `${m >= 0 ? "+" : "\u2212"}${Math.abs(m).toFixed(3)}`;
 }
 
 export function abbrevSubject(s: string): string {
@@ -132,4 +142,51 @@ export function sanitizeDisplayText(text?: string | null): string {
     .replace(/\uFFFD+/g, "")
     .replace(/[ \t]{2,}/g, " ")
     .trim();
+}
+
+/** The handbook lists each course under a stream: 2.2.1 Arts, 2.2.2 Commerce, … and 2.2.8 for several streams. */
+const SECTION_STREAMS = [
+  "Arts",
+  "Commerce",
+  "Biological Science",
+  "Physical Science",
+  "Engineering Technology",
+  "Biosystems Technology",
+  "Information Communication Technology",
+];
+
+/** The stream the handbook lists a course under, "common" for several streams, null when we don't know. */
+function listedUnder(
+  report: RecommendationReport,
+  course: { course_code: string; details_block?: unknown },
+): string | null {
+  const blocks = report.course_details?.[course.course_code]?.blocks;
+  const block = blocks?.[typeof course.details_block === "number" ? course.details_block : 0];
+  const part = Number(/^2\.2\.(\d+)/.exec(block?.section ?? "")?.[1]);
+  return part === 8 ? "common" : (SECTION_STREAMS[part - 1] ?? null);
+}
+
+/**
+ * The student's courses that the handbook lists under their own stream, highest last cut-off first. Those without a
+ * cut-off come last; empty when none has one (a search without a Z-score), as there is nothing to order by.
+ */
+export function ownStreamOrder(report: RecommendationReport): RankingSuggestion[] {
+  const cutoff = (r: CourseRow) => r.latest_cutoff ?? -1e9;
+  const rows = BAND_ORDER.flatMap((b) => report.bands[b] ?? []).filter(
+    (r) => listedUnder(report, r) === report.profile.stream,
+  );
+  if (!rows.some((r) => r.latest_cutoff != null)) return [];
+  return rows
+    .sort((a, b) => cutoff(b) - cutoff(a) || (a.car_min ?? 1e9) - (b.car_min ?? 1e9))
+    .map((r, i) => ({ ...r, position: i + 1 }));
+}
+
+/** "Common course" or "Arts course" when the handbook lists the course outside the student's own stream, else null. */
+export function outsideStream(
+  report: RecommendationReport,
+  course: { course_code: string; details_block?: unknown },
+): string | null {
+  const stream = listedUnder(report, course);
+  if (stream === "common") return "Common course";
+  return stream && stream !== report.profile.stream ? `${stream} course` : null;
 }

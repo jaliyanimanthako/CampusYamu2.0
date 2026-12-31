@@ -1,4 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { cx } from "../styles/tiles/cx.ts";
+
+const c = cx();
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -31,28 +34,25 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render() {
     if (this.state.hasError) {
       return (
-        <main
-          className="wrap"
-          style={{ minHeight: "100dvh", display: "grid", placeItems: "center", padding: "32px 0" }}
-        >
-          <section className="card" role="alert" style={{ maxWidth: 480, width: "100%", textAlign: "center" }}>
-            <span className="label">Unexpected error</span>
-            <h1 style={{ marginTop: 10, fontSize: "clamp(28px, 4vw, 38px)" }}>
-              Something went <span className="accent">wrong.</span>
-            </h1>
-            <p className="muted" style={{ marginTop: 10 }}>
-              Please reload the page to continue. Your saved results are safe.
-            </p>
-            <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap", marginTop: 22 }}>
-              <button type="button" className="btn" onClick={this.handleReload}>
-                Reload page
-              </button>
-              <button type="button" className="btn outline" onClick={this.handleGoHome}>
-                Go home
-              </button>
-            </div>
-          </section>
-        </main>
+        <div className={c("pg")}>
+          <main className={c("wrap")}>
+            <section className={c("box wait")} role="alert">
+              <p className={c("kick")}>Unexpected error</p>
+              <h1>
+                Something went <em>wrong</em>
+              </h1>
+              <p>Please reload the page to continue. Your saved results are safe.</p>
+              <div className={c("row")}>
+                <button type="button" className={c("btn")} onClick={this.handleReload}>
+                  Reload page
+                </button>
+                <button type="button" className={c("btn line")} onClick={this.handleGoHome}>
+                  Go home
+                </button>
+              </div>
+            </section>
+          </main>
+        </div>
       );
     }
 

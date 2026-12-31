@@ -1,18 +1,24 @@
-import { useEffect, useRef, useState } from "react";
-import type { CourseRow, RecommendationReport } from "../api/types.ts";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import type { CourseRow, RankingParts, RankingSuggestion, RecommendationReport } from "../api/types.ts";
 import {
   MAX_COURSE_LIST,
   type CourseListSaveState,
   type CourseListSyncChoice,
 } from "../state/useCourseList.ts";
-import { BANDS, fmtMinutes, pad2, RANKING_MODES, type RankingMode } from "../utils/course.ts";
+import { cx } from "../styles/tiles/cx.ts";
+import page from "../styles/tiles/order.module.css";
+import { bandLabel, fmtMinutes, outsideStream, ownStreamOrder, RANKING_MODES, type RankingMode } from "../utils/course.ts";
+import { orderAdvice } from "../utils/orderAdvice.ts";
 import { keepTabInView } from "../utils/tabs.ts";
+import { linkTo, TintNote } from "./tiles/parts.tsx";
 
-type RankingsTab = RankingMode | "my_list";
+const c = cx(page);
 
 interface RankingsViewProps {
   report: RecommendationReport;
-  initialTab?: RankingsTab;
+  /** My list (`#/list`) or the suggested orders (`#/rankings`). */
+  showList: boolean;
+  onShowList: (on: boolean) => void;
   courseByCode: Map<string, CourseRow>;
   courseList: string[];
   notInResults: string[];
@@ -36,9 +42,28 @@ const SAVE_STATUS_LABEL: Record<CourseListSaveState, string> = {
   error: "Save failed",
 };
 
+const TIPS = [
+  ["Dream choices first", "Listing an ambitious course first never hurts your chances for the safer choices below it."],
+  ["Keep safer backups", "Put Strong and Competitive courses further down so you don’t miss a place."],
+  [`Up to ${MAX_COURSE_LIST} courses`, "No repeats. Changes save by themselves."],
+];
+
+/** How many courses each suggested order shows; the server sends no more than this either. */
+const TOP = 20;
+
+/** The big whale from the logo, three in a row with a number each. */
+const WHALE =
+  "M41.0 560.0C129.0 541.0 191.0 568.3 242.0 639.0C238.0 547.0 280.3 494.3 369.0 469.0C380.3 548.3 358.2 626.0 301.0 678.0C520.0 764.0 470.0 389.0 719.9 343.3C851.5 320.0 1000.0 390.5 968.3 559.7C927.5 799.0 688.5 970.0 440.2 912.3C335.0 889.5 254.0 821.0 210.0 728.0C120.3 726.7 64.0 668.7 41.0 560.0Z";
+const WHALES: [x: number, y: number, fill: string, ink: string][] = [
+  [8, 34, "#4F6FE8", "#ECEAFF"],
+  [102, 8, "#F2B84B", "#14185C"],
+  [196, 34, "#4F6FE8", "#ECEAFF"],
+];
+
 export function RankingsView({
   report,
-  initialTab,
+  showList: isMyList,
+  onShowList,
   courseByCode,
   courseList,
   notInResults,
@@ -53,40 +78,41 @@ export function RankingsView({
   onOpenCourse,
   onToast,
 }: RankingsViewProps) {
-  const [tab, setTab] = useState<RankingsTab>(
-    () => initialTab ?? "distance",
+  const orders = useMemo<Record<RankingMode, RankingSuggestion[]>>(
+    () => ({
+      zscore: (report.rankings.zscore?.suggestions ?? []).slice(0, TOP),
+      stream: ownStreamOrder(report).slice(0, TOP),
+      preference: (report.rankings.preference?.suggestions ?? []).slice(0, TOP),
+      distance: (report.rankings.distance?.suggestions ?? []).slice(0, TOP),
+    }),
+    [report],
+  );
+  // a stream with no courses of its own has no tab
+  const modes = RANKING_MODES.filter((m) => m.id !== "stream" || orders.stream.length > 0);
+  const outsideCount = useMemo(
+    () => [...courseByCode.values()].filter((r) => outsideStream(report, r)).length,
+    [report, courseByCode],
+  );
+  const [mode, setMode] = useState<RankingMode>(
+    // the first order that has courses
+    () => RANKING_MODES.find((m) => orders[m.id].length)?.id ?? "zscore",
   );
   const [confirmClear, setConfirmClear] = useState(false);
   const tabsRef = useRef<HTMLDivElement>(null);
-  const inkRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (initialTab) setTab(initialTab);
-  }, [initialTab]);
+    setConfirmClear(false);
+    const pressed = tabsRef.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    if (tabsRef.current && pressed) keepTabInView(tabsRef.current, pressed);
+  }, [isMyList, mode]);
 
-  useEffect(() => {
-    const tabsEl = tabsRef.current;
-    const inkEl = inkRef.current;
-    if (!tabsEl || !inkEl) return;
-    const updateInk = () => {
-      const activeBtn = tabsEl.querySelector<HTMLButtonElement>("button.active");
-      if (!activeBtn) return;
-      inkEl.style.width = `${activeBtn.offsetWidth}px`;
-      inkEl.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
-      keepTabInView(tabsEl, activeBtn);
-    };
-    const raf = requestAnimationFrame(updateInk);
-    window.addEventListener("resize", updateInk);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", updateInk);
-    };
-  }, [tab, courseList.length]);
-
-  const fb = report.rankings.distance?.feedback;
-  const courseNotes = fb?.course_notes ?? {};
-  const isMyList = tab === "my_list";
-  const suggestions = isMyList ? [] : (report.rankings[tab]?.suggestions ?? []);
+  // the server writes its advice about the balanced order only
+  const feedback = mode === "distance" ? report.rankings.distance?.feedback : undefined;
+  const suggestions = isMyList ? [] : orders[mode];
+  const advice = orderAdvice(report, mode, orders[mode], courseByCode);
+  const hasTinted = (isMyList ? courseList.map((code) => courseByCode.get(code)) : suggestions).some(
+    (r) => r && outsideStream(report, r),
+  );
   const notInResultsSet = new Set(notInResults);
 
   const handleCopyList = async () => {
@@ -109,450 +135,356 @@ export function RankingsView({
     }
   };
 
-  const handleUseSuggested = (mode: RankingMode) => {
-    const codes = (report.rankings[mode]?.suggestions ?? []).map((s) => s.uni_code);
+  const useSuggested = (from: RankingMode) => {
+    const codes = orders[from].map((s) => s.uni_code);
     if (codes.length === 0) return;
     onReplaceList(codes);
-    setTab("my_list");
-    onToast("Loaded into your final course list.");
+    onShowList(true);
+    onToast("Loaded into your list.");
   };
 
+  const course = (code: string) => linkTo(`#/course/${encodeURIComponent(code)}`, () => onOpenCourse(code));
+  const about = (r: { university: string; car_min?: number | null; band: CourseRow["band"] }) =>
+    [r.university, fmtMinutes(r.car_min), bandLabel(r.band)].filter(Boolean).join(" · ");
+
   return (
-    <>
-      <section className="rankings-screen-header">
-        <span className="label reveal">Ranked order</span>
-        <h1 className="reveal" style={{ ["--i" as string]: 1, marginTop: 12 }}>
-          The order to <span className="accent">list them.</span>
-        </h1>
-        <p
-          className="muted reveal"
-          style={{ ["--i" as string]: 2, maxWidth: 620, margin: "16px 0 0", fontSize: 17 }}
-        >
-          Three ways to order the same courses, plus <b>My list</b> to build and save your final
-          UGC preference order (up to {MAX_COURSE_LIST} courses).
-        </p>
-      </section>
+    <div className={c("page")}>
+      <p className={c("kick")}>{isMyList ? "Your final list" : "Ranked order"}</p>
+      <h1>
+        {isMyList ? (
+          <>
+            My <em>list</em>
+          </>
+        ) : (
+          <>
+            The order to <em>list them</em>
+          </>
+        )}
+      </h1>
+      <p className={c("muted intro")}>
+        {isMyList
+          ? "Put these in the order you really want them. This is the order for your UGC application."
+          : "A few ways to order your courses. Use one as a start, then make it your own in My list."}
+      </p>
 
-      <div className="rank-layout">
+      <div className={c("tabs")} data-tip="orders" ref={tabsRef}>
+        {modes.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            data-tip={`order-${m.id}`}
+            aria-pressed={!isMyList && mode === m.id}
+            onClick={() => {
+              setMode(m.id);
+              if (isMyList) onShowList(false);
+            }}
+          >
+            {m.label}
+          </button>
+        ))}
+        <button type="button" aria-pressed={isMyList} onClick={() => onShowList(true)}>
+          My list <small>{courseList.length}</small>
+        </button>
+      </div>
+
+      <div className={c("lay")}>
         <div>
-          <div className="tabs reveal" ref={tabsRef}>
-            <span className="ink" ref={inkRef} />
-            {RANKING_MODES.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                className={tab === r.id ? "active" : ""}
-                onClick={() => setTab(r.id)}
-              >
-                {r.label}
+          {isMyList && syncChoice && (
+            <div className={c("banner warn")} role="alert">
+              <span className={c("sm")}>
+                <b>Choose which course list to keep.</b> This device has {syncChoice.localCodes.length} courses, while
+                your account already has {syncChoice.serverList.uni_codes.length} saved.
+              </span>
+              <span className={c("row push")}>
+                <button type="button" className={c("btn line small")} onClick={() => onResolveSyncChoice("local")}>
+                  Keep device ({syncChoice.localCodes.length})
+                </button>
+                <button type="button" className={c("btn small")} onClick={() => onResolveSyncChoice("server")}>
+                  Use account ({syncChoice.serverList.uni_codes.length})
+                </button>
+              </span>
+            </div>
+          )}
+          {isMyList && notInResults.length > 0 && (
+            <p className={c("banner sm")} role="status">
+              <span>
+                <b>
+                  {notInResults.length} saved {notInResults.length === 1 ? "course is" : "courses are"} no longer in
+                  your latest search.
+                </b>{" "}
+                They stay in your list until you remove them.
+              </span>
+            </p>
+          )}
+
+          <div className={c("tool")}>
+            {!isMyList && suggestions.length > 0 && (
+              <button type="button" className={c("btn line small push")} data-tip="use-order" onClick={() => useSuggested(mode)}>
+                Use this order for My list
               </button>
-            ))}
-            <button
-              type="button"
-              className={tab === "my_list" ? "active" : ""}
-              onClick={() => setTab("my_list")}
-            >
-              My list
-              <span className="n">{courseList.length}</span>
-            </button>
-          </div>
-
-          {isMyList ? (
-            <>
-              {syncChoice && (
-                <div className="card sync-banner" role="alert">
-                  <div>
-                    <strong style={{ fontSize: 14 }}>
-                      Choose which course list to keep
-                    </strong>
-                    <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>
-                      This device has {syncChoice.localCodes.length} courses, while your account
-                      already has {syncChoice.serverList.uni_codes.length} saved.
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    <button
-                      type="button"
-                      className="btn sm outline"
-                      onClick={() => onResolveSyncChoice("local")}
-                    >
-                      Keep device ({syncChoice.localCodes.length})
-                    </button>
-                    <button
-                      type="button"
-                      className="btn sm"
-                      onClick={() => onResolveSyncChoice("server")}
-                    >
-                      Use account ({syncChoice.serverList.uni_codes.length})
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {notInResults.length > 0 && (
-                <div className="card sync-banner warn" role="status">
-                  <div>
-                    <strong style={{ fontSize: 14 }}>
-                      {notInResults.length} saved{" "}
-                      {notInResults.length === 1 ? "course is" : "courses are"} no longer in your
-                      latest search
-                    </strong>
-                    <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>
-                      They stay in your list until you remove them.
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="list-toolbar">
-                <div className="list-toolbar-meta">
-                  <span className="chip blue num">
-                    {courseList.length} / {MAX_COURSE_LIST}
-                  </span>
-                  <span className={`chip ${saveState === "error" ? "ink" : "plain"}`}>
-                    {SAVE_STATUS_LABEL[saveState]}
-                  </span>
-                </div>
+            )}
+            {isMyList && (
+              <>
+                <span className={c("tag num")}>
+                  {courseList.length} / {MAX_COURSE_LIST}
+                </span>
+                <span className={c("tag", saveState === "error" ? "band b-reach" : "out")} role="status">
+                  {SAVE_STATUS_LABEL[saveState]}
+                </span>
                 {courseList.length > 0 && (
-                  <div className="list-toolbar-actions">
-                    <button type="button" className="btn sm outline" onClick={() => void handleCopyList()}>
+                  <>
+                    <span className={c("push")} />
+                    <button type="button" className={c("btn line small")} onClick={() => void handleCopyList()}>
                       Copy
                     </button>
-                    <button type="button" className="btn sm outline" onClick={() => window.print()}>
+                    <button type="button" className={c("btn line small")} data-tip="print" onClick={() => window.print()}>
                       Print
                     </button>
                     {confirmClear ? (
                       <>
                         <button
                           type="button"
-                          className="btn sm mustard"
+                          className={c("btn line small bad")}
                           onClick={() => {
                             setConfirmClear(false);
                             void onClearList();
                           }}
                         >
-                          Confirm clear
+                          Yes, clear it
                         </button>
-                        <button
-                          type="button"
-                          className="btn sm outline"
-                          onClick={() => setConfirmClear(false)}
-                        >
-                          Cancel
+                        <button type="button" className={c("btn line small")} onClick={() => setConfirmClear(false)}>
+                          Keep it
                         </button>
                       </>
                     ) : (
-                      <button
-                        type="button"
-                        className="btn sm outline"
-                        onClick={() => setConfirmClear(true)}
-                      >
+                      <button type="button" className={c("btn line small")} onClick={() => setConfirmClear(true)}>
                         Clear
                       </button>
                     )}
-                  </div>
+                  </>
                 )}
-              </div>
+              </>
+            )}
+          </div>
 
-              {courseList.length === 0 ? (
-                <div className="card empty">
-                  <h3 style={{ marginBottom: 6 }}>Your final UGC list is empty</h3>
-                  <p className="muted" style={{ maxWidth: 440, margin: "0 auto 18px" }}>
-                    Add courses from the Courses page, or start from one of our suggested orders
-                    and adjust it to match your true preferences.
-                  </p>
-                  <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
-                    {RANKING_MODES.map((r) => (
-                      <button
-                        key={r.id}
-                        type="button"
-                        className="btn sm outline"
-                        onClick={() => handleUseSuggested(r.id)}
-                      >
-                        Start from {r.label}
-                      </button>
-                    ))}
+          {hasTinted && <TintNote />}
+          <div>
+            {suggestions.map((s, i) => {
+              const at = courseList.indexOf(s.uni_code);
+              const outside = outsideStream(report, s);
+              const note = feedback?.course_notes?.[s.uni_code]?.note;
+              return (
+                <article key={s.uni_code} className={c("r", `b-${s.band}`, outside && "other")}>
+                  <div className={c("pos num")}>{s.position ?? i + 1}</div>
+                  <div>
+                    <h3>
+                      <a {...course(s.uni_code)}>{s.course_name}</a>
+                    </h3>
+                    <p className={c("t")}>
+                      {outside && <b>{outside} · </b>}
+                      {about(s)} · {s.uni_code}
+                    </p>
+                    {note && <p className={c("nt")}>{note}</p>}
                   </div>
-                </div>
-              ) : (
-                <div className="rank-list">
-                  {courseList.map((code, i) => {
-                    const row = courseByCode.get(code);
-                    const stale = notInResultsSet.has(code);
-                    const band = row?.band ?? "no_history";
-                    const bandLabel = row ? BANDS.find((b) => b.id === row.band)?.label : undefined;
-
-                    return (
-                      <article
-                        key={code}
-                        className={`card rank my-list-item band-${band}`}
-                        onClick={() => {
-                          if (row) onOpenCourse(code);
-                        }}
-                      >
-                        <div className="pos num">{pad2(i + 1)}</div>
-                        <div>
-                          <div className="title-row">
-                            <h3 style={{ fontSize: 17 }}>
-                              {row ? row.course_name : `Course ${code}`}
-                            </h3>
-                            <span className="code-pill" title="UGC Uni-Code for application">
-                              {code}
-                            </span>
-                          </div>
-                          <div className="tags" style={{ marginTop: 4 }}>
-                            {row && <span>{row.university}</span>}
-                            {row && <span>{fmtMinutes(row.car_min)}</span>}
-                            {bandLabel && <span>{bandLabel}</span>}
-                            {stale && (
-                              <span
-                                style={{
-                                  background: "var(--mustard-soft)",
-                                  color: "var(--mustard-ink)",
-                                  fontWeight: 600,
-                                }}
-                              >
-                                Not in latest search
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <div
-                          className="list-actions"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <button
-                            type="button"
-                            className="icon-pill"
-                            title="Move to top"
-                            aria-label="Move to top"
-                            disabled={i === 0}
-                            onClick={() => onMoveToTop(i)}
-                          >
-                            ⤒
-                          </button>
-                          <button
-                            type="button"
-                            className="icon-pill"
-                            title="Move up"
-                            aria-label="Move up"
-                            disabled={i === 0}
-                            onClick={() => onMoveCourse(i, -1)}
-                          >
-                            ↑
-                          </button>
-                          <button
-                            type="button"
-                            className="icon-pill"
-                            title="Move down"
-                            aria-label="Move down"
-                            disabled={i === courseList.length - 1}
-                            onClick={() => onMoveCourse(i, 1)}
-                          >
-                            ↓
-                          </button>
-                          <button
-                            type="button"
-                            className="icon-pill danger"
-                            title="Remove from list"
-                            aria-label="Remove from list"
-                            onClick={() => onToggleCourse(code)}
-                          >
-                            ✕
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-
-              {courseList.length > 0 && (
-                <section className="print-sheet" aria-label="Printable course list">
-                  <div className="print-head">
-                    <div>
-                      <div className="print-brand">PodiGuide</div>
-                      <div className="print-meta">
-                        My UGC Course List · {report.profile.stream} ({report.profile.admission_district})
-                      </div>
-                    </div>
-                    <div className="print-meta">
-                      {courseList.length} {courseList.length === 1 ? "course" : "courses"}
-                    </div>
-                  </div>
-                  <table className="print-table">
-                    <thead>
-                      <tr>
-                        <th className="col-num">#</th>
-                        <th className="col-code">Uni-Code</th>
-                        <th>Course Name</th>
-                        <th>University</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {courseList.map((code, i) => {
-                        const row = courseByCode.get(code);
-                        return (
-                          <tr key={code}>
-                            <td className="col-num">{pad2(i + 1)}</td>
-                            <td className="col-code">{code}</td>
-                            <td>{row ? row.course_name : `Course ${code}`}</td>
-                            <td>{row ? row.university : "—"}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </section>
-              )}
-            </>
-          ) : (
-            <>
-              {suggestions.length > 0 && (
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    marginBottom: 12,
-                  }}
-                >
-                  <button
-                    type="button"
-                    className="btn sm outline"
-                    onClick={() => handleUseSuggested(tab)}
-                  >
-                    Use this order for My list
-                  </button>
-                </div>
-              )}
-              <div className="rank-list">
-                {suggestions.slice(0, 10).map((sug, i) => {
-                  const parts = sug.parts;
-                  const tot = parts
-                    ? Math.abs(parts.interest) + Math.abs(parts.cutoff) + Math.abs(parts.distance) || 1
-                    : 0;
-                  const bandLabel = BANDS.find((b) => b.id === sug.band)?.label;
-                  const note = tab === "distance" ? courseNotes[sug.uni_code]?.note : undefined;
-                  const listIndex = courseList.indexOf(sug.uni_code);
-
-                  return (
-                    <article
-                      key={`${tab}-${sug.uni_code}`}
-                      className={`card rank band-${sug.band} reveal`}
-                      style={{ ["--i" as string]: i }}
-                      onClick={() => onOpenCourse(sug.uni_code)}
+                  <div className={c("end")}>
+                    {s.parts ? (
+                      <Parts parts={s.parts} />
+                    ) : (
+                      <p className={c("sm muted num was")}>
+                        Last cut-off <b>{s.latest_cutoff?.toFixed(4) ?? "—"}</b>
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      className={c("save", at >= 0 && "on")}
+                      aria-pressed={at >= 0}
+                      aria-label={`${s.course_name}: ${at >= 0 ? `number ${at + 1} in my list` : "add to my list"}`}
+                      onClick={() => onToggleCourse(s.uni_code)}
                     >
-                      <div className="pos num">{pad2(sug.position)}</div>
-                      <div>
-                        <div className="title-row">
-                          <h3 style={{ fontSize: 17 }}>{sug.course_name}</h3>
-                          <span className="code-pill" title="UGC Uni-Code for application">
-                            {sug.uni_code}
-                          </span>
-                        </div>
-                        <div className="tags" style={{ marginTop: 3 }}>
-                          <span>{sug.university}</span>
-                          <span>{fmtMinutes(sug.car_min)}</span>
-                          {bandLabel && <span>{bandLabel}</span>}
-                        </div>
-                        {note && <div className="note">{note}</div>}
-                      </div>
-                      <div style={{ display: "grid", gap: 8, justifyItems: "end" }}>
-                        {parts ? (
-                          <div className="parts" style={{ width: "100%" }}>
-                            <div className="parts-bar">
-                              <i
-                                style={{
-                                  width: `${(Math.abs(parts.interest) / tot) * 100}%`,
-                                  background: "var(--blue)",
-                                }}
-                                title={`Interest ${parts.interest}`}
-                              />
-                              <i
-                                style={{
-                                  width: `${(Math.abs(parts.cutoff) / tot) * 100}%`,
-                                  background: "var(--lav)",
-                                }}
-                                title={`Demand ${parts.cutoff}`}
-                              />
-                              <i
-                                style={{
-                                  width: `${(Math.abs(parts.distance) / tot) * 100}%`,
-                                  background: "var(--mustard)",
-                                }}
-                                title={`Distance ${parts.distance}`}
-                              />
-                            </div>
-                            <div className="parts-legend">
-                              <span>Interest</span>
-                              <span>Demand</span>
-                              <span>Distance</span>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="parts" style={{ width: "100%" }}>
-                            <div className="margin-row">
-                              <span>Last cut-off</span>
-                              <b className="num">{sug.latest_cutoff?.toFixed(4) ?? "—"}</b>
-                            </div>
-                          </div>
-                        )}
-                        <button
-                          type="button"
-                          className={`list-toggle ${listIndex >= 0 ? "in-list" : ""}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onToggleCourse(sug.uni_code);
-                          }}
-                        >
-                          {listIndex >= 0 ? `✓ #${listIndex + 1}` : "+ My list"}
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
+                      {at < 0 ? "+ My list" : `✓\u00a0 No. ${at + 1}`}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+
+            {!isMyList && suggestions.length === 0 && (
+              <div className={c("box empty")}>
+                <h2>{report.profile.z_score == null ? "Add your Z-score first" : "Nothing to order yet"}</h2>
+                <p className={c("muted")}>
+                  {report.profile.z_score == null
+                    ? "These orders compare your Z-score with past cut-offs. You can still see every course you can apply for on the Courses page."
+                    : "Tell us what you’d like to study and we can order your courses by it."}
+                </p>
+                <a className={c("btn small")} href="#/form">
+                  Edit my results
+                </a>
               </div>
-            </>
-          )}
+            )}
+
+            {isMyList &&
+              courseList.map((code, i) => {
+                const row = courseByCode.get(code);
+                const name = row?.course_name ?? `Course ${code}`;
+                const outside = row ? outsideStream(report, row) : null;
+                const moves: [string, string, boolean, () => void][] = [
+                  ["⤒", "Move to top", i === 0, () => onMoveToTop(i)],
+                  ["↑", "Move up", i === 0, () => onMoveCourse(i, -1)],
+                  ["↓", "Move down", i === courseList.length - 1, () => onMoveCourse(i, 1)],
+                  ["✕", "Remove", false, () => onToggleCourse(code)],
+                ];
+                return (
+                  <article key={code} className={c("r", `b-${row?.band ?? "no_history"}`, !row && "gone", outside && "other")}>
+                    <div className={c("pos num")}>{i + 1}</div>
+                    <div>
+                      <h3>{row ? <a {...course(code)}>{name}</a> : name}</h3>
+                      <p className={c("t")}>
+                        {outside && <b>{outside} · </b>}
+                        {row && `${about(row)} · `}
+                        {code}
+                        {notInResultsSet.has(code) && " · Not in your latest search"}
+                      </p>
+                    </div>
+                    <div className={c("end")}>
+                      <div className={c("mv")} data-tip={i === 0 ? "move" : undefined}>
+                        {moves.map(([sign, label, off, move]) => (
+                          <button
+                            key={label}
+                            type="button"
+                            className={c("ib")}
+                            title={label}
+                            aria-label={`${label}: ${name}`}
+                            disabled={off}
+                            onClick={move}
+                          >
+                            {sign}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+
+            {isMyList && courseList.length === 0 && (
+              <div className={c("box empty")}>
+                <h2>Your list is empty</h2>
+                <p className={c("muted")}>
+                  Add courses from the Courses page, or start from one of our suggested orders.
+                </p>
+                <div className={c("row")}>
+                  {modes.filter((m) => orders[m.id].length > 0).map((m) => (
+                    <button key={m.id} type="button" className={c("btn line small")} onClick={() => useSuggested(m.id)}>
+                      Start from {m.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
-        <aside className="card advice reveal" style={{ ["--i" as string]: 2 }}>
-          <span className="chip">{isMyList ? "UGC list tips" : "Advice"}</span>
-          {isMyList ? (
-            <>
-              <p>
-                Put the courses you want most at the top. The UGC system places you in the highest
-                preference your Z-score clears.
+        <aside className={c("side")}>
+          <div className={c("p")}>
+            <h3>{isMyList ? "Tips for your list" : "Advice"}</h3>
+            <p className={c("sm")}>
+              {isMyList
+                ? "Put the courses you want most at the top. The UGC places you in the highest choice your Z-score clears."
+                : feedback?.summary || advice.summary}
+            </p>
+            {!isMyList && mode === "stream" && outsideCount > 0 && (
+              <p className={c("sm more")}>
+                You can also apply for <b>{outsideCount} more</b> outside your stream. See By chance, and add the ones you
+                like before you finish your list.
               </p>
-              <div className="prio">
-                <b>Dream choices first</b>
-                Listing an ambitious course at #1 never hurts your chances for safer choices below it.
-              </div>
-              <div className="prio">
-                <b>Keep safer backups</b>
-                Include Strong and Competitive courses further down so you don&apos;t miss a seat.
-              </div>
-              <div className="prio">
-                <b>Up to {MAX_COURSE_LIST} courses</b>
-                No repeats allowed. Changes autosave to your account.
-              </div>
-            </>
-          ) : (
-            <>
-              <p>
-                {fb?.summary ||
-                  "Select a course to explore cut-offs, handbook details, and career outlook."}
-              </p>
-              {(fb?.priorities ?? []).map((pr, idx) => (
-                <div key={idx} className="prio">
-                  <b>{pr.label ? pr.label[0].toUpperCase() + pr.label.slice(1) : "Priority"}</b>
-                  {pr.advice}
-                </div>
+            )}
+            <dl>
+              {(isMyList
+                ? TIPS
+                : feedback?.priorities?.length
+                  ? feedback.priorities.map((x) => [
+                      x.label ? x.label[0].toUpperCase() + x.label.slice(1) : "Priority",
+                      x.advice,
+                    ])
+                  : advice.points
+              ).map(([title, text]) => (
+                <Fragment key={title}>
+                  <dt>{title}</dt>
+                  <dd>{text}</dd>
+                </Fragment>
               ))}
-            </>
-          )}
+            </dl>
+          </div>
+          <svg viewBox="0 0 290 84" aria-hidden="true">
+            {WHALES.map(([x, y, fill, ink], i) => (
+              <g key={x}>
+                <path fill={fill} transform={`translate(${x} ${y}) scale(${84 / 932}) translate(-41 -339)`} d={WHALE} />
+                <text x={x + 57} y={y + 33} textAnchor="middle" fontSize="18" fontWeight="800" fill={ink}>
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </svg>
         </aside>
       </div>
-    </>
+
+      {/* on paper: only this table */}
+      {isMyList && courseList.length > 0 && (
+        <section className={c("sheet")} aria-hidden="true">
+          <h2>My course list</h2>
+          <p>
+            {report.profile.stream}, {report.profile.admission_district}. PodiGuide, {courseList.length}{" "}
+            {courseList.length === 1 ? "course" : "courses"} in order of preference. Check each Uni-code in the UGC
+            Handbook.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th className={c("uc")}>Uni-code</th>
+                <th>Course</th>
+                <th>University</th>
+              </tr>
+            </thead>
+            <tbody>
+              {courseList.map((code, i) => {
+                const row = courseByCode.get(code);
+                return (
+                  <tr key={code}>
+                    <td>{i + 1}</td>
+                    <td className={c("uc num")}>{code}</td>
+                    <td>{row?.course_name ?? `Course ${code}`}</td>
+                    <td>{row?.university.replace("Univ.", "University") ?? "—"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/** How much interest, demand and distance each count in the balanced order. */
+function Parts({ parts }: { parts: RankingParts }) {
+  const shares = [
+    ["Interest", parts.interest, "var(--blue)"],
+    ["Demand", parts.cutoff, "var(--lav)"],
+    ["Distance", parts.distance, "var(--mustard)"],
+  ] as const;
+  return (
+    <div className={c("pt")}>
+      <div aria-hidden="true">
+        {shares.map(([name, value, colour]) => (
+          <i key={name} style={{ flex: Math.abs(value) || 0.01, background: colour }} />
+        ))}
+      </div>
+      <p>
+        {shares.map(([name]) => (
+          <span key={name}>{name}</span>
+        ))}
+      </p>
+    </div>
   );
 }

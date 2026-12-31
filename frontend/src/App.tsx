@@ -37,10 +37,13 @@ import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import { DEFAULT_FORM_STATE, FormWizard, type FormState } from "./components/FormWizard.tsx";
 import { HomeView } from "./components/HomeView.tsx";
 import { LanguageView } from "./components/LanguageView.tsx";
+import { MaintenanceView } from "./components/MaintenanceView.tsx";
 import { NotFoundView } from "./components/NotFoundView.tsx";
 import { ResultsView } from "./components/ResultsView.tsx";
 import { Shell, type AppRoute } from "./components/Shell.tsx";
 import { SignInView } from "./components/SignInView.tsx";
+import { Toast } from "./components/tiles/parts.tsx";
+import { Tips } from "./components/tiles/Tips.tsx";
 
 const AccountView = lazy(() =>
   import("./components/AccountView.tsx").then((m) => ({ default: m.AccountView })),
@@ -59,9 +62,19 @@ const LegalView = lazy(() =>
 );
 import { MockupI18nProvider, useMockupI18n } from "./i18n/mockupI18n.tsx";
 import { claimSessionData, clearReport, loadReport, resetAllSessionData, saveReport } from "./state/sessionStore.ts";
+import { showTipsAgain } from "./state/tips.ts";
 import { useCourseList } from "./state/useCourseList.ts";
 import { AppThemeProvider } from "./theme/appTheme.tsx";
+import { cx } from "./styles/tiles/cx.ts";
 import { pickText } from "./utils/pickText.ts";
+
+const c = cx();
+
+const Waiting = ({ text }: { text: string }) => (
+  <p className={c("box wait")} role="status">
+    {text}
+  </p>
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -72,7 +85,13 @@ const queryClient = new QueryClient({
   },
 });
 
+// Back from Google or a link in an email: the address holds the new session (#access_token=...) until Supabase has
+// checked it and cleaned the address.
+const isSignInReturn = () => /^#\/?(.*&)?access_token=/.test(window.location.hash);
+const cameFromSignIn = isSignInReturn();
+
 function parseHash(): { route: AppRoute; arg?: string } {
+  if (isSignInReturn()) return { route: "home" };
   const raw = window.location.hash.replace(/^#\/?/, "");
   const [head, arg] = raw.split("/");
   const path = window.location.pathname.replace(/\/+$/, "");
@@ -472,33 +491,21 @@ function AppShell() {
   }
 
   if (siteStatus?.maintenance?.on) {
-    return (
-      <main className="wrap" style={{ minHeight: "100dvh", display: "grid", placeItems: "center", padding: "32px 0" }}>
-        <section className="card" style={{ maxWidth: 520, width: "100%", textAlign: "center" }}>
-          <span className="label">Maintenance</span>
-          <h1 style={{ marginTop: 8 }}>We&apos;ll be right back</h1>
-          <p className="muted" style={{ marginTop: 10 }}>
-            {siteStatus.maintenance.message || "PodiGuide is undergoing scheduled maintenance. Please check back shortly."}
-          </p>
-        </section>
-      </main>
-    );
+    return <MaintenanceView message={siteStatus.maintenance.message} />;
   }
 
   if (activeRoute === "privacy" || activeRoute === "terms") {
     const dest = signedIn ? (report ? "#/results" : "#/form") : "#/home";
     return (
       <>
-        <Suspense fallback={<div className="card empty" style={{ margin: 32 }}>Loading…</div>}>
+        <Suspense fallback={<div className={c("pg")} />}>
           <LegalView
             mode={activeRoute}
             onBack={() => safeBack(dest)}
             onNavigate={navigate}
           />
         </Suspense>
-        <div id="toast" className={toastMsg ? "show" : ""} role="status">
-          {toastMsg ?? ""}
-        </div>
+        <Toast msg={toastMsg} />
       </>
     );
   }
@@ -509,6 +516,11 @@ function AppShell() {
     return (
       <>
         <NotFoundView
+          signedIn={signedIn}
+          onNavigate={(hash) => {
+            if (window.location.pathname !== "/") window.history.replaceState(null, "", "/");
+            navigate(hash);
+          }}
           primaryLabel={label}
           onPrimary={() => {
             if (window.location.pathname !== "/") {
@@ -518,10 +530,19 @@ function AppShell() {
           }}
           onBack={() => safeBack(dest)}
         />
-        <div id="toast" className={toastMsg ? "show" : ""} role="status">
-          {toastMsg ?? ""}
-        </div>
+        <Toast msg={toastMsg} />
       </>
+    );
+  }
+
+  // Not known yet who is signed in: wait, instead of showing the home page for a moment.
+  if (!authChecked && (cameFromSignIn || !["home", "signin", "lang"].includes(activeRoute))) {
+    return (
+      <div className={c("pg")}>
+        <main className={c("wrap")}>
+          <Waiting text={cameFromSignIn ? "Signing you in…" : "Loading…"} />
+        </main>
+      </div>
     );
   }
 
@@ -530,20 +551,19 @@ function AppShell() {
   } else if (!signedIn && activeRoute !== "lang" && activeRoute !== "home" && activeRoute !== "signin") {
     activeRoute = "home";
   } else if (signedIn && (activeRoute === "home" || activeRoute === "signin")) {
-    activeRoute = report ? "results" : "form";
+    activeRoute = report || restoringResults ? "results" : "form";
   }
 
   if (activeRoute === "lang") {
     return (
       <>
         <LanguageView
+          onNavigate={navigate}
           onSelect={() => {
             navigate(signedIn ? (report ? "#/results" : "#/form") : "#/home");
           }}
         />
-        <div id="toast" className={toastMsg ? "show" : ""} role="status">
-          {toastMsg ?? ""}
-        </div>
+        <Toast msg={toastMsg} />
       </>
     );
   }
@@ -551,14 +571,8 @@ function AppShell() {
   if (activeRoute === "home") {
     return (
       <>
-        <HomeView
-          onStart={() => {
-            navigate(signedIn ? (report ? "#/results" : "#/form") : "#/signin");
-          }}
-        />
-        <div id="toast" className={toastMsg ? "show" : ""} role="status">
-          {toastMsg ?? ""}
-        </div>
+        <HomeView onNavigate={navigate} />
+        <Toast msg={toastMsg} />
       </>
     );
   }
@@ -593,10 +607,9 @@ function AppShell() {
           onToast={showToast}
           signupsOpen={siteStatus?.signups_open ?? true}
           initialNotice={redirectError}
+          initialMode={hashState.arg === "create" ? "signup" : "signin"}
         />
-        <div id="toast" className={toastMsg ? "show" : ""} role="status">
-          {toastMsg ?? ""}
-        </div>
+        <Toast msg={toastMsg} />
       </>
     );
   }
@@ -604,7 +617,7 @@ function AppShell() {
   let content: React.ReactNode = null;
 
   if (restoringResults && (activeRoute === "results" || activeRoute === "rankings" || activeRoute === "list" || activeRoute === "course")) {
-    content = <div className="card empty">Loading your saved results…</div>;
+    content = <Waiting text="Loading your saved results…" />;
   } else if (activeRoute === "analysing") {
     content = (
       <AnalysingView
@@ -639,7 +652,6 @@ function AppShell() {
             navigate("#/analysing");
           }}
           onViewSaved={() => navigate("#/results")}
-          onToast={showToast}
         />
       ) : null;
     } else {
@@ -656,12 +668,17 @@ function AppShell() {
     }
   } else if (activeRoute === "rankings" || activeRoute === "list") {
     if (!report) {
-      content = <div className="card empty">Redirecting…</div>;
+      content = <Waiting text="One moment…" />;
     } else {
       content = (
         <RankingsView
           report={report}
-          initialTab={activeRoute === "list" ? "my_list" : "distance"}
+          showList={activeRoute === "list"}
+          onShowList={(on) => {
+            // the same page, so no new step in the browser history and no jump to the top
+            window.history.replaceState(null, "", on ? "#/list" : "#/rankings");
+            setHashState(parseHash());
+          }}
           courseByCode={courseByCode}
           courseList={courseList.uniCodes}
           notInResults={courseList.notInResults}
@@ -681,7 +698,7 @@ function AppShell() {
   } else if (activeRoute === "course") {
     const course = hashState.arg ? courseByCode.get(hashState.arg) : undefined;
     if (!report || !course) {
-      content = <div className="card empty">Redirecting…</div>;
+      content = <Waiting text="One moment…" />;
     } else {
       content = (
         <CourseDetailView
@@ -710,6 +727,10 @@ function AppShell() {
         avatarId={avatarId}
         onOpenCourse={(uni) => navigate(`#/course/${encodeURIComponent(uni)}`)}
         onSignOut={() => void handleSignOut()}
+        onShowTips={() => {
+          showTipsAgain();
+          showToast("Tips will show again on each page");
+        }}
         onAccountDeleted={() => void handleAccountDeleted()}
       />
     );
@@ -726,21 +747,20 @@ function AppShell() {
           navigate("#/analysing");
         }}
         onViewSaved={() => navigate("#/results")}
-        onToast={showToast}
       />
     ) : optionsError ? (
-      <div className="card empty" role="alert">
-        <p style={{ margin: "0 0 12px" }}>
+      <div className={c("box wait")} role="alert">
+        <p>
           {optionsError instanceof Error
             ? optionsError.message
             : "Unable to load form options. Check your connection and try again."}
         </p>
-        <button type="button" className="btn sm" disabled={optionsLoading} onClick={() => void refetchOptions()}>
+        <button type="button" className={c("btn small")} disabled={optionsLoading} onClick={() => void refetchOptions()}>
           {optionsLoading ? "Retrying…" : "Try again"}
         </button>
       </div>
     ) : (
-      <div className="card empty">Loading options…</div>
+      <Waiting text="Loading…" />
     );
   }
 
@@ -757,23 +777,15 @@ function AppShell() {
         onNavigate={navigate}
       >
         {bannerAnnouncements.length > 0 && (
-          <div style={{ display: "grid", gap: 10, marginBottom: 18 }}>
+          <div className={c("noprint")}>
             {bannerAnnouncements.map((a) => (
-              <div
-                key={a.id}
-                className="card"
-                role="status"
-                style={{
-                  padding: "12px 16px",
-                  borderLeft: a.level === "warning" ? "4px solid #E5484D" : "4px solid var(--blue)",
-                }}
-              >
-                <span style={{ fontSize: 14.5 }}>{pickText(lang, a.text_en, a.text_si, a.text_ta)}</span>
-              </div>
+              <p key={a.id} className={c("banner", a.level === "warning" && "warn")} role="status">
+                {pickText(lang, a.text_en, a.text_si, a.text_ta)}
+              </p>
             ))}
           </div>
         )}
-        <Suspense fallback={<div className="card empty">Loading…</div>}>
+        <Suspense fallback={<Waiting text="Loading…" />}>
           {content}
         </Suspense>
       </Shell>
@@ -783,6 +795,11 @@ function AppShell() {
         onDismiss={dismissAnnouncement}
         hold={showAvatarPopup || activeRoute === "analysing"}
       />
+      {(activeRoute === "form" ||
+        activeRoute === "results" ||
+        activeRoute === "course" ||
+        activeRoute === "rankings" ||
+        activeRoute === "list") && <Tips key={activeRoute} page={activeRoute} />}
       {showAvatarPopup && (
         <AvatarPickerModal
           initialAvatar={avatarId}
@@ -793,9 +810,7 @@ function AppShell() {
           onToast={showToast}
         />
       )}
-      <div id="toast" className={toastMsg ? "show" : ""} role="status">
-        {toastMsg ?? ""}
-      </div>
+      <Toast msg={toastMsg} />
     </>
   );
 }

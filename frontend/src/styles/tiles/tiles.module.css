@@ -1,0 +1,26 @@
+/* People and shapes in a grid of tiles: the sign-in and checking pages */
+.mosaic{display:grid;grid-template-columns:repeat(5,1fr);width:min(100cqw,100cqh)}
+.cell{display:block;position:relative;aspect-ratio:1/1}
+.sh{position:absolute;inset:0;background:var(--c);border-radius:var(--r);transform:scale(0);transition:transform .5s cubic-bezier(.3,1.4,.5,1) var(--d,0ms),background-color .5s,border-radius .5s,clip-path .5s}
+.who{position:absolute;inset:-22% 0 0;clip-path:inset(0 0 0 0 round 0 0 var(--rb));display:flex;justify-content:center;align-items:flex-end;opacity:0;transition:opacity .25s calc(var(--d,0ms) + 140ms)}
+.who img{display:block;height:var(--h);width:auto;translate:0 45%;transition:translate .55s cubic-bezier(.2,1.25,.4,1) calc(var(--d,0ms) + 140ms)}
+.in .sh{transform:none}.in .who{opacity:1}.in .who img{translate:0 0}
+.out .sh{transform:scale(0);transition:transform .32s cubic-bezier(.5,0,.9,.4) .08s}
+.out .who{opacity:0;transition:opacity .2s ease-in .08s}
+.out .who img{translate:0 45%;transition:translate .28s ease-in}
+.triA{clip-path:polygon(0 100%,100% 0,100% 100%)}
+.triB{clip-path:polygon(0 0,100% 100%,0 100%)}
+.dia{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.none{background:transparent!important}
+.mark{display:grid;place-items:center;background:#FFFDF9}
+.mark img{width:64%;height:64%}
+.gone .who{opacity:0;transition:opacity .2s}.gone .sh:not(.mark){transform:scale(0);transition-timing-function:ease-in}.gone .mark{transform:scale(1.7);z-index:3}
+/* sign in: a full-width panel; fewer rows in short windows, a two-row strip on phones */
+.signin{width:100%;border:0;padding:0;background:transparent}
+@media(min-width:861px) and (max-height:760px){.signin .cell:nth-child(-n+5){display:none}}
+@media(min-width:861px) and (max-height:640px){.signin .cell:nth-child(n+16){display:none}}
+@media(max-width:860px){.signin .cell:nth-child(-n+5),.signin .cell:nth-child(n+16){display:none}.signin{padding-top:26px}.signin.gone .mark{transform:scale(1.25)}}
+/* checking: as large as its box allows; the three middle rows on phones */
+.checking{width:min(100cqw,100cqh)}
+@media(max-width:900px){.checking .cell:nth-child(-n+5),.checking .cell:nth-child(n+21){display:none}.checking{width:min(100cqw,150cqh)}}
+@media(prefers-reduced-motion:reduce){.mosaic *{transition:none!important}}

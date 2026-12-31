@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ProgressEvent, ProgressStep } from "../api/types.ts";
-import { ANALYSING_AGENTS, pad2 } from "../utils/course.ts";
-import { BackIcon, FigureImg } from "./BrandMark.tsx";
+import { cx } from "../styles/tiles/cx.ts";
+import page from "../styles/tiles/checking.module.css";
+import { ANALYSING_AGENTS } from "../utils/course.ts";
+import { PeopleTiles } from "./tiles/PeopleTiles.tsx";
+
+const c = cx(page);
+
+const COLOURS = ["#C9B8F5", "#A4B5FF", "#F2B84B", "var(--lav-2)", "#4F6FE8"];
 
 interface AnalysingViewProps {
   /** The results have arrived. */
@@ -103,36 +109,40 @@ export function AnalysingView({
     return () => window.clearTimeout(timer);
   }, [finished, onCompleteAnimation]);
 
+  const open = firstOpen ? ANALYSING_AGENTS.indexOf(firstOpen) : ANALYSING_AGENTS.length - 1;
+  // the tiles come in with the steps, one group each
+  const stage = finished ? ANALYSING_AGENTS.length : open + 1;
+
   if (error) {
     return (
-      <section className="analysing">
-        <div className="card split">
-          <div className="side">
-            <span className="chip" style={{ alignSelf: "flex-start" }}>
-              Could not load courses
-            </span>
-            <h2 style={{ marginTop: 14 }}>Something went wrong.</h2>
-            <p className="muted" role="alert" style={{ marginTop: 10 }}>
+      <div className={c("page")}>
+        <div className={c("lay")}>
+          <section className={c("box")}>
+            <p className={c("kick")}>Could not load courses</p>
+            <h1 className={c("oops")}>
+              Something went <em>wrong</em>
+            </h1>
+            <p className={c("muted msg")} role="alert">
               {error}
             </p>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 22 }}>
+            <div className={c("row")}>
               {onRetry && (
-                <button type="button" className="btn" onClick={onRetry}>
+                <button type="button" className={c("btn")} onClick={onRetry}>
                   Try again
                 </button>
               )}
               {onBackToForm && (
-                <button type="button" className="btn outline" onClick={onBackToForm}>
-                  <BackIcon /> Back to form
+                <button type="button" className={c("btn line")} onClick={onBackToForm}>
+                  Back to form
                 </button>
               )}
             </div>
-          </div>
-          <div className="side fig-side">
-            <FigureImg name="empty-chats" />
+          </section>
+          <div className={c("pic")}>
+            <PeopleTiles variant="checking" stage={stage} />
           </div>
         </div>
-      </section>
+      </div>
     );
   }
 
@@ -145,52 +155,51 @@ export function AnalysingView({
   }
 
   return (
-    <section className="analysing">
-      <div className="card split">
-        <div className="side">
-          <span className="pill live" style={{ alignSelf: "flex-start" }}>
-            <span className="dot" />
-            {finished ? "Done" : "Analysing"}
-          </span>
-          <div className="counter num">{count}</div>
-          <div className="muted">
+    <div className={c("page")}>
+      <div className={c("lay")}>
+        <section className={c("box")}>
+          <p className={c("kick")}>{finished ? "Done" : "Checking"}</p>
+          <div className={c("big num")}>{count}</div>
+          <p className={c("muted")}>
             courses checked
-            {eligibility?.eligible != null && <> · {eligibility.eligible} you can apply for</>}
-          </div>
-          <div className="timeline">
+            {eligibility?.eligible != null && <>, {eligibility.eligible} you can apply for</>}
+          </p>
+          <ol>
             {ANALYSING_AGENTS.map((agent, i) => {
               const state = stateOf(agent.id);
-              const on = state === "running" || (state === "pending" && agent.id === firstOpen?.id);
-              const cls = state === "done" ? "tl-item done" : state === "skipped" ? "tl-item skipped"
-                : on ? "tl-item on" : "tl-item";
-              const detail =
-                state === "skipped" ? "skipped"
-                  : agent.id === "zscore" && zscore?.total && state === "running"
-                    ? `${zscore.done ?? 0} / ${zscore.total}`
-                    : agent.d;
+              const on = state === "running" || (state === "pending" && i === open);
               return (
-                <div key={agent.id} className={cls}>
+                <li
+                  key={agent.id}
+                  className={c(state === "done" ? "done" : state === "skipped" ? "skipped" : on && "on")}
+                  style={{ ["--c" as string]: COLOURS[i] }}
+                >
+                  <i />
                   <b>{agent.k}</b>
-                  <span className="mono">
-                    {pad2(i + 1)} / {detail}
-                  </span>
-                </div>
+                  <small className={c("num")}>
+                    {state === "skipped"
+                      ? "skipped"
+                      : agent.id === "zscore" && zscore?.total && state === "running"
+                        ? `${zscore.done ?? 0} of ${zscore.total}`
+                        : agent.d}
+                  </small>
+                </li>
               );
             })}
-          </div>
-          <div className="status-line" aria-live="polite">
-            <span>{message}</span>
-          </div>
+          </ol>
+          <p className={c("msg")} aria-live="polite">
+            {message}
+          </p>
           {slow && (
-            <p className="muted" style={{ fontSize: 13, margin: "8px 0 0" }}>
-              Still working — this is taking longer than usual due to a slow connection or high demand.
+            <p className={c("late")} role="status">
+              Still working. This is taking longer than usual, because of a slow connection or high demand.
             </p>
           )}
-        </div>
-        <div className="side fig-side">
-          <FigureImg name="analysing" />
+        </section>
+        <div className={c("pic")}>
+          <PeopleTiles variant="checking" stage={stage} />
         </div>
       </div>
-    </section>
+    </div>
   );
 }

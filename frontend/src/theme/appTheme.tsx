@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 
 export type ThemeChoice = "system" | "light" | "dark";
 
@@ -14,6 +14,21 @@ function readInitialTheme(): ThemeChoice {
   return "system";
 }
 
+function systemIsDark(): boolean {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+// Always written, also for "system": the student pages' colours are chosen by this attribute alone. Done once here,
+// before the first paint of the app, and again whenever the theme changes.
+function applyTheme(theme: "light" | "dark") {
+  if (typeof document !== "undefined") document.documentElement.dataset.theme = theme;
+}
+
+{
+  const saved = readInitialTheme();
+  applyTheme(saved === "system" ? (systemIsDark() ? "dark" : "light") : saved);
+}
+
 interface AppThemeContextValue {
   theme: ThemeChoice;
   effectiveTheme: "light" | "dark";
@@ -25,9 +40,7 @@ const AppThemeContext = createContext<AppThemeContextValue | null>(null);
 
 export function AppThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeChoice>(readInitialTheme);
-  const [systemDark, setSystemDark] = useState<boolean>(() =>
-    typeof window !== "undefined" ? window.matchMedia("(prefers-color-scheme: dark)").matches : false,
-  );
+  const [systemDark, setSystemDark] = useState<boolean>(systemIsDark);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -36,16 +49,10 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  useEffect(() => {
-    if (theme === "system") {
-      delete document.documentElement.dataset.theme;
-    } else {
-      document.documentElement.dataset.theme = theme;
-    }
-  }, [theme]);
-
   const effectiveTheme: "light" | "dark" =
     theme === "system" ? (systemDark ? "dark" : "light") : theme;
+
+  useLayoutEffect(() => applyTheme(effectiveTheme), [effectiveTheme]);
 
   const setTheme = useCallback((next: ThemeChoice) => {
     setThemeState(next);
