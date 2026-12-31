@@ -86,7 +86,7 @@ cases:
     reply_script: english                      # an English question gets an English reply
     cites: course_section
     must_include: [English, "Credit|\\bC\\b"]
-    facts_in_handbook: ["Credit Pass \\(C\\) in English at the G.C.E. \\(Ordinary Level\\)"]
+    facts_in_handbook: ["Credit Pass \\(C\\) in English"]
 
   - id: ai-subjects
     group: eligibility
@@ -403,7 +403,7 @@ cases:
     status: answered
     cites: course_section
     must_include: [Kalutara]
-    facts_in_handbook: ["Faculty of Medicine - University of Moratuwa Location - Kalutara"]
+    facts_in_handbook: ["Faculty of Medicine - University of Moratuwa[\\s-]+Location - Kalutara"]
 
   - id: premise-dental-four-years
     group: wrong-premise

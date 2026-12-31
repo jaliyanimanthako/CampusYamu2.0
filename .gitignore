@@ -29,6 +29,7 @@ data/staging/
 
 # Caches rebuilt by the agents
 data/cache/career_paths_cache.json
+data/cache/career_outlooks/.running/
 *_evidence*.json
 *_web_data.json
 

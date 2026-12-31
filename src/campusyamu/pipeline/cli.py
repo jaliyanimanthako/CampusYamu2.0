@@ -32,6 +32,7 @@ BAND_TITLES = {
     "competitive": "Competitive (close to the cut-off)",
     "reach": "Reach (below the estimated cut-off)",
     "unlikely": "Unlikely (well below recent cut-offs)",
+    "rarely_selected": "Rarely selected (no one from the district in the last 5 published years)",
     "no_history": "No cut-off history found",
 }
 

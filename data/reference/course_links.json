@@ -1,0 +1,8 @@
+{
+  "_note": "Official university pages added by hand, per offering (uni_code), for the course research. Use it when the search misses a page, e.g. a new course's own page. Full https:// links, on the university's own domain (university_domains.json); others are ignored. Read before the search, next time the course is researched.",
+  "links": {
+    "143B": [
+      "https://eng.pdn.ac.lk/deee/academics/EISE_New"
+    ]
+  }
+}

@@ -33,6 +33,7 @@ import { AnalysingView } from "./components/AnalysingView.tsx";
 import { AVATARS, loadSavedAvatar, saveAvatar, type AvatarId } from "./components/AnimalAvatar.tsx";
 import { AnnouncementPopup } from "./components/AnnouncementPopup.tsx";
 import { AvatarPickerModal } from "./components/AvatarPickerModal.tsx";
+import { NewHandbook } from "./components/tiles/NewHandbook.tsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import { DEFAULT_FORM_STATE, FormWizard, type FormState } from "./components/FormWizard.tsx";
 import { HomeView } from "./components/HomeView.tsx";
@@ -183,6 +184,9 @@ function AppShell() {
   const [authChecked, setAuthChecked] = useState<boolean>(() => !supabaseEnabled);
   const [accountId, setAccountId] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(DEFAULT_FORM_STATE);
+  /** The saved search as it was sent, to run again when a new handbook makes the results out of date. */
+  const [savedForm, setSavedForm] = useState<RecommendationRequest | null>(null);
+  const [savedOutOfDate, setSavedOutOfDate] = useState(false);
   const [me, setMe] = useState<Me | null>(null);
   const [siteStatus, setSiteStatus] = useState<SiteStatus | null>(null);
   const [dismissedAnnouncements, setDismissedAnnouncements] = useState<string[]>(() => {
@@ -261,6 +265,8 @@ function AppShell() {
     if (claimSessionData(id)) {
       setReport(null);
       setForm(DEFAULT_FORM_STATE);
+      setSavedForm(null);
+      setSavedOutOfDate(false);
       courseListResetRef.current();
     }
     setAccountId(id);
@@ -347,7 +353,11 @@ function AppShell() {
       .then((saved) => {
         saveReport(saved.report, saved.used_llm);
         setReport(saved.report);
-        if (saved.form) setForm(formStateFromSaved(saved.form));
+        setSavedOutOfDate(Boolean(saved.out_of_date));
+        if (saved.form) {
+          setForm(formStateFromSaved(saved.form));
+          setSavedForm(saved.form);
+        }
       })
       .catch((err) => {
         if (err instanceof ApiError && err.status === 404) {
@@ -380,6 +390,8 @@ function AppShell() {
       setRunError(null);
       saveReport(res.report, res.used_llm);
       setReport(res.report);
+      setSavedOutOfDate(false);
+      void refetchOptions();                       // a new handbook may have changed the form's choices
       if (hasAccount) {
         getMe().then(setMe).catch(() => {});
         void courseList.refreshFromServer();
@@ -410,6 +422,10 @@ function AppShell() {
   );
 
   const courseByCode = useMemo(() => buildCourseMap(report), [report]);
+  // results from another handbook may name courses that are gone and miss new ones: not shown, offered to run again
+  const outOfDate =
+    Boolean(report) &&
+    (savedOutOfDate || Boolean(options?.handbook_year && report?.handbook_year !== options.handbook_year));
   const missingReportRedirect =
     !restoringResults && (hashState.route === "rankings" || hashState.route === "list") && !report;
   const missingCourseRedirect =
@@ -440,6 +456,8 @@ function AppShell() {
     resetAllSessionData();
     courseList.resetLocalState();
     setReport(null);
+    setSavedForm(null);
+    setSavedOutOfDate(false);
     setMe(null);
     setHasAccount(false);
     setGuestMode(false);
@@ -456,6 +474,8 @@ function AppShell() {
     resetAllSessionData();
     courseList.resetLocalState();
     setReport(null);
+    setSavedForm(null);
+    setSavedOutOfDate(false);
     setMe(null);
     setHasAccount(false);
     setGuestMode(false);
@@ -616,6 +636,20 @@ function AppShell() {
 
   if (restoringResults && (activeRoute === "results" || activeRoute === "rankings" || activeRoute === "list" || activeRoute === "course")) {
     content = <Waiting text="Loading your saved results…" />;
+  } else if (outOfDate && (activeRoute === "results" || activeRoute === "rankings" || activeRoute === "list" || activeRoute === "course")) {
+    content = (
+      <NewHandbook
+        year={options?.handbook_year ?? null}
+        oldYear={report?.handbook_year ?? null}
+        listCount={courseList.uniCodes.length}
+        onUpdate={() => {
+          if (!savedForm) return navigate("#/form");
+          runMutation.mutate(savedForm);
+          navigate("#/analysing");
+        }}
+        onEdit={() => navigate("#/form")}
+      />
+    );
   } else if (activeRoute === "analysing") {
     content = (
       <AnalysingView
@@ -689,6 +723,7 @@ function AppShell() {
           onReplaceList={courseList.replaceList}
           onClearList={courseList.clearList}
           onOpenCourse={(uni) => navigate(`#/course/${encodeURIComponent(uni)}`)}
+          onNavigate={navigate}
           onToast={showToast}
         />
       );

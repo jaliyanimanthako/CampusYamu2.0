@@ -113,6 +113,7 @@ export const si: Translations = {
   "band.competitive": "තරඟකාරී",
   "band.reach": "උත්සාහ කළ හැක",
   "band.unlikely": "අවස්ථාව අඩුයි",
+  "band.rarely_selected": "කලාතුරකින් තේරේ",
   "band.no_history": "ඉතිහාසයක් නැත",
   "band.desc.strong":
     "පසුගිය වසරවල කඩඉම් ලකුණු ඔබේ Z-ලකුණින් ඉක්මවා ඇත.",
@@ -120,6 +121,7 @@ export const si: Translations = {
     "මෑත කඩඉම් ලකුණුවලට ආසන්නයි; ප්‍රතිඵලය දෙපැත්තටම විය හැක.",
   "band.desc.reach": "මෑත කඩඉම් ලකුණුවලට වඩා තරමක් අඩුයි.",
   "band.desc.unlikely": "මෑත කඩඉම් ලකුණුවලට වඩා බෙහෙවින් අඩුයි.",
+  "band.desc.rarely_selected": "පසුගිය ප්‍රකාශිත වසර 5 තුළ ඔබේ දිස්ත්‍රික්කයෙන් කිසිවෙකු තෝරාගෙන නැත.",
   "band.desc.no_history":
     "සුදුසුකම් ඇත, නමුත් සැසඳීමට කඩඉම් ඉතිහාසයක් නැත (හෝ Z-ලකුණක් ලබා දී නැත).",
 

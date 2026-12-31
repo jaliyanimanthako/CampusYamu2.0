@@ -159,6 +159,7 @@ class PlanCatalogTests(unittest.TestCase):
     def test_monthly_limit(self) -> None:
         self.create_plus()
         self.grant()
+        self.limits.today = lambda: self.limits.month_start()[:8] + "15"      # on the 1st, day 02 is not here yet
         for day in ("01", "02"):
             for _ in range(6):
                 self.store.add_usage(ANNA, "research", self.limits.month_start()[:8] + day)

@@ -73,6 +73,17 @@ class TavilyClient:
                     documents.append(document)
         return documents
 
+    def read_pages(self, urls: list[str]) -> list[WebDocument]:
+        """The content of known pages (Tavily extract); pages it can't read are left out."""
+
+        response = self._post_json("/extract", {"urls": urls[:20], "extract_depth": "advanced", "format": "markdown"})
+        results = response.get("results")
+        if not isinstance(results, list):
+            raise RuntimeError("Tavily returned an invalid extract response")
+        query = SearchQuery(category="known_page", text="known page")
+        documents = (_web_document(item, query, "web") for item in results if isinstance(item, dict))
+        return [d for d in documents if d]
+
     def _post_json(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
         request = urllib.request.Request(
             self.base_url + path,

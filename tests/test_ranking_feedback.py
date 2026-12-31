@@ -49,6 +49,14 @@ class SensitivityTests(unittest.TestCase):
             self.assertTrue(any(r <= 3 for r in x["profile_ranks"].values()))
             self.assertTrue(any(x["uni_code"] in codes for codes in a["risers"].values()))
 
+    def test_rarely_selected_is_never_a_safe_pick(self) -> None:
+        rows = [row("X1", "rarely_selected", None, 9.0, 20), row("S1", "strong", 1.2, 5.0, 40)]
+        analysis = analyse(rows)
+        self.assertEqual(analysis["safe_picks"], ["S1"])
+        written = TemplateFeedback().write(analysis, {})
+        self.assertIn("1 rarely selected from your district", written["summary"])
+        self.assertNotIn("stays in your top", written["course_notes"]["X1"]["note"])
+
     def test_near_ties_are_grouped(self) -> None:
         tied = [row(f"T{i}", "strong", 1.0, 5.0 - i * 0.05, 10) for i in range(4)] + [row("GAP", "strong", 1.0, 3.0, 10)]
         a = analyse(tied, limit=5)
@@ -149,6 +157,7 @@ class OtherOrdersTests(unittest.TestCase):
         details = {"1": {"blocks": [{"section": "2.2.8.1"}, {"section": "2.2.4.11"}]}, "2": {"blocks": [{"section": "2.2.1.1"}]}}
         rows = [{"uni_code": "low", "course_code": "1", "details_block": 1, "latest_cutoff": 1.0},
                 {"uni_code": "none", "course_code": "1", "details_block": 1, "latest_cutoff": None},
+                {"uni_code": "new", "course_code": "1", "details_block": 1, "latest_cutoff": None, "new_course": True},
                 {"uni_code": "high", "course_code": "1", "details_block": 1, "latest_cutoff": 2.0},
                 {"uni_code": "common", "course_code": "1", "details_block": 0, "latest_cutoff": 2.5},
                 {"uni_code": "arts", "course_code": "2", "latest_cutoff": 2.5}, {"uni_code": "unknown"}]

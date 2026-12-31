@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "editions": {
+    "2025/2026": {
+      "al-extraction:2.2.1.1:special-3": {
+        "decision": "approved",
+        "fingerprint": "5a6c5be0730446f5",
+        "at": "2026-11-29 23:20:13",
+        "note": "",
+        "title": "3.  Course of Study in Communication Studies offered by the Trincomalee Campus of the Eastern University, Sri Lanka"
+      },
+      "al-extraction:2.2.8.5": {
+        "decision": "approved",
+        "fingerprint": "d598d6c32ef04ced",
+        "at": "2026-11-29 23:20:16",
+        "note": "",
+        "title": "2.2.8.5 Urban Informatics and Planning"
+      },
+      "al-extraction:2.2.8.6": {
+        "decision": "approved",
+        "fingerprint": "92faa201645ba20f",
+        "at": "2026-11-29 22:17:15",
+        "note": "",
+        "title": "2.2.8.6 Architecture"
+      },
+      "al-extraction:2.2.8.8": {
+        "decision": "approved",
+        "fingerprint": "e17883a9e0467a28",
+        "at": "2026-11-29 22:17:16",
+        "note": "",
+        "title": "2.2.8.8 Landscape Architecture"
+      },
+      "al-extraction:2.2.8.10": {
+        "decision": "approved",
+        "fingerprint": "ce8bf22b31d7a79d",
+        "at": "2026-11-29 22:17:21",
+        "note": "",
+        "title": "2.2.8.10 Law"
+      },
+      "al-extraction:2.2.8.11": {
+        "decision": "approved",
+        "fingerprint": "5afae51b9365219f",
+        "at": "2026-11-29 22:17:22",
+        "note": "",
+        "title": "2.2.8.11 Facilities Management"
+      },
+      "al-extraction:2.2.8.27": {
+        "decision": "approved",
+        "fingerprint": "dc0b889466421380",
+        "at": "2026-11-29 22:17:23",
+        "note": "",
+        "title": "2.2.8.27 Project Management"
+      }
+    }
+  }
+}

@@ -28,6 +28,17 @@ class OrderTests(unittest.TestCase):
         self.assertEqual([s["position"] for s in ranking["suggestions"]], [1, 2, 3, 4, 5, 6])
         self.assertIn("1 option(s) without a numeric cut-off", ranking["notes"][0])
 
+    def test_rarely_selected_courses_stay_in_every_order(self) -> None:
+        rows = ROWS + [row("X1", "rarely_selected", None, 9.0, car=20)]
+        by_chance = zscore_order(rows)["suggestions"]
+        self.assertEqual(by_chance[-1]["uni_code"], "X1")                      # after the strong ones
+        self.assertIsNone(by_chance[-1]["latest_cutoff"])
+        interest = {s["uni_code"]: s for s in preference_order(rows)["suggestions"]}
+        self.assertEqual(interest["X1"]["combined_score"], round(9.0 + 2.5 * 1.20, 2))   # the lowest cut-off here
+        balanced = {s["uni_code"]: s for s in distance_order(rows)["suggestions"]}
+        self.assertEqual(balanced["X1"]["parts"]["cutoff"], min(s["parts"]["cutoff"] for s in balanced.values()))
+        self.assertNotIn("N1", balanced)                                       # no history: still not ranked
+
     def test_preference_order_mark_plus_weighted_cutoff(self) -> None:
         ranking = preference_order(ROWS)
         scores = {s["uni_code"]: s["combined_score"] for s in ranking["suggestions"]}

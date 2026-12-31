@@ -341,7 +341,7 @@ export function buildMockRecommendationResponse(
       ]
     : [];
 
-  const bands: RecommendationReport["bands"] = {
+  const bands = {
     strong: sampleRows.filter((r) => r.band === "strong"),
     competitive: sampleRows.filter((r) => r.band === "competitive"),
     reach: sampleRows.filter((r) => r.band === "reach"),

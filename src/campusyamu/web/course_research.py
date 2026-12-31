@@ -74,6 +74,8 @@ class CourseResearch:
     def _website(self, offering: dict[str, Any], cached: dict[str, Any] | None, refresh: bool) -> dict[str, Any]:
         if reason := self.websites.unavailable_reason(offering):
             return {"state": "skipped", "reason": reason, "record": cached}
+        if cached and self.websites.links_missing(cached, offering):
+            refresh = True                              # a page was added by hand since: read it now
         profile = (cached or {}).get("profile") or {}
         if not refresh and cached and profile.get("version") == PROFILE_VERSION:
             return {"state": "cached", "record": cached}
@@ -81,6 +83,8 @@ class CourseResearch:
         if record is None:
             self._emit("website", f"searching {', '.join(self.websites.domains_for(offering['university']))}")
             record = self.websites.fetch(offering)
+            if (cached or {}).get("specialisations"):       # kept until that sub-agent replaces them
+                record["specialisations"] = cached["specialisations"]
             self._emit("website", f"{len(record['pages'])} official page(s) found; reading them")
         extract_profile(record, offering, store=self.websites.store)
         return {"state": "done", "record": record}

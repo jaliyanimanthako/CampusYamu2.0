@@ -383,7 +383,7 @@ def create_app(service_factory: Callable[[], Any] | None = None, auth: SupabaseA
     @v1.get("/options", response_model=s.Options, tags=["form"])
     async def options() -> dict[str, Any]:
         """Values for the student form. Load once at app start."""
-        return service.app.options
+        return {**service.app.options, "handbook_year": edition.academic_year()}
 
     @v1.get("/courses", response_model=list[str], tags=["form"])
     async def courses() -> list[str]:

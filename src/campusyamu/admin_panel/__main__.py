@@ -284,10 +284,9 @@ def _publish(args: argparse.Namespace) -> int:
                     print(f"the files are switched, but Neo4j was not reloaded: {exc}\n"
                           f"  when Neo4j runs: make neo4j-push && make search-load (or switch again with RELOAD=1)")
                     return 1
-                print("Neo4j reloaded with the restored edition; restart the API.")
+                print("Neo4j reloaded with the restored edition. The student API uses it from its next search.")
             else:
-                print("Neo4j still holds what was loaded last: add --reload (make handbook-rollback RELOAD=1); "
-                      "restart the API.")
+                print("Neo4j still holds what was loaded last: add --reload (make handbook-rollback RELOAD=1).")
             return 0
         if args.finish:
             r = p.finish(args.year, force=args.force)

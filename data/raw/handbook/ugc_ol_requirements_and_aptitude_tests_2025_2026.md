@@ -1,6 +1,6 @@
 # G.C.E. (O/L) Requirements and Practical/Aptitude Test Mappings
 
-_Source: UGC Admission to Undergraduate Courses of the Universities in Sri Lanka, Academic Year 2024/2025._
+_Source: UGC Admission to Undergraduate Courses of the Universities in Sri Lanka, Academic Year 2025/2026._
 
 ## G.C.E. (Ordinary Level) Examination Requirements
 
@@ -37,7 +37,7 @@ The required G.C.E. (O/L) qualifications must have been fulfilled by the deadlin
 | 095F | Green Technology |  | C |  |  |  |
 | 096C / 096L / 096T | Information Systems |  | C | C |  |  |
 | 097G | Landscape Architecture |  | S | C |  |  |
-| 098D / 098E / 098H / 098L | Translation Studies | B | B |  |  | B |
+| 098D / 098E / 098H / 098L | Translation Studies |  | B |  |  |  |
 | 107L | Food Business Management |  | C | C | C |  |
 | 109G | Business Science |  |  | C |  |  |
 | 110D | Financial Engineering |  | C | C |  |  |
@@ -94,8 +94,8 @@ Passing the practical/aptitude test alone is not sufficient. The candidate must 
 | Physical Education | University of Jaffna | 081E |
 | Physical Education | Sabaragamuwa University of Sri Lanka | 081L |
 | Sports Science & Management | University of Sri Jayewardenepura | 082C |
-| Sports Science & Management | University of Kelaniya | 082D |
 | Sports Science & Management | Sabaragamuwa University of Sri Lanka | 082L |
 | Visual Arts | University of the Visual & Performing Arts | 085Z |
 | Landscape Architecture | University of Moratuwa | 097G |
 | Film & Television Studies | University of Kelaniya | 100D |
+| Sports Science | University of Kelaniya | 141D |

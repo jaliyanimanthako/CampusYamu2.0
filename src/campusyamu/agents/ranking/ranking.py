@@ -19,6 +19,11 @@ questions; none of them is an admission probability.
                       farthest site costs exactly as many points as going from
                       the lowest to the highest cut-off gains.
                       Mode "fixed" is the earlier rule: - 2 x car minutes / 540.
+
+Courses in the ``rarely_selected`` band (nobody from the district in the last 5
+published years) have no usable cut-off. They stay in the lists, for the page to
+mark: last in ``zscore``, and with the lowest cut-off among the student's options
+in the other two.
 """
 
 from __future__ import annotations
@@ -29,6 +34,7 @@ from campusyamu.core import settings
 
 DEFAULT_LIMIT = settings.get("ranking.suggestions", 20)
 ZSCORE_BAND_ORDER = ["unlikely", "reach", "competitive", "strong"]
+RARE = "rarely_selected"
 CUTOFF_WEIGHT = settings.get("ranking.cutoff_weight", 2.5)
 DISTANCE_MODE = settings.get("ranking.distance_mode", "equal")  # "equal": distance spread = cut-off spread; "fixed": -2 x car / 540
 DISTANCE_WEIGHT = settings.get("ranking.distance_weight", -2.0)  # fixed mode only
@@ -63,10 +69,28 @@ def _car(row: dict[str, Any]) -> float:
     return row.get("car_min") if row.get("car_min") is not None else 1e9
 
 
+def _rankable(row: dict[str, Any]) -> bool:
+    return row.get("latest_cutoff") is not None or row.get("band") == RARE
+
+
+def _cutoffs(rows: list[dict[str, Any]]) -> Callable[[dict[str, Any]], float]:
+    """The cut-off a row is scored with: its own, or the lowest here for a rarely selected course."""
+
+    lowest = min((r["latest_cutoff"] for r in rows if r.get("latest_cutoff") is not None), default=0.0)
+    return lambda r: r["latest_cutoff"] if r.get("latest_cutoff") is not None else lowest
+
+
+def _demand(row: dict[str, Any]) -> float:
+    """Tie-break: highest last cut-off first, courses without one last."""
+
+    return -row["latest_cutoff"] if row.get("latest_cutoff") is not None else 1e9
+
+
 def zscore_order(rows: Iterable[dict[str, Any]], limit: int | None = DEFAULT_LIMIT) -> dict[str, Any]:
     rows = list(rows)
     ranked = [r for r in rows if r.get("band") in ZSCORE_BAND_ORDER and r.get("latest_cutoff") is not None]
     ranked.sort(key=lambda r: (ZSCORE_BAND_ORDER.index(r["band"]), -r["latest_cutoff"], _car(r), r["uni_code"]))
+    ranked += sorted((r for r in rows if r.get("band") == RARE), key=lambda r: (_car(r), r["uni_code"]))
     left_out = len(rows) - len(ranked)
     return {
         "id": "zscore",
@@ -85,12 +109,10 @@ def preference_order(rows: Iterable[dict[str, Any]], limit: int | None = DEFAULT
     if not any(r.get("preference_score") is not None for r in rows):
         return {**base, "total": 0, "suggestions": [],
                 "notes": ["no interests given (--prefer), so this list is empty"]}
-    scored = []
-    for r in rows:
-        if r.get("preference_score") is None or r.get("latest_cutoff") is None:
-            continue
-        scored.append((round(r["preference_score"] + weight * r["latest_cutoff"], 2), r))
-    scored.sort(key=lambda sr: (-sr[0], -sr[1]["latest_cutoff"], _car(sr[1]), sr[1]["uni_code"]))
+    usable = [r for r in rows if r.get("preference_score") is not None and _rankable(r)]
+    cutoff = _cutoffs(usable)
+    scored = [(round(r["preference_score"] + weight * cutoff(r), 2), r) for r in usable]
+    scored.sort(key=lambda sr: (-sr[0], _demand(sr[1]), _car(sr[1]), sr[1]["uni_code"]))
     left_out = len(rows) - len(scored)
     return {
         **base,
@@ -111,9 +133,10 @@ def distance_parts(rows: Iterable[dict[str, Any]], weight: float = CUTOFF_WEIGHT
     """
 
     usable = [r for r in rows if r.get("preference_score") is not None
-              and r.get("latest_cutoff") is not None and r.get("car_min") is not None]
+              and _rankable(r) and r.get("car_min") is not None]
+    cutoff = _cutoffs(usable)
     if mode == "equal":
-        cutoffs = [r["latest_cutoff"] for r in usable] or [0.0]
+        cutoffs = [cutoff(r) for r in usable] or [0.0]
         cars = [r["car_min"] for r in usable] or [0.0]
         car_lo, car_hi = min(cars), max(cars)
         points = weight * (max(cutoffs) - min(cutoffs))       # what the cut-off term spans
@@ -133,7 +156,7 @@ def distance_parts(rows: Iterable[dict[str, Any]], weight: float = CUTOFF_WEIGHT
                  f"{distance_weight:+g} × car min / {scale_min:g}, highest first)")
     else:
         raise ValueError(f"unknown distance mode {mode!r}")
-    parts = [(r, {"interest": r["preference_score"], "cutoff": weight * r["latest_cutoff"],
+    parts = [(r, {"interest": r["preference_score"], "cutoff": weight * cutoff(r),
                   "distance": penalty(r["car_min"])}) for r in usable]
     return parts, extra, title
 
@@ -149,7 +172,7 @@ def distance_order(rows: Iterable[dict[str, Any]], limit: int | None = DEFAULT_L
                 "notes": ["no interests given (--prefer), so this list is empty"]}
     parts, extra, title = distance_parts(rows, weight, mode, distance_weight, scale_min)
     scored = [(round(sum(p.values()), 2), p, r) for r, p in parts]
-    scored.sort(key=lambda sr: (-sr[0], _car(sr[2]), -sr[2]["latest_cutoff"], sr[2]["uni_code"]))
+    scored.sort(key=lambda sr: (-sr[0], _car(sr[2]), _demand(sr[2]), sr[2]["uni_code"]))
     left_out = len(rows) - len(scored)
     return {
         **base, "title": title, "cutoff_weight": weight, **extra,
@@ -170,7 +193,8 @@ SECTION_STREAMS = {"1": "Arts", "2": "Commerce", "3": "Biological Science", "4":
 
 def own_stream_rows(rows: Iterable[dict[str, Any]], details: dict[str, Any], stream: str | None,
                     limit: int | None = DEFAULT_LIMIT) -> list[dict[str, Any]]:
-    """The "My stream" order: courses the handbook lists under ``stream``, highest last cut-off first.
+    """The "My stream" order: courses the handbook lists under ``stream``, highest last cut-off first,
+    rarely selected ones last. New courses are left out: the page shows them in a box of their own.
 
     The page works this order out itself (frontend utils/course.ts ``ownStreamOrder``, also for saved results); this
     copy only tells the AI which courses the student sees there, so keep the two the same.
@@ -183,10 +207,10 @@ def own_stream_rows(rows: Iterable[dict[str, Any]], details: dict[str, Any], str
         part = section.split(".")
         return SECTION_STREAMS.get(part[2]) if part[:2] == ["2", "2"] and len(part) > 2 else None
 
-    own = [r for r in rows if stream and listed_under(r) == stream]
+    own = [r for r in rows if stream and not r.get("new_course") and listed_under(r) == stream]
     if not any(r.get("latest_cutoff") is not None for r in own):
         return []
-    own.sort(key=lambda r: (-(r["latest_cutoff"] if r.get("latest_cutoff") is not None else -1e9), _car(r)))
+    own.sort(key=lambda r: (r.get("band") == RARE, _demand(r), _car(r)))
     return own[:limit]
 
 

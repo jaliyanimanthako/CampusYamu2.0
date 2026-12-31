@@ -79,6 +79,7 @@ export interface components {
       message?: string;
       started?: number | null;
       finished?: number | null;
+      progress?: number | null;
       [key: string]: unknown;
     };
     CareerStatus: {

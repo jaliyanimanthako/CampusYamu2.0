@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { BandKey, RecommendationReport } from "../api/types.ts";
 import { cx } from "../styles/tiles/cx.ts";
 import page from "../styles/tiles/courses.module.css";
-import { bandLabel, BANDS, fmtMargin, fmtMinutes, outsideStream } from "../utils/course.ts";
+import { BANDS, bandsIn, cardTint, chanceClass, chanceLabel, fmtMargin, fmtMinutes, NEW_COURSE_NOTE, outsideStream, rareNote } from "../utils/course.ts";
 import { keepTabInView } from "../utils/tabs.ts";
 import { MoreBelow } from "./tiles/MoreBelow.tsx";
-import { Crest, linkTo, TintNote } from "./tiles/parts.tsx";
+import { AskIcon, Crest, linkTo, TintNote } from "./tiles/parts.tsx";
 
 const c = cx(page);
 
@@ -53,7 +53,7 @@ export function ResultsView({
   const shown = q || showAll ? found : found.slice(0, FIRST);
   const about = q
     ? `${found.length} found in all groups.`
-    : `${BANDS.find((b) => b.id === band)?.desc}. Nearest first.`;
+    : `${BANDS.find((b) => b.id === band)?.desc.replace("your district", profile.admission_district)}. Nearest first.`;
 
   useEffect(() => {
     const pressed = tabsRef.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
@@ -125,7 +125,7 @@ export function ResultsView({
       </div>
       <div className={c("row")}>
         <div className={c("tabs")} data-tip="chances" ref={tabsRef}>
-          {BANDS.map((b) => (
+          {bandsIn(report).map((b) => (
             <button
               key={b.id}
               type="button"
@@ -148,7 +148,11 @@ export function ResultsView({
         <p className={c("muted sm")} role="status">
           {about}
         </p>
-        {shown.some((r) => outsideStream(report, r)) && <TintNote />}
+        <TintNote
+          outside={shown.some((r) => cardTint(r, outsideStream(report, r)) === "other")}
+          fresh={shown.some((r) => r.new_course)}
+          rare={q ? shown.map((r) => rareNote(report, r)).find(Boolean) : null}
+        />
       </div>
 
       <div className={c("grid")}>
@@ -156,23 +160,28 @@ export function ResultsView({
         {shown.map((r, i) => {
           const at = courseList.indexOf(r.uni_code);
           const outside = outsideStream(report, r);
+          const rare = rareNote(report, r);
           const open = `#/course/${encodeURIComponent(r.uni_code)}`;
           return (
-            <article key={r.uni_code} className={c("c rise", `b-${r.band}`, outside && "other")} style={{ ["--i" as string]: i % 6 }}>
+            <article key={r.uni_code} className={c("c rise", chanceClass(r), cardTint(r, outside))} style={{ ["--i" as string]: i % 6 }}>
               <div className={c("in")}>
                 <div className={c("hd")}>
                   <Crest university={r.university} />
-                  <span className={c("tag band")}>{bandLabel(r.band)}</span>
+                  <span className={c("tag band")}>{chanceLabel(r)}</span>
                 </div>
                 <h3 data-tip={i === 0 ? "open-course" : undefined}>
                   <a {...linkTo(open, onNavigate)}>{r.course_name}</a>
                 </h3>
                 <p className={c("muted sm")}>
                   {outside && <b>{outside} · </b>}
-                  {r.university}
+                  {r.university ?? "University not available"}
                 </p>
                 <div className={c("z num")}>
-                  {r.expected_margin == null ? (
+                  {rare ? (
+                    `${rare[0].toUpperCase()}${rare.slice(1)}. You can still apply, but don’t rely on it.`
+                  ) : r.new_course ? (
+                    NEW_COURSE_NOTE
+                  ) : r.expected_margin == null ? (
                     r.zscore_note || "No cut-off history to compare"
                   ) : (
                     <>
@@ -193,9 +202,7 @@ export function ResultsView({
                       .join(" · ")}
                   </span>
                   <a className={c("save ai")} aria-label={`Ask AI about ${r.course_name}, ${r.university}`} {...linkTo(`${open}/ask`, onNavigate)}>
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.6A7.5 7.5 0 1 1 20 11.5Z" />
-                    </svg>
+                    <AskIcon />
                     Ask AI
                   </a>
                   <button

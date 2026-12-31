@@ -1,5 +1,5 @@
 import type { CourseRow, RankingSuggestion, RecommendationReport } from "../api/types.ts";
-import { BANDS, fmtMinutes, type RankingMode } from "./course.ts";
+import { BANDS, closeMatch, fmtMinutes, type RankingMode } from "./course.ts";
 
 const INTRO: Record<RankingMode, string> = {
   zscore:
@@ -8,9 +8,6 @@ const INTRO: Record<RankingMode, string> = {
   preference: "The courses closest to your interests come first.",
   distance: "Your interests, the cut-offs and the travel time, weighed together.",
 };
-
-/** An interest mark from here up counts as a close match when the report does not say (its `min_mark`). */
-const CLOSE_MATCH = 5;
 
 export interface OrderAdvice {
   summary: string;
@@ -28,11 +25,13 @@ export function orderAdvice(
   courseByCode: Map<string, CourseRow>,
 ): OrderAdvice {
   if (list.length === 0) return { summary: INTRO[mode], points: [] };
-  const named = (r: { course_name: string; university: string }) => `${r.course_name} (${r.university})`;
+  const named = (r: { course_name: string; university: string | null }) => `${r.course_name} (${r.university ?? "university not available"})`;
   const at = (r: RankingSuggestion) => `no. ${list.indexOf(r) + 1}`;
   const highest = <T extends { latest_cutoff?: number | null }>(rows: T[]) =>
     [...rows].sort((a, b) => (b.latest_cutoff ?? -1e9) - (a.latest_cutoff ?? -1e9));
   const points: OrderAdvice["points"] = [];
+  // never point to a course nobody from the district has been selected for lately
+  const hopeful = list.filter((s) => s.band !== "rarely_selected");
 
   const mix = BANDS.map((b) => [list.filter((s) => s.band === b.id).length, b.label] as const)
     .filter(([n]) => n > 0)
@@ -54,7 +53,7 @@ export function orderAdvice(
     ]);
   }
 
-  const near = list.filter((s) => s.car_min != null).sort((a, b) => (a.car_min ?? 0) - (b.car_min ?? 0))[0];
+  const near = hopeful.filter((s) => s.car_min != null).sort((a, b) => (a.car_min ?? 0) - (b.car_min ?? 0))[0];
   if (near) {
     points.push([
       "If being close to home matters more",
@@ -70,9 +69,9 @@ export function orderAdvice(
         `${named(top)}, ${at(top)}, had the highest cut-off here: ${top.latest_cutoff.toFixed(4)}.`,
       ]);
     }
-  } else if (list.some((s) => s.preference_score != null)) {
-    const best = [...list].sort((a, b) => (b.preference_score ?? -1e9) - (a.preference_score ?? -1e9))[0];
-    const close = Number(report.preferences?.min_mark ?? CLOSE_MATCH);
+  } else if (hopeful.some((s) => s.preference_score != null)) {
+    const best = [...hopeful].sort((a, b) => (b.preference_score ?? -1e9) - (a.preference_score ?? -1e9))[0];
+    const close = closeMatch(report);
     points.push([
       "If studying what you like matters more",
       (best.preference_score ?? 0) >= close

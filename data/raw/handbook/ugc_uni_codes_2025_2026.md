@@ -166,7 +166,6 @@
 | Physical Education | University of Jaffna | 081E |
 | Physical Education | Sabaragamuwa University of Sri Lanka | 081L |
 | Sports Science & Management | University of Sri Jayewardenepura | 082C |
-| Sports Science & Management | University of Kelaniya | 082D |
 | Sports Science & Management | Sabaragamuwa University of Sri Lanka | 082L |
 | Speech and Hearing Sciences | University of Kelaniya | 083D |
 | Arabic Language | South Eastern University of Sri Lanka | 084J |
@@ -242,13 +241,6 @@
 | Artificial Intelligence | University of Moratuwa | 117G |
 | Applied Chemistry | University of Kelaniya | 118D |
 | Electronics and Computer Science | University of Kelaniya | 119D |
-| Indigenous Medicinal Resources | Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka | 120P |
-| Health Information and Communication Technology | Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka | 121P |
-| Health Tourism and Hospitality Management | Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka | 122P |
-| Biomedical Technology | Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka | 123P |
-| Indigenous Pharmaceutical Technology | Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka | 124P |
-| Yoga and Parapsychology | Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka | 125P |
-| Social Studies in Indigenous Knowledge | Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka | 126P |
 | Accounting Information Systems | University of Kelaniya | 127D |
 | Arts-Information Technology | University of Sri Jayewardenepura | 128C |
 | Aquatic Bioresources | University of Sri Jayewardenepura | 129C |
@@ -262,4 +254,6 @@
 | Primary Education | University of Colombo | 137A |
 | Medical Imaging Technology | University of Colombo | 138A |
 | Polymer Science and Industrial Management | University of Sri Jayewardenepura | 139C |
-| Service Management | Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka | 140P |
+| Sports Science | University of Kelaniya | 141D |
+| Geographical Information Systems | University of Ruhuna | 142F |
+| Electronic and Intelligent Systems Engineering | University of Peradeniya | 143B |

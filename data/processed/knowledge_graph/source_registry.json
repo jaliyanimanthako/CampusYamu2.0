@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
   "dataset": {
-    "id": "ugc-handbook-2024-2025",
-    "academic_year": "2024/2025",
+    "id": "ugc-handbook-2025-2026",
+    "academic_year": "2025/2026",
     "description": "Non-cutoff handbook sources for the CampusYamu knowledge graph."
   },
   "original_document": {
     "id": "ugc-handbook-original-pdf",
     "title": "Admission to Undergraduate Courses of the Universities in Sri Lanka",
     "publisher": "University Grants Commission, Sri Lanka",
-    "academic_year": "2024/2025",
-    "expected_page_count": 208,
+    "academic_year": "2025/2026",
+    "expected_page_count": 210,
     "path": "data/raw/handbook/student_handbook_english.pdf",
     "media_type": "application/pdf",
-    "size_bytes": 5876649,
+    "size_bytes": 14961593,
     "checksum": {
       "algorithm": "sha256",
-      "value": "d8457dc3dab446f2ef09e792aa4abc3f5f0cb0104b147213d475d327ef365255"
+      "value": "8b9cc7b24ed2a10ed19c22a1e12d0a9336c0db15f1623ea2aca35334e005c93d"
     }
   },
   "sources": [
@@ -24,23 +24,23 @@
       "id": "structured-handbook",
       "role": "narrative_evidence",
       "description": "Cleaned handbook prose, section hierarchy, admission policies, course descriptions, and PDF page markers.",
-      "academic_year": "2024/2025",
+      "academic_year": "2025/2026",
       "required": true,
       "path": "data/raw/handbook/student_handbook_english_structured.md",
       "media_type": "text/markdown",
-      "size_bytes": 298105,
+      "size_bytes": 293082,
       "checksum": {
         "algorithm": "sha256",
-        "value": "7f75c2182b1a41f886be7aefbb0d0e5242838ea3c9360e179f2e42ffad67a381"
+        "value": "bb87fc7efcad99635b1a22ebe98cd8bbce4e4372c7a4500a4482b3c221293dc5"
       },
-      "line_count": 7733,
+      "line_count": 7623,
       "logical_datasets": [
         {
           "id": "handbook-narrative",
           "description": "Narrative evidence and admission rules",
           "pdf_pages": {
             "start": 1,
-            "end": 208
+            "end": 210
           }
         }
       ]
@@ -49,25 +49,25 @@
       "id": "uni-code-assignments",
       "role": "course_offerings",
       "description": "Course, institution, and Uni-Code assignments.",
-      "academic_year": "2024/2025",
+      "academic_year": "2025/2026",
       "required": true,
-      "path": "data/raw/handbook/ugc_uni_codes_2024_2025.md",
+      "path": "data/raw/handbook/ugc_uni_codes_2025_2026.md",
       "media_type": "text/markdown",
-      "size_bytes": 17521,
+      "size_bytes": 16742,
       "checksum": {
         "algorithm": "sha256",
-        "value": "a455507ffd9641dcff59c171ef17ddbcb9a4069b6a9bb4d1ff924c165342485e"
+        "value": "1a84c1128be1bb36296fa92f5f744b63ab75394269e7444825d9c90b769a22bf"
       },
-      "line_count": 265,
+      "line_count": 259,
       "logical_datasets": [
         {
           "id": "course-offerings",
           "description": "Course offerings and their Uni-Codes",
           "pdf_pages": {
-            "start": 150,
-            "end": 156
+            "start": 149,
+            "end": 161
           },
-          "expected_records": 261
+          "expected_records": 255
         }
       ]
     },
@@ -75,14 +75,14 @@
       "id": "ol-and-aptitude-requirements",
       "role": "eligibility_requirements",
       "description": "O/L subject-grade requirements and aptitude-test mappings.",
-      "academic_year": "2024/2025",
+      "academic_year": "2025/2026",
       "required": true,
-      "path": "data/raw/handbook/ugc_ol_requirements_and_aptitude_tests_2024_2025.md",
+      "path": "data/raw/handbook/ugc_ol_requirements_and_aptitude_tests_2025_2026.md",
       "media_type": "text/markdown",
-      "size_bytes": 5460,
+      "size_bytes": 5445,
       "checksum": {
         "algorithm": "sha256",
-        "value": "ace75423ec85e0a30d7ad6ccaa15d34898b097bd9faac860d82099a0c73e8538"
+        "value": "925c16fcf122e8be0b929011bf900b873198c2b0f6aaa3804f165b38851cc1f7"
       },
       "line_count": 101,
       "logical_datasets": [
@@ -90,8 +90,8 @@
           "id": "ol-requirements",
           "description": "O/L requirement table rows before Uni-Code expansion",
           "pdf_pages": {
-            "start": 157,
-            "end": 158
+            "start": 156,
+            "end": 157
           },
           "expected_records": 31
         },
@@ -99,8 +99,8 @@
           "id": "aptitude-test-requirements",
           "description": "Course offerings requiring an aptitude test",
           "pdf_pages": {
-            "start": 159,
-            "end": 159
+            "start": 158,
+            "end": 158
           },
           "expected_records": 24
         }
@@ -110,41 +110,41 @@
       "id": "intake-distribution",
       "role": "intake_records",
       "description": "Course-level and institution-level proposed intake records.",
-      "academic_year": "2024/2025",
+      "academic_year": "2025/2026",
       "required": true,
-      "path": "data/raw/handbook/ugc_annex_a_b_intake_distribution_2024_2025.md",
+      "path": "data/raw/handbook/ugc_annex_a_b_intake_distribution_2025_2026.md",
       "media_type": "text/markdown",
-      "size_bytes": 16366,
+      "size_bytes": 15676,
       "checksum": {
         "algorithm": "sha256",
-        "value": "11e62420b30dbb1e88d626065a7429dd42365539f2b5f0e400998e4d22a1bc4b"
+        "value": "3fad15bb4234759f0ddc9a0239ec4a86c8ff17cbb9e770f96f6da21b90295d4a"
       },
-      "line_count": 534,
+      "line_count": 519,
       "logical_datasets": [
         {
           "id": "course-intake",
           "description": "Aggregate intake by course",
           "pdf_pages": {
-            "start": 198,
-            "end": 201
+            "start": 200,
+            "end": 203
           },
-          "expected_records": 126
+          "expected_records": 121
         },
         {
           "id": "offering-intake",
           "description": "Institution-specific intake by course offering",
           "pdf_pages": {
-            "start": 202,
-            "end": 205
+            "start": 204,
+            "end": 207
           },
-          "expected_records": 261
+          "expected_records": 255
         },
         {
           "id": "additional-intake",
           "description": "Additional Arts intake not assigned to one offering",
           "pdf_pages": {
-            "start": 205,
-            "end": 205
+            "start": 207,
+            "end": 207
           },
           "expected_records": 1
         }
@@ -154,7 +154,7 @@
   "excluded_sources": [
     {
       "path": "data/raw/zscores/z_scores.db",
-      "owner": "zscore_agent",
+      "owner": "campusyamu.agents.zscore",
       "reason": "Historical cutoff data and forecasts remain outside the knowledge graph."
     }
   ]
