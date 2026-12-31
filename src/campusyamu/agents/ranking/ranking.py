@@ -162,6 +162,34 @@ def distance_order(rows: Iterable[dict[str, Any]], limit: int | None = DEFAULT_L
     }
 
 
+# handbook section 2.2.N -> the stream its courses are listed under (2.2.8 = several streams)
+SECTION_STREAMS = {"1": "Arts", "2": "Commerce", "3": "Biological Science", "4": "Physical Science",
+                   "5": "Engineering Technology", "6": "Biosystems Technology",
+                   "7": "Information Communication Technology"}
+
+
+def own_stream_rows(rows: Iterable[dict[str, Any]], details: dict[str, Any], stream: str | None,
+                    limit: int | None = DEFAULT_LIMIT) -> list[dict[str, Any]]:
+    """The "My stream" order: courses the handbook lists under ``stream``, highest last cut-off first.
+
+    The page works this order out itself (frontend utils/course.ts ``ownStreamOrder``, also for saved results); this
+    copy only tells the AI which courses the student sees there, so keep the two the same.
+    """
+
+    def listed_under(row: dict[str, Any]) -> str | None:
+        blocks = (details.get(row.get("course_code") or "") or {}).get("blocks") or []
+        index = row.get("details_block") or 0
+        section = str(blocks[index].get("section") or "") if index < len(blocks) else ""
+        part = section.split(".")
+        return SECTION_STREAMS.get(part[2]) if part[:2] == ["2", "2"] and len(part) > 2 else None
+
+    own = [r for r in rows if stream and listed_under(r) == stream]
+    if not any(r.get("latest_cutoff") is not None for r in own):
+        return []
+    own.sort(key=lambda r: (-(r["latest_cutoff"] if r.get("latest_cutoff") is not None else -1e9), _car(r)))
+    return own[:limit]
+
+
 ORDERS: dict[str, Callable[..., dict[str, Any]]] = {
     "zscore": zscore_order,
     "preference": preference_order,

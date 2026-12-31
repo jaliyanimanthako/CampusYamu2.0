@@ -5,12 +5,15 @@
 * ``LLMFeedback`` sends the same facts to the llm.provider model once (strict JSON schema) and
   gets back friendlier wording. It may only refer to the courses it was given;
   unknown codes are dropped, and any course it skips gets the template note.
+* The same call also writes advice for the other orders on the page (``order_facts``): by chance, my stream and by
+  interest. There is no template for those: without the LLM the page words them itself.
 * ``FeedbackWriter`` picks the LLM when a key is set, else the template.
 """
 
 from __future__ import annotations
 
 import json
+from collections import Counter
 from typing import Any
 
 from campusyamu.core import settings
@@ -21,6 +24,12 @@ from .sensitivity import PROFILE_LABELS
 from campusyamu.prompts.feedback import FEEDBACK_SYSTEM as SYSTEM_PROMPT
 
 MAX_NOTE_CHARS = 320
+MAX_POINTS = 4
+ORDER_MEANING = {
+    "zscore": "By chance: hardest courses first (unlikely, reach, competitive, strong), highest cut-off first in each",
+    "stream": "My stream: only courses listed under the student's own stream, highest cut-off first",
+    "preference": "By interest: the courses closest to what the student wrote come first",
+}
 WHAT_IF = [p for p in PROFILE_LABELS if p != "balanced"]
 STRENGTH_TEXT = {"interest": "it fits your interests", "cutoff": "it is a high-demand course (high cut-off)",
                  "distance": "it is close to home"}
@@ -34,6 +43,29 @@ BAND_TEXT = {"strong": "your Z-score is at or above recent cut-offs",
 
 def _name(c: dict[str, Any]) -> str:
     return f"{c['course_name']} ({c['university']})"
+
+
+def order_facts(orders: dict[str, list[str]], rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """What the LLM needs to advise on the other orders: ``orders`` is {order id: uni codes as shown}."""
+
+    by_code = {r["uni_code"]: r for r in rows}
+    shown = {name: [c for c in codes if c in by_code] for name, codes in orders.items() if name in ORDER_MEANING}
+    shown = {name: codes for name, codes in shown.items() if codes}
+    strong = sorted((r for r in rows if r.get("band") == "strong"), key=lambda r: -(r.get("latest_cutoff") or 0))
+
+    def facts(r: dict[str, Any]) -> dict[str, Any]:
+        out = {"name": _name(r), "band": r.get("band"), "latest_cutoff": r.get("latest_cutoff"),
+               "car_min": r.get("car_min"), "interest": r.get("preference_score"),
+               "interest_by_phrase": {m["phrase"]: m["net"] for m in r.get("preference_marks") or []}}
+        return {**out, "aptitude_test": True} if r.get("aptitude_test") else out
+
+    return {
+        "orders": {name: {"meaning": ORDER_MEANING[name], "courses": codes,
+                          "bands": dict(Counter(by_code[c].get("band") for c in codes)),
+                          "strong_courses_not_in_this_order": [_name(r) for r in strong if r["uni_code"] not in codes][:3]}
+                   for name, codes in shown.items()},
+        "order_courses": {c: facts(by_code[c]) for c in sorted({c for codes in shown.values() for c in codes})},
+    }
 
 
 class TemplateFeedback:
@@ -125,7 +157,8 @@ class LLMFeedback:
         self.timeout = timeout
         self.template = TemplateFeedback()
 
-    def request_payload(self, analysis: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+    def request_payload(self, analysis: dict[str, Any], context: dict[str, Any],
+                        other: dict[str, Any] | None = None) -> dict[str, Any]:
         codes = [c["uni_code"] for c in analysis["courses"]]
         facts = {
             "student": context,
@@ -138,6 +171,9 @@ class LLMFeedback:
             "safe_picks": analysis["safe_picks"],
             "close_calls": analysis["close_calls"],
         }
+        names = list((other or {}).get("orders") or {})
+        if names:
+            facts.update(other)
         code = {"type": "string", "enum": codes}
         schema = {
             "type": "object", "additionalProperties": False,
@@ -156,6 +192,14 @@ class LLMFeedback:
                 "cautions": {"type": "array", "items": {"type": "string"}},
             },
         }
+        if names:
+            schema["required"].append("order_advice")
+            schema["properties"]["order_advice"] = {"type": "array", "items": {
+                "type": "object", "additionalProperties": False, "required": ["order", "summary", "points"],
+                "properties": {"order": {"type": "string", "enum": names}, "summary": {"type": "string"},
+                               "points": {"type": "array", "items": {
+                                   "type": "object", "additionalProperties": False, "required": ["title", "text"],
+                                   "properties": {"title": {"type": "string"}, "text": {"type": "string"}}}}}}}
         return {"model": self.model, "store": False, "max_output_tokens": 8000,
                 "input": [{"role": "system", "content": SYSTEM_PROMPT},
                           {"role": "user", "content": json.dumps(facts, ensure_ascii=False, default=str)}],
@@ -165,10 +209,28 @@ class LLMFeedback:
     def _call(self, payload: dict[str, Any]) -> dict[str, Any]:
         return llm.call_structured(payload, self.api_key, self.timeout, "CampusYamu-RankingFeedback/0.1")
 
-    def write(self, analysis: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
-        return self.parse(self._call(self.request_payload(analysis, context)), analysis, context)
+    def write(self, analysis: dict[str, Any], context: dict[str, Any],
+              other: dict[str, Any] | None = None) -> dict[str, Any]:
+        return self.parse(self._call(self.request_payload(analysis, context, other)), analysis, context, other)
 
-    def parse(self, raw: dict[str, Any], analysis: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+    @staticmethod
+    def parse_orders(raw: dict[str, Any], other: dict[str, Any] | None) -> dict[str, Any]:
+        """{order id: {"summary", "points"}} for the orders we asked about; an empty answer is left out."""
+
+        def text(value: Any, limit: int) -> str:
+            return " ".join(str(value or "").split())[:limit]
+        known, found = (other or {}).get("orders") or {}, {}
+        for item in raw.get("order_advice") or []:
+            summary = text(item.get("summary"), 3 * MAX_NOTE_CHARS)
+            points = [{"title": text(p.get("title"), 80), "text": text(p.get("text"), 2 * MAX_NOTE_CHARS)}
+                      for p in item.get("points") or []]
+            if item.get("order") in known and summary:
+                found[item["order"]] = {"summary": summary,
+                                        "points": [p for p in points if p["title"] and p["text"]][:MAX_POINTS]}
+        return found
+
+    def parse(self, raw: dict[str, Any], analysis: dict[str, Any], context: dict[str, Any],
+              other: dict[str, Any] | None = None) -> dict[str, Any]:
         """Keep only what refers to known courses/profiles; fill gaps from the template."""
 
         fallback = self.template.write(analysis, context)
@@ -192,6 +254,7 @@ class LLMFeedback:
             "summary": " ".join(str(raw.get("summary", "")).split()) or fallback["summary"],
             "course_notes": notes, "priorities": priorities, "close_calls": close,
             "cautions": [" ".join(str(c).split()) for c in raw.get("cautions", []) if str(c).strip()][:6],
+            "orders": self.parse_orders(raw, other),
             "notes": [],
         }
         missing = len(known) - given
@@ -213,13 +276,14 @@ class FeedbackWriter:
             except RuntimeError as exc:
                 self.reason = f"LLM not used: {exc}"
 
-    def write(self, analysis: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+    def write(self, analysis: dict[str, Any], context: dict[str, Any],
+              other: dict[str, Any] | None = None) -> dict[str, Any]:
         if not analysis.get("courses"):
             return {"method": "none", "summary": "", "course_notes": {}, "priorities": [], "close_calls": [],
                     "cautions": [], "notes": ["nothing to explain (no interests or no ranked options)"]}
         if self.llm is not None:
             try:
-                return self.llm.write(analysis, context)
+                return self.llm.write(analysis, context, other)
             except (RuntimeError, ValueError, KeyError) as exc:
                 result = self.template.write(analysis, context)
                 result["notes"].append(f"LLM call failed ({exc}); used template feedback")

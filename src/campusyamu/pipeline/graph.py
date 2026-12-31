@@ -51,8 +51,8 @@ from campusyamu.agents.course_details import HandbookCourseIndex
 from campusyamu.agents.course_finder.finder import BLOCKED_OL, CourseFinder, ProfileError, StudentProfile
 from campusyamu.agents.preference import Interpretation, Preference, PreferenceInterpreter, categorize, load_course_tags
 from campusyamu.agents.preference.categorizer import DEFAULT_MIN_MARK
-from campusyamu.agents.ranking import DEFAULT_LIMIT, build_rankings
-from campusyamu.agents.ranking.feedback import FeedbackWriter
+from campusyamu.agents.ranking import DEFAULT_LIMIT, build_rankings, own_stream_rows
+from campusyamu.agents.ranking.feedback import FeedbackWriter, order_facts
 from campusyamu.agents.ranking.sensitivity import analyse
 from campusyamu.agents.zscore import ZScoreAgent
 from campusyamu.agents.zscore.models import ZScoreRequest
@@ -285,7 +285,12 @@ def build_pipeline(finder: CourseFinder | None = None, zscore: ZScoreAgent | Non
                    "home": f"{origin['town']} ({origin['district']} district)",
                    "interests": (report.get("preferences") or {}).get("text")}
         distance = report["rankings"]["distance"]
-        feedback = feedback_writer.write(distance["analysis"], context)
+        rows = [row for band in report["bands"].values() for row in band]
+        shown = {name: [s["uni_code"] for s in report["rankings"][name]["suggestions"]]
+                 for name in ("zscore", "preference")}
+        shown["stream"] = [r["uni_code"] for r in own_stream_rows(rows, report.get("course_details") or {},
+                                                                  profile.get("stream"), suggestions)]
+        feedback = feedback_writer.write(distance["analysis"], context, order_facts(shown, rows))
         rankings = {**report["rankings"], "distance": {**distance, "feedback": feedback}}
         return {"report": {**report, "rankings": rankings}}
 

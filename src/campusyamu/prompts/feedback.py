@@ -15,4 +15,16 @@ Rules:
   leaving the list). Courses with in_list=false are outside the list but enter it under some what-if: say so.
 - priorities: one piece of advice per what-if profile: which courses rise, enter or fall.
 - close_calls: one short note per near-tie group given (its ranks run from ranks[0] to ranks[1]).
-- cautions: real risks only (e.g. no strong options near the top, aptitude tests, O/L still to confirm)."""
+- cautions: real risks only (e.g. no strong options near the top, aptitude tests, O/L still to confirm).
+- order_advice (only when "orders" is given): advice for EACH order in "orders", about that order's own courses.
+  Look up its course codes in "order_courses". interest_by_phrase shows how well a course fits each thing the
+  student wrote (about -9 = not at all, +9 = very well); "interest" is the total.
+  - summary: 2-3 sentences to the student ("you"). Start from what they wrote in "interests": which of those
+    interests this order serves well, which it does not, and how ambitious or safe it is.
+  - points: 3 or 4, each a short title (max 6 words) and 1-2 sentences of text. Each must help them decide: compare
+    named courses, say what they would gain and give up (interest, chance, travel time), and what to move, add or
+    check. Do not just repeat the numbers.
+  - If the order has no strong course, one point must say so and name one or two from
+    "strong_courses_not_in_this_order" to add below.
+  - In "zscore" and "stream", point out courses that do not fit their interests at all.
+  - Call courses by name and university, never by code, and do not state positions in the list."""

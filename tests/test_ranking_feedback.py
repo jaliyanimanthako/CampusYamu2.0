@@ -4,7 +4,8 @@ import json
 import unittest
 
 from campusyamu.agents.course_finder.finder import CourseFinder
-from campusyamu.agents.ranking.feedback import FeedbackWriter, LLMFeedback, TemplateFeedback
+from campusyamu.agents.ranking import own_stream_rows
+from campusyamu.agents.ranking.feedback import FeedbackWriter, LLMFeedback, TemplateFeedback, order_facts
 from campusyamu.agents.ranking.sensitivity import analyse
 from campusyamu.pipeline.graph import build_pipeline, run_pipeline
 
@@ -107,6 +108,50 @@ class FeedbackTests(unittest.TestCase):
         self.assertEqual(fb["method"], "template")
         self.assertIn("offline", fb["notes"][-1])
         self.assertEqual(FeedbackWriter(use_llm=False).write({"courses": []}, CONTEXT)["method"], "none")
+
+
+class OtherOrdersTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.analysis = analyse(ROWS, limit=3)
+        marks = [{"rank": 1, "phrase": "design", "mark": 8, "mismatch": -2, "net": 6}]
+        rows = [{**ROWS[0], "preference_marks": marks}, *ROWS[1:]]
+        self.other = order_facts({"zscore": ["HIGH", "MID", "GONE"], "preference": ["LIKE", "NEAR"], "stream": []}, rows)
+
+    def test_facts_cover_only_the_orders_with_courses(self) -> None:
+        self.assertEqual(set(self.other["orders"]), {"zscore", "preference"})
+        chance = self.other["orders"]["zscore"]
+        self.assertEqual(chance["courses"], ["HIGH", "MID"])
+        self.assertEqual(chance["bands"], {"unlikely": 1, "reach": 1})
+        self.assertEqual(chance["strong_courses_not_in_this_order"], ["Course NEAR (U)"])
+        self.assertEqual(self.other["order_courses"]["NEAR"]["interest_by_phrase"], {"design": 6})
+
+    def test_one_call_asks_for_all_orders(self) -> None:
+        payload = LLMFeedback(model="test", api_key="k").request_payload(self.analysis, CONTEXT, self.other)
+        schema = payload["text"]["format"]["schema"]
+        self.assertIn("order_advice", schema["required"])
+        self.assertEqual(schema["properties"]["order_advice"]["items"]["properties"]["order"]["enum"],
+                         ["zscore", "preference"])
+        self.assertIn("orders", json.loads(payload["input"][1]["content"]))
+
+    def test_answer_keeps_only_known_orders_and_full_points(self) -> None:
+        point = {"title": " A ", "text": "Look at  this."}
+        raw = {"order_advice": [{"order": "zscore", "summary": "Ambitious.", "points": [point] * 6},
+                                {"order": "made_up", "summary": "x", "points": []},
+                                {"order": "preference", "summary": " ", "points": [point]}]}
+        fb = LLMFeedback(model="test", api_key="k").parse(raw, self.analysis, CONTEXT, self.other)
+        self.assertEqual(set(fb["orders"]), {"zscore"})
+        self.assertEqual(fb["orders"]["zscore"]["points"], [{"title": "A", "text": "Look at this."}] * 4)
+
+    def test_own_stream_order(self) -> None:
+        details = {"1": {"blocks": [{"section": "2.2.8.1"}, {"section": "2.2.4.11"}]}, "2": {"blocks": [{"section": "2.2.1.1"}]}}
+        rows = [{"uni_code": "low", "course_code": "1", "details_block": 1, "latest_cutoff": 1.0},
+                {"uni_code": "none", "course_code": "1", "details_block": 1, "latest_cutoff": None},
+                {"uni_code": "high", "course_code": "1", "details_block": 1, "latest_cutoff": 2.0},
+                {"uni_code": "common", "course_code": "1", "details_block": 0, "latest_cutoff": 2.5},
+                {"uni_code": "arts", "course_code": "2", "latest_cutoff": 2.5}, {"uni_code": "unknown"}]
+        self.assertEqual([r["uni_code"] for r in own_stream_rows(rows, details, "Physical Science")],
+                         ["high", "low", "none"])
+        self.assertEqual(own_stream_rows(rows[1:2], details, "Physical Science"), [])
 
 
 class PipelineFeedbackTests(unittest.TestCase):
