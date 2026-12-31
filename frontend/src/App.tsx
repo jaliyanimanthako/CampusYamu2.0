@@ -90,10 +90,10 @@ const queryClient = new QueryClient({
 const isSignInReturn = () => /^#\/?(.*&)?access_token=/.test(window.location.hash);
 const cameFromSignIn = isSignInReturn();
 
-function parseHash(): { route: AppRoute; arg?: string } {
+function parseHash(): { route: AppRoute; arg?: string; part?: string } {
   if (isSignInReturn()) return { route: "home" };
   const raw = window.location.hash.replace(/^#\/?/, "");
-  const [head, arg] = raw.split("/");
+  const [head, arg, part] = raw.split("/");
   const path = window.location.pathname.replace(/\/+$/, "");
   if (!head) {
     if (path === "/ctrl") return { route: "ctrl" };
@@ -114,7 +114,7 @@ function parseHash(): { route: AppRoute; arg?: string } {
     case "ctrl":
     case "privacy":
     case "terms":
-      return { route: head, arg: arg ? decodeURIComponent(arg) : undefined };
+      return { route: head, arg: arg ? decodeURIComponent(arg) : undefined, part };
     default:
       return { route: "notfound" };
   }
@@ -660,7 +660,7 @@ function AppShell() {
           onToggleCourse={courseList.toggleCourse}
           onEditResults={() => navigate("#/form")}
           onOpenRankings={() => navigate("#/rankings")}
-          onOpenCourse={(uni) => navigate(`#/course/${encodeURIComponent(uni)}`)}
+          onNavigate={navigate}
         />
       );
     }
@@ -702,6 +702,7 @@ function AppShell() {
         <CourseDetailView
           report={report}
           course={course}
+          startAtChat={hashState.part === "ask"}
           inListIndex={courseList.uniCodes.indexOf(course.uni_code)}
           onToggleCourse={courseList.toggleCourse}
           chatUsage={me?.usage?.chat ?? null}
@@ -712,6 +713,7 @@ function AppShell() {
             )
           }
           onBack={() => safeBack("#/results")}
+          onOpenRankings={() => navigate("#/rankings")}
           onToast={showToast}
         />
       );

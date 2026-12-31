@@ -28,11 +28,14 @@ const c = cx(page);
 interface CourseDetailViewProps {
   report: RecommendationReport;
   course: CourseRow;
+  /** Opened with "Ask AI": the page starts at the chat. */
+  startAtChat?: boolean;
   inListIndex: number;
   onToggleCourse: (uniCode: string) => void;
   chatUsage: Usage | null;
   onUpdateChatUsage: (usage: Usage) => void;
   onBack: () => void;
+  onOpenRankings: () => void;
   onToast: (msg: string) => void;
   /** Signed-in student's first name from GET /v1/me; null for guests or before it loads. */
   firstName?: string | null;
@@ -214,11 +217,13 @@ function AnswerWithCitations({ text }: { text: string }) {
 export function CourseDetailView({
   report,
   course,
+  startAtChat = false,
   inListIndex,
   onToggleCourse,
   chatUsage,
   onUpdateChatUsage,
   onBack,
+  onOpenRankings,
   onToast,
   firstName = null,
 }: CourseDetailViewProps) {
@@ -231,6 +236,9 @@ export function CourseDetailView({
   const [busy, setBusy] = useState(false);
   const [career, setCareer] = useState<CareerStatus | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const chatRef = useRef<HTMLElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const movedRef = useRef(false);
   const prevJobStateRef = useRef<string | undefined>(undefined);
 
   const block = report.course_details?.[course.course_code]?.blocks?.[course.details_block ?? 0];
@@ -304,6 +312,25 @@ export function CourseDetailView({
     const el = bodyRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, busy, streamingText]);
+
+  useEffect(() => {
+    if (!startAtChat) return;
+    movedRef.current = false;
+    // on a phone the keyboard would cover the ready-made questions, so there the student taps the box
+    if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus({ preventScroll: true });
+    const moved = () => {
+      movedRef.current = true;
+    };
+    const signs = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+    signs.forEach((name) => window.addEventListener(name, moved, { passive: true }));
+    return () => signs.forEach((name) => window.removeEventListener(name, moved));
+  }, [startAtChat, course.uni_code]);
+
+  // again when the career part arrives: on a phone it sits above the chat and pushes it down
+  const careerLoaded = career !== null;
+  useEffect(() => {
+    if (startAtChat && !movedRef.current) chatRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [startAtChat, course.uni_code, careerLoaded]);
 
   const askQuestion = async (questionText: string) => {
     const q = questionText.trim();
@@ -447,14 +474,19 @@ export function CourseDetailView({
               </b>
             </div>
           </div>
-          <button
-            type="button"
-            className={c("btn")}
-            aria-pressed={inListIndex >= 0}
-            onClick={() => onToggleCourse(course.uni_code)}
-          >
-            {inListIndex >= 0 ? `✓ In my list, no. ${inListIndex + 1}` : "+ Add to my list"}
-          </button>
+          <div className={c("row")}>
+            <button
+              type="button"
+              className={c("btn")}
+              aria-pressed={inListIndex >= 0}
+              onClick={() => onToggleCourse(course.uni_code)}
+            >
+              {inListIndex >= 0 ? `✓ In my list, no. ${inListIndex + 1}` : "+ Add to my list"}
+            </button>
+            <button type="button" className={c("btn line")} onClick={onOpenRankings}>
+              Which should I put first? <i aria-hidden="true">→</i>
+            </button>
+          </div>
         </div>
         <div className={c("r num")}>
           {isNumber(margin) ? (
@@ -505,7 +537,7 @@ export function CourseDetailView({
           )}
         </div>
 
-        <aside className={c("box chat")} aria-label="Ask about this course">
+        <aside ref={chatRef} className={c("box chat")} aria-label="Ask about this course">
           <div className={c("h")}>
             <img src="/brand/logo-whales.svg" alt="" />
             <div>
@@ -572,6 +604,7 @@ export function CourseDetailView({
 
           <form className={c("w")} data-tip="chat" onSubmit={handleSubmit}>
             <textarea
+              ref={inputRef}
               className={c("input")}
               rows={1}
               maxLength={1000}
