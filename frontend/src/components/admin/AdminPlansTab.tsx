@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Fragment, useCallback, useEffect, useState, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   adminApi,
@@ -6,6 +6,7 @@ import {
   type AdminPlan,
   type AdminPlanLimit,
 } from "../../api/adminClient";
+import { Dialog, FEATURES, Field, Loading, REASON_SHORT, Reason, Table, Who, c, fmtDate } from "./parts.tsx";
 
 interface AdminPlansTabProps {
   sb: SupabaseClient | null;
@@ -14,17 +15,16 @@ interface AdminPlansTabProps {
   onToast: (message: string) => void;
 }
 
-const FEATURES: [string, string][] = [
-  ["chat", "Course chat"],
-  ["ai_recommendations", "AI recommendations"],
-  ["research", "Career research"],
-];
-
 function fmtLimit(lim?: AdminPlanLimit): string {
   if (!lim) return "—";
-  const d = lim.day == null ? "∞/day" : `${lim.day}/day`;
-  const m = lim.month == null ? "∞/mo" : `${lim.month}/mo`;
-  return `${d} · ${m}`;
+  const parts = [lim.day != null && `${lim.day} a day`, lim.month != null && `${lim.month} a month`].filter(Boolean);
+  return parts.join(", ") || "No limit";
+}
+
+function fmtPrice(p: AdminPlan): string {
+  const amounts = [p.price_lkr != null && `Rs. ${p.price_lkr}`, p.price_usd != null && `$${Number(p.price_usd).toFixed(2)}`].filter(Boolean);
+  if (amounts.length) return amounts.join(" / ") + (p.billing_interval ? ` a ${p.billing_interval}` : "");
+  return p.is_default ? "Free" : "Price not set";
 }
 
 function emptyLimits(): Record<string, { day: string; month: string }> {
@@ -126,7 +126,7 @@ export function AdminPlansTab({
     e.preventDefault();
     if (!editing) return;
     if (reason.trim().length < 3) {
-      setFormError("Please enter a reason (at least 3 characters).");
+      setFormError(REASON_SHORT);
       return;
     }
     setSaving(true);
@@ -171,7 +171,7 @@ export function AdminPlansTab({
     e.preventDefault();
     if (!quickModal) return;
     if (quickReason.trim().length < 3) {
-      setQuickError("Please enter a reason (at least 3 characters).");
+      setQuickError(REASON_SHORT);
       return;
     }
     setSaving(true);
@@ -197,296 +197,179 @@ export function AdminPlansTab({
     }
   };
 
+  const soon = billing?.ending_in_7_days ?? [];
+  const openQuick = (kind: "default" | "archive" | "restore", plan: AdminPlan) => {
+    setQuickModal({ kind, plan });
+    setQuickReason("");
+    setQuickError("");
+  };
+  const quickTitle = { default: "Make", archive: "Archive", restore: "Restore" };
+
   return (
     <>
-      <section className="card">
-        <div className="adm-row-between">
-          <div>
-            <span className="label">Subscription tiers</span>
-            <h2>Plans</h2>
-          </div>
-          <div className="adm-inline-actions">
-            <button type="button" className="btn outline sm" onClick={() => void load()}>
-              Refresh
-            </button>
-            <button type="button" className="btn sm" onClick={openCreate}>
-              + New plan
-            </button>
-          </div>
-        </div>
+      <div className={c("head")}>
+        <h1>Plans</h1>
+        <button type="button" className={c("btn push")} onClick={openCreate}>New plan</button>
+      </div>
 
-        {error ? (
-          <p className="warn-text" style={{ marginTop: 14 }}>{error}</p>
-        ) : loading && plans.length === 0 ? (
-          <div className="empty">Loading plans…</div>
-        ) : (
-          <div className="adm-plan-grid">
-            {plans.map((p) => (
-              <div key={p.id} className={`item ${!p.active ? "decided" : ""}`}>
-                <div className="item-head">
-                  <div>
-                    <h3>{p.name}</h3>
-                    <span className="muted">
-                      <code>{p.id}</code>
-                      {p.price_lkr != null || p.price_usd != null
-                        ? ` · ${p.price_lkr != null ? `LKR ${p.price_lkr}` : ""}${p.price_lkr != null && p.price_usd != null ? " / " : ""}${p.price_usd != null ? `$${p.price_usd}` : ""}${p.billing_interval ? ` per ${p.billing_interval}` : ""}`
-                        : " · Free"}
-                    </span>
-                  </div>
-                  <div className="chips">
-                    {p.is_default && <span className="chip ok">Default</span>}
-                    {!p.active && <span className="chip no">Archived</span>}
-                    {p.subscribers != null && <span className="chip plain">{p.subscribers} active</span>}
-                  </div>
-                </div>
-
-                {p.description && <p className="muted" style={{ margin: 0 }}>{p.description}</p>}
-
-                <div className="box">
-                  {FEATURES.map(([k, label]) => (
-                    <div key={k} className="adm-row-between" style={{ padding: "3px 0" }}>
-                      <span>{label}</span>
-                      <strong>{fmtLimit(p.limits?.[k])}</strong>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="adm-inline-actions">
-                  <button type="button" className="btn outline sm" onClick={() => openEdit(p)}>
-                    Edit
-                  </button>
-                  {!p.is_default && p.active && (
-                    <button
-                      type="button"
-                      className="btn outline sm"
-                      onClick={() => {
-                        setQuickModal({ kind: "default", plan: p });
-                        setQuickReason("");
-                        setQuickError("");
-                      }}
-                    >
-                      Make default
-                    </button>
-                  )}
-                  {!p.is_default && (
-                    <button
-                      type="button"
-                      className="btn outline sm"
-                      onClick={() => {
-                        setQuickModal({ kind: p.active ? "archive" : "restore", plan: p });
-                        setQuickReason("");
-                        setQuickError("");
-                      }}
-                    >
-                      {p.active ? "Archive" : "Restore"}
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      {error && <p className={c("err")} role="alert" style={{ marginBottom: 16 }}>{error}</p>}
+      {loading && plans.length === 0 && <Loading>Loading plans…</Loading>}
 
       {billing && (
-        <section className="card">
-          <span className="label">Subscriptions overview</span>
-          <h2>Billing summary</h2>
-
-          <div className="kpis" style={{ marginTop: 14 }}>
-            <div className="kpi">
-              <div className="k-label">Active subscribers</div>
-              <div className="k-val">{billing.total_subscribers}</div>
-              <div className="k-sub">{billing.manual} granted by admin</div>
-            </div>
-            <div className="kpi">
-              <div className="k-label">Default plan</div>
-              <div className="k-val">{billing.default_plan?.name || "Free"}</div>
-              <div className="k-sub">Without a subscription</div>
-            </div>
-            <div className="kpi">
-              <div className="k-label">Ending in 7 days</div>
-              <div className="k-val">{billing.ending_in_7_days?.length ?? 0}</div>
-              <div className="k-sub">{billing.ended_last_30_days} ended in last 30d</div>
-            </div>
-            <div className="kpi">
-              <div className="k-label">Gateway revenue</div>
-              <div className="k-val">{billing.revenue ? "Connected" : "—"}</div>
-              <div className="k-sub">{billing.revenue ? "Live billing" : "Connect gateway later"}</div>
-            </div>
+        <section className={c("box figs")}>
+          <div>
+            <span>On a paid plan</span>
+            <b className={c("num")}>{billing.total_subscribers}</b>
+            <span>{billing.manual} given by an admin</span>
           </div>
+          <div>
+            <span>Default plan</span>
+            <b>{billing.default_plan?.name || "Free"}</b>
+            <span>For everyone else</span>
+          </div>
+          <div>
+            <span>Ending in 7 days</span>
+            <b className={c("num")}>{soon.length}</b>
+            <span>{billing.ended_last_30_days} ended in the last 30 days</span>
+          </div>
+          <div>
+            <span>Online payments</span>
+            <b>{billing.revenue ? "On" : "Not yet"}</b>
+            <span>{billing.revenue ? "Payment service connected" : "No payment service"}</span>
+          </div>
+        </section>
+      )}
 
-          {billing.ending_in_7_days?.length > 0 && (
-            <div className="box" style={{ marginTop: 16 }}>
-              <span className="label">Ending in the next 7 days</span>
-              <div className="tbl-wrap">
-                <table className="tbl adm-click-rows">
-                  <thead>
-                    <tr>
-                      <th>Student</th>
-                      <th>Plan</th>
-                      <th>Status</th>
-                      <th>Ends</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {billing.ending_in_7_days.map((row, idx) => (
-                      <tr key={`${row.user_id}-${idx}`} onClick={() => onOpenUser(row.user_id)}>
-                        <td>{row.email || row.user_id}</td>
-                        <td>{row.plan_name || row.plan_id}</td>
-                        <td><span className="chip plain">{row.status}</span></td>
-                        <td>{row.ends_at?.slice(0, 10)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+      <div className={c("g2")} style={{ marginTop: 16 }}>
+        {plans.map((p) => (
+          <section key={p.id} className={c("box plan")}>
+            <div className={c("bh")} style={{ margin: 0 }}>
+              <h2>{p.name}</h2>
+              {p.is_default && <span className={c("tag")}>Default</span>}
+              {!p.active && <span className={c("tag out")}>Archived</span>}
+              {p.subscribers != null && !p.is_default && <span className={c("muted sm push")}>{p.subscribers} on it now</span>}
             </div>
+            <p className={c("muted sm")}>{p.description || <code>{p.id}</code>}</p>
+            <p className={c("price")}>{fmtPrice(p)}</p>
+            <dl>
+              {FEATURES.map(([k, label]) => (
+                <Fragment key={k}>
+                  <dt>{label}</dt>
+                  <dd>{fmtLimit(p.limits?.[k])}</dd>
+                </Fragment>
+              ))}
+            </dl>
+            <div className={c("act")}>
+              <button type="button" className={c("btn line")} onClick={() => openEdit(p)}>Edit</button>
+              {!p.is_default && p.active && (
+                <button type="button" className={c("btn line")} onClick={() => openQuick("default", p)}>Make default</button>
+              )}
+              {!p.is_default && (
+                <button type="button" className={c("btn line")} onClick={() => openQuick(p.active ? "archive" : "restore", p)}>
+                  {p.active ? "Archive" : "Restore"}
+                </button>
+              )}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      {billing && (
+        <section className={c("box")}>
+          <div className={c("bh")}><h2>Ending soon</h2></div>
+          {soon.length === 0 ? (
+            <p className={c("muted")}>No plan ends in the next 7 days.</p>
+          ) : (
+            <Table heads={[["Student"], ["Plan"], ["Status", "hp"], ["Ends"]]}>
+              {soon.map((row, idx) => (
+                <tr key={`${row.user_id}-${idx}`} data-go="" onClick={() => onOpenUser(row.user_id)}>
+                  <td><Who person={{ id: row.user_id, email: row.email }} onOpen={() => onOpenUser(row.user_id)} /></td>
+                  <td>{row.plan_name || row.plan_id}</td>
+                  <td className={c("hp")}>{row.status}</td>
+                  <td>{fmtDate(row.ends_at)}</td>
+                </tr>
+              ))}
+            </Table>
           )}
         </section>
       )}
 
       {editing && (
-        <div className="adm-modal-backdrop" role="presentation" onClick={() => !saving && setEditing(null)}>
-          <form className="card adm-modal wide" onClick={(e) => e.stopPropagation()} onSubmit={savePlan}>
-            <h3>{editing === "new" ? "Create plan" : `Edit ${editing.name}`}</h3>
-
-            {editing === "new" && (
-              <div className="field">
-                <label htmlFor="pl-id">Plan slug ID (lowercase, permanent)</label>
-                <input
-                  id="pl-id"
-                  className="input"
-                  required
-                  pattern="^[a-z0-9][a-z0-9-]{1,29}$"
-                  placeholder="e.g. plus"
-                  value={planId}
-                  onChange={(e) => setPlanId(e.target.value)}
-                />
-              </div>
-            )}
-
-            <div className="two">
-              <div className="field">
-                <label htmlFor="pl-name">Display name</label>
-                <input id="pl-name" className="input" required value={name} onChange={(e) => setName(e.target.value)} />
-              </div>
-              <div className="field">
-                <label htmlFor="pl-sort">Sort order</label>
-                <input id="pl-sort" className="input" type="number" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} />
-              </div>
-            </div>
-
-            <div className="field">
-              <label htmlFor="pl-desc">Description</label>
-              <input id="pl-desc" className="input" value={description} onChange={(e) => setDescription(e.target.value)} />
-            </div>
-
-            <div className="adm-three">
-              <div className="field">
-                <label htmlFor="pl-lkr">Price (LKR)</label>
-                <input id="pl-lkr" className="input" type="number" min={0} placeholder="Free" value={priceLkr} onChange={(e) => setPriceLkr(e.target.value)} />
-              </div>
-              <div className="field">
-                <label htmlFor="pl-usd">Price (USD)</label>
-                <input id="pl-usd" className="input" type="number" min={0} step="0.01" placeholder="Free" value={priceUsd} onChange={(e) => setPriceUsd(e.target.value)} />
-              </div>
-              <div className="field">
-                <label htmlFor="pl-int">Interval</label>
-                <select id="pl-int" className="select" value={interval} onChange={(e) => setInterval(e.target.value as "" | "month" | "year")}>
-                  <option value="">None (free)</option>
-                  <option value="month">Monthly</option>
-                  <option value="year">Yearly</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="box">
-              <span className="label">Feature limits (leave blank for unlimited)</span>
-              {FEATURES.map(([k, label]) => (
-                <div key={k} className="adm-limit-row">
-                  <span>{label}</span>
+        <Dialog
+          title={editing === "new" ? "New plan" : `Edit ${editing.name}`}
+          ok="Save plan"
+          busy={saving}
+          error={formError}
+          onClose={() => setEditing(null)}
+          onSubmit={(e) => void savePlan(e)}
+        >
+          {editing === "new" && (
+            <Field id="pl-id" label="Short id (small letters, can't be changed later)">
+              <input id="pl-id" className={c("input")} required pattern="[a-z0-9][a-z0-9\-]{1,29}" title="Small letters, numbers and dashes, 2 to 30" placeholder="e.g. plus" value={planId} onChange={(e) => setPlanId(e.target.value)} />
+            </Field>
+          )}
+          <Field id="pl-name" label="Name" size="h">
+            <input id="pl-name" className={c("input")} required value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
+          <Field id="pl-sort" label="Place in the list" size="h">
+            <input id="pl-sort" className={c("input")} type="number" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} />
+          </Field>
+          <Field id="pl-desc" label="Short description">
+            <input id="pl-desc" className={c("input")} value={description} onChange={(e) => setDescription(e.target.value)} />
+          </Field>
+          <Field id="pl-lkr" label="Price (Rs.)" size="t">
+            <input id="pl-lkr" className={c("input")} type="number" min={0} step="any" placeholder="Not set" value={priceLkr} onChange={(e) => setPriceLkr(e.target.value)} />
+          </Field>
+          <Field id="pl-usd" label="Price (USD)" size="t">
+            <input id="pl-usd" className={c("input")} type="number" min={0} step="0.01" placeholder="Not set" value={priceUsd} onChange={(e) => setPriceUsd(e.target.value)} />
+          </Field>
+          <Field id="pl-int" label="Paid every" size="t">
+            <select id="pl-int" className={c("input")} value={interval} onChange={(e) => setInterval(e.target.value as "" | "month" | "year")}>
+              <option value="">None</option>
+              <option value="month">Month</option>
+              <option value="year">Year</option>
+            </select>
+          </Field>
+          <div className={c("lims")}>
+            <b>Limits</b>
+            <b>A day</b>
+            <b>A month</b>
+            {FEATURES.map(([k, label]) => (
+              <Fragment key={k}>
+                <span>{label}</span>
+                {(["day", "month"] as const).map((per) => (
                   <input
-                    className="input"
+                    key={per}
+                    className={c("input")}
                     type="number"
                     min={0}
-                    placeholder="Day"
-                    value={limits[k]?.day ?? ""}
-                    onChange={(e) =>
-                      setLimits((prev) => ({ ...prev, [k]: { ...prev[k], day: e.target.value } }))
-                    }
+                    placeholder="No limit"
+                    aria-label={`${label} a ${per}`}
+                    value={limits[k]?.[per] ?? ""}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setLimits((prev) => ({ ...prev, [k]: { ...prev[k], [per]: value } }));
+                    }}
                   />
-                  <input
-                    className="input"
-                    type="number"
-                    min={0}
-                    placeholder="Month"
-                    value={limits[k]?.month ?? ""}
-                    onChange={(e) =>
-                      setLimits((prev) => ({ ...prev, [k]: { ...prev[k], month: e.target.value } }))
-                    }
-                  />
-                </div>
-              ))}
-            </div>
-
-            <div className="field">
-              <label htmlFor="pl-reason">Reason (audit log)</label>
-              <input
-                id="pl-reason"
-                className="input"
-                required
-                minLength={3}
-                placeholder="e.g. Launch Plus tier"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-              />
-            </div>
-
-            {formError && <p className="warn-text">{formError}</p>}
-
-            <div className="actions" style={{ justifyContent: "flex-end" }}>
-              <button type="button" className="btn outline sm" disabled={saving} onClick={() => setEditing(null)}>
-                Cancel
-              </button>
-              <button type="submit" className="btn sm" disabled={saving}>
-                {saving ? "Saving…" : "Save plan"}
-              </button>
-            </div>
-          </form>
-        </div>
+                ))}
+              </Fragment>
+            ))}
+          </div>
+          <Reason value={reason} onChange={setReason} />
+        </Dialog>
       )}
 
       {quickModal && (
-        <div className="adm-modal-backdrop" role="presentation" onClick={() => !saving && setQuickModal(null)}>
-          <form className="card adm-modal" onClick={(e) => e.stopPropagation()} onSubmit={submitQuick}>
-            <h3>
-              {quickModal.kind === "default" && `Make ${quickModal.plan.name} the default plan`}
-              {quickModal.kind === "archive" && `Archive ${quickModal.plan.name}`}
-              {quickModal.kind === "restore" && `Restore ${quickModal.plan.name}`}
-            </h3>
-            <div className="field">
-              <label htmlFor="qk-reason">Reason (audit log)</label>
-              <input
-                id="qk-reason"
-                className="input"
-                required
-                minLength={3}
-                value={quickReason}
-                onChange={(e) => setQuickReason(e.target.value)}
-              />
-            </div>
-            {quickError && <p className="warn-text">{quickError}</p>}
-            <div className="actions" style={{ justifyContent: "flex-end" }}>
-              <button type="button" className="btn outline sm" disabled={saving} onClick={() => setQuickModal(null)}>
-                Cancel
-              </button>
-              <button type="submit" className="btn sm" disabled={saving}>
-                {saving ? "Saving…" : "Confirm"}
-              </button>
-            </div>
-          </form>
-        </div>
+        <Dialog
+          title={`${quickTitle[quickModal.kind]} ${quickModal.plan.name}${quickModal.kind === "default" ? " the default plan" : ""}?`}
+          text={quickModal.kind === "default" ? "Everyone without a plan moves to it." : undefined}
+          busy={saving}
+          error={quickError}
+          onClose={() => setQuickModal(null)}
+          onSubmit={(e) => void submitQuick(e)}
+        >
+          <Reason value={quickReason} onChange={setQuickReason} />
+        </Dialog>
       )}
     </>
   );

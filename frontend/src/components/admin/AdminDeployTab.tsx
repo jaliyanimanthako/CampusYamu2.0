@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { adminFetch, type AdminDeploy, type AdminDeployRun } from "../../api/adminClient";
+import { Check, Dialog, Empty, Loading, Status, Table, c, fmtDateTime as when, plural } from "./parts.tsx";
 
 interface AdminDeployTabProps {
   sb: SupabaseClient | null;
@@ -16,23 +17,16 @@ const GIVE_UP = { check: 15_000, deploy: 70_000 };        // nobody took the req
 const COMMITS_SHOWN = 8;
 const UNREACHABLE = "The admin API can't be reached.";
 
-const RESULTS: Record<string, { text: string; chip: string; box: string }> = {
-  deployed: { text: "Deployed", chip: "ok", box: "done" },
-  up_to_date: { text: "Nothing new", chip: "plain", box: "done" },
-  blocked: { text: "Blocked: nothing was changed", chip: "no", box: "" },
-  rolled_back: { text: "Rolled back to the previous version", chip: "no", box: "failed" },
-  failed: { text: "Failed", chip: "no", box: "failed" },
+const RESULTS: Record<string, { text: string; tone: "" | "warn" | "bad" | "off" }> = {
+  deployed: { text: "Live", tone: "" },
+  up_to_date: { text: "Nothing new", tone: "off" },
+  blocked: { text: "Stopped: nothing was changed", tone: "warn" },
+  rolled_back: { text: "Went back to the old one", tone: "bad" },
+  failed: { text: "Failed", tone: "bad" },
 };
-const result = (status: string) => RESULTS[status] ?? { text: status, chip: "plain", box: "" };
+const result = (status: string) => RESULTS[status] ?? { text: status, tone: "off" as const };
 
 const short = (commit?: string | null) => (commit ? commit.slice(0, 7) : "—");
-
-function when(iso?: string | null): string {
-  const d = new Date(iso ?? "");
-  return Number.isNaN(d.getTime())
-    ? "—"
-    : d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-}
 
 const minutesSince = (iso: string) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60_000));
 
@@ -50,7 +44,6 @@ export function AdminDeployTab({ sb, onAuthFailure, onToast }: AdminDeployTabPro
   const [finished, setFinished] = useState<AdminDeployRun | null>(null);     // the deploy this page watched
   const [polls, setPolls] = useState(0);
   const checkedOnOpen = useRef(false);
-  const deployButton = useRef<HTMLButtonElement>(null);
 
   const call = useCallback(
     async (path = "", body?: unknown): Promise<AdminDeploy> => {
@@ -141,18 +134,6 @@ export function AdminDeployTab({ sb, onAuthFailure, onToast }: AdminDeployTabPro
     return () => window.clearTimeout(timer);
   }, [data, watching, waiting, polls, load]);
 
-  useEffect(() => {
-    if (!confirming) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeConfirm();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [confirming]);
-
-  const closeConfirm = () => {
-    setConfirming(false);
-    deployButton.current?.focus();
-  };
-
   const deploy = async () => {
     if (!pending?.newest) return;
     setConfirming(false);
@@ -176,26 +157,30 @@ export function AdminDeployTab({ sb, onAuthFailure, onToast }: AdminDeployTabPro
 
   if (!data) {
     return (
-      <section className="card">
+      <>
+        <div className={c("head")}><h1>Deploy</h1></div>
         {error ? (
           <>
-            <p className="warn-text" role="alert">{error}</p>
-            <button type="button" className="btn outline sm" onClick={() => void load()}>Try again</button>
+            <p className={c("err")} role="alert" style={{ marginBottom: 14 }}>{error}</p>
+            <button type="button" className={c("btn line small")} onClick={() => void load()}>Try again</button>
           </>
         ) : (
-          <div className="empty">Loading…</div>
+          <Loading />
         )}
-      </section>
+      </>
     );
   }
 
   if (data.state === "unavailable") {
     return (
-      <section className="card">
-        <span className="label">Deploy</span>
-        <h2>Deploying is not set up on this machine</h2>
-        <p className="muted">Open the admin panel of the live server to deploy. Set-up: docs/DEPLOY.md.</p>
-      </section>
+      <>
+        <div className={c("head")}><h1>Deploy</h1></div>
+        <section className={c("box")}>
+          <Status tone="off">Not on this machine</Status>
+          <h2 style={{ margin: "8px 0 6px" }}>Deploying is not set up here</h2>
+          <p className={c("muted")}>Open the admin panel of the live server to deploy. Set-up: docs/DEPLOY.md.</p>
+        </section>
+      </>
     );
   }
 
@@ -207,183 +192,175 @@ export function AdminDeployTab({ sb, onAuthFailure, onToast }: AdminDeployTabPro
   const isNew = Boolean(pending && !pending.error && !pending.up_to_date);
   const migrationsDone = migrations.length === 0 || migrationsRun === newest?.commit;
   const last = finished ?? data.last;
+  const changes = plural(pending?.commit_count ?? 0, "change");
+
+  const top = running
+    ? { tone: "warn" as const, word: "Putting it live", title: offline ? "Restarting…" : (data.running?.label ?? "Starting…") }
+    : pending?.error
+      ? { tone: "bad" as const, word: "Check failed", title: "Could not look for changes" }
+      : isNew
+        ? { tone: "warn" as const, word: "Not live yet", title: `${pending?.commit_count === 1 ? "1 new change is" : `${pending?.commit_count} new changes are`} ready` }
+        : { tone: "" as const, word: "Live", title: "The live site is up to date" };
 
   return (
     <>
-      <section className="card">
-        <div className="adm-row-between">
-          <div>
-            <span className="label">Deploy</span>
-            <h2>
-              {pending?.error
-                ? "Could not look for changes"
-                : isNew
-                  ? `${pending?.commit_count} new ${pending?.commit_count === 1 ? "change" : "changes"} on ${pending?.branch}`
-                  : "The live site is up to date"}
-            </h2>
-          </div>
-          <button
-            type="button"
-            className="btn outline sm"
-            disabled={checking || running}
-            onClick={() => void check(pending?.checked_at ?? null)}
-          >
-            {checking ? "Checking…" : "Check for changes"}
-          </button>
-        </div>
-        <p className="muted" style={{ marginTop: 6 }}>
-          {pending?.server && <>Live now: <code>{short(pending.server.commit)}</code> {pending.server.title}. </>}
-          Last checked {when(pending?.checked_at)}.{" "}
-          {data.nightly.on === false
-            ? "The nightly deploy is paused."
-            : `The nightly deploy runs at ${when(data.nightly.next)}.`}
-        </p>
+      <div className={c("head")}>
+        <h1>Deploy</h1>
+        <button
+          type="button"
+          className={c("btn line push")}
+          disabled={checking || running}
+          onClick={() => void check(pending?.checked_at ?? null)}
+        >
+          {checking ? "Checking…" : "Check for changes"}
+        </button>
+      </div>
 
+      <section className={c("box")}>
         <div role="status">
-          {running && (
-            <div className="waiting">
-              <span className="spinner" />
-              <div>
-                <strong>{offline ? "Restarting…" : (data.running?.label ?? "Starting…")}</strong>
-                <div className="muted">
-                  {data.running && `Started ${minutesSince(data.running.started_at)} min ago. `}
-                  This takes a few minutes, and the admin panel restarts too. You can close this page: the deploy goes on.
-                </div>
-              </div>
-            </div>
-          )}
+          <Status tone={top.tone}>{top.word}</Status>
+          <h2 style={{ fontSize: 27, marginTop: 8 }}>
+            {running && <span className={c("spin")} aria-hidden="true" />} {top.title}
+          </h2>
+          <p className={c("muted")} style={{ marginTop: 6 }}>
+            {running ? (
+              <>
+                {data.running && `Started ${minutesSince(data.running.started_at)} min ago. `}
+                This takes a few minutes, and the admin panel restarts too. You can close this page: it keeps going.
+              </>
+            ) : (
+              <>
+                {data.nightly.on === false ? "The nightly update is paused. " : `The nightly update runs ${when(data.nightly.next)}. `}
+                Last checked {when(pending?.checked_at)}.
+              </>
+            )}
+          </p>
           {!running && finished && (
-            <div className={`waiting ${result(finished.status).box}`}>
-              <div>
-                <strong>{result(finished.status).text}</strong>
-                <div>{finished.message}</div>
-              </div>
+            <div className={c("warnbox", result(finished.status).tone)} style={{ margin: "16px 0 0" }}>
+              <Status tone={result(finished.status).tone}>{result(finished.status).text}</Status>
+              <div>{finished.message}</div>
               {finished.status === "deployed" && (
-                <button type="button" className="btn outline sm" onClick={() => window.location.reload()}>
+                <button type="button" className={c("btn line small")} style={{ marginTop: 10 }} onClick={() => window.location.reload()}>
                   Reload this page
                 </button>
               )}
             </div>
           )}
         </div>
-        {error && !running && <p className="warn-text" role="alert" style={{ marginTop: 14 }}>{error}</p>}
-        {!running && data.warnings.map((w) => <p key={w} className="issue" style={{ marginTop: 12 }}>{w}</p>)}
 
-        {!running && pending?.error && <p className="issue" style={{ marginTop: 14 }}>{pending.error}</p>}
+        {pending?.server && (
+          <div className={c("path")}>
+            <span title={pending.server.title}>
+              <small>Live now</small>
+              <code>{short(pending.server.commit)}</code>
+            </span>
+            {isNew && newest && (
+              <>
+                <i />
+                <span className={c("new")} title={newest.title}>
+                  <small>New</small>
+                  <code>{short(newest.commit)}</code>
+                </span>
+              </>
+            )}
+          </div>
+        )}
+
+        {error && !running && <p className={c("err")} role="alert" style={{ marginBottom: 12 }}>{error}</p>}
+        {!running && data.warnings.map((w) => <p key={w} className={c("warnbox warn")}>{w}</p>)}
+        {!running && pending?.error && <p className={c("warnbox bad")}>{pending.error}</p>}
+
         {!running && isNew && (
           <>
-            <ul className="adm-commits">
-              {(showAll ? commits : commits.slice(0, COMMITS_SHOWN)).map((c) => (
-                <li key={c.commit}>
-                  <span>{c.title}</span>
-                  <span className="muted">{c.author} · {when(c.date)} · <code>{short(c.commit)}</code></span>
+            <ul className={c("plain")}>
+              {(showAll ? commits : commits.slice(0, COMMITS_SHOWN)).map((cm) => (
+                <li key={cm.commit}>
+                  <b className={c("wrapx")}>{cm.title}</b>
+                  <span className={c("muted sm push")}>{cm.author} · {when(cm.date)} · <code>{short(cm.commit)}</code></span>
                 </li>
               ))}
             </ul>
             {commits.length > COMMITS_SHOWN && !showAll && (
-              <button type="button" className="adm-link-btn" onClick={() => setShowAll(true)}>
+              <button type="button" className={c("asA sm")} style={{ marginTop: 12 }} onClick={() => setShowAll(true)}>
                 Show all {commits.length}
               </button>
             )}
 
             {migrations.length > 0 && (
-              <div className="issue blocking" style={{ marginTop: 14 }}>
-                <p style={{ margin: 0 }}>First run these in the Supabase SQL editor. The deploy does not:</p>
-                <ul className="summary">{migrations.map((m) => <li key={m}><code>{m}</code></li>)}</ul>
-                <label className="check" style={{ marginTop: 10 }}>
-                  <input
-                    type="checkbox"
-                    checked={migrationsDone}
-                    onChange={(e) => setMigrationsRun(e.target.checked && newest ? newest.commit : null)}
-                  />
-                  I ran these in Supabase
-                </label>
+              <div className={c("by")}>
+                <span><b>Do this first in Supabase.</b> <span className={c("muted")}>The update can’t do it for you.</span></span>
+                {migrations.map((m) => <code key={m}>{m}</code>)}
+                <Check checked={migrationsDone} onChange={(on) => setMigrationsRun(on && newest ? newest.commit : null)}>
+                  I ran {migrations.length === 1 ? "this" : "these"} in Supabase
+                </Check>
               </div>
             )}
             {reminders.length > 0 && (
-              <div className="issue" style={{ marginTop: 14 }}>
-                Changed, and to be done by hand on the server if needed (docs/DEPLOY.md):
-                <ul className="summary">{reminders.map((r) => <li key={r}><code>{r}</code></li>)}</ul>
+              <div className={c("by")}>
+                <span><b>Changed on the server.</b> <span className={c("muted")}>Do these by hand if needed (docs/DEPLOY.md).</span></span>
+                {reminders.map((r) => <code key={r}>{r}</code>)}
               </div>
             )}
 
-            <div className="actions">
+            <div className={c("act")} style={{ marginTop: 18 }}>
               <button
-                ref={deployButton}
                 type="button"
-                className="btn"
+                className={c("btn")}
                 disabled={!data.can_deploy || !migrationsDone || checking}
                 onClick={() => setConfirming(true)}
               >
                 Deploy now
               </button>
               {(data.why_not || !migrationsDone) && (
-                <span className="muted">{data.why_not ?? "Tick the box above once the migrations are done."}</span>
+                <span className={c("muted sm")}>{data.why_not ?? "Tick the box above first."}</span>
               )}
             </div>
           </>
         )}
       </section>
 
-      <section className="card">
-        <h2>Last deploys</h2>
-        {last && last.status !== "up_to_date" && last !== finished && (
-          <p className="muted" style={{ marginTop: 6 }}>{last.message}</p>
+      <section className={c("box")}>
+        <div className={c("bh")}><h2>Last updates</h2></div>
+        {last && last.status !== "up_to_date" && last !== finished && last.message && (
+          <p className={c("muted sm wrapx")} style={{ marginBottom: 12 }}>{last.message}</p>
         )}
         {data.history.length === 0 ? (
-          <div className="empty">No deploys yet.</div>
+          <Empty>No updates yet.</Empty>
         ) : (
-          <div className="tbl-wrap">
-            <table className="tbl adm-deploys">
-              <thead>
-                <tr><th>When</th><th>Result</th><th>Version</th><th>Started by</th></tr>
-              </thead>
-              <tbody>
-                {data.history.map((h, i) => (
-                  <tr key={`${h.at}-${i}`} title={h.message ?? undefined}>
-                    <td>{when(h.at)}</td>
-                    <td><span className={`chip ${result(h.status).chip}`}>{result(h.status).text}</span></td>
-                    <td>
-                      {h.from && h.to && h.from !== h.to
-                        ? <><code>{short(h.from)}</code> → <code>{short(h.to)}</code></>
-                        : <code>{short(h.to)}</code>}
-                    </td>
-                    <td>{h.by ?? "Nightly / server"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table heads={[["When"], ["Result"], ["Version", "hp"], ["Started by", "hp"]]}>
+            {data.history.map((h, i) => (
+              <tr key={`${h.at}-${i}`} title={h.message ?? undefined}>
+                <td>{when(h.at)}</td>
+                <td><Status tone={result(h.status).tone}>{result(h.status).text}</Status></td>
+                <td className={c("hp")}>
+                  {h.from && h.to && h.from !== h.to && <><code>{short(h.from)}</code> → </>}
+                  <code>{short(h.to)}</code>
+                </td>
+                <td className={c("hp wrapx")}>{h.by ?? "Nightly / server"}</td>
+              </tr>
+            ))}
+          </Table>
         )}
       </section>
 
       {confirming && (
-        <div className="adm-modal-backdrop" role="presentation" onClick={closeConfirm}>
-          <div
-            className="card adm-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="deploy-title"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 id="deploy-title">
-              Put {pending?.commit_count} {pending?.commit_count === 1 ? "change" : "changes"} live now?
-            </h3>
-            <p className="muted" style={{ margin: 0 }}>
+        <Dialog
+          title={`Put ${changes} live?`}
+          ok="Deploy now"
+          text={
+            <>
               From <code>{short(pending?.server?.commit)}</code> to <code>{short(newest?.commit)}</code>. The site keeps
-              running while the new version is built, then restarts for a moment. If the new version doesn&apos;t start,
-              the server goes back to the old one.
+              running while the new version is built, then restarts for a moment. If the new version doesn’t start, the
+              old one comes back.
               {(pending?.refills_neo4j || pending?.longer_build) &&
                 " This one takes longer than usual: " +
                   [pending.longer_build && "packages changed", pending.refills_neo4j && "the course data is refilled"]
                     .filter(Boolean).join(", and ") + "."}
-            </p>
-            <div className="adm-inline-actions" style={{ justifyContent: "flex-end" }}>
-              <button type="button" className="btn outline" onClick={closeConfirm}>Cancel</button>
-              <button type="button" className="btn" autoFocus onClick={() => void deploy()}>Deploy now</button>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+          onClose={() => setConfirming(false)}
+          onSubmit={() => void deploy()}
+        />
       )}
     </>
   );

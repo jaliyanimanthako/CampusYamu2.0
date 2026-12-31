@@ -7,6 +7,7 @@ import {
   type AdminSiteFeature,
   type AdminSiteOverview,
 } from "../../api/adminClient";
+import { Check, Dialog, FEATURE_NAMES, Field, Loading, REASON_SHORT, Reason, Status, c, fmtDateTime } from "./parts.tsx";
 
 interface AdminSiteTabProps {
   sb: SupabaseClient | null;
@@ -15,16 +16,12 @@ interface AdminSiteTabProps {
   onToast: (message: string) => void;
 }
 
-const FEATURE_NAMES: Record<string, string> = {
-  chat: "Course chat",
-  ai_recommendations: "AI recommendations",
-  research: "Career research",
-};
+const LANGUAGES = { si: "Sinhala", ta: "Tamil" };
 
 type SwitchDialog =
   | { kind: "maintenance"; nextOn: boolean }
   | { kind: "signups"; nextPaused: boolean }
-  | { kind: "languages" }
+  | { kind: "language"; code: "si" | "ta"; nextOn: boolean }
   | { kind: "feature"; feature: AdminSiteFeature; nextPaused: boolean };
 
 export function AdminSiteTab({
@@ -40,8 +37,6 @@ export function AdminSiteTab({
 
   const [switchDlg, setSwitchDlg] = useState<SwitchDialog | null>(null);
   const [swMessage, setSwMessage] = useState("");
-  const [swSi, setSwSi] = useState(false);
-  const [swTa, setSwTa] = useState(false);
   const [swReason, setSwReason] = useState("");
   const [swError, setSwError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -88,9 +83,6 @@ export function AdminSiteTab({
     setSwError("");
     if (dlg.kind === "maintenance") {
       setSwMessage(site?.maintenance?.value?.message || "");
-    } else if (dlg.kind === "languages") {
-      setSwSi(Boolean(site?.languages?.value?.si));
-      setSwTa(Boolean(site?.languages?.value?.ta));
     } else if (dlg.kind === "feature") {
       setSwMessage(dlg.feature.message || "");
     } else {
@@ -102,7 +94,7 @@ export function AdminSiteTab({
     e.preventDefault();
     if (!switchDlg) return;
     if (swReason.trim().length < 3) {
-      setSwError("Please enter a reason (at least 3 characters).");
+      setSwError(REASON_SHORT);
       return;
     }
     setSaving(true);
@@ -127,11 +119,12 @@ export function AdminSiteTab({
           { paused: switchDlg.nextPaused, reason: swReason.trim() },
           onAuthFailure,
         );
-      } else if (switchDlg.kind === "languages") {
+      } else if (switchDlg.kind === "language") {
+        const now = site?.languages?.value;
         next = await adminApi<AdminSiteOverview>(
           "/site/languages",
           sb,
-          { si: swSi, ta: swTa, reason: swReason.trim() },
+          { si: Boolean(now?.si), ta: Boolean(now?.ta), [switchDlg.code]: switchDlg.nextOn, reason: swReason.trim() },
           onAuthFailure,
         );
       } else {
@@ -180,7 +173,7 @@ export function AdminSiteTab({
     e.preventDefault();
     if (!annModal) return;
     if (annReason.trim().length < 3) {
-      setAnnError("Please enter a reason (at least 3 characters).");
+      setAnnError(REASON_SHORT);
       return;
     }
     setSaving(true);
@@ -232,12 +225,12 @@ export function AdminSiteTab({
     setEndModal(item);
   };
 
-  const confirmEndAnnouncement = async (e: React.FormEvent) => {
+  const confirmEndAnnouncement = async (e: FormEvent) => {
     e.preventDefault();
     if (!endModal) return;
     const why = endReason.trim();
     if (why.length < 3) {
-      setEndError("Enter a reason (at least 3 characters).");
+      setEndError(REASON_SHORT);
       return;
     }
     setSaving(true);
@@ -259,353 +252,209 @@ export function AdminSiteTab({
     }
   };
 
-  if (error) {
+  if (error || !site) {
     return (
-      <section className="card">
-        <p className="warn-text">{error}</p>
-      </section>
+      <>
+        <div className={c("head")}><h1>Site and notices</h1></div>
+        {error ? (
+          <>
+            <p className={c("err")} role="alert" style={{ marginBottom: 14 }}>{error}</p>
+            <button type="button" className={c("btn line small")} onClick={() => void load()}>Try again</button>
+          </>
+        ) : (
+          loading && <Loading />
+        )}
+      </>
     );
   }
-
-  if (loading && !site) {
-    return (
-      <section className="card">
-        <div className="empty">Loading site controls…</div>
-      </section>
-    );
-  }
-
-  if (!site) return null;
 
   const maintOn = Boolean(site.maintenance?.value?.on);
-  const signupsPaused = Boolean(site.signups?.value?.paused);
+  const signupsOpen = !site.signups?.value?.paused;
+  const now = Date.now();
+
+  const row = (key: string, name: string, about: string, on: boolean, dlg: SwitchDialog, warn = false) => (
+    <div key={key} className={c("sw")}>
+      <div>
+        <b>{name}</b>
+        <p className={c("wrapx")}>{about}</p>
+      </div>
+      <button type="button" role="switch" className={c("tog", warn && "w")} aria-checked={on} aria-label={name} onClick={() => openSwitch(dlg)} />
+    </div>
+  );
+
+  const switchTitle = (d: SwitchDialog) => {
+    if (d.kind === "maintenance") return `Turn ${d.nextOn ? "on" : "off"} maintenance mode?`;
+    if (d.kind === "signups") return d.nextPaused ? "Pause new sign-ups?" : "Open new sign-ups again?";
+    if (d.kind === "language") return `Turn ${d.nextOn ? "on" : "off"} ${LANGUAGES[d.code]}?`;
+    return `${d.nextPaused ? "Pause" : "Start"} ${FEATURE_NAMES[d.feature.feature] || d.feature.feature}?`;
+  };
 
   return (
     <>
-      <section className="card">
-        <div className="adm-row-between">
-          <div>
-            <span className="label">Live site switches</span>
-            <h2>Site controls</h2>
-          </div>
-          <button type="button" className="btn outline sm" onClick={() => void load()}>
-            Refresh
-          </button>
-        </div>
+      <div className={c("head")}>
+        <h1>Site and notices</h1>
+        <button type="button" className={c("btn line push")} onClick={() => void load()}>Refresh</button>
+      </div>
 
-        <div className="adm-switch-grid">
-          <div className="box adm-switch-card">
-            <div className="adm-row-between">
-              <strong>Maintenance mode</strong>
-              <span className={`chip ${maintOn ? "no" : "ok"}`}>{maintOn ? "On" : "Off"}</span>
-            </div>
-            <p className="muted" style={{ margin: "6px 0 12px" }}>
-              {maintOn
-                ? site.maintenance.value.message || "Student API returns 503."
-                : "Site is open to students."}
-            </p>
-            <button
-              type="button"
-              className="btn outline sm"
-              onClick={() => openSwitch({ kind: "maintenance", nextOn: !maintOn })}
-            >
-              {maintOn ? "Turn off maintenance" : "Turn on maintenance"}
-            </button>
-          </div>
+      <div className={c("g2")}>
+        <section className={c("box")}>
+          <div className={c("bh")}><h2>The site</h2></div>
+          {row(
+            "maint",
+            "Maintenance mode",
+            maintOn ? `Students see: “${site.maintenance.value.message || "We’ll be right back."}”` : "Off. The site is open.",
+            maintOn,
+            { kind: "maintenance", nextOn: !maintOn },
+            true,
+          )}
+          {row(
+            "signups",
+            "New sign-ups",
+            signupsOpen ? "New students can join." : "Paused. Nobody new can join.",
+            signupsOpen,
+            { kind: "signups", nextPaused: signupsOpen },
+          )}
+          {(["si", "ta"] as const).map((code) => {
+            const on = Boolean(site.languages?.value?.[code]);
+            return row(
+              code,
+              LANGUAGES[code],
+              on ? `Students can choose ${LANGUAGES[code]}.` : `Students can’t choose ${LANGUAGES[code]}.`,
+              on,
+              { kind: "language", code, nextOn: !on },
+            );
+          })}
+        </section>
 
-          <div className="box adm-switch-card">
-            <div className="adm-row-between">
-              <strong>New sign-ups</strong>
-              <span className={`chip ${signupsPaused ? "no" : "ok"}`}>{signupsPaused ? "Paused" : "Open"}</span>
-            </div>
-            <p className="muted" style={{ margin: "6px 0 12px" }}>
-              {signupsPaused ? "New accounts are blocked (403)." : "New students can sign up."}
-            </p>
-            <button
-              type="button"
-              className="btn outline sm"
-              onClick={() => openSwitch({ kind: "signups", nextPaused: !signupsPaused })}
-            >
-              {signupsPaused ? "Resume sign-ups" : "Pause sign-ups"}
-            </button>
-          </div>
-
-          <div className="box adm-switch-card">
-            <div className="adm-row-between">
-              <strong>Interface languages</strong>
-              <span className="chip plain">
-                EN{site.languages?.value?.si ? " · SI" : ""}{site.languages?.value?.ta ? " · TA" : ""}
-              </span>
-            </div>
-            <p className="muted" style={{ margin: "6px 0 12px" }}>
-              English is always offered; toggle Sinhala and Tamil.
-            </p>
-            <button
-              type="button"
-              className="btn outline sm"
-              onClick={() => openSwitch({ kind: "languages" })}
-            >
-              Configure languages
-            </button>
-          </div>
-        </div>
-
-        <div className="box" style={{ marginTop: 16 }}>
-          <span className="label">Paid AI features</span>
-          <div className="adm-feature-list">
-            {site.features.map((f) => (
-              <div key={f.feature} className="adm-feature-row">
-                <div>
-                  <strong>{FEATURE_NAMES[f.feature] || f.feature}</strong>
-                  <div className="muted" style={{ fontSize: 13 }}>
-                    {f.paused
-                      ? f.by === "budget"
-                        ? `Paused by budget${f.until ? ` until ${f.until}` : ""}`
-                        : f.message || "Paused by admin"
-                      : "Running normally"}
-                  </div>
-                </div>
-                <div className="adm-inline-actions">
-                  <span className={`chip ${f.paused ? "no" : "ok"}`}>{f.paused ? "Paused" : "Active"}</span>
-                  <button
-                    type="button"
-                    className="btn outline sm"
-                    onClick={() => openSwitch({ kind: "feature", feature: f, nextPaused: !f.paused })}
-                  >
-                    {f.paused ? "Resume" : "Pause"}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="card">
-        <div className="adm-row-between">
-          <div>
-            <span className="label">Student banners</span>
-            <h2>Announcements</h2>
-          </div>
-          <button type="button" className="btn sm" onClick={() => openAnnouncement("new")}>
-            + New announcement
-          </button>
-        </div>
-
-        {site.announcements.length === 0 ? (
-          <div className="empty">No announcements yet.</div>
-        ) : (
-          <div className="items" style={{ marginTop: 14 }}>
-            {site.announcements.map((a) => (
-              <div key={a.id} className="item">
-                <div className="item-head">
-                  <div>
-                    <span className={`chip ${a.level === "warning" ? "no" : "ink"}`}>{a.level}</span>{" "}
-                    <span className="chip plain">{a.dismissible ? "Dismissible" : "Pinned"}</span>
-                  </div>
-                  <div className="adm-inline-actions">
-                    <button type="button" className="btn outline sm" onClick={() => openAnnouncement(a)}>
-                      Edit
-                    </button>
-                    {!a.ends_at && (
-                      <button type="button" className="btn outline sm" onClick={() => void endAnnouncementNow(a)}>
-                        End now
-                      </button>
-                    )}
-                  </div>
-                </div>
-                <p style={{ margin: 0 }}>{a.text_en}</p>
-                {(a.text_si || a.text_ta) && (
-                  <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-                    {a.text_si ? `SI: ${a.text_si} ` : ""}
-                    {a.text_ta ? `TA: ${a.text_ta}` : ""}
-                  </p>
+        <section className={c("box")}>
+          <div className={c("bh")}><h2>AI features</h2></div>
+          {site.features.map((f) =>
+            row(
+              f.feature,
+              FEATURE_NAMES[f.feature] || f.feature,
+              !f.paused
+                ? "Running."
+                : f.by === "budget"
+                  ? `Paused by the budget${f.until ? ` until ${fmtDateTime(f.until)}` : ""}.`
+                  : `Paused by an admin.${f.message ? ` Students see: “${f.message}”` : ""}`,
+              !f.paused,
+              { kind: "feature", feature: f, nextPaused: !f.paused },
+            ),
+          )}
+          {setup && (
+            <div className={c("sw")}>
+              <div>
+                <b>Set-up check</b>
+                {setup.problems?.length ? (
+                  <ul className={c("dots")}>{setup.problems.map((p) => <li key={p}>{p}</li>)}</ul>
+                ) : (
+                  <p>Database and settings</p>
                 )}
               </div>
-            ))}
-          </div>
+              <Status tone={setup.ready ? "" : "bad"}>{setup.ready ? "Ready" : "Needs a look"}</Status>
+            </div>
+          )}
+        </section>
+      </div>
+
+      <section className={c("box")}>
+        <div className={c("bh")}>
+          <h2>Announcements</h2>
+          <button type="button" className={c("btn small push")} onClick={() => openAnnouncement("new")}>New announcement</button>
+        </div>
+        {site.announcements.length === 0 ? (
+          <p className={c("muted")}>Nothing is being shown to students.</p>
+        ) : (
+          <ul className={c("plain")}>
+            {site.announcements.map((a) => {
+              const ended = Boolean(a.ends_at) && new Date(a.ends_at!).getTime() <= now;
+              return (
+                <li key={a.id}>
+                  <span style={{ flex: "1 1 260px" }}>
+                    <b className={c("wrapx")}>{a.text_en}</b>
+                    {[a.text_si, a.text_ta].filter(Boolean).map((text) => (
+                      <span key={text} className={c("muted wrapx")}><br />{text}</span>
+                    ))}
+                    <br />
+                    <Status tone={ended ? "off" : a.level === "warning" ? "warn" : ""}>
+                      {ended ? "Ended" : a.level === "warning" ? "Warning" : "Info"}
+                    </Status>{" "}
+                    <span className={c("muted sm")}>
+                      {ended ? fmtDateTime(a.ends_at) : a.dismissible ? "Students can close it" : "Always shown"}
+                      {!ended && a.ends_at ? ` · ends ${fmtDateTime(a.ends_at)}` : ""}
+                    </span>
+                  </span>
+                  <button type="button" className={c("btn line small")} onClick={() => openAnnouncement(a)}>Edit</button>
+                  {!ended && (
+                    <button type="button" className={c("btn line small")} onClick={() => endAnnouncementNow(a)}>End now</button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         )}
       </section>
 
-      {setup && (
-        <section className="card">
-          <div className="adm-row-between">
-            <div>
-              <span className="label">Environment readiness</span>
-              <h2>Admin setup check</h2>
-            </div>
-            <span className={`chip ${setup.ready ? "ok" : "no"}`}>{setup.ready ? "Ready" : "Needs attention"}</span>
-          </div>
-          {setup.problems && setup.problems.length > 0 ? (
-            <ul className="summary">
-              {setup.problems.map((p, i) => (
-                <li key={i} className="warn-text">{p}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted" style={{ margin: "10px 0 0" }}>
-              Database and admin configuration checks passed.
-            </p>
-          )}
-        </section>
-      )}
-
       {switchDlg && (
-        <div className="adm-modal-backdrop" role="presentation" onClick={() => !saving && setSwitchDlg(null)}>
-          <form className="card adm-modal" onClick={(e) => e.stopPropagation()} onSubmit={submitSwitch}>
-            <h3>
-              {switchDlg.kind === "maintenance" && (switchDlg.nextOn ? "Turn on maintenance" : "Turn off maintenance")}
-              {switchDlg.kind === "signups" && (switchDlg.nextPaused ? "Pause new sign-ups" : "Resume new sign-ups")}
-              {switchDlg.kind === "languages" && "Configure interface languages"}
-              {switchDlg.kind === "feature" &&
-                `${switchDlg.nextPaused ? "Pause" : "Resume"} ${FEATURE_NAMES[switchDlg.feature.feature] || switchDlg.feature.feature}`}
-            </h3>
-
-            {(switchDlg.kind === "maintenance" || switchDlg.kind === "feature") && (
-              <div className="field">
-                <label htmlFor="sw-msg">Message shown to students (optional)</label>
-                <input
-                  id="sw-msg"
-                  className="input"
-                  maxLength={300}
-                  value={swMessage}
-                  onChange={(e) => setSwMessage(e.target.value)}
-                />
-              </div>
-            )}
-
-            {switchDlg.kind === "languages" && (
-              <div className="adm-inline-actions" style={{ gap: 18 }}>
-                <label className="check">
-                  <input type="checkbox" checked={swSi} onChange={(e) => setSwSi(e.target.checked)} />
-                  Sinhala (si)
-                </label>
-                <label className="check">
-                  <input type="checkbox" checked={swTa} onChange={(e) => setSwTa(e.target.checked)} />
-                  Tamil (ta)
-                </label>
-              </div>
-            )}
-
-            <div className="field">
-              <label htmlFor="sw-reason">Reason (audit log)</label>
-              <input
-                id="sw-reason"
-                className="input"
-                required
-                minLength={3}
-                value={swReason}
-                onChange={(e) => setSwReason(e.target.value)}
-              />
-            </div>
-
-            {swError && <p className="warn-text">{swError}</p>}
-
-            <div className="actions" style={{ justifyContent: "flex-end" }}>
-              <button type="button" className="btn outline sm" disabled={saving} onClick={() => setSwitchDlg(null)}>
-                Cancel
-              </button>
-              <button type="submit" className="btn sm" disabled={saving}>
-                {saving ? "Saving…" : "Confirm"}
-              </button>
-            </div>
-          </form>
-        </div>
+        <Dialog
+          title={switchTitle(switchDlg)}
+          text={switchDlg.kind === "maintenance" && switchDlg.nextOn ? "Students can’t use the site until you turn this off." : undefined}
+          busy={saving}
+          error={swError}
+          onClose={() => setSwitchDlg(null)}
+          onSubmit={(e) => void submitSwitch(e)}
+        >
+          {((switchDlg.kind === "maintenance" && switchDlg.nextOn) || (switchDlg.kind === "feature" && switchDlg.nextPaused)) && (
+            <Field id="sw-msg" label="Message for students (optional)">
+              <input id="sw-msg" className={c("input")} maxLength={300} value={swMessage} onChange={(e) => setSwMessage(e.target.value)} />
+            </Field>
+          )}
+          <Reason value={swReason} onChange={setSwReason} />
+        </Dialog>
       )}
 
       {annModal && (
-        <div className="adm-modal-backdrop" role="presentation" onClick={() => !saving && setAnnModal(null)}>
-          <form className="card adm-modal wide" onClick={(e) => e.stopPropagation()} onSubmit={saveAnnouncement}>
-            <h3>{annModal === "new" ? "New announcement" : "Edit announcement"}</h3>
-            <div className="field">
-              <label htmlFor="an-en">English text (required)</label>
-              <textarea id="an-en" className="input" required minLength={3} value={annEn} onChange={(e) => setAnnEn(e.target.value)} />
-            </div>
-            <div className="two">
-              <div className="field">
-                <label htmlFor="an-si">Sinhala text (optional)</label>
-                <input id="an-si" className="input" value={annSi} onChange={(e) => setAnnSi(e.target.value)} />
-              </div>
-              <div className="field">
-                <label htmlFor="an-ta">Tamil text (optional)</label>
-                <input id="an-ta" className="input" value={annTa} onChange={(e) => setAnnTa(e.target.value)} />
-              </div>
-            </div>
-            <div className="two">
-              <div className="field">
-                <label htmlFor="an-lvl">Level</label>
-                <select id="an-lvl" className="select" value={annLevel} onChange={(e) => setAnnLevel(e.target.value as "info" | "warning")}>
-                  <option value="info">Info</option>
-                  <option value="warning">Warning</option>
-                </select>
-              </div>
-              <label className="check" style={{ alignSelf: "end", paddingBottom: 12 }}>
-                <input type="checkbox" checked={annDismissible} onChange={(e) => setAnnDismissible(e.target.checked)} />
-                Allow students to dismiss
-              </label>
-            </div>
-            <div className="field">
-              <label htmlFor="an-reason">Reason (audit log)</label>
-              <input id="an-reason" className="input" required minLength={3} value={annReason} onChange={(e) => setAnnReason(e.target.value)} />
-            </div>
-            {annError && <p className="warn-text">{annError}</p>}
-            <div className="actions" style={{ justifyContent: "flex-end" }}>
-              <button type="button" className="btn outline sm" disabled={saving} onClick={() => setAnnModal(null)}>
-                Cancel
-              </button>
-              <button type="submit" className="btn sm" disabled={saving}>
-                {saving ? "Saving…" : "Save"}
-              </button>
-            </div>
-          </form>
-        </div>
+        <Dialog
+          title={annModal === "new" ? "New announcement" : "Edit announcement"}
+          ok={annModal === "new" ? "Show to students" : "Save"}
+          busy={saving}
+          error={annError}
+          onClose={() => setAnnModal(null)}
+          onSubmit={(e) => void saveAnnouncement(e)}
+        >
+          <Field id="an-en" label="English">
+            <textarea id="an-en" className={c("input")} required minLength={3} value={annEn} onChange={(e) => setAnnEn(e.target.value)} />
+          </Field>
+          <Field id="an-si" label="Sinhala (optional)" size="h">
+            <input id="an-si" className={c("input")} value={annSi} onChange={(e) => setAnnSi(e.target.value)} />
+          </Field>
+          <Field id="an-ta" label="Tamil (optional)" size="h">
+            <input id="an-ta" className={c("input")} value={annTa} onChange={(e) => setAnnTa(e.target.value)} />
+          </Field>
+          <Field id="an-lvl" label="Type" size="h">
+            <select id="an-lvl" className={c("input")} value={annLevel} onChange={(e) => setAnnLevel(e.target.value as "info" | "warning")}>
+              <option value="info">Info</option>
+              <option value="warning">Warning</option>
+            </select>
+          </Field>
+          <Check className="field h ck" checked={annDismissible} onChange={setAnnDismissible}>Students can close it</Check>
+          <Reason value={annReason} onChange={setAnnReason} />
+        </Dialog>
       )}
 
       {endModal && (
-        <div
-          className="adm-modal-backdrop"
-          role="presentation"
-          onClick={() => !saving && setEndModal(null)}
+        <Dialog
+          title="End this announcement?"
+          text={endModal.text_en}
+          ok="End now"
+          busyText="Ending…"
+          busy={saving}
+          error={endError}
+          onClose={() => setEndModal(null)}
+          onSubmit={(e) => void confirmEndAnnouncement(e)}
         >
-          <form
-            className="card adm-modal"
-            role="dialog"
-            aria-modal="true"
-            onClick={(e) => e.stopPropagation()}
-            onSubmit={confirmEndAnnouncement}
-          >
-            <h3>End announcement now?</h3>
-            <p className="muted" style={{ margin: "6px 0 0", fontSize: 13.5 }}>
-              {endModal.text_en}
-            </p>
-            <div className="field" style={{ marginTop: 12 }}>
-              <label htmlFor="end-ann-reason">Reason (audit log, 3+ chars)</label>
-              <input
-                id="end-ann-reason"
-                className="input"
-                required
-                minLength={3}
-                disabled={saving}
-                value={endReason}
-                onChange={(e) => setEndReason(e.target.value)}
-              />
-            </div>
-            {endError && <p className="warn-text">{endError}</p>}
-            <div className="actions" style={{ justifyContent: "flex-end", marginTop: 12 }}>
-              <button
-                type="button"
-                className="btn outline sm"
-                disabled={saving}
-                onClick={() => setEndModal(null)}
-              >
-                Cancel
-              </button>
-              <button type="submit" className="btn sm" disabled={saving}>
-                {saving ? "Ending…" : "End now"}
-              </button>
-            </div>
-          </form>
-        </div>
+          <Reason value={endReason} onChange={setEndReason} />
+        </Dialog>
       )}
     </>
   );
