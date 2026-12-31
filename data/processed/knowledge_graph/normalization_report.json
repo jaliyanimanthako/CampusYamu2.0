@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "dataset_id": "ugc-handbook-2024-2025",
+  "dataset_id": "ugc-handbook-2025-2026",
   "status": "passed",
   "input": {
     "generation_stage": "deterministic_table_parsing",
-    "checksum": "d60ea9279b29200710d44d8f41b7f38e4b0fbe658219eeb35d0493212454fe88"
+    "checksum": "7e3fd18079f417f240ddcfb1be89599951bfa34ce9779df39c9571048ecf0f3c"
   },
   "mapping": {
     "schema_version": 1,
-    "checksum": "10bc8a593a9d1eb40c47fcbc771c63598b5008962ebce2489a24cc2da1f13c31"
+    "checksum": "7e3ba70fc4fb800b0028866169e182ee2e1c6b457fde82a647ec2174c32092fb"
   },
   "counts": {
-    "courses": 126,
-    "course_aliases": 15,
-    "course_lookup_keys": 141,
+    "courses": 121,
+    "course_aliases": 13,
+    "course_lookup_keys": 134,
     "institutions": 20,
     "institution_aliases": 3,
     "institution_lookup_keys": 23,
-    "course_offering_lookup_keys": 600
+    "course_offering_lookup_keys": 566
   },
   "course_alias_applications": [
     {
@@ -56,24 +56,9 @@
       "entity_id": "course:041"
     },
     {
-      "alias": "Biosystems Technology (BST) (New)",
-      "canonical_name": "Biosystems Technology (BST)",
-      "entity_id": "course:103"
-    },
-    {
       "alias": "Information Communication Tech.",
       "canonical_name": "Information Communication Technology",
       "entity_id": "course:104"
-    },
-    {
-      "alias": "Information Communication Tech. (New)",
-      "canonical_name": "Information Communication Technology",
-      "entity_id": "course:104"
-    },
-    {
-      "alias": "Teaching English as a Second Language (TESL) (New)",
-      "canonical_name": "Teaching English as a Second Language (TESL)",
-      "entity_id": "course:105"
     },
     {
       "alias": "Marine and Freshwater Sciences",
@@ -89,11 +74,6 @@
       "alias": "Polymer Science and Industrial Mgt.",
       "canonical_name": "Polymer Science and Industrial Management",
       "entity_id": "course:139"
-    },
-    {
-      "alias": "Service Management (New)",
-      "canonical_name": "Service Management",
-      "entity_id": "course:140"
     }
   ],
   "institution_alias_applications": [

@@ -1,0 +1,562 @@
+{
+ "course": "Electronic and Intelligent Systems Engineering",
+ "region": "Sri Lanka",
+ "generated_at": "2026-12-31T18:03:01.158180+00:00",
+ "status": "success",
+ "model": "gpt-4o-mini",
+ "web_source": "TavilyClient",
+ "horizon_years": 5,
+ "collection": {
+  "retained_after_deduplication": 38,
+  "trusted_sources": 4,
+  "career_paths": [
+   "electronics engineer",
+   "embedded systems engineer",
+   "database administrator",
+   "application support engineer",
+   "iot developer",
+   "cloud engineer",
+   "network security specialist",
+   "civil engineer"
+  ],
+  "emerging_areas": [
+   "ai-embedded engineering",
+   "automation and control systems",
+   "sustainable electronics solutions",
+   "robotics engineering",
+   "iot ecosystem development"
+  ]
+ },
+ "analysis": {
+  "course": "Electronic and Intelligent Systems Engineering",
+  "status": "success",
+  "analysis_context": {
+   "analysis_year": 2026,
+   "expected_entry_year": 2031,
+   "horizon_years": 5,
+   "evidence_collected_at": "2026-12-31T18:01:18.101245+00:00",
+   "confidence_ratings_lowered": 2,
+   "specificity_problems_found": 5,
+   "revised": true,
+   "generic_items_dropped": 5,
+   "advice_or_advert_sentences_removed": 0,
+   "remaining_problems": []
+  },
+  "evidence_synthesis": [
+   {
+    "theme": "Career Pathways and Job Opportunities",
+    "key_details": [
+     "Current job openings in electronic engineering in Sri Lanka show a variety of roles such as embedded systems engineers and IoT developers (E001).",
+     "Electronic engineers earn between LKR 60,000 - 550,000 depending on experience and specialization (E002).",
+     "Graduates are likely to find work in industries like telecommunications, industrial automation, and consumer electronics (E006)."
+    ],
+    "takeaway": "The electronic engineering field offers a range of job opportunities in Sri Lanka, with salaries reflecting experience and specialization. Key roles include embedded systems and IoT developers, indicating significant industry demand in these areas.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E001",
+     "E002",
+     "E006"
+    ]
+   },
+   {
+    "theme": "Emerging Technologies and Specializations",
+    "key_details": [
+     "Emerging areas like AI, IoT, and smart manufacturing are reshaping electronics, driving demand for engineers skilled in these technologies (E007, E037).",
+     "Sustainability regulations are influencing electronic design practices, driven by EU initiatives aimed at improving durability and recycling (E003, E034).",
+     "AI-embedded engineering and automation roles are projected to witness substantial job growth (E007)."
+    ],
+    "takeaway": "Emerging areas such as AI and sustainability are critical to the future of electronic engineering, impacting both local and global job markets. Engineers who specialize in these fields will likely find enhanced career prospects.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E007",
+     "E034",
+     "E037"
+    ]
+   },
+   {
+    "theme": "Local vs Overseas Opportunities",
+    "key_details": [
+     "Job opportunities in Sri Lanka are currently more abundant compared to overseas positions in the electronics field (E001).",
+     "Higher salary potentials exist abroad for electronics engineers, especially in advanced technologies and AI roles (E020).",
+     "Many emerging tech companies are growing globally, leading to opportunities for remote work and international positions (E005, E019)."
+    ],
+    "takeaway": "While there are ample opportunities locally in Sri Lanka, overseas roles often come with higher salary potentials, particularly in cutting-edge technologies. The local market currently shows more immediate job availability.",
+    "agreement": "mixed",
+    "evidence_refs": [
+     "E001",
+     "E020",
+     "E005"
+    ]
+   },
+   {
+    "theme": "Further Study and Qualifications",
+    "key_details": [
+     "Postgraduate study can enhance job prospects, particularly in specialized fields like AI and embedded systems (E006).",
+     "Chartered status from the Institution of Engineers Sri Lanka (IESL) generally leads to better job positions and salaries (E008).",
+     "Advanced qualifications may become increasingly important due to competition in the field (E029)."
+    ],
+    "takeaway": "Further study, such as postgraduate degrees and certifications, is likely to be beneficial in securing higher roles and salaries in the competitive electronic engineering landscape, especially with emerging specializations.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E006",
+     "E008",
+     "E029"
+    ]
+   },
+   {
+    "theme": "Job Market Challenges",
+    "key_details": [
+     "Reports of layoffs in high-tech sectors indicate significant job security concerns (E019).",
+     "Emerging fields like AI are witnessing rapid growth, but uncertainty due to recent layoffs in tech (E019).",
+     "Students face challenges securing practical experience through internships in a competitive market (E028)."
+    ],
+    "takeaway": "The job market presents challenges, such as potential layoffs and tough competition for internships, particularly in emerging tech areas. Prospective students should be aware of these dynamics as they plan their careers.",
+    "agreement": "mixed",
+    "evidence_refs": [
+     "E019",
+     "E028",
+     "E030"
+    ]
+   }
+  ],
+  "course_introduction": {
+   "overview": "The Electronic and Intelligent Systems Engineering degree focuses on creating smart electronic systems that integrate hardware and software. Students learn to design, develop, and manage advanced technologies essential for future innovations.",
+   "career_paths": [
+    {
+     "role": "Embedded Systems Engineer",
+     "what_you_do": "Design and implement software for embedded systems that control devices."
+    },
+    {
+     "role": "IoT Developer",
+     "what_you_do": "Develop applications and systems that connect and manage devices over the Internet."
+    },
+    {
+     "role": "Electronics Engineer",
+     "what_you_do": "Design and test electronic equipment, including communication systems."
+    },
+    {
+     "role": "Software Engineer",
+     "what_you_do": "Create software solutions in various environments, including embedded systems."
+    },
+    {
+     "role": "Application Support Engineer",
+     "what_you_do": "Provide technical support and troubleshooting for software applications."
+    },
+    {
+     "role": "Database Administrator",
+     "what_you_do": "Manage and maintain database management systems to support applications."
+    }
+   ],
+   "evidence_refs": [
+    "E006",
+    "E009"
+   ]
+  },
+  "future_swot": {
+   "strengths": [
+    {
+     "course_specifics": [
+      "Integrated curriculum focusing on AI and IoT technologies.",
+      "Partnership with the Institution of Engineers Sri Lanka (IESL) for professional recognition."
+     ],
+     "finding": "The program offers a modern curriculum that aligns with industry demands for AI and IoT expertise. Professional recognition through IESL is an asset for graduates.",
+     "evidence_refs": [
+      "E006",
+      "E008"
+     ],
+     "reasoning_type": "direct_evidence",
+     "confidence": "high"
+    },
+    {
+     "course_specifics": [
+      "Focus on intelligent systems and automation in course design.",
+      "Hands-on projects in telecommunications and embedded systems."
+     ],
+     "finding": "Hands-on experience in developing intelligent systems prepares students well for immediate industry needs, particularly in automation and embedded systems.",
+     "evidence_refs": [
+      "E009",
+      "E037"
+     ],
+     "reasoning_type": "direct_evidence",
+     "confidence": "medium"
+    }
+   ],
+   "weaknesses": [
+    {
+     "course_specifics": [
+      "High competition for internship placements in electronic engineering.",
+      "Layoffs reported in tech sectors affecting job security."
+     ],
+     "finding": "Intense competition for internships alongside recent layoffs raises concerns for graduates entering the job market.",
+     "evidence_refs": [
+      "E019",
+      "E028"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    }
+   ],
+   "opportunities": [
+    {
+     "course_specifics": [
+      "Emerging technologies like AI integrated into electronics engineering.",
+      "A growing focus on sustainability regulations in electronic design."
+     ],
+     "finding": "The rise of fields like AI and sustainability in electronics design offers opportunities for future specializations and job creation.",
+     "evidence_refs": [
+      "E037",
+      "E034"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    }
+   ],
+   "threats": []
+  },
+  "local_vs_overseas": {
+   "label": "local_stronger",
+   "explanation": "The local market currently offers more immediate job opportunities in electronic engineering roles compared to overseas alternatives, but higher salary potential exists abroad.",
+   "evidence_refs": [
+    "E001",
+    "E020"
+   ]
+  },
+  "further_study": {
+   "role": "helpful",
+   "explanation": "Further study, particularly in areas like AI or sustainability within electronics, can enhance job prospects and unlock advanced roles.",
+   "evidence_refs": [
+    "E006",
+    "E008"
+   ]
+  },
+  "niche_specialisations": [
+   {
+    "area": "Sustainability Regulations in Electronics",
+    "why_it_matters": "The EU's Ecodesign for Sustainable Products Regulation sets minimum standards for durability, influencing local design practices.",
+    "evidence_refs": [
+     "E033"
+    ]
+   }
+  ],
+  "overall_outlook": {
+   "label": "mixed",
+   "summary": "The job market for electronic engineers in Sri Lanka appears robust currently, with various opportunities locally, particularly in automation and embedded systems. However, economic uncertainties and evolving tech may pose risks. Graduates may benefit significantly from postgraduate qualifications as the field evolves.",
+   "evidence_refs": [
+    "E001",
+    "E006"
+   ],
+   "confidence": "medium"
+  },
+  "limitations": [
+   "Lack of precise long-term forecasts for international job markets may obscure future opportunities abroad.",
+   "Community discussions reflect a small group's experience and may not represent the entire job market landscape for electronic engineers.",
+   "Further specific data on niche employment trends is limited, making it difficult to accurately predict future demand."
+  ]
+ },
+ "evidence_index": [
+  {
+   "evidence_id": "E001",
+   "title": "https://jobhub.lk/en/Sri+Lanka/search?q=Electronic+engineering&sort-by=Relevance",
+   "url": "https://jobhub.lk/en/Sri+Lanka/search?q=Electronic+engineering&sort-by=Relevance",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E002",
+   "title": "Electronic Engineer Salary in Sri Lanka 2026 (LKR)",
+   "url": "https://www.coccampus.lk/electronic-engineer-salary-in-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E003",
+   "title": "GitHub - Senadeera-NK/sri-lanka-software-jobs: 🚀 Automated Software Engineering Job Tracker for Sri Lanka. Scrapes and categorizes Intern, Associate, and SE roles daily using Java (Jsoup) and GitHub Actions. Centralizing the SL tech job market for developers. · GitHub",
+   "url": "https://github.com/Senadeera-NK/sri-lanka-software-jobs",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_challenges"
+  },
+  {
+   "evidence_id": "E004",
+   "title": "Electrical and Electronics Engineers : Occupational Outlook Handbook: : U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/ooh/architecture-and-engineering/electrical-and-electronics-engineers.htm",
+   "source_tier": "global_official",
+   "trusted": true,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E005",
+   "title": "Senior Embedded Engineer at SenzMate — Job in SenzMate / Remote | Rekiya",
+   "url": "https://vacancyfinder.github.io/job/senior-embedded-engineer-at-senzmate-453870199d8f",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "international_pathways"
+  },
+  {
+   "evidence_id": "E006",
+   "title": "Electronic and Intelligent Systems Engineering | Department of Electrical and Electronic Engineering",
+   "url": "https://eng.pdn.ac.lk/deee/academics/EISE_New",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "further_study"
+  },
+  {
+   "evidence_id": "E007",
+   "title": "Careers in Electrical Engineering: How to Be the Most In‑Demand Engineer",
+   "url": "https://www.linkedin.com/pulse/careers-electrical-engineering-how-most-indemand-engineer-nizami-5hkwf",
+   "source_tier": "local_live_jobs",
+   "trusted": true,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E008",
+   "title": "Institution of Engineers, Sri Lanka",
+   "url": "https://iesl.lk",
+   "source_tier": "local_professional_body",
+   "trusted": true,
+   "query_category": "field_sources"
+  },
+  {
+   "evidence_id": "E009",
+   "title": "Electronic and Intelligent Systems Engineering",
+   "url": "https://thush.lk/degrees/university-of-peradeniya/electronic-and-intelligent-systems-engineering-143b",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "career_paths"
+  },
+  {
+   "evidence_id": "E010",
+   "title": "IT roles in Sri Lanka paying 600K+ take-home?",
+   "url": "https://www.reddit.com/r/DevLK/comments/1vkafaw/it_roles_in_sri_lanka_paying_600k_takehome/",
+   "source_tier": "community_discussion",
+   "trusted": false,
+   "query_category": "community_signals"
+  },
+  {
+   "evidence_id": "E011",
+   "title": "Internship - Software Development/Embedded Systems - Jobseeker.lk",
+   "url": "https://jobseeker.lk/internship-software-development-embedded-systems",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E012",
+   "title": "Electronic and Intelligent Systems Engineering Z-Score (2025/2026) Sri Lanka - Cut-Off Marks, Universities & Guide",
+   "url": "https://www.edudoc.lk/2026/12/electronic-and-intelligent-systems-engineering-z-score-2025-2026-sri-lanka-cut-off-marks-universities-guide.html",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E013",
+   "title": "Electrical Engineering Job Market: 2026 Outlook & Pay",
+   "url": "https://pathwise.io/electrical-engineering-job-market",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E014",
+   "title": "Software Engineering Jobs in Sri Lanka (118 open) | Rekiya",
+   "url": "https://vacancyfinder.github.io/jobs/software-engineering",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "international_pathways"
+  },
+  {
+   "evidence_id": "E015",
+   "title": "In Sri Lanka, is engineering degree good?",
+   "url": "https://www.quora.com/In-Sri-Lanka-is-engineering-degree-good",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "further_study"
+  },
+  {
+   "evidence_id": "E016",
+   "title": "Siemens Sustainability Statement (part of the Combined Management Report)",
+   "url": "https://assets.new.siemens.com/siemens/assets/api/uuid:6bce53af-8865-4ca4-911f-629e3c703642/sustainability-statement-2026.pdf",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E017",
+   "title": "IESL - SLEN",
+   "url": "https://iesl.lk/SLEN/48/Mechatronics.php",
+   "source_tier": "local_professional_body",
+   "trusted": true,
+   "query_category": "field_sources"
+  },
+  {
+   "evidence_id": "E018",
+   "title": "Computer Systems Engineering | SLIIT",
+   "url": "https://www.sliit.lk/study/find-a-program/bsc-hons-in-computer-systems-engineering",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "career_paths"
+  },
+  {
+   "evidence_id": "E019",
+   "title": "job security for AI Engineers at IFS Sri Lanka?",
+   "url": "https://www.reddit.com/r/DevLK/comments/1xqv4mx/job_security_for_ai_engineers_at_ifs_sri_lanka/",
+   "source_tier": "community_discussion",
+   "trusted": false,
+   "query_category": "community_signals"
+  },
+  {
+   "evidence_id": "E020",
+   "title": "Embedded Systems Developer Salary & Jobs in Sri Lanka (2026)",
+   "url": "https://www.paths.lk/career-paths/embedded-systems-developer",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E021",
+   "title": "https://iebrain.com/wp-content/uploads/Whitepaper-Quantum_Standards.pdf",
+   "url": "https://iebrain.com/wp-content/uploads/Whitepaper-Quantum_Standards.pdf",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E022",
+   "title": "Open Standards in Quantum Computing After MCP",
+   "url": "https://quantumzeitgeist.substack.com/p/open-standards-quantum-computing",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E023",
+   "title": "Metrology for Quantum Hardware Standardization—Charting a Pathway: A Strategic Review - Kaneko - 2026 - IEEJ Transactions on Electrical and Electronic Engineering - Wiley Online Library",
+   "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/tee.70379",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E024",
+   "title": "(PDF) IMPLANTAÇÃO DO WI-FI 6 EM AMBIENTES EMPRESARIAIS: a visão do provedor e a percepção dos usuários",
+   "url": "https://www.researchgate.net/publication/419554412_IMPLANTACAO_DO_WI-FI_6_EM_AMBIENTES_EMPRESARIAIS_a_visao_do_provedor_e_a_percepcao_dos_usuarios",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E025",
+   "title": "Wi-Fi 6e technology explained: Performance, benefits & comparison with Wi-Fi 6 and Wi-Fi 7 - Acal BFi",
+   "url": "https://www.acalbfi.com/news-and-insights/wi-fi-6e-technology-explained",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E026",
+   "title": "[PDF] 2026",
+   "url": "https://questel-website.s3.eu-west-3.amazonaws.com/Patently_100_Wi_Fi_report_2026_fc20386838.pdf",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E027",
+   "title": "Data Privacy Regulations: An Engineer-Verified Guide to Compliance, Risk, and Real Enforcement",
+   "url": "https://www.penligent.ai/hackinglabs/data-privacy-regulations-an-engineer-verified-guide-to-compliance-risk-and-real-enforcement",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_challenges"
+  },
+  {
+   "evidence_id": "E028",
+   "title": "The State of Data Privacy Engineering | CSA",
+   "url": "https://cloudsecurityalliance.org/artifacts/the-state-of-data-privacy-engineering",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_challenges"
+  },
+  {
+   "evidence_id": "E029",
+   "title": "Data Privacy and Protection — Pratik Dhanave",
+   "url": "https://pratikdhanave.com/blog/posts/regtech-06-data-privacy.html",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_challenges"
+  },
+  {
+   "evidence_id": "E030",
+   "title": "Barriers and Enablers of Circular Economy in Electrical and Electronic Equipment: A Systematic Literature Review - Abdelmeguid - 2026 - Business Strategy and the Environment - Wiley Online Library",
+   "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/bse.70559",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E031",
+   "title": "Global Collaboration on Circular Economy Standards → Scenario",
+   "url": "https://prism.sustainability-directory.com/scenario/global-collaboration-on-circular-economy-standards",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E032",
+   "title": "Connecting the Dots on E-Waste: Navigating Evolving Policies in the EU and Asia › | SWITCH-Asia",
+   "url": "https://www.switch-asia.eu/event/connecting-the-dots-on-e-waste-navigating-evolving-policies-in-the-eu-and-asia",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E033",
+   "title": "Sustainability in Technology | Council Fire",
+   "url": "https://www.councilfire.org/resources/industries/technology",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E034",
+   "title": "What ESPR Means for Electronic Product Design",
+   "url": "https://resources.mouser.com/connectors/espr-electronic-product-design",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E035",
+   "title": "AI Data Centers Could Create a New Wave of Electronic Waste: What Manufacturers Need to Know",
+   "url": "https://www.nemko.com/blog/ai-data-centers-could-create-a-new-wave-of-electronic-waste-what-manufacturers-need-to-know",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E036",
+   "title": "AI, Silicon Photonics, and Space Manufacturing: Three Signals of What’s Ahead for Electronics | electronics.org",
+   "url": "https://www.electronics.org/blog/ai-silicon-photonics-and-space-manufacturing-three-signals-whats-ahead-electronics",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E037",
+   "title": "8 Emerging Technologies in ECE for Future Careers | Marwadi University",
+   "url": "https://www.marwadiuniversity.ac.in/blog/8-emerging-technologies-in-ece-that-will-define-future-engineering-careers",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E038",
+   "title": "Recent Advances in Electrical Electronic Engineering Reshape Tomorrow Today",
+   "url": "https://cozumelparadisevillas.com/recent-advances-in-electrical-electronic-engineering",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  }
+ ]
+}
