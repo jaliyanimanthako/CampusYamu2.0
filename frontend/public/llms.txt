@@ -1,0 +1,20 @@
+# PodiGuide
+
+> PodiGuide is a free, independent web platform that helps Sri Lankan G.C.E. A/L students explore eligible state university courses, compare six years of Z-score cut-offs across all 25 districts, estimate travel times from home, check course ordering, and ask handbook-cited questions in English, Sinhala, and Tamil.
+
+## Important Disclaimer
+PodiGuide is **not** the official University Grants Commission (UGC) website. All eligibility checks and answers are based on the UGC Student Handbook (2024/25) and historical cut-off data. Students should always verify and submit final applications through the official UGC process.
+
+## Key Features
+- Checks subject and stream eligibility for 126 state university courses across 20 universities and institutes in Sri Lanka.
+- Compares student Z-scores against 6 years of district-wise cut-off marks (all 25 districts).
+- Estimates travel time (car and bus) from the student's home town to each campus.
+- Suggests ranked preference orders (Balanced, By chance, By interest) with AI-generated advice.
+- Provides course-specific Q&A chat with citations to the UGC Handbook and career outlook summaries.
+- Available in English, Sinhala, and Tamil.
+
+## Links
+- Website: https://podiguide.lk/
+- Privacy Policy: https://podiguide.lk/#/privacy
+- Terms of Service: https://podiguide.lk/#/terms
+- Contact: info@podiguide.lk
