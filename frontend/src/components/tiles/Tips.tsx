@@ -29,6 +29,11 @@ const TIPS: Record<TipPage, Tip[]> = {
       title: "Your chances",
       text: "Strong, Competitive, Reach and Unlikely compare your Z-score with past cut-offs. Tap one to see its courses.",
     },
+    {
+      at: "open-course",
+      title: "Open a course",
+      text: "Open a course to see its details and ask questions about it.",
+    },
     { at: "save", title: "Save what you like", text: "This adds a course to My list, so you can put your choices in order later." },
     {
       at: "nav-rankings",

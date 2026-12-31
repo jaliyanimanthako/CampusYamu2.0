@@ -75,7 +75,7 @@ class TemplateFeedback:
         t = analysis["thresholds"]
         bits = []
         if c["in_list"]:
-            bits.append(f"#{c['balanced_rank']} mainly because {STRENGTH_TEXT[c['strength']]}")
+            bits.append(f"here mainly because {STRENGTH_TEXT[c['strength']]}")
             if c["weakness"]:
                 bits[-1] += f"; held back by {WEAKNESS_LABELS[c['weakness']]}"
         else:

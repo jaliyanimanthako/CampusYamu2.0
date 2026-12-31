@@ -149,7 +149,7 @@ export function RankingsView({
 
   return (
     <div className={c("page")}>
-      <p className={c("kick")}>{isMyList ? "Your final list" : "Ranked order"}</p>
+      <p className={c("kick")}>{isMyList ? "Your final list" : "Which should I put first?"}</p>
       <h1>
         {isMyList ? (
           <>
@@ -272,7 +272,8 @@ export function RankingsView({
             {suggestions.map((s, i) => {
               const at = courseList.indexOf(s.uni_code);
               const outside = outsideStream(report, s);
-              const note = feedback?.course_notes?.[s.uni_code]?.note;
+              // the card already shows the place; results saved before 2026-12-31 repeat it as "#1 mainly because"
+              const note = feedback?.course_notes?.[s.uni_code]?.note?.replace(/^#\d+ mainly because/, "Here mainly because");
               return (
                 <article key={s.uni_code} className={c("r", `b-${s.band}`, outside && "other")}>
                   <div className={c("pos num")}>{s.position ?? i + 1}</div>

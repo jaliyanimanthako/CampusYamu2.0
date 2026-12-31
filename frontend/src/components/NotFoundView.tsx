@@ -16,7 +16,7 @@ interface NotFoundViewProps {
 const PAGES = [
   ["#/form", "My results", "Your subjects and Z\u2011score", "#C9B8F5"],
   ["#/results", "Courses", "What you can apply for", "#A4B5FF"],
-  ["#/rankings", "Ranked order", "Your courses in order", "#F2B84B"],
+  ["#/rankings", "Which should I put first?", "Your courses in order", "#F2B84B"],
   ["#/list", "My list", "Courses you saved", "#DCD0FA"],
 ];
 
