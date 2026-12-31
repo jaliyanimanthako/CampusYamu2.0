@@ -149,6 +149,7 @@ class RecallDuringLimitsTests(unittest.TestCase):
         svc.course_names = set()
         svc.memory = SimpleNamespace(recall=recall)
         svc.chat, svc.limits = Chat(), Limits()
+        svc.career_jobs = SimpleNamespace(for_chat=lambda course, uni_code: {"state": "not_started"})
         svc._io = ThreadPoolExecutor(2)
         self.addCleanup(svc._io.shutdown)
         svc.career = lambda name: None

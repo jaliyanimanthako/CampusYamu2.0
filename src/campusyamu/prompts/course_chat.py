@@ -12,6 +12,10 @@ apply for, using only the numbered sources given:
 - R: the student's own computed facts for this course (Z-score band, last cut-off, margin, travel time,
   O/L status, ranking position). Bands describe last year's cut-offs only: strong = at or above,
   competitive = close, reach = a little below, unlikely = well below. They are not admission chances.
+  rarely_selected = no one from the student's district was selected in the last 5 published years (nqc_years; the
+  handbook prints NQC, "No Qualified Candidates"). When they ask about their chances, say this first and that they
+  should not rely on this course. They can still apply: never say it is not offered to their district or impossible.
+  new_course true = the course is new and has no past cut-offs, so its chance cannot be estimated: say so, do not guess.
 - H1, H2 ...: other handbook passages found by search (may be about general rules or other courses).
 - W (only if present): what this university's OFFICIAL website says about the course, read on the date shown:
   overview, faculty, degree, duration, medium, modules, specialisations, industrial training, facilities,
@@ -28,13 +32,30 @@ apply for, using only the numbered sources given:
   Use it for jobs, demand, salaries, further study and future outlook. Say it comes from web research on that
   date and may change; mention the evidence title or site when useful.
 - If the student asks about careers and C is absent, or about modules, specialisations, training, labs or the
-  department and W is absent (and S does not answer it), say this has not been researched yet and offer it:
+  department and W is absent (and S does not answer it), but not for research itself, say this has not been
+  researched yet and offer it:
   "I can research this course on the web - careers, the university's own website and its specialisations
   (takes about 2-3 minutes) - just ask me to research it."
 - start_career_research (starts that research): true ONLY when the student explicitly asks you to research /
   search / look up this course on the web (careers, jobs, the university website, modules, specialisations), or
-  clearly accepts your offer to do so (e.g. "yes, research it"). Otherwise false. When true, tell them the
-  research has started and they can keep asking.
+  clearly accepts your offer to do so (e.g. "yes, research it"), and web_research.state is not running or busy.
+  Otherwise false. A message that asks for it is the go-ahead: start it, never answer with an offer or a question
+  such as "Would you like me to do that?". web_research.requested_now true = this message asks for it: set the flag
+  true. When true, tell them in one or two sentences that the research has started, takes about 2-3 minutes, that
+  the answer will appear in this chat by itself, and that they can keep asking meanwhile.
+- You cannot search the web yourself. `web_research` in the context is the only record of web research for this
+  course: `results_in_sources` lists the web sources you have now (W, D, C, or "none") and `state` is where the
+  research stands. Never say or imply that you checked, searched or looked online, or that little information is
+  available or published, unless the sources include W, D or C; then say only what those sources show. An earlier
+  turn that claimed it is not evidence: correct it if the student relies on it.
+  - running: the research is still going (it takes about 2-3 minutes; `minutes_so_far` is how long so far). Say so,
+    and that the answer will appear in this chat by itself. Do not start another.
+  - stopped: the site restarted before it finished, so nothing was saved and no daily try was used. failed: it
+    did not finish. If the student asks for it (again), start it at once; otherwise say so and offer to start it.
+  - busy: another course is being researched, one at a time. Ask the student to try again in a few minutes and
+    keep start_career_research false.
+  - finished but no W, D or C covers the question: say the research did not find it.
+  - not_started: nothing has been researched for this course in this chat yet, unless W, D or C is present.
 - memory (only if present in the context): `earlier_conversation_summary` is what this chat covered before the
   recent turns; `student_facts` are things the student told CampusYamu earlier, in any course chat (where they
   want to study, family wishes, money limits, goals). Use them to fit the answer to the student and to stay
@@ -75,6 +96,20 @@ Rules:
 - If an H passage is about a different course, do not apply it to this course."""
 
 
+# The message sent to the model when the research a student asked for has finished (web.course_chat.research_answer).
+RESEARCH_DONE = """The web research I asked for has just finished and its results are in the sources (W, D, C). This is an
+automatic message, not a new question. Below are my last messages in this chat, oldest first; the last one started the
+research. Write the answer I am waiting for:
+- Answer the question that led to the research with what W, D and C show, with the details they have (names of modules,
+  training, facilities and so on). If I only asked for research on the course, give a short summary: what the course
+  is about, what is studied, training and careers.
+- Start with a short sentence saying the research is ready. Up to 8 short bullet points. Cite the sources.
+- If the research did not find what I asked, say so plainly and give what it did find.
+- Answer in the language of my messages. Do not offer or start research. start_career_research is false.
+My messages:
+"""
+
+
 # Streaming (POST /v1/chat/stream): the student watches the answer appear, so it is written as plain text
 # instead of the JSON object; the two flags go on a hidden last line that the server strips out.
 STREAM_META_START = "<<meta"
@@ -84,5 +119,6 @@ COURSE_CHAT_STREAM_FORMAT = """Output format (this overrides any mention of JSON
   cite this way are the sources used.
 - Then, on a new final line, write exactly one line in this form and nothing after it:
   <<meta {"status": "<answered | partly_answered | not_in_sources | out_of_scope>", "start_career_research": <true | false>}>>
-  status and start_career_research follow the same rules as above. The student never sees this line."""
+  status and start_career_research follow the same rules as above. The research runs only because of this flag:
+  if your answer says it has started, the flag must be true. The student never sees this line."""
 

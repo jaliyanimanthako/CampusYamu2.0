@@ -199,6 +199,17 @@ class ChatMemory:
         self._schedule(user_id, str(course["uni_code"]))
         return conversation
 
+    def save_answer(self, user_id: str, uni_code: str, answer: str, sources: list[dict[str, Any]] | None = None) -> bool:
+        """Add an answer that follows no new question (the web research has finished) to an existing chat. False when
+        the student deleted the chat or the account meanwhile: neither is brought back."""
+
+        self._wait_saved(user_id)
+        conversation = self.store.conversation(user_id, uni_code)
+        if conversation is None:
+            return False
+        self.store.add_messages(conversation["id"], [{"role": "assistant", "content": answer, "sources": sources or []}])
+        return True
+
     def save_turn_soon(self, user_id: str, course: dict[str, Any], question: str, answer: str,
                        sources: list[dict[str, Any]] | None = None) -> None:
         """save_turn without making the student wait for it: the database writes happen in the background (a

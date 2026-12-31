@@ -78,7 +78,7 @@ class ChatTests(unittest.TestCase):
         def ask(chat, flag):
             chat._call = lambda payload: {"answer": "ok", "status": "answered", "sources_used": [],
                                           "start_career_research": flag}
-            return chat.ask("research it", COURSE)
+            return chat.ask("research it" if flag else "what modules are there?", COURSE)
 
         self.assertTrue(ask(self.chat(None), True)["start_career_research"])           # nothing researched
         self.assertFalse(ask(self.chat(None), False)["start_career_research"])          # not asked

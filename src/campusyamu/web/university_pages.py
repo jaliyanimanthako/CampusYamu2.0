@@ -6,6 +6,8 @@ offering (uni_code) this module
 
 1. looks up the university's official domains in data/reference/university_domains.json
    (owner-reviewed; subdomains count, so "pdn.ac.lk" covers "eng.pdn.ac.lk");
+   and reads the pages listed for the offering in data/reference/course_links.json
+   (added by hand, e.g. a new course's own page that the search may miss);
 2. runs ONE web search limited to those domains ("<course> degree programme <university>"),
    with the page text in the same call (Tavily, or Firecrawl with site: filters);
 3. keeps the top pages (text trimmed) and caches them per offering in
@@ -33,6 +35,7 @@ when the student asks for it; the chat then reads the cache (W and D sources).
 from __future__ import annotations
 
 import json
+import logging
 import math
 import re
 import time
@@ -48,6 +51,7 @@ from campusyamu.core import settings
 from campusyamu.core.paths import CACHE_DIR, REFERENCE_DIR
 
 DOMAINS_FILE = REFERENCE_DIR / "university_domains.json"
+LINKS_FILE = REFERENCE_DIR / "course_links.json"       # official pages added by hand, per offering
 DEFAULT_DIR = CACHE_DIR / "university_pages"
 ENABLED = settings.get("chat.website.enabled", True)    # the chat uses the website research (W, D)
 MAX_PAGES = settings.get("chat.website.max_pages", 5)
@@ -57,6 +61,7 @@ PASSAGES = settings.get("chat.website.passages", 4)
 PASSAGE_CHARS = settings.get("chat.website.passage_chars", 900)
 PAGE_CHARS = 20000                         # kept per page in the cache
 LLM_PAGE_CHARS = 8000                      # per page sent to the LLM
+LLM_LINK_CHARS = 16000                     # per page added by hand: known to be about the course, so read further
 LLM_TOTAL_CHARS = 32000                    # all pages together
 PROFILE_VERSION = 2                        # bump when the profile request changes: old cached profiles are redone
 MAX_SPECIALISATIONS = settings.get("chat.website.max_specialisations", 10)
@@ -71,6 +76,7 @@ PROFILE_FIELDS = ("overview", "faculty", "degree_awarded", "duration", "medium",
 STOPWORDS = set("""a an and are as at be by can do does for from has have how i if in is it its me my of on or
 our so that the their them there this to us was we what when where which who why will with you your about any
 course degree programme program university""".split())
+log = logging.getLogger(__name__)
 LINK = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
 
 
@@ -85,6 +91,20 @@ def load_domains(path: Path = DOMAINS_FILE) -> dict[str, list[str]]:
         if cleaned := [d for d in cleaned if d]:
             out[name] = cleaned
     return out
+
+
+def load_links(path: Path = LINKS_FILE) -> dict[str, list[str]]:
+    """{uni_code: [official page, ...]}: pages the search may miss (e.g. a new course's own page)."""
+
+    try:
+        raw = json.loads(Path(path).read_text(encoding="utf-8")).get("links", {})
+    except (OSError, ValueError):
+        return {}
+    return {str(code): [str(u).strip() for u in urls or [] if str(u).strip()] for code, urls in raw.items()}
+
+
+def _same_page(url: str) -> str:
+    return re.sub(r"^https?://(www\.)?", "", url).split("#")[0].rstrip("/").casefold()
 
 
 def domain_ok(url: str, domains: list[str]) -> bool:
@@ -170,15 +190,29 @@ class UniversityPageStore:
 
 class UniversityPages:
     def __init__(self, store: UniversityPageStore | None = None, domains: dict[str, list[str]] | None = None,
-                 crawler_factory: Callable[[], Any] | None = None, enabled: bool | None = None) -> None:
+                 crawler_factory: Callable[[], Any] | None = None, enabled: bool | None = None,
+                 links: dict[str, list[str]] | None = None) -> None:
         self.enabled = ENABLED if enabled is None else enabled     # the app follows settings.yaml; the CLI forces on
         self.store = store or UniversityPageStore()
         self.domains = load_domains() if domains is None else domains
         self.crawler_factory = crawler_factory
+        self.links = load_links() if links is None else links
 
     # --- configuration ------------------------------------------------------------------------
     def domains_for(self, university: str) -> list[str]:
         return self.domains.get(str(university or ""), [])
+
+    def links_for(self, course: dict[str, Any]) -> list[str]:
+        """The pages added by hand for this offering, on the university's own domains only."""
+
+        domains = self.domains_for(course.get("university"))
+        return [u for u in self.links.get(str(course.get("uni_code") or ""), []) if domain_ok(u, domains)]
+
+    def links_missing(self, record: dict[str, Any] | None, course: dict[str, Any]) -> bool:
+        """True when a page was added by hand after this record was fetched (or could not be read then)."""
+
+        read = {_same_page(u) for u in (record or {}).get("links", [])}
+        return any(_same_page(u) not in read for u in self.links_for(course))
 
     def unavailable_reason(self, course: dict[str, Any]) -> str | None:
         if not self.enabled:
@@ -200,7 +234,8 @@ class UniversityPages:
         return self.crawler_factory()
 
     def fetch(self, course: dict[str, Any]) -> dict[str, Any]:
-        """One limited search, saved to the cache. Raises RuntimeError on a provider failure."""
+        """The pages added by hand for this offering, then one limited search; saved to the cache. Raises
+        RuntimeError on a provider failure (a failed search is fine when a page added by hand was read)."""
 
         from campusyamu.agents.career_trends.models import SearchQuery
 
@@ -208,19 +243,36 @@ class UniversityPages:
         domains = self.domains_for(university)
         text = f"{course.get('course_name', '')} degree programme {university}".strip()
         query = SearchQuery(category="university_website", text=text, include_domains=tuple(domains))
-        documents = self.crawler().search_documents(query, MAX_PAGES)
+        crawler = self.crawler()
+        known: list[Any] = []
+        if links := self.links_for(course):
+            try:
+                known = crawler.read_pages(links)
+            except Exception as exc:                    # the search may still find something
+                log.warning("pages added by hand for %s not read: %s", uni_code, str(exc)[:200])
         pages, seen = [], set()
-        for doc in documents:
-            if doc.url in seen or not domain_ok(doc.url, domains):
-                continue
-            seen.add(doc.url)
-            body = _clean(doc.markdown or doc.description or "")
-            if len(body) >= 80:
-                pages.append({"url": doc.url, "title": doc.title or doc.url, "domain": doc.domain,
-                              "text": body[:PAGE_CHARS]})
+
+        def keep(documents: list[Any], linked: bool = False) -> None:
+            for doc in documents:
+                if _same_page(doc.url) in seen or not domain_ok(doc.url, domains):
+                    continue
+                body = _clean(doc.markdown or doc.description or "")
+                if len(body) >= 80:
+                    seen.add(_same_page(doc.url))
+                    pages.append({"url": doc.url, "title": doc.title or doc.url, "domain": doc.domain,
+                                  "text": body[:PAGE_CHARS], **({"linked": True} if linked else {})})
+
+        keep(known, linked=True)
+        read = [p["url"] for p in pages]
+        try:
+            keep(crawler.search_documents(query, MAX_PAGES))
+        except Exception as exc:
+            if not read:
+                raise
+            log.warning("website search for %s failed, using the pages added by hand: %s", uni_code, str(exc)[:200])
         record = {"uni_code": uni_code, "course_name": course.get("course_name"), "university": university,
                   "domains": domains, "query": text, "fetched_at": datetime.now(timezone.utc).isoformat(),
-                  "pages": pages[:MAX_PAGES]}
+                  "links": read, "pages": pages[:max(MAX_PAGES, len(read))]}
         self.store.save(record)
         return record
 
@@ -254,7 +306,7 @@ def website_model() -> str:
 def _pages_for_llm(record: dict[str, Any]) -> list[dict[str, str]]:
     out, total = [], 0
     for i, page in enumerate(record.get("pages", []), 1):
-        text = page["text"][:LLM_PAGE_CHARS]
+        text = page["text"][:LLM_LINK_CHARS if page.get("linked") else LLM_PAGE_CHARS]
         if total + len(text) > LLM_TOTAL_CHARS:
             text = text[:max(0, LLM_TOTAL_CHARS - total)]
         if not text:
