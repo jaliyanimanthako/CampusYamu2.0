@@ -7,22 +7,7 @@ export function BrandMark({
 }) {
   const inner = (
     <>
-      <svg className="mark" viewBox="0 0 100 100" aria-hidden="true">
-        <rect x="4" y="4" width="92" height="92" rx="26" fill="#4F6FE8" />
-        <path
-          d="M50 80 V54 M50 54 L31 30 M50 54 L64 37"
-          stroke="#fff"
-          strokeWidth="10"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          fill="none"
-        />
-        <path
-          className="spark"
-          d="M72 15 L75.5 25.5 L86 29 L75.5 32.5 L72 43 L68.5 32.5 L58 29 L68.5 25.5 Z"
-          fill="#F2B84B"
-        />
-      </svg>
+      <img className="mark" src="/brand/logo-whales.svg" alt="" />
       <span>
         podi<b>guide</b>
       </span>

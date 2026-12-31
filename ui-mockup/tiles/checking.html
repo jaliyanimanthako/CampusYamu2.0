@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PodiGuide checking, tiles mockup</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('podi-mockup-theme')}catch(e){}
+document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();
+</script>
+<link rel="icon" href="logo-whales.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=5">
+<link rel="stylesheet" href="app.css?v=3">
+<style>
+.lay{display:grid;grid-template-columns:1fr 1.08fr;gap:14px;min-height:min(620px,calc(100dvh - 190px))}
+.pic{background:var(--panel);border-radius:28px;display:grid;align-items:end;justify-items:center;overflow:hidden;min-height:320px;container-type:size}
+/* the people and shapes from the sign in page; every check pops in its own set */
+.mosaic{display:grid;grid-template-columns:repeat(5,1fr);width:min(100cqw,100cqh)}
+.cell{display:block;position:relative;aspect-ratio:1/1}
+.sh{position:absolute;inset:0;background:var(--c);border-radius:var(--r);transform:scale(0);transition:transform .5s cubic-bezier(.3,1.4,.5,1) var(--d,0ms),background-color .5s,border-radius .5s,clip-path .5s}
+.who{position:absolute;inset:-22% 0 0;clip-path:inset(0 0 0 0 round 0 0 var(--rb));display:flex;justify-content:center;align-items:flex-end;opacity:0;transition:opacity .25s calc(var(--d,0ms) + 140ms)}
+.who img{display:block;height:var(--h);width:auto;translate:0 45%;transition:translate .55s cubic-bezier(.2,1.25,.4,1) calc(var(--d,0ms) + 140ms)}
+.in .sh{transform:none}.in .who{opacity:1}.in .who img{translate:0 0}
+.out .sh{transform:scale(0);transition:transform .32s cubic-bezier(.5,0,.9,.4) .08s}
+.out .who{opacity:0;transition:opacity .2s ease-in .08s}
+.out .who img{translate:0 45%;transition:translate .28s ease-in}
+.triA{clip-path:polygon(0 100%,100% 0,100% 100%)}
+.triB{clip-path:polygon(0 0,100% 100%,0 100%)}
+.dia{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.none{background:transparent!important}
+.mark{display:grid;place-items:center;background:#FFFDF9}
+.mark img{width:64%;height:64%}
+.big{font-size:clamp(84px,11vw,150px);font-weight:600;letter-spacing:-.06em;line-height:.95;margin-top:6px}
+ol{list-style:none;margin:26px 0 0;padding:0}
+ol li{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line);color:var(--muted)}
+ol li b{color:inherit;font-weight:600}
+ol li small{margin-left:auto;font-size:13px}
+ol i{width:22px;height:22px;border-radius:6px;background:var(--surface-2);flex:none;transition:background-color .4s,border-radius .4s}
+ol li.on,ol li.done{color:var(--ink)}
+ol li.on i{border-radius:50%;background:var(--mustard);animation:bob 1s ease-in-out infinite}
+ol li.done i{background:var(--c)}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}.pic{order:-1;min-height:0;height:230px}
+/* small screens: the three middle rows */
+.cell:nth-child(-n+5),.cell:nth-child(n+21){display:none}.mosaic{width:min(100cqw,150cqh)}}
+</style>
+</head>
+<body data-page="results">
+<main class="wrap"><div class="lay">
+  <section class="box"><p class="kick" id="st">Checking</p><div class="big num" id="n">0</div><p class="muted" id="sub">courses checked</p>
+    <ol id="ol"></ol><p style="margin-top:20px;font-weight:600;min-height:3em" id="msg" aria-live="polite"></p>
+    <div class="row" id="end" hidden><a class="btn" href="courses.html">See my courses <i>→</i></a></div></section>
+  <div class="pic" id="pic" aria-hidden="true"></div>
+</div></main>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=4"></script>
+<script>
+const A = [['Eligibility', 'subject rules', 'Checking your subjects against every course’s rules', L1], ['Travel', 'from home', 'Measuring the road from your home to each campus', BI], ['Z-score', 'past cut-offs', 'Comparing your Z-score with six years of cut-offs', MU], ['Interests', 'what you like', 'Matching courses to what you want to study', PA], ['Ranking', 'best order', 'Balancing chances, interests and distance', BL]];
+$('ol').innerHTML = A.map((a) => `<li style="--c:${a[3] === PA ? 'var(--lav-2)' : a[3]}"><i></i><b>${a[0]}</b><small>${a[1]}</small></li>`).join('');
+/* people and shapes, as on the sign in page */
+const RAD = { sq: ['0', '0'], circ: ['50%', '50% 50%'], arch: ['50% 50% 0 0', '0'], dee: ['0 50% 50% 0', '50% 0'], leaf: ['50% 0 50% 0', '50% 0'], quar: ['0 100% 0 0', '0'] };
+const SHAPES = ['sq', 'circ', 'triA', 'triB', 'arch', 'dee', 'quar', 'dia', 'leaf'];
+const COLS = ['--blue', '--blue-ink', '--lav', '--lav-2', '--mustard', '--navy-0'].map((v) => `var(${v})`);
+const FOLK = { doctor: [1, 88], engineer: [2, 92], lawyer: [0, 92], agriculture: [2, 88], computing: [1, 89], sports: [3, 90], scientist: [0, 86], artist: [2, 88], architect: [1, 86], astronaut: [0, 79], music: [3, 90] };
+const any = (a) => a[Math.floor(Math.random() * a.length)];
+// no person stands directly under another, so heads never cover a face
+const seed = [
+  ['none'], ['quar', 1], ['none'], ['none'], ['dia', 4],
+  ['arch', 'lawyer'], ['none'], ['circ', 'scientist'], ['triB', 4], ['none'],
+  ['sq', 1], ['dee', 'agriculture'], ['logo'], ['leaf', 3], ['arch', 'engineer'],
+  ['circ', 'doctor'], ['triA', 0], ['arch', 4], ['circ', 'music'], ['sq', 5],
+  ['triB', 5], ['arch', 'computing'], ['circ', 'astronaut'], ['quar', 0], ['arch', 'artist']
+];
+const sets = [[], [], [], [], []], plain = [], people = [];
+const paint = (cell, shape, colour) => {
+  cell.firstChild.className = 'sh ' + shape;
+  cell.style.setProperty('--r', (RAD[shape] || ['0'])[0]); cell.style.setProperty('--rb', (RAD[shape] || ['0', '0'])[1]);
+  if (colour !== undefined) cell.style.setProperty('--c', COLS[colour]);
+};
+const seat = (cell, who, shape) => { cell.dataset.who = who; paint(cell, shape, FOLK[who][0]); cell.style.setProperty('--h', FOLK[who][1] + '%'); cell.querySelector('img').src = `people/${who}.webp`; };
+$('pic').innerHTML = '<div class="mosaic"></div>';
+seed.forEach(([s, c], i) => {
+  const cell = document.createElement('span'), who = typeof c === 'string', row = Math.floor(i / 5), col = i % 5; cell.className = 'cell';
+  cell.innerHTML = `<span class="sh"></span>${who ? '<span class="who"><img alt=""></span>' : ''}`;
+  if (s === 'logo') { cell.firstChild.className = 'sh mark'; cell.firstChild.innerHTML = '<img src="logo-whales.svg" alt="">'; cell.style.setProperty('--r', '50%'); }
+  else if (who) { seat(cell, c, s); people.push(cell); } else { paint(cell, s, c); if (row) plain.push(cell); }
+  cell.style.setProperty('--d', (reduce ? 0 : (4 - row) * 90) + 'ms');
+  sets[(col * 2 + row + 3) % 5].push(cell); // one tile from every row in each set; the logo is in the last
+  $('pic').firstChild.appendChild(cell);
+});
+/* once everything is in, it keeps changing gently: a shape, or one person for another */
+let lastSeat;
+function swapPerson(cell) {
+  cell.classList.add('out'); lastSeat = cell;
+  setTimeout(() => {
+    const here = people.map((p) => p.dataset.who);
+    seat(cell, any(Object.keys(FOLK).filter((w) => !here.includes(w))), any(['circ', 'arch', 'dee', 'leaf', 'sq']));
+    void cell.offsetWidth; cell.classList.remove('out');
+  }, 450);
+}
+function alive() {
+  if (reduce) return;
+  [...people, ...plain].forEach((c) => c.style.setProperty('--d', '0ms'));
+  setInterval(() => { if (!document.hidden) paint(any(plain), Math.random() < .15 ? 'none' : any(SHAPES), Math.floor(Math.random() * COLS.length)); }, 1100);
+  setInterval(() => { if (!document.hidden) swapPerson(any(people.filter((p) => p !== lastSeat))); }, 2400);
+}
+const li = [...$('ol').children], el = REPORT.counts.can_apply + REPORT.counts.with_conditions;
+const T = reduce ? 60 : 1150;
+function count(to) { const t0 = performance.now(); const tick = (t) => { const p = Math.min(1, Math.max(0, (t - t0) / (reduce ? 1 : 900))); $('n').textContent = Math.round(to * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+function go(i) {
+  if (i) { li[i - 1].className = 'done'; if (i === 1) { count(126); $('sub').textContent = `courses checked, ${el} you can apply for`; } }
+  if (i < 5) { li[i].className = 'on'; sets[i].forEach((c) => c.classList.add('in')); $('msg').textContent = A[i][2]; setTimeout(go, T, i + 1); }
+  else { $('st').textContent = 'Done'; $('msg').textContent = 'Your courses are ready.'; $('end').hidden = false; setTimeout(alive, 1200); }
+}
+requestAnimationFrame(() => requestAnimationFrame(() => go(0)));
+</script>
+</body>
+</html>

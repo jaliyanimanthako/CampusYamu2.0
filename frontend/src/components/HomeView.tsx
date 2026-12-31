@@ -1,777 +1,689 @@
-import { useEffect, useRef, useState } from "react";
-import { isAuthEnabled } from "../auth/supabase.ts";
-import { useMockupI18n } from "../i18n/mockupI18n.tsx";
-import { ThemeToggleButton } from "../theme/appTheme.tsx";
-import { pad2 } from "../utils/course.ts";
-import { ArrowRightIcon, BrandMark, FigureImg } from "./BrandMark.tsx";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { cx, only } from "../styles/tiles/cx.ts";
+import page from "../styles/tiles/home.module.css";
 import { LangMenu } from "./LangMenu.tsx";
+import { startHomeMotion } from "./tiles/homeMotion.ts";
+import { linkTo, ModeButton, Word } from "./tiles/parts.tsx";
+
+const c = only(page);
+const root = `${cx()("pg")} ${c("page")}`;
 
 interface HomeViewProps {
-  onStart: () => void;
+  onNavigate: (hash: string) => void;
 }
 
-const LANDING_STATS = [126, 261, 20, 25, 6] as const;
-const AREA_IDS = [
-  "engineering",
-  "architecture",
-  "medicine",
-  "it",
-  "management",
-  "agriculture",
-  "arts",
-  "law",
-  "science",
-] as const;
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-type AreaId = (typeof AREA_IDS)[number];
+const ABOUT =
+  "PodiGuide helps A/L students in Sri Lanka find every university course they can apply for, in one place. There’s less to work out from the handbook, and more time to choose well.";
 
-const AREA_STATS: Record<AreaId, [number, number, number, number]> = {
-  engineering: [7, 12, 20, 4021],
-  architecture: [8, 4, 8, 812],
-  medicine: [22, 14, 50, 5187],
-  it: [17, 14, 36, 3876],
-  management: [17, 16, 33, 8076],
-  agriculture: [18, 12, 34, 4250],
-  arts: [25, 17, 46, 9925],
-  law: [1, 3, 3, 495],
-  science: [11, 14, 31, 5695],
-};
-
-const AREA_FIGURES: Partial<Record<AreaId, string>> = {
-  it: "area-it-hd",
-  arts: "hero-drama",
-  law: "area-law",
-};
-
-const FIELD_TILES: readonly [number | string, "offer" | "uni" | "dist" | "years", string][] = [
-  [0, "offer", ""],
-  [2, "uni", "navy"],
-  [1, "dist", "blue"],
-  ["l.places", "years", ""],
+// one person per tile: [picture, course, shape, colour, picture height in %]
+type PersonTile = [pic: string, course: string, shape: keyof typeof SHAPES, colour: string, height: number];
+const SHAPES = {
+  sq: ["0", "0"],
+  circ: ["50%", "50% 50%"],
+  arch: ["50% 50% 0 0", "0"],
+  dee: ["0 50% 50% 0", "50% 0"],
+  leaf: ["50% 0 50% 0", "50% 0"],
+} as const;
+const PEOPLE: PersonTile[] = [
+  ["doctor", "Medicine", "arch", "var(--blue-ink)", 88],
+  ["engineer", "Engineering", "circ", "var(--lav)", 92],
+  ["", "", "circ", "#FFFDF9", 0],
+  ["lawyer", "Law", "dee", "var(--blue)", 92],
+  ["agriculture", "Agriculture", "circ", "var(--lav)", 88],
+  ["computing", "Computer Science", "arch", "var(--blue-ink)", 89],
+  ["sports", "Sports Science", "sq", "var(--lav-2)", 90],
+  ["scientist", "Science", "arch", "var(--blue)", 86],
+  ["artist", "Visual Arts", "circ", "var(--lav)", 88],
+  ["architect", "Architecture", "leaf", "var(--blue-ink)", 86],
+  ["astronaut", "Physical Science", "circ", "var(--blue)", 79],
+  ["music", "Music", "dee", "var(--lav-2)", 90],
 ];
 
-const STEP_FIGS = ["how-results", "how-checks", "area-engineering", "how-ask"] as const;
-
-const HERO_FIGS: readonly [string, string][] = [
-  ["area-engineering", "42%"],
-  ["area-medicine", "46%"],
-  ["hero-sports", "50%"],
-  ["hero-drama", "52%"],
-  ["area-it-hd", "50%"],
-  ["area-management", "50%"],
+const QUESTIONS = [
+  ["Is my Z-score enough?", "Your Z-score sits next to six years of cut-offs for your district, so you can see where you stand."],
+  ["Which courses fit my subjects?", "Every course’s subject rules are checked against your stream and grades."],
+  ["What was last year’s cut-off?", "Past cut-offs for your district are on every course page."],
+  ["Is there an aptitude test?", "Courses with an aptitude or practical test are marked, and the course chat explains it."],
+  ["How far is that campus?", "Each course shows travel time from your home town."],
+  ["What order should I put them in?", "Start from one of our suggested orders, then make it your own."],
+  ["Where’s that handbook page?", "Answers point to the handbook section they came from."],
+  ["Medicine or Dental?", "Ask in the course chat. It knows the entry rules and careers, with sources."],
+  ["Did the cut-off go up?", "Six years of cut-offs show which way a course is moving."],
 ];
 
-const SparkIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M12 2.5l2.1 6.4 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1z" />
-  </svg>
-);
+// [picture, title, text, its name in the circle]
+const HUNT = [
+  ["handbook", "Handbook PDF", "Subject rules for 126 courses", "Subjects"],
+  ["tables", "Cut-off tables", "One per district, 25 of them", "Cut-offs"],
+  ["years", "Past years", "Six years of cut-offs", "Past years"],
+  ["campuses", "Campus list", "20 universities and institutes", "Campuses"],
+  ["maps", "Maps", "How far each campus is", "Travel time"],
+  ["calculator", "Calculator", "Your Z-score, course by course", "Z-score"],
+];
+const SOFT = ["var(--lav)", "var(--blue-ink)", "var(--lav-2)"];
 
-const CheckIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M5 12.5l4.5 4.5L19 7.5" />
-  </svg>
-);
+// example cut-offs, as heights in %
+const CUTS = [62, 70, 66, 74, 69, 80];
+const YOU = 72;
 
-function StatArt({ kind }: { kind: "offer" | "uni" | "dist" | "years" }) {
+type StageCard = [name: string, text: string, pic: string, colour: string];
+const STAGES: [when: string, title: string, cards: StageCard[]][] = [
+  ["Before results", "Know your options", [
+    ["Course explorer", "Every course open to you, out of 126", "explore", "var(--lav-2)"],
+    ["Subject rules", "What each course needs from your A/Ls", "rules", "var(--lav)"],
+    ["Career research", "Where each degree can take you", "career", "var(--blue-ink)"],
+  ]],
+  ["Results day", "See where you stand", [
+    ["Chance checker", "Your Z-score against six years", "chance", "var(--blue-ink)"],
+    ["District cut-offs", "For all 25 districts", "cutoffs", "var(--lav-2)"],
+    ["Travel time", "How far each campus is from home", "travel", "var(--lav)"],
+  ]],
+  ["Application", "Send it with confidence", [
+    ["Saved list", "Keep the courses you like", "saved", "#ECEAFF"],
+    ["Ranked order", "Suggested orders to start from", "order", "var(--lav)"],
+    ["Course chat", "Ask anything, with sources", "chat", "var(--blue-ink)"],
+  ]],
+];
+
+const STEPS: [when: string, title: string, points: string[], colour: string, pic: string][] = [
+  ["Start here", "Enter your A/L results", ["Pick your stream and subjects", "Add your Z-score, if you have it", "Choose your home town"], "var(--blue-ink)", "enter"],
+  ["Automatic", "We check every course", ["Subject rules for 126 courses", "Cut-offs for your district", "Six years of history"], "var(--blue)", "check"],
+  ["Your list", "See your chances", ["Sorted by chance of admission", "Travel time from home", "A suggested order"], "var(--blue-ink)", "chances"],
+  ["Any time", "Ask about any course", ["Entry rules and aptitude tests", "Career options", "Every answer shows its source"], "var(--blue)", "ask"],
+];
+
+const FAQS = [
+  ["Is PodiGuide free?", "Yes. Searching courses and a set number of chat questions every day cost nothing."],
+  ["Is this the official UGC website?", "No. PodiGuide is an independent guide built on the UGC Handbook 2024/25. Always apply through the official UGC process."],
+  ["My Z-score isn’t out yet. Can I still use it?", "Yes. Leave the Z-score empty to see every course you are eligible for, then add it later to see your chances."],
+  ["How accurate are the chances?", "They compare your Z-score with six years of past cut-offs for your district. Cut-offs change every year, so treat them as a guide, not a guarantee."],
+  ["Which languages can I use?", "The app is in English for now. Course names and handbook text are as in the official handbook."],
+];
+
+function Start({ go }: { go: (hash: string) => void }) {
   return (
-    <svg className={`l-art art-${kind}`} viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-      {kind === "offer" && (
-        <g transform="rotate(-6 60 62)">
-          <rect className="p" x="22" y="16" width="76" height="96" rx="11" />
-          <rect className="w" x="30" y="26" width="60" height="78" rx="6" />
-          <rect className="n" x="44" y="9" width="32" height="15" rx="6" />
-          <circle className="b" cx="41" cy="42" r="5" />
-          <rect className="l" x="51" y="39" width="31" height="6" rx="3" />
-          <circle className="m" cx="41" cy="62" r="5" />
-          <rect className="l" x="51" y="59" width="24" height="6" rx="3" />
-          <circle className="b" cx="41" cy="82" r="5" />
-          <rect className="l" x="51" y="79" width="28" height="6" rx="3" />
-        </g>
-      )}
-      {kind === "uni" && (
-        <>
-          <rect className="n" x="59" y="4" width="2.5" height="20" rx="1" />
-          <path className="m" d="M61.5 5h15l-4 4.5 4 4.5h-15z" />
-          <path className="l" d="M60 22 103 45H17z" />
-          <circle className="m" cx="60" cy="36" r="4.5" />
-          <rect className="l" x="19" y="46" width="82" height="7" rx="2" />
-          <rect className="w" x="26" y="56" width="11" height="36" rx="2" />
-          <rect className="w" x="45" y="56" width="11" height="36" rx="2" />
-          <rect className="w" x="64" y="56" width="11" height="36" rx="2" />
-          <rect className="w" x="83" y="56" width="11" height="36" rx="2" />
-          <rect className="l" x="15" y="93" width="90" height="8" rx="2" />
-          <rect className="p" x="9" y="102" width="102" height="9" rx="3" />
-        </>
-      )}
-      {kind === "dist" && (
-        <>
-          <path className="l" d="M12 38 42 28v76l-30 10z" />
-          <path className="p" d="M42 28l36 10v76l-36-10z" />
-          <path className="l" d="M78 38l30-10v76l-30 10z" />
-          <path
-            className="s"
-            d="M22 98c12-10 22-4 30-14s14-8 20-6"
-            fill="none"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            strokeDasharray="1 7"
-          />
-          <path
-            className="m"
-            d="M74 14c-11 0-19 8-19 18.5C55 46 74 64 74 64s19-18 19-31.5C93 22 85 14 74 14z"
-          />
-          <circle className="w" cx="74" cy="32" r="7" />
-        </>
-      )}
-      {kind === "years" && (
-        <>
-          <rect className="w" x="14" y="22" width="92" height="86" rx="11" />
-          <path className="n" d="M14 33a11 11 0 0 1 11-11h70a11 11 0 0 1 11 11v12H14z" />
-          <rect className="l" x="34" y="13" width="7" height="18" rx="3.5" />
-          <rect className="l" x="79" y="13" width="7" height="18" rx="3.5" />
-          {[0, 1, 2].map((r) =>
-            [0, 1, 2, 3].map((c) => (
-              <rect
-                key={`${r}-${c}`}
-                className={r === 2 && c === 2 ? "m" : "l"}
-                x={26 + c * 19}
-                y={54 + r * 16}
-                width="11"
-                height="10"
-                rx="3"
-              />
-            )),
-          )}
-        </>
-      )}
-    </svg>
+    <a className={c("cta big-cta")} {...linkTo("#/signin/create", go)}>
+      <span className={c("arr")} aria-hidden="true">↗</span>
+      <span className={c("lbl")}>Get started</span>
+    </a>
   );
 }
 
-function StepPreview({
-  index,
-  t,
-  tRaw,
-}: {
-  index: number;
-  t: (k: string, vars?: Record<string, string | number>) => string;
-  tRaw: <T = unknown>(k: string) => T;
-}) {
-  const agents = tRaw<{ k: string; d: string }[]>("agents");
-  const bands = tRaw<Record<string, [string, string]>>("bands");
+const Wave = ({ side }: { side: "back" | "front" }) => (
+  <svg className={c("wave", side)} viewBox="0 0 2880 120" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="currentColor" d="M0 60C240 0 480 0 720 60S1200 120 1440 60S1920 0 2160 60S2640 120 2880 60V400H0Z" />
+  </svg>
+);
 
-  if (index === 0) {
-    return (
-      <div className="l-pv">
-        <div className="pv-row">
-          <span className="pv-k">{t("stream")}</span>
-          <span className="chip blue" lang="en">
-            Physical Science
-          </span>
-        </div>
-        {(
-          [
-            ["Combined Mathematics", "A"],
-            ["Physics", "B"],
-            ["Chemistry", "C"],
-          ] as const
-        ).map(([sub, grade]) => (
-          <div key={sub} className="pv-row pv-sub">
-            <span lang="en">{sub}</span>
-            <span className="pv-grade">{grade}</span>
-          </div>
-        ))}
-        <div className="pv-row pv-z">
-          <span className="pv-k">{t("z")}</span>
-          <b className="num">1.5600</b>
-        </div>
-      </div>
-    );
-  }
-  if (index === 1) {
-    return (
-      <div className="l-pv">
-        <div className="pv-row">
-          <span className="pill live">
-            <span className="dot" />
-            {t("analysing")}
-          </span>
-          <b className="num pv-big">126</b>
-        </div>
-        {agents.slice(0, 4).map((a, j) => (
-          <div key={a.k} className={`pv-check ${j < 3 ? "done" : ""}`}>
-            <span className="pv-tick">{j < 3 ? <CheckIcon /> : null}</span>
-            <b>{a.k}</b>
-            <span className="faint">{a.d}</span>
-          </div>
-        ))}
-      </div>
-    );
-  }
-  if (index === 2) {
-    return (
-      <div className="l-pv">
-        {(
-          [
-            ["Engineering", "University of Moratuwa", "strong", 86],
-            ["Computer Science", "University of Colombo", "competitive", 58],
-            ["Architecture", "University of Moratuwa", "reach", 32],
-          ] as const
-        ).map(([c, u, b, w]) => (
-          <div key={c} className={`pv-course band-${b}`}>
-            <div className="pv-row">
-              <span className="pv-name">
-                <b lang="en">{c}</b>
-                <span className="faint" lang="en">
-                  {u}
-                </span>
-              </span>
-              <span className="chip">{bands[b]?.[0] ?? b}</span>
-            </div>
-            <div className="pv-bar">
-              <i style={{ width: `${w}%` }} />
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  }
+function Person({ p: [pic, course, shape, colour, height], order }: { p: PersonTile; order: number }) {
+  const style = { "--c": colour, "--r": SHAPES[shape][0], "--rb": SHAPES[shape][1], "--h": `${height}%`, order } as CSSProperties;
+  const inside = (
+    <>
+      <span className={c("sh")} />
+      <span className={c("who")}>
+        <img src={pic ? `/art/people/${pic}.webp` : "/brand/logo-whales.svg"} alt="" draggable={false} />
+      </span>
+      {course && <span className={c("name")}>{course}</span>}
+    </>
+  );
+  return course ? (
+    <button type="button" className={c("cell")} data-m="cell" style={style}>{inside}</button>
+  ) : (
+    <div className={c("cell whale")} data-m="cell" style={style}>{inside}</div>
+  );
+}
+
+/** The example answer, written out letter by letter once its card is on screen. [S1] marks a source. */
+const ANSWER = "Yes. Architecture needs a practical aptitude test before selection [S1]. Your Z-score is above this year’s estimated cut-off for your district [S2].";
+function TypedAnswer({ go }: { go: boolean }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!go) return;
+    let timer = 0;
+    const wait = window.setTimeout(() => {
+      if (calm()) return setN(ANSWER.length);
+      timer = window.setInterval(() => setN((x) => (x < ANSWER.length ? x + 1 : x)), 18);
+    }, 1100);
+    return () => {
+      window.clearTimeout(wait);
+      window.clearInterval(timer);
+    };
+  }, [go]);
+  if (!n) return <div className={c("typing")}><i /><i /><i /></div>;
+  const text = ANSWER.slice(0, n).replace(/\[S?\d?$/, "");
   return (
-    <div className="l-pv pv-chat">
-      <div className="msg user">{t("l.demoQ")}</div>
-      <div className="msg bot">
-        <div className="text" lang="en">
-          Yes. Architecture needs a practical aptitude test before selection{" "}
-          <span className="cite">S1</span>.
-        </div>
-      </div>
+    <div className={c("bub-ai")}>
+      {text.split(/\[(S\d)\]/).map((x, i) => (i % 2 ? <span key={i} className={c("cite")}>{x}</span> : x))}
     </div>
   );
 }
 
-export function HomeView({ onStart }: HomeViewProps) {
-  const { t, tRaw } = useMockupI18n();
-  const authOn = isAuthEnabled();
-
-  const [activeStep, setActiveStep] = useState(0);
-  const [stepProgress, setStepProgress] = useState<number[]>([6, 0, 0, 0]);
-
-  const [ringIndex, setRingIndex] = useState(0);
-  const [ringRot, setRingRot] = useState(0);
-  const [ringStopped, setRingStopped] = useState(false);
-  const [ringHover, setRingHover] = useState(false);
-  const [ringInView, setRingInView] = useState(false);
-
-  const howRef = useRef<HTMLElement>(null);
-  const ringWrapRef = useRef<HTMLDivElement>(null);
-
-  const steps = tRaw<[string, string][]>("l.steps");
-  const stepDetails = tRaw<[string, string[]][]>("l.stepDetails");
-  const areas = tRaw<Record<string, [string, string]>>("l.areas");
-  const statsLabels = tRaw<string[]>("l.stats");
-  const trustItems = tRaw<string[]>("l.trust");
-  const promises = tRaw<[string, string][]>("l.promises");
-  const faqItems = tRaw<[string, string][]>("l.faq");
-
-  const pairHeadline = (key: string) => {
-    const [plain, accent] = tRaw<[string, string]>(key);
-    return (
-      <>
-        {plain} <span className="accent">{accent}</span>
-      </>
-    );
-  };
+export function HomeView({ onNavigate }: HomeViewProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [asked, setAsked] = useState<number | null>(null);
+  const [hint, setHint] = useState(false);
+  const [chatSeen, setChatSeen] = useState(false);
+  const [open, setOpen] = useState<number[]>([0]);
 
   useEffect(() => {
-    const onScroll = () => {
-      const el = howRef.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const total = Math.max(1, r.height - window.innerHeight);
-      const x = Math.min(1, Math.max(0, -r.top / total)) * steps.length;
-      const n = Math.min(steps.length - 1, Math.floor(x));
-      setActiveStep(n);
-      setStepProgress(
-        steps.map((_, i) =>
-          i < n ? 100 : i === n ? Math.max(6, Math.min(1, x - n) * 100) : 0,
-        ),
-      );
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    onScroll();
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [steps.length]);
-
-  const selectRingIndex = (nextIdx: number) => {
-    const n = AREA_IDS.length;
-    let d = (((nextIdx - ringIndex) % n) + n) % n;
-    if (d > n / 2) d -= n;
-    setRingRot((r) => r - d * (360 / n));
-    setRingIndex(nextIdx);
-  };
-
-  useEffect(() => {
-    const el = ringWrapRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(([e]) => setRingInView(e.isIntersecting), {
-      threshold: 0.4,
+    if (!rootRef.current) return;
+    return startHomeMotion(rootRef.current, {
+      onQuestionsShown: () => setHint(true),
+      onChatShown: () => setChatSeen(true),
     });
-    obs.observe(el);
-    return () => obs.disconnect();
   }, []);
 
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || ringStopped || !ringInView || ringHover) return;
-    const timer = window.setInterval(() => {
-      selectRingIndex((ringIndex + 1) % AREA_IDS.length);
-    }, 3800);
-    return () => window.clearInterval(timer);
+  const toTop = (e: MouseEvent) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" });
+  };
+  // the address after # is the app's page, so the links to a part of this page scroll by hand
+  const section = (id: string) => ({
+    href: "/#/home",
+    onClick: (e: MouseEvent) => {
+      e.preventDefault();
+      rootRef.current?.querySelector(`[data-s="${id}"]`)?.scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
+    },
   });
 
-  const scrollToSection = (id: string) => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-  };
-
-  const activeAreaId = AREA_IDS[ringIndex];
-  const activeStats = AREA_STATS[activeAreaId];
-
   return (
-    <div className="landing view-enter">
-      <div className="wrap">
-        <header className="topbar">
-          <div className="nav-inner">
-            <BrandMark href="#/home" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} />
-            <nav className="nav">
-              <button type="button" onClick={() => scrollToSection("l-how")}>
-                {t("l.nav.how")}
-              </button>
-              <button type="button" onClick={() => scrollToSection("l-areas")}>
-                {t("l.nav.areas")}
-              </button>
-              <button type="button" onClick={() => scrollToSection("l-faq")}>
-                {t("l.nav.faq")}
-              </button>
-            </nav>
-            <div className="nav-right">
-              <ThemeToggleButton />
-              <LangMenu />
-              <button type="button" className="btn sm" onClick={onStart}>
-                {authOn ? t("signin.btn") : t("l.start")}
-              </button>
+    <div ref={rootRef} className={root}>
+      <header>
+        <div className={c("bar")}>
+          <a className={c("brand")} aria-label="PodiGuide home" href="/#/home" onClick={toTop}>
+            <img src="/brand/logo-whales.svg" alt="" />
+            <Word />
+          </a>
+          <nav aria-label="Main">
+            <a {...section("how")}>How it works</a>
+            <a {...section("features")}>Features</a>
+            <a {...section("stages")}>What’s included</a>
+            <a {...section("faq")}>Questions</a>
+          </nav>
+          <div className={c("tools")}>
+            <LangMenu />
+            <ModeButton className={c("mode")} />
+            <a className={c("signin")} {...linkTo("#/signin", onNavigate)}>Sign in</a>
+          </div>
+        </div>
+      </header>
+      <main>
+        <section className={c("hero")}>
+          <div className={c("wrap hero-top")}>
+            <h1>Courses that fit<br />your <span className={c("rot")} aria-live="polite"><span data-m="rot">Z-score</span></span></h1>
+            <div className={c("hero-sub")}>
+              <p>The A/L course guide built on the UGC Handbook 2024/25. Enter your results once and see every course you can apply for.</p>
+              <Start go={onNavigate} />
             </div>
           </div>
-        </header>
-
-        <section className="l-hero">
-          <div className="l-hero-text">
-            <span className="l-kicker reveal">
-              <SparkIcon />
-              {t("l.kicker")}
-            </span>
-            <h1 className="reveal" style={{ ["--i" as string]: 1 }}>
-              {t("l.h1a")}
-              <br />
-              <span className="accent">{t("l.h1b")}</span>
-            </h1>
-            <p className="l-sub reveal" style={{ ["--i" as string]: 2 }}>
-              {t("l.sub")}
-            </p>
-            <div className="l-cta reveal" style={{ ["--i" as string]: 3 }}>
-              <button type="button" className="btn" onClick={onStart}>
-                {t("l.start")} <ArrowRightIcon />
-              </button>
-              <button
-                type="button"
-                className="btn outline"
-                onClick={() => scrollToSection("l-how")}
-              >
-                {t("l.how")}
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 5v14M6 13l6 6 6-6" />
-                </svg>
-              </button>
+          <div className={c("stage")}>
+            <div className={c("col")}>
+              <div className={c("air")} />
+              <div className={c("mosaic")} data-m="mosaic">
+                <span className={c("corner")} style={{ left: "-4px", top: "-4px" }} />
+                <span className={c("corner")} style={{ right: "-4px", top: "-4px" }} />
+                <span className={c("corner")} style={{ left: "-4px", bottom: "-4px" }} />
+                <span className={c("corner")} style={{ right: "-4px", bottom: "-4px" }} />
+                <span className={c("lab l t")}>SUBJECTS</span>
+                <span className={c("lab r t")}>Z-SCORE</span>
+                <span className={c("lab l b")}>DISTRICT</span>
+                <span className={c("lab r b")}>COURSES</span>
+                {PEOPLE.map((p, i) => <Person key={i} p={p} order={i} />)}
+              </div>
+              <div className={c("below")}><span className={c("hint")}>Which one could be you?</span></div>
             </div>
-            <ul className="l-trust reveal" style={{ ["--i" as string]: 4 }}>
-              {trustItems.map((item) => (
-                <li key={item}>
-                  <CheckIcon />
-                  {item}
-                </li>
+          </div>
+        </section>
+        <section className={c("wrap what")}>
+          <p className={c("script")}>What is PodiGuide</p>
+          <p className={c("reveal")} data-m="reveal">{ABOUT.split(" ").map((w, i) => <Fragment key={i}><span className={c("w")}>{w}</span>{" "}</Fragment>)}</p>
+        </section>
+        <section className={c("wrap loop")}>
+          <ol className={c("pie")} data-m="pie">
+            <li>
+              <figure className={c("fig")} aria-hidden="true"><img src="/art/people/step-results.webp" alt="" /></figure>
+              <div><i>1</i><b>Results</b><span>Enter your subjects and Z-score</span></div>
+            </li>
+            <li>
+              <figure className={c("fig")} aria-hidden="true">
+                <img src="/art/people/step-eligibility.webp" alt="" />
+              </figure>
+              <div><i>2</i><b>Eligibility</b><span>See every course you can apply for</span></div>
+            </li>
+            <li style={{ order: 2 }}>
+              <figure className={c("fig")} aria-hidden="true"><img src="/art/people/step-chances.webp" alt="" /></figure>
+              <div><i>3</i><b>Chances</b><span>Compare six years of cut-offs</span></div>
+            </li>
+            <li style={{ order: 1 }}>
+              <figure className={c("fig")} aria-hidden="true"><img src="/art/people/step-order.webp" alt="" /></figure>
+              <div><i>4</i><b>Order</b><span>Put your courses in the right order</span></div>
+            </li>
+            <li className={c("mid")} aria-hidden="true"><img src="/brand/logo-whales.svg" alt="" /></li>
+          </ol>
+          <div>
+            <p>Every application follows the same loop: results, eligibility, chances, order. PodiGuide keeps it moving, so you always know what comes next.</p>
+            <Start go={onNavigate} />
+          </div>
+        </section>
+        <section className={c("pin qpin")} data-m="qpin">
+          <div className={c("sticky")}>
+            <div className={c("qcard")} data-m="qcard">
+              <span className={c("vl")} style={{ left: "7%" }} />
+              <span className={c("vl")} style={{ right: "7%" }} />
+              <span className={c("hl")} style={{ top: "12%" }} />
+              <span className={c("hl")} style={{ bottom: "12%" }} />
+              <h2 className={c("q1")}>So many questions<br />before results day</h2>
+              <div className={c("qmid")}>
+                <span className={c("paren")} data-m="pl" aria-hidden="true">(</span>
+                <span className={c("paren")} data-m="pr" aria-hidden="true">)</span>
+                <div className={c("chips")}>
+                  {QUESTIONS.map(([q], i) => (
+                    <button key={q} type="button" className={c("chip")} data-m="chip" aria-pressed={asked === i} onClick={() => setAsked(i)}>
+                      {q}
+                    </button>
+                  ))}
+                </div>
+                <p className={c("answer")} aria-live="polite">
+                  {asked != null ? QUESTIONS[asked][1] : hint ? "Tap a question to see how PodiGuide answers it." : ""}
+                </p>
+              </div>
+              <h2 className={c("q2")}>and only one<br />application form.</h2>
+            </div>
+          </div>
+        </section>
+        <section className={c("pin whypin")} data-m="whypin">
+          <div className={c("sticky why")}>
+            <div className={c("lake")} aria-hidden="true">
+              <Wave side="back" />
+              <Wave side="front" />
+            </div>
+            <h2 className={c("whyh")} data-m="whyh">That’s why<br />PodiGuide exists</h2>
+            <div className={c("dashw")} data-m="dashw">
+              <div className={c("dash")} aria-hidden="true">
+                <div className={c("abar")}>
+                  <span className={c("abrand")}>
+                    <img src="/brand/logo-whales.svg" alt="" />
+                    <span className={c("word")}>podi<b>guide</b></span>
+                  </span>
+                  <span className={c("anav")}>
+                    <i className={c("k")} style={{ width: "58px", height: "10px" }} />
+                    <i className={c("k d")} style={{ width: "74px", height: "28px" }} />
+                    <i className={c("k")} style={{ width: "70px", height: "10px" }} />
+                    <i className={c("k")} style={{ width: "46px", height: "10px" }} />
+                  </span>
+                  <span className={c("aright")}>
+                    <i className={c("k")} style={{ width: "30px", height: "30px" }} />
+                    <i className={c("k")} style={{ width: "30px", height: "30px" }} />
+                  </span>
+                </div>
+                <div className={c("ahead")}>
+                  <div>
+                    <i className={c("k")} style={{ width: "110px", height: "9px" }} />
+                    <i className={c("k d")} style={{ width: "330px", height: "26px" }} />
+                    <p className={c("atags")}>
+                      <i className={c("k")} style={{ width: "96px", height: "18px" }} />
+                      <i className={c("k")} style={{ width: "150px", height: "18px" }} />
+                      <i className={c("k")} style={{ width: "64px", height: "18px" }} />
+                      <i className={c("k")} style={{ width: "120px", height: "18px" }} />
+                    </p>
+                  </div>
+                  <i className={c("k d")} style={{ width: "124px", height: "38px" }} />
+                </div>
+                <div className={c("asts")}>
+                  <div className={c("ast")} style={{ ["--c" as string]: "var(--lav)" }}>
+                    <i className={c("k")} style={{ width: "84px", height: "10px" }} />
+                    <i className={c("k d")} style={{ width: "52px", height: "30px" }} />
+                  </div>
+                  <div className={c("ast")} style={{ ["--c" as string]: "var(--blue-ink)" }}>
+                    <i className={c("k")} style={{ width: "84px", height: "10px" }} />
+                    <i className={c("k d")} style={{ width: "52px", height: "30px" }} />
+                  </div>
+                  <div className={c("ast")} style={{ ["--c" as string]: "var(--lav-2)" }}>
+                    <i className={c("k")} style={{ width: "84px", height: "10px" }} />
+                    <i className={c("k d")} style={{ width: "52px", height: "30px" }} />
+                  </div>
+                  <div className={c("ast")} style={{ ["--c" as string]: "var(--mustard)" }}>
+                    <i className={c("k")} style={{ width: "84px", height: "10px" }} />
+                    <i className={c("k d")} style={{ width: "52px", height: "30px" }} />
+                  </div>
+                </div>
+                <div className={c("abox")}>
+                  <i className={c("k")} style={{ width: "130px", height: "10px" }} />
+                  <div className={c("adist")}>
+                    <i style={{ flex: "66", ["--c" as string]: "var(--lav)" }} />
+                    <i style={{ flex: "5", ["--c" as string]: "var(--blue-ink)" }} />
+                    <i style={{ flex: "7", ["--c" as string]: "var(--mustard)" }} />
+                    <i style={{ flex: "11", ["--c" as string]: "var(--k2)" }} />
+                  </div>
+                  <div className={c("alg")}>
+                    <i className={c("k")} style={{ width: "62px", height: "8px" }} />
+                    <i className={c("k")} style={{ width: "78px", height: "8px" }} />
+                    <i className={c("k")} style={{ width: "56px", height: "8px" }} />
+                    <i className={c("k")} style={{ width: "68px", height: "8px" }} />
+                  </div>
+                </div>
+              </div>
+              <div className={c("topedge")}>
+                <div className={c("peek")} data-m="peek" aria-hidden="true">
+                  <img className={c("duo")} src="/art/people/peek-duo.webp" alt="" />
+                  <img className={c("wh")} src="/art/whales/student.webp" alt="" />
+                </div>
+              </div>
+              <div className={c("helps")} data-m="helps">
+                <div className={c("help")} style={{ background: "var(--blue-ink)" }}>
+                  <b>Cut-offs</b>
+                  <small>Quantity Surveying, six years next to your Z-score</small>
+                  <svg viewBox="0 0 150 72" aria-hidden="true">
+                    <g fill="#4F6FE8">
+                      <rect x="0" y="13.7" width="18" height="56.3" rx="4" />
+                      <rect x="25" y="4.0" width="18" height="66.0" rx="4" />
+                      <rect x="50" y="9.6" width="18" height="60.4" rx="4" />
+                      <rect x="75" y="22.7" width="18" height="47.3" rx="4" />
+                      <rect x="100" y="18.9" width="18" height="51.1" rx="4" />
+                      <rect x="125" y="17.9" width="18" height="52.1" rx="4" />
+                    </g>
+                    <path d="M0 13.4H146" stroke="#14185C" strokeWidth="2.5" strokeDasharray="7 5" />
+                  </svg>
+                  <img src="/art/people/help-cutoffs.webp" alt="" />
+                </div>
+                <div className={c("help")} style={{ background: "var(--lav)" }}>
+                  <b>Ranked order</b>
+                  <small>Suggested orders to start from</small>
+                  <svg viewBox="0 0 150 72" aria-hidden="true">
+                    <g fontSize="17" fontWeight="800" textAnchor="middle">
+                      <rect y="18" width="42" height="50" rx="11" fill="#14185C" />
+                      <text x="21" y="49" fill="#ECEAFF">1</text>
+                      <rect x="50" y="18" width="42" height="50" rx="11" fill="#F2B84B" />
+                      <text x="71" y="49" fill="#14185C">2</text>
+                      <rect x="100" y="18" width="42" height="50" rx="11" fill="#14185C" />
+                      <text x="121" y="49" fill="#ECEAFF">3</text>
+                      <circle cx="90" cy="18" r="11" fill="#ECEAFF" />
+                      <text x="90" y="24" fill="#14185C">↑</text>
+                    </g>
+                  </svg>
+                  <img src="/art/people/help-order.webp" alt="" />
+                </div>
+                <div className={c("help")} style={{ background: "#ECEAFF" }}>
+                  <b>Course chat</b>
+                  <small>Podi answers and shows the source</small>
+                  <svg viewBox="0 0 150 72" aria-hidden="true">
+                    <rect x="28" y="4" width="118" height="28" rx="14" fill="#14185C" />
+                    <rect y="40" width="146" height="28" rx="14" fill="#C9B8F5" />
+                    <g fontSize="11.5" fontWeight="700" textAnchor="middle">
+                      <text x="87" y="22" fill="#ECEAFF">Any aptitude test?</text>
+                      <text x="73" y="58" fill="#14185C">From the handbook</text>
+                    </g>
+                  </svg>
+                  <img src="/art/whales/computing.webp" alt="" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div className={c("dcta")}>
+          <Start go={onNavigate} />
+        </div>
+        <section className={c("pin huntpin")} data-m="huntpin">
+          <div className={c("sticky hunt")}>
+            <div className={c("wrap")}>
+              <p className={c("script")}>The handbook hunt</p>
+              <h2 className={c("h2")} style={{ marginTop: "10px" }}>Choosing a course shouldn’t take six tabs</h2>
+            </div>
+            <div className={c("hgrid")} data-m="hgrid">
+              {Array.from({ length: 20 }, (_, i) => <div key={i} className={c("gcell")} data-m="gcell" />)}
+              {HUNT.map(([pic, title, text], i) => (
+                <div key={pic} className={c("hc")} data-m="hc" style={{ ["--c" as string]: SOFT[i % 3] }}>
+                  <div className={c("pic")}><img src={`/art/whales/hunt-${pic}.webp`} alt="" /></div>
+                  <div className={c("tx")}>
+                    {pic === "campuses" && <div className={c("crests")}>{["uom", "cmb", "pdn", "jfn"].map((u) => <i key={u}><img src={`/crests/${u}.webp`} alt="" /></i>)}</div>}
+                    <b>{title}</b>
+                    <small>{text}</small>
+                  </div>
+                </div>
               ))}
-            </ul>
+              <div className={c("ht")} data-m="ht"><div className={c("big")}>6</div><b>places to look</b></div>
+              <div className={c("ht")} data-m="ht"><b>and you keep<br />them in sync</b></div>
+              <div className={c("side l")} data-m="sideL">The whole <br />handbook, <br />in one app</div>
+              <div className={c("side r")} data-m="sideR">Everything <br />on it, <br />connected.</div>
+              <div className={c("orb2")} data-m="orb2">
+                <div className={c("hub")}><img src="/brand/logo-whales.svg" alt="" /><span>podi<b>guide</b></span></div>
+                {HUNT.map(([pic, , , label], i) => {
+                  const a = (i / HUNT.length) * Math.PI * 2 - Math.PI / 2;
+                  return (
+                    <Fragment key={pic}>
+                      <i className={c("arm")} style={{ transform: `rotate(${i * 60 - 90}deg)` }} />
+                      <div className={c("sat")} style={{ ["--c" as string]: SOFT[i % 3], left: `${50 + 37.5 * Math.cos(a)}%`, top: `${50 + 37.5 * Math.sin(a)}%` }}>
+                        <img src={`/art/whales/hunt-${pic}.webp`} alt="" />
+                        <span>{label}</span>
+                      </div>
+                    </Fragment>
+                  );
+                })}
+              </div>
+            </div>
           </div>
-          <div className="l-hero-art reveal" style={{ ["--i" as string]: 2 }}>
-            <div className="l-mosaic">
-              {HERO_FIGS.map(([figName, xPos]) => (
-                <div
-                  key={figName}
-                  className="l-mosaic-cell"
-                  style={{ ["--x" as string]: xPos }}
-                >
-                  <FigureImg name={figName} />
+        </section>
+        <section className={c("wrap feats")} data-s="features">
+          <h2 className={c("h2 fh")}>Everything around your choice, handled</h2>
+          <div>
+            <article className={c("fcard")} data-m="fcard">
+              <div className={c("sl")}>
+                <p className={c("script")} style={{ color: "var(--accent)" }}>1/4</p>
+                <h3>See every course you can apply for</h3>
+                <p className={c("muted")} style={{ margin: "0" }}>We check each course’s subject rules against your stream and grades, so you only see courses that are open to you.</p>
+                <ul>
+                  <li>Subject rules checked</li>
+                  <li>Works before your Z-score is out</li>
+                  <li>Search by course or university</li>
+                </ul>
+              </div>
+              <div className={c("sr-ui")} style={{ background: "var(--lav-2)" }}>
+                <div className={c("ui")}>
+                  <div className={c("ui-h")}><b>Your courses</b><span className={c("ex")}>Example</span></div>
+                  <div className={c("crow")}>
+                    <div>Engineering<small>University of Moratuwa</small></div>
+                    <span className={c("band b-strong")}>Strong</span>
+                  </div>
+                  <div className={c("crow")}>
+                    <div>Computer Science<small>University of Colombo</small></div>
+                    <span className={c("band b-comp")}>Competitive</span>
+                  </div>
+                  <div className={c("crow")}>
+                    <div>Quantity Surveying<small>University of Moratuwa</small></div>
+                    <span className={c("band b-reach")}>Reach</span>
+                  </div>
+                  <div className={c("crow")}>
+                    <div>Architecture<small>University of Moratuwa</small></div>
+                    <span className={c("band b-un")}>Unlikely</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+            <article className={c("fcard")} data-m="fcard">
+              <div className={c("sl")}>
+                <p className={c("script")} style={{ color: "var(--accent)" }}>2/4</p>
+                <h3>Know where you stand</h3>
+                <p className={c("muted")} style={{ margin: "0" }}>Your Z-score next to six years of cut-offs for your district, in plain words, not percentages.</p>
+                <ul>
+                  <li>Cut-offs for all 25 districts</li>
+                  <li>Six years to read the trend</li>
+                  <li>Strong, competitive, reach or unlikely</li>
+                </ul>
+              </div>
+              <div className={c("sr-ui")} style={{ background: "var(--blue-ink)" }}>
+                <div className={c("ui")}>
+                  <div className={c("ui-h")}>
+                    <div>
+                      <b>Engineering</b>
+                      <div className={c("muted")} style={{ fontSize: "12px" }}>Cut-offs for your district</div>
+                    </div>
+                    <span className={c("ex")}>Example</span>
+                  </div>
+                  <div className={c("bars")}>
+                    {CUTS.map((h, i) => (
+                      <div key={i} className={c("b")} style={{ height: `${h}%`, background: h > YOU ? "var(--barhi)" : "var(--blue)", transitionDelay: `${i * 90}ms` }}>
+                        <span>Y{i + 1}</span>
+                      </div>
+                    ))}
+                    <div className={c("you")} style={{ bottom: `calc(22px + (100% - 22px) * ${YOU / 100})` }}><em>Your Z-score</em></div>
+                  </div>
+                  <p style={{ margin: "8px 0 0", fontSize: "14px" }}>Your Z-score is above the cut-off in <b>5 of the last 6 years</b>. <span className={c("band b-comp")} style={{ marginLeft: "4px" }}>Competitive</span></p>
+                </div>
+              </div>
+            </article>
+            <article className={c("fcard")} data-m="fcard">
+              <div className={c("sl")}>
+                <p className={c("script")} style={{ color: "var(--accent)" }}>3/4</p>
+                <h3>Put your courses in the right order</h3>
+                <p className={c("muted")} style={{ margin: "0" }}>Start from a suggested order, then move your saved courses until the list is really yours.</p>
+                <ul><li>By chance, by stream or by interest</li><li>Advice for your own results</li><li>Copy or print your list</li></ul>
+              </div>
+              <div className={c("sr-ui")} style={{ background: "var(--mustard)" }}>
+                <div className={c("ui")}>
+                  <div className={c("ui-h")}><b>My order</b><span className={c("ex")}>Example</span></div>
+                  <ol className={c("order")}>
+                    <li><span className={c("n")}>1</span>Medicine · Colombo<span className={c("band b-reach")} style={{ marginLeft: "auto" }}>Reach</span><span className={c("grip")} aria-hidden="true">⋮⋮</span></li>
+                    <li><span className={c("n")}>2</span>Dental Surgery · Peradeniya<span className={c("band b-reach")} style={{ marginLeft: "auto" }}>Reach</span><span className={c("grip")} aria-hidden="true">⋮⋮</span></li>
+                    <li><span className={c("n")}>3</span>Pharmacy · Jaffna<span className={c("band b-strong")} style={{ marginLeft: "auto" }}>Strong</span><span className={c("grip")} aria-hidden="true">⋮⋮</span></li>
+                  </ol>
+                  <div className={c("note")}>Dream choices first never hurt your chances. Keep safer courses further down.</div>
+                </div>
+              </div>
+            </article>
+            <article className={c("fcard")} data-m="fcard">
+              <div className={c("sl")}>
+                <p className={c("script")} style={{ color: "var(--accent)" }}>4/4</p>
+                <h3>Ask about any course</h3>
+                <p className={c("muted")} style={{ margin: "0" }}>Every course has its own chat that knows your results and the handbook. Every answer shows where it came from.</p>
+                <ul><li>Entry rules and aptitude tests</li><li>Career research</li><li>Free questions every day</li></ul>
+              </div>
+              <div className={c("sr-ui")} style={{ background: "var(--lav)" }}>
+                <div className={c("ui")}>
+                  <div className={c("ui-h")}>
+                    <b>Ask about this course</b>
+                    <span className={c("band b-reach")}>Architecture</span>
+                  </div>
+                  <div className={c("bub-me")}>Is there an aptitude test for Architecture?</div>
+                  <TypedAnswer go={chatSeen} />
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section className={c("stages")} data-s="stages">
+          <div className={c("wrap")}>
+            <p className={c("script")}>What’s included</p>
+            <h2 className={c("h2")} style={{ marginTop: "10px", maxWidth: "700px" }}>Everything you need, at every stage</h2>
+            <div style={{ marginTop: "30px" }}>
+              {STAGES.map(([when, title, cards]) => (
+                <div key={when} className={c("srow")}>
+                  <div>
+                    <span className={c("tag")}>{when}</span>
+                    <h3>{title}</h3>
+                  </div>
+                  <div className={c("cards")}>
+                    {cards.map(([name, text, pic, colour], i) => (
+                      <div key={name} className={c("card")} data-m="card" style={{ background: colour, transitionDelay: `${i * 120}ms` }}>
+                        <div>
+                          <b>{name}</b>
+                          <small>{text}</small>
+                        </div>
+                        <img className={c("pose", ["rules", "career", "chat"].includes(pic) && `p-${pic}`)} src={`/art/stages/${pic}.webp`} alt="" loading="lazy" />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </section>
-      </div>
-
-      <section
-        className="l-how"
-        id="l-how"
-        ref={howRef}
-        style={{ ["--n" as string]: steps.length }}
-      >
-        {steps.map((_, k) => (
-          <i
-            key={k}
-            className="l-how-snap"
-            style={{ ["--k" as string]: k }}
-            aria-hidden="true"
-          />
-        ))}
-        <div className="l-how-pin">
-          <div className="wrap">
-            <span className="label">{t("l.nav.how")}</span>
-            <h2>{pairHeadline("l.howH")}</h2>
-            <div className="l-how-grid">
-              <div className="l-how-visual">
-                <div className="card l-stage">
-                  <div className="l-stage-figs">
-                    {STEP_FIGS.map((figName, i) => (
-                      <div
-                        key={figName}
-                        className={`l-stage-fig l-stage-separated ${i === 0 ? "l-stage-results" : ""} ${i === activeStep ? "on" : ""}`}
-                        data-step={i}
-                      >
-                        <FigureImg name={figName} darkVariant={false} />
-                        <StepPreview index={i} t={t} tRaw={tRaw} />
-                      </div>
-                    ))}
-                  </div>
-                  <div className="l-progress">
-                    {steps.map((_, i) => (
-                      <i key={i} className={i < activeStep ? "done" : i === activeStep ? "on" : ""}>
-                        <b style={{ width: `${stepProgress[i] ?? 0}%` }} />
-                      </i>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <div className="l-how-copy">
-                <div className="l-steps">
-                  {steps.map(([title, desc], i) => (
-                    <article
-                      key={title}
-                      className={`l-step ${i === activeStep ? "on" : i < activeStep ? "past" : ""}`}
-                      aria-hidden={i !== activeStep}
-                    >
-                      <span className="l-step-n">
-                        <span className="rule" />
-                        {t("step", { n: pad2(i + 1) })}
-                      </span>
-                      <h3>{title}</h3>
-                      <p>{desc}</p>
-                      {stepDetails[i] && (
-                        <div className="l-step-detail">
-                          <b>{stepDetails[i][0]}</b>
-                          <ul>
-                            {stepDetails[i][1].map((item) => (
-                              <li key={item}>
-                                <CheckIcon />
-                                <span>{item}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                    </article>
-                  ))}
-                </div>
-                <div className="l-how-action">
-                  <button type="button" className="btn" onClick={onStart}>
-                    {t("l.start")}
-                  </button>
-                </div>
-              </div>
+        <section className={c("pin wheelpin")} data-m="wheelpin" data-s="how">
+          <div className={c("sticky wheelsec")} data-m="how">
+            <div className={c("head wrap")}>
+              <p className={c("script")}>How it works</p>
+              <h2 className={c("h2")} style={{ marginTop: "10px" }}>Four steps. About two minutes.</h2>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="l-areas" id="l-areas" aria-labelledby="course-areas-heading">
-        <div className="wrap">
-          <div className="l-explore reveal">
-            <div className="l-explore-head">
-              <span className="label">{t("l.nav.areas")}</span>
-              <h2 id="course-areas-heading">{pairHeadline("l.exploreH")}</h2>
-            </div>
-
-            <div className="l-explore-ring">
-              <div
-                className="l-ring-wrap"
-                ref={ringWrapRef}
-                onPointerEnter={() => setRingHover(true)}
-                onPointerLeave={() => setRingHover(false)}
-              >
-                <div
-                  className="l-ring"
-                  role="group"
-                  aria-label={t("l.nav.areas")}
-                  style={{ ["--rot" as string]: `${ringRot}deg` }}
-                >
-                  {AREA_IDS.map((id, i) => {
-                    const figName = AREA_FIGURES[id] ?? `area-${id}`;
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        className={`l-ring-tile${i === ringIndex ? " on" : ""}`}
-                        style={{ ["--a" as string]: `${i * (360 / AREA_IDS.length)}deg` }}
-                        aria-pressed={i === ringIndex}
-                        aria-label={areas[id]?.[0] ?? id}
-                        title={areas[id]?.[0] ?? id}
-                        onClick={() => {
-                          setRingStopped(true);
-                          selectRingIndex(i);
-                        }}
-                      >
-                        <FigureImg name={figName} lazy />
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <article className="l-ring-card" aria-live="polite">
-                  <div className="l-ring-fig">
-                    {AREA_IDS.map((id, i) => {
-                      const figName = AREA_FIGURES[id] ?? `area-${id}`;
-                      return (
-                        <div key={id} className={`l-ring-slide${i === ringIndex ? " on" : ""}`}>
-                          <FigureImg name={figName} lazy />
-                        </div>
-                      );
-                    })}
+            <svg className={c("trailsvg")} data-m="trailsvg" aria-hidden="true">
+              <defs><mask id="tmask" maskUnits="userSpaceOnUse"><path stroke="#fff" strokeWidth="12" /></mask></defs>
+              <path stroke="var(--blue)" strokeWidth="4" strokeDasharray="0 11" mask="url(#tmask)" />
+            </svg>
+            <div className={c("wrap trail")}>
+              {STEPS.map(([when, title, points, colour, pic], i) => (
+                <div key={when} className={c("ts")} data-m="ts" style={{ ["--c" as string]: colour }}>
+                  <div className={c("spot")} data-m="spot">
+                    <div className={c("disc")} />
+                    <div className={c("fg")}><img src={`/art/steps/${pic}.webp`} alt="" /></div>
+                    <span className={c("pill")}><i>{i + 1}</i>{when}</span>
                   </div>
-                  <div className="l-ring-text">
-                    <h3>{areas[activeAreaId]?.[0]}</h3>
-                    <p>{areas[activeAreaId]?.[1]}</p>
-                  </div>
-                </article>
-              </div>
-            </div>
-
-            <div className="l-explore-stats">
-              <span className="label">{t("l.inHandbook")}</span>
-              <h3 className="l-field-name">{areas[activeAreaId]?.[0]}</h3>
-              <ul className="l-field-grid">
-                {FIELD_TILES.map(([lab, art, tone], k) => (
-                  <li key={art} className={`l-field${tone ? ` t-${tone}` : ""}`}>
-                    <b className="num">{activeStats[k].toLocaleString("en")}</b>
-                    <span>{typeof lab === "number" ? statsLabels[lab] : t(lab)}</span>
-                    <StatArt kind={art} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <p className="l-explore-totals">
-              <span className="label">{t("l.statsLabel")}</span>
-              {LANDING_STATS.map((n, i) => (
-                <span key={i}>
-                  <b>{n}</b> {statsLabels[i]}
-                </span>
-              ))}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="l-chat">
-        <div className="wrap l-chat-grid">
-          <div>
-            <span className="label reveal">{t("l.chatLabel")}</span>
-            <h2 className="reveal" style={{ ["--i" as string]: 1 }}>
-              {pairHeadline("l.chatH")}
-            </h2>
-            <p className="l-sub reveal" style={{ ["--i" as string]: 2 }}>
-              {t("l.chatP")}
-            </p>
-            <ul className="l-promises">
-              {promises.map(([title, desc], i) => (
-                <li key={title} className="reveal" style={{ ["--i" as string]: i + 3 }}>
-                  <span className={`glyph g-${["si", "ta", "en"][i]}`}>
-                    {i === 0 ? (
-                      <CheckIcon />
-                    ) : i === 1 ? (
-                      <SparkIcon />
-                    ) : (
-                      <svg
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.7"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z" />
-                      </svg>
-                    )}
-                  </span>
-                  <div>
+                  <div className={c("say")}>
                     <b>{title}</b>
-                    <span>{desc}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="l-chat-scene reveal" style={{ ["--i" as string]: 2 }}>
-            <div className="card l-chat-demo">
-              <img
-                className="l-chat-companion"
-                src="/figures/chat-companion.png"
-                width={1155}
-                height={1362}
-                alt=""
-                aria-hidden="true"
-                loading="lazy"
-                decoding="async"
-              />
-              <div className="chat-head">
-                <span className="bot-av">
-                  <SparkIcon />
-                </span>
-                <div>
-                  <b style={{ fontWeight: 600 }}>{t("chat.title")}</b>
-                  <div className="faint">{t("chat.sub")}</div>
-                </div>
-              </div>
-              <div className="l-chat-body">
-                <div className="msg user">{t("l.demoQ")}</div>
-                <div className="msg bot">
-                  <span className="who mono" lang="en">
-                    PodiGuide
-                  </span>
-                  <div className="text" lang="en">
-                    Yes. Architecture needs a practical aptitude test before selection{" "}
-                    <span className="cite">S1</span>. Your Z-score is 0.08 above this year&apos;s
-                    estimated cut-off for your district <span className="cite">S2</span>.
-                  </div>
-                  <div className="sources" lang="en">
-                    <span className="chip plain">
-                      <b className="mono">S1</b> Handbook · Architecture
-                    </span>
-                    <span className="chip">
-                      <b className="mono">S2</b> Your saved search
-                    </span>
+                    <ul>{points.map((x) => <li key={x}>{x}</li>)}</ul>
                   </div>
                 </div>
-              </div>
-              <button
-                type="button"
-                className="btn block"
-                onClick={onStart}
-                style={{ justifyContent: "space-between", borderRadius: 18 }}
-              >
-                <span>Sign in to ask about your courses</span>
-                <ArrowRightIcon />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="l-faq" id="l-faq">
-        <div className="wrap l-faq-grid">
-          <div className="l-faq-main">
-            <h2 className="reveal">{pairHeadline("l.faqH")}</h2>
-            <div className="l-faq-list">
-              {faqItems.map(([q, a], i) => (
-                <details
-                  key={q}
-                  className="reveal"
-                  style={{ ["--i" as string]: i }}
-                  open={i === 0}
-                >
-                  <summary>
-                    {q}
-                    <span className="pm" aria-hidden="true" />
-                  </summary>
-                  <p>{a}</p>
-                </details>
               ))}
             </div>
           </div>
-          <aside className="l-final reveal" style={{ ["--i" as string]: 2 }}>
-            <img
-              className="l-final-art"
-              src="/figures/faq-astronaut-v2.png"
-              width={1254}
-              height={1254}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-            <div>
-              <h2>{t("l.ctaH")}</h2>
-              <p>{t("l.ctaP")}</p>
-            </div>
-            <button type="button" className="btn mustard" onClick={onStart}>
-              {t("l.start")} <ArrowRightIcon />
-            </button>
-          </aside>
+        </section>
+        <section className={c("wrap faq")} data-s="faq">
+          <div>
+            <p className={c("script")}>Questions</p>
+            <h2 className={c("h2")} style={{ marginTop: "10px" }}>What students ask us</h2>
+          </div>
+          <div>
+            {FAQS.map(([q, text], i) => (
+              <div key={q} className={c("qa", open.includes(i) && "on")}>
+                <button type="button" aria-expanded={open.includes(i)} onClick={() => setOpen((all) => (all.includes(i) ? all.filter((x) => x !== i) : [...all, i]))}>
+                  <span>{q}</span>
+                  <span className={c("pm")} aria-hidden="true">+</span>
+                </button>
+                <div className={c("ans")}><p>{text}</p></div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+      <section className={c("sea")} data-m="sea">
+        <div className={c("wrap")}><h2>Made for A/L students in Sri&nbsp;Lanka</h2></div>
+        <div className={c("water")}>
+          <Wave side="back" />
+          <div className={c("pod")} aria-hidden="true">
+            <svg viewBox="31 90 952 845">
+              <path className={c("baby")} fill="#F2B84B" d="M109.0 208.0C149.7 190.3 189.3 203.7 219.0 245.0C215.0 190.0 238.3 154.7 289.0 139.0C298.2 193.7 291.0 228.0 263.0 257.0C341.0 301.0 289.0 126.0 404.8 103.3C520.0 80.0 583.0 169.0 547.4 259.4C475.0 416.0 271.5 425.0 209.0 289.0C151.8 292.5 122.5 266.0 109.0 208.0Z" />
+              <path fill="#4F6FE8" d="M41.0 560.0C129.0 541.0 191.0 568.3 242.0 639.0C238.0 547.0 280.3 494.3 369.0 469.0C380.3 548.3 358.2 626.0 301.0 678.0C520.0 764.0 470.0 389.0 719.9 343.3C851.5 320.0 1000.0 390.5 968.3 559.7C927.5 799.0 688.5 970.0 440.2 912.3C335.0 889.5 254.0 821.0 210.0 728.0C120.3 726.7 64.0 668.7 41.0 560.0Z" />
+            </svg>
+          </div>
+          <Wave side="front" />
         </div>
       </section>
-
-      <div className="wrap">
-        <footer className="l-foot">
-          <BrandMark href="#/home" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} />
-          <span className="faint">{t("l.foot")}</span>
-          <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 13.5 }}>
-            <a href="#/privacy" className="faint" style={{ textDecoration: "underline" }}>
-              Privacy Policy
+      <footer>
+        <div className={c("wrap cols")}>
+          <div>
+            <a className={c("brand")} aria-label="PodiGuide home" href="/#/home" onClick={toTop}>
+              <img src="/brand/logo-whales.svg" alt="" />
+              <span className={c("word")}>podi<b>guide</b></span>
             </a>
-            <a href="#/terms" className="faint" style={{ textDecoration: "underline" }}>
-              Terms of Service
-            </a>
-            <a href="mailto:info@podiguide.lk" className="faint" style={{ textDecoration: "underline" }}>
-              info@podiguide.lk
-            </a>
+            <p className={c("legal")}>An independent guide built on the UGC Handbook 2024/25. Not the official UGC website. University logos belong to their universities, which are not linked to PodiGuide.</p>
           </div>
-        </footer>
-      </div>
+          <div>
+            <h3>Explore</h3>
+            <div className={c("links")}>
+              <a {...section("how")}>How it works</a>
+              <a {...section("features")}>Features</a>
+              <a {...section("stages")}>What’s included</a>
+              <a {...section("faq")}>Questions</a>
+            </div>
+          </div>
+          <div>
+            <h3>Your account</h3>
+            <a {...linkTo("#/signin/create", onNavigate)}>Create account</a>
+            <a {...linkTo("#/signin", onNavigate)}>Sign in</a>
+            <a {...linkTo("#/privacy", onNavigate)}>Privacy Policy</a>
+            <a {...linkTo("#/terms", onNavigate)}>Terms of Service</a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

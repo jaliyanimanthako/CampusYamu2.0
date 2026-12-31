@@ -18,8 +18,12 @@ import type {
   Usage,
 } from "../api/types.ts";
 import { hasLocalAccountToken, isAuthEnabled } from "../auth/supabase.ts";
-import { BANDS, courseArea, fmtMinutes, sanitizeDisplayText } from "../utils/course.ts";
-import { BackIcon, FigureImg } from "./BrandMark.tsx";
+import { cx } from "../styles/tiles/cx.ts";
+import page from "../styles/tiles/course.module.css";
+import { bandLabel, fmtMargin, fmtMinutes, sanitizeDisplayText } from "../utils/course.ts";
+import { Crest } from "./tiles/parts.tsx";
+
+const c = cx(page);
 
 interface CourseDetailViewProps {
   report: RecommendationReport;
@@ -48,105 +52,152 @@ const SUGGESTED_QUESTIONS = [
   "Research careers for this course",
 ];
 
-function CutoffChart({ course, z }: { course: CourseRow; z?: number | null }) {
-  if (course.predicted_cutoff == null || z == null) {
-    return <p className="muted">No cut-off history to chart for this course.</p>;
+const isNumber = (v: unknown): v is number => typeof v === "number" && !Number.isNaN(v);
+
+/** Past cut-offs year by year, the estimate for this intake with its margin, and the student's own line across. */
+function CutoffChart({ course, z, district }: { course: CourseRow; z?: number | null; district: string }) {
+  const cut = course.predicted_cutoff;
+  if (!isNumber(cut)) {
+    return <p className={c("muted gone")}>{course.zscore_note || "No past cut-offs to compare."}</p>;
   }
-  const uncertainty = course.uncertainty ?? 0;
-  const vals = [
-    course.predicted_cutoff - uncertainty,
-    course.predicted_cutoff + uncertainty,
-    course.latest_cutoff,
-    z,
-  ].filter((v): v is number => v != null);
-
-  const lo = Math.min(...vals) - 0.25;
-  const hi = Math.max(...vals) + 0.25;
-  const X = (v: number) => 30 + ((v - lo) / (hi - lo)) * 640;
-
-  const ticks: number[] = [];
-  for (let t = Math.ceil(lo * 4) / 4; t <= hi; t += 0.25) {
-    ticks.push(t);
-  }
-
-  const bandL = X(course.predicted_cutoff - uncertainty);
-  const bandR = X(course.predicted_cutoff + uncertainty);
-  const youX = X(z);
-  const pillX = Math.max(34, Math.min(604, youX - 32));
-
+  const unc = course.uncertainty ?? 0;
+  const points = [
+    ...(course.cutoff_history ?? []).flatMap((h) =>
+      isNumber(h.cutoff) ? [{ year: h.academic_year.replace(/^20(\d\d)[_/]20/, "$1/"), v: h.cutoff }] : [],
+    ),
+    { year: "Estimate", v: cut },
+  ];
+  const last = points.length - 1;
+  const W = 640;
+  const H = 290;
+  const all = [...points.map((p) => p.v), cut + unc, cut - unc, ...(isNumber(z) ? [z] : [])];
+  const lo = Math.min(...all) - 0.12;
+  const hi = Math.max(...all) + 0.14;
+  const X = (i: number) => 46 + i * ((W - 200) / Math.max(1, last));
+  const Y = (v: number) => 24 + ((hi - v) / (hi - lo)) * (H - 76);
+  // a number goes above its dot when the dot is higher than its neighbours, otherwise below
+  const above = (i: number) => {
+    const near = [points[i - 1], i + 1 < last ? points[i + 1] : undefined].flatMap((p) => (p ? [p.v] : []));
+    return near.length > 0 && points[i].v > near.reduce((sum, v) => sum + v, 0) / near.length;
+  };
   return (
-    <svg viewBox="0 0 700 150" role="img" aria-label="Your Z-score compared with the estimated cut-off">
-      {ticks.map((t) => (
-        <g key={t}>
-          <line x1={X(t)} x2={X(t)} y1={40} y2={104} stroke="var(--line-soft)" />
-          <text
-            x={X(t)}
-            y={124}
-            textAnchor="middle"
-            fontSize="10.5"
-            fill="var(--faint)"
-            fontFamily="inherit"
-          >
-            {t.toFixed(2)}
-          </text>
-        </g>
-      ))}
-      <line x1={30} x2={670} y1={72} y2={72} stroke="var(--line)" />
-      <rect x={bandL} width={Math.max(4, bandR - bandL)} y={58} height={28} rx={14} fill="var(--lilac)" />
-      <line
-        x1={X(course.predicted_cutoff)}
-        x2={X(course.predicted_cutoff)}
-        y1={56}
-        y2={88}
-        stroke="var(--lav)"
-        strokeWidth={2.5}
-        strokeLinecap="round"
-      />
-      {course.latest_cutoff != null && (
-        <>
-          <circle
-            cx={X(course.latest_cutoff)}
-            cy={72}
-            r={5.5}
-            fill="var(--surface)"
-            stroke="var(--ink)"
-            strokeWidth={1.5}
-          />
-          <text x={X(course.latest_cutoff)} y={102} textAnchor="middle" fontSize="11" fill="var(--muted)">
-            Last year
-          </text>
-        </>
-      )}
-      <text
-        x={X(course.predicted_cutoff)}
-        y={143}
-        textAnchor="middle"
-        fontSize="11"
-        fontWeight={600}
-        fill="var(--blue-ink)"
+    <>
+      <svg
+        className={c("ch num")}
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={`Cut-offs by year: ${points.map((p) => `${p.year} ${p.v.toFixed(4)}`).join(", ")}.${isNumber(z) ? ` Your Z-score is ${z.toFixed(4)}.` : ""}`}
       >
-        Estimate {course.predicted_cutoff.toFixed(3)} ± {uncertainty.toFixed(3)}
-      </text>
-      <g>
-        <line x1={youX} x2={youX} y1={24} y2={100} stroke="var(--blue)" strokeWidth={2} strokeLinecap="round" />
-        <rect x={pillX} y={2} width={64} height={24} rx={12} fill="var(--blue)" />
-        <text x={pillX + 32} y={18} textAnchor="middle" fontSize="11.5" fill="#fff" fontWeight={700}>
-          You {z.toFixed(2)}
-        </text>
-      </g>
-    </svg>
+        {isNumber(z) && (
+          <>
+            <path d={`M0 ${Y(z)}H${W - 98}`} stroke="var(--accent)" strokeWidth="3" strokeDasharray="10 8" />
+            <rect x={W - 96} y={Y(z) - 16} width="96" height="32" rx="16" fill="var(--primary)" />
+            <text x={W - 48} y={Y(z) + 5} textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--on-primary)">
+              You {z.toFixed(2)}
+            </text>
+          </>
+        )}
+        <path
+          d={`M${X(last)} ${Y(cut + unc)}V${Y(cut - unc)}`}
+          stroke="var(--mustard)"
+          strokeWidth="14"
+          strokeLinecap="round"
+          opacity=".35"
+        />
+        <polyline
+          points={points
+            .slice(0, -1)
+            .map((p, i) => `${X(i)},${Y(p.v)}`)
+            .join(" ")}
+          fill="none"
+          stroke="var(--blue)"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        {points.map((p, i) => (
+          <g key={p.year}>
+            <circle
+              cx={X(i)}
+              cy={Y(p.v)}
+              r="8"
+              fill={i === last ? "var(--mustard)" : "var(--blue)"}
+              stroke="var(--surface)"
+              strokeWidth="3"
+            />
+            <text
+              x={i === last ? X(i) + 15 : X(i)}
+              y={Y(p.v) + (i === last ? 5 : above(i) ? -16 : 28)}
+              textAnchor={i === last ? "start" : "middle"}
+              fontSize="13"
+              fill="var(--ink)"
+              stroke="var(--surface)"
+              strokeWidth="5"
+              paintOrder="stroke"
+            >
+              {p.v.toFixed(2)}
+            </text>
+            <text x={X(i)} y={H - 6} textAnchor="middle" fontSize="12.5" fill="var(--muted)">
+              {p.year}
+            </text>
+          </g>
+        ))}
+      </svg>
+      <p className={c("muted sm under")}>
+        The estimate for {district} is {cut.toFixed(4)}, give or take {unc.toFixed(2)}.
+        {course.years_compared ? ` You met the cut-off in ${course.years_met ?? 0} of ${course.years_compared} past ${course.years_compared === 1 ? "year" : "years"}.` : ""}{" "}
+        This is guidance, not a guarantee.
+      </p>
+    </>
   );
 }
+
+/** Two bars measured from zero; the dashed line carries the cut-off's height across to the student's bar. */
+function Bars({ z, cut, district }: { z?: number | null; cut?: number | null; district: string }) {
+  if (!isNumber(z)) return null;
+  if (!isNumber(cut)) {
+    return (
+      <div className={c("bars")}>
+        <div className={c("you")} style={{ height: "100%" }}>
+          <span>Your Z-score</span>
+          <b>{z.toFixed(4)}</b>
+        </div>
+      </div>
+    );
+  }
+  const floor = Math.min(0, z, cut);
+  const height = (v: number) => ((v - floor) / (Math.max(z, cut) - floor || 1)) * 100;
+  return (
+    <div className={c("bars")}>
+      <div className={c("you")} style={{ height: `${height(z)}%` }}>
+        <span>You</span>
+        <b>{z.toFixed(4)}</b>
+      </div>
+      <div className={c("cut")} style={{ height: `${height(cut)}%` }}>
+        <span>Cut-off, {district}</span>
+        <b>{cut.toFixed(4)}</b>
+      </div>
+      {height(cut) > 40 && height(z) > height(cut) && <i style={{ bottom: `calc(${height(cut)}% - 3px)` }} />}
+    </div>
+  );
+}
+
+const Typing = () => (
+  <span className={c("dots")}>
+    <i />
+    <i />
+    <i />
+  </span>
+);
 
 function AnswerWithCitations({ text }: { text: string }) {
   const withCiteLinks = text.replace(/\[([A-Z]\d*)\]/g, "[$1](#cite-$1)");
   return (
-    <div className="text md-chat">
+    <div className={c("md")}>
       <ReactMarkdown
         components={{
           a: ({ href, children }) =>
             href?.startsWith("#cite-") ? (
-              <span className="cite">{children}</span>
+              <span className={c("cite")}>{children}</span>
             ) : (
               <a href={href} target="_blank" rel="noreferrer">
                 {children}
@@ -182,10 +233,12 @@ export function CourseDetailView({
   const bodyRef = useRef<HTMLDivElement>(null);
   const prevJobStateRef = useRef<string | undefined>(undefined);
 
-  const area = courseArea(course.course_name);
-  const bandLabel = BANDS.find((b) => b.id === course.band)?.label ?? course.band;
   const block = report.course_details?.[course.course_code]?.blocks?.[course.details_block ?? 0];
   const z = report.profile.z_score;
+  const district = report.profile.admission_district;
+  const margin = course.expected_margin;
+  // the text starts with the same title and numbers the page already shows
+  const rules = block?.text ? sanitizeDisplayText(block.text).replace(/^#+ .*\n+/, "") : "";
 
   const { data: savedHistory, isLoading: isLoadingHistory } = useQuery({
     queryKey: ["chatHistory", course.uni_code],
@@ -342,238 +395,173 @@ export function CourseDetailView({
   const job = career?.job;
   const jobStep = typeof job?.step === "number" ? job.step : 0;
   const jobSteps = typeof job?.steps === "number" && job.steps > 0 ? job.steps : 6;
-  const ringCirc = 2 * Math.PI * 9;
-  const ringProgress = (jobStep + 1) / jobSteps;
 
   return (
-    <>
-      <button type="button" className="back" onClick={onBack}>
-        <BackIcon /> Back
-      </button>
-
-      <section className={`card split detail-hero reveal band-${course.band}`}>
-        <div className="side">
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            <span className={`chip ${course.band === "strong" ? "blue" : ""}`}>
-              {bandLabel} chance
+    <div className={c("page")}>
+      <a
+        className={c("back")}
+        href="/#/results"
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+          e.preventDefault();
+          onBack();
+        }}
+      >
+        ← Back
+      </a>
+      <section className={c("hero", `b-${course.band}`)}>
+        <div className={c("l")}>
+          <div className={c("row")}>
+            <Crest university={course.university} />
+            <span className={c("tag")}>
+              {bandLabel(course.band)}
+              {course.band === "no_history" ? "" : " chance"}
             </span>
-            <span className="chip plain">{course.uni_code}</span>
-            {course.aptitude_test && <span className="chip ink">Aptitude test</span>}
-            {course.same_district && <span className="chip ink">Your district</span>}
+            <span className={c("tag o")}>{course.uni_code}</span>
+            {course.group === "with_conditions" && <span className={c("tag o")}>Conditions</span>}
+            {course.aptitude_test && <span className={c("tag o")}>Aptitude test</span>}
+            {course.same_district && <span className={c("tag o")}>Your district</span>}
           </div>
-          <h2>{course.course_name}</h2>
-          <div className="muted" style={{ fontSize: 14.5 }}>
+          <h1>{course.course_name}</h1>
+          <p className={c("where")}>
             {course.university}
-            {course.site ? ` · ${course.site}` : ""}
-          </div>
-          <div className="facts">
+            {course.site ? `, ${course.site}` : ""}
+          </p>
+          <div className={c("f num")}>
             <div>
-              <span className="mono faint">By car</span>
-              <b className="num">{fmtMinutes(course.car_min)}</b>
+              <small>By car</small>
+              <b>{fmtMinutes(course.car_min)}</b>
             </div>
             <div>
-              <span className="mono faint">By bus</span>
-              <b className="num">{fmtMinutes(course.bus_min_est)}</b>
+              <small>By bus</small>
+              <b>{fmtMinutes(course.bus_min_est)}</b>
             </div>
             <div>
-              <span className="mono faint">Places</span>
-              <b className="num">{course.proposed_intake ?? "—"}</b>
+              <small>Places</small>
+              <b>{course.proposed_intake ?? "—"}</b>
             </div>
             <div>
-              <span className="mono faint">Years met</span>
-              <b className="num">
-                {course.years_met ?? "—"}
-                <span className="faint"> / {course.years_compared ?? "—"}</span>
+              <small>Years met</small>
+              <b>
+                {course.years_met ?? "—"} / {course.years_compared ?? "—"}
               </b>
             </div>
           </div>
-          <div style={{ marginTop: 18, display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <button
-              type="button"
-              className={`btn sm ${inListIndex >= 0 ? "" : "outline"}`}
-              onClick={() => onToggleCourse(course.uni_code)}
-            >
-              {inListIndex >= 0 ? `✓ In my list (#${inListIndex + 1})` : "+ Add to my list"}
-            </button>
-          </div>
+          <button
+            type="button"
+            className={c("btn")}
+            aria-pressed={inListIndex >= 0}
+            onClick={() => onToggleCourse(course.uni_code)}
+          >
+            {inListIndex >= 0 ? `✓ In my list, no. ${inListIndex + 1}` : "+ Add to my list"}
+          </button>
         </div>
-        <div className="side fig-side">
-          <FigureImg name={`area-${area}`} />
+        <div className={c("r num")}>
+          {isNumber(margin) ? (
+            <div>
+              <b className={c("gap")}>{fmtMargin(margin)}</b>
+              <p>{margin >= 0 ? "above" : "below"} the estimated cut-off</p>
+            </div>
+          ) : (
+            <p>
+              {isNumber(z)
+                ? "No past cut-offs to compare for this course."
+                : "Add your Z-score to see how close you are to the cut-off."}
+            </p>
+          )}
+          <Bars z={z} cut={course.predicted_cutoff} district={district} />
         </div>
       </section>
 
-      <div className="detail-grid">
-        <div style={{ display: "grid", gap: 18 }}>
-          <section className="card panel chart reveal" style={{ ["--i" as string]: 1 }}>
-            <div className="panel-head">
-              <h3>Your Z-score against the cut-off</h3>
-              <span className="mono faint">
-                {report.profile.admission_district} ·{" "}
-                {((course.forecast_year as string | undefined) || "").replace("_", "/")}
-              </span>
-            </div>
-            <CutoffChart course={course} z={z} />
-            {course.reason && (
-              <p className="muted" style={{ fontSize: 14, margin: "16px 0 0" }}>
-                {sanitizeDisplayText(course.reason)}
-              </p>
-            )}
+      <div className={c("g")}>
+        <div>
+          <section className={c("box")}>
+            <h2>Your Z-score and the cut-off</h2>
+            <CutoffChart course={course} z={z} district={district} />
           </section>
 
           {block && (
-            <section className="card panel reveal" style={{ ["--i" as string]: 2 }}>
-              <div className="panel-head">
-                <h3>From the handbook</h3>
-                {block.citation && (
-                  <span className="chip">{sanitizeDisplayText(block.citation)}</span>
-                )}
+            <section className={c("box")}>
+              <div className={c("row")}>
+                <h2>From the handbook</h2>
+                {block.citation && <span className={c("tag push")}>{sanitizeDisplayText(block.citation)}</span>}
               </div>
-              {block.degree_programmes && block.degree_programmes.length > 0 && (
-                <div className="tags" style={{ marginBottom: 14 }}>
-                  {block.degree_programmes.map((d) => (
-                    <span key={d}>{sanitizeDisplayText(d)}</span>
-                  ))}
-                </div>
-              )}
-              {block.text && (
-                <div className="md">
-                  <ReactMarkdown>{sanitizeDisplayText(block.text)}</ReactMarkdown>
-                </div>
+              <div className={c("deg")}>
+                {[...(block.degree_programmes ?? []), ...(block.duration ?? []), ...(block.medium ?? [])].map((d) => (
+                  <span key={d} className={c("tag out")}>
+                    {sanitizeDisplayText(d)}
+                  </span>
+                ))}
+              </div>
+              {rules && (
+                <details>
+                  <summary>Read the entry rules</summary>
+                  <div className={c("bk")}>
+                    <ReactMarkdown>{rules}</ReactMarkdown>
+                  </div>
+                </details>
               )}
             </section>
           )}
         </div>
 
-        <aside className="card chat reveal" style={{ ["--i" as string]: 1 }}>
-          <div className="chat-head">
-            <span className="bot-av">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 2.5l2.1 6.4 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1z" />
-              </svg>
-            </span>
-            <div style={{ minWidth: 0 }}>
-              <b style={{ fontWeight: 550 }}>Ask about this course</b>
-              <div
-                className="faint"
-                style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
-              >
-                Answers from the handbook and your results
-              </div>
+        <aside className={c("box chat")} aria-label="Ask about this course">
+          <div className={c("h")}>
+            <img src="/brand/logo-whales.svg" alt="" />
+            <div>
+              <b>Ask about this course</b>
+              <p className={c("sm muted")}>Answers from the handbook and your results</p>
             </div>
-            <button
-              type="button"
-              className="icon-btn"
-              title="Clear this chat"
-              style={{ marginLeft: "auto" }}
-              onClick={handleClear}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
-              </svg>
-            </button>
           </div>
 
-          <div className="chat-body" ref={bodyRef}>
-            <div className="msg bot">
-              <span className="who mono">PodiGuide</span>
-              <div className="text">
-                {firstName ? `Hi ${firstName}! ` : "Hi! "}Ask me anything about <b>{course.course_name}</b> at{" "}
-                {course.university}: entry rules, your chances, the journey, or careers.
-              </div>
+          <div className={c("log")} ref={bodyRef} aria-live="polite">
+            <div className={c("m")}>
+              {firstName ? `Hi ${firstName}! ` : "Hi! "}Ask me anything about {course.course_name}: entry rules, your
+              chances, the journey, or careers.
             </div>
-
             {showHistoryLoading && (
-              <div className="chat-loading" aria-live="polite">
-                <div className="typing">
-                  <i />
-                  <i />
-                  <i />
-                </div>
-                <span>Loading previous messages…</span>
+              <div className={c("m")}>
+                <Typing /> <span className={c("muted sm")}>Loading previous messages…</span>
               </div>
             )}
-
             {messages.map((m, idx) =>
               m.role === "user" ? (
-                <div key={idx} className="msg user">
+                <div key={idx} className={c("m u")}>
                   {m.content}
                 </div>
               ) : (
-                <div key={idx} className={`msg bot ${m.refused ? "refused" : ""}`}>
-                  <span className="who mono">PodiGuide</span>
+                <div key={idx} className={c("m", m.refused && "no")}>
                   <AnswerWithCitations text={sanitizeDisplayText(m.content)} />
-                  {m.sources && m.sources.length > 0 && (
-                    <div className="sources">
-                      {m.sources.map((src, sIdx) => (
-                        <span
-                          key={sIdx}
-                          className={`chip ${src.kind === "career_outlook" ? "" : "plain"}`}
-                        >
-                          <b className="mono" style={{ fontSize: 10, letterSpacing: 0 }}>
-                            {src.id}
-                          </b>{" "}
-                          {sanitizeDisplayText(src.citation || src.title || src.kind)}
-                        </span>
-                      ))}
-                    </div>
-                  )}
+                  {m.sources?.map((src, i) => (
+                    <span key={i} className={c("src")}>
+                      {src.id} {sanitizeDisplayText(src.citation || src.title || src.kind)}
+                    </span>
+                  ))}
                 </div>
               ),
             )}
-
-            {busy && streamingText ? (
-              <div className="msg bot" aria-live="polite">
-                <span className="who mono">PodiGuide</span>
-                <AnswerWithCitations text={sanitizeDisplayText(streamingText)} />
+            {busy && (
+              <div className={c("m")}>
+                {streamingText ? <AnswerWithCitations text={sanitizeDisplayText(streamingText)} /> : <Typing />}
               </div>
-            ) : busy ? (
-              <div className="msg bot">
-                <span className="who mono">PodiGuide</span>
-                <div className="typing">
-                  <i />
-                  <i />
-                  <i />
-                </div>
-              </div>
-            ) : null}
+            )}
           </div>
 
           {job?.state === "running" && (
-            <div className="research">
-              <svg width="22" height="22" viewBox="0 0 24 24">
-                <circle cx={12} cy={12} r={9} fill="none" stroke="var(--lilac)" strokeWidth={2.5} />
-                <circle
-                  cx={12}
-                  cy={12}
-                  r={9}
-                  fill="none"
-                  stroke="var(--blue)"
-                  strokeWidth={2.5}
-                  strokeLinecap="round"
-                  strokeDasharray={ringCirc}
-                  strokeDashoffset={ringCirc * (1 - ringProgress)}
-                  transform="rotate(-90 12 12)"
-                  style={{ transition: "stroke-dashoffset .6s var(--ease)" }}
-                />
-              </svg>
-              <div>
-                <b style={{ fontWeight: 550 }}>Researching careers</b>
-                <div style={{ fontSize: 12.5 }}>{job.message}…</div>
-              </div>
+            <div className={c("job")} role="status">
+              <span>
+                <b>Researching careers.</b> {job.message}…
+              </span>
+              <u aria-hidden="true">
+                {Array.from({ length: jobSteps }, (_, i) => (
+                  <i key={i} className={c(i <= jobStep && "f")} />
+                ))}
+              </u>
             </div>
           )}
 
           {messages.length === 0 && !busy && !showHistoryLoading && (
-            <div className="suggest">
+            <div className={c("ask chips")}>
               {SUGGESTED_QUESTIONS.map((q) => (
                 <button key={q} type="button" onClick={() => void askQuestion(q)}>
                   {q}
@@ -582,8 +570,9 @@ export function CourseDetailView({
             </div>
           )}
 
-          <form className="composer" onSubmit={handleSubmit}>
+          <form className={c("w")} data-tip="chat" onSubmit={handleSubmit}>
             <textarea
+              className={c("input")}
               rows={1}
               maxLength={1000}
               placeholder="Ask a question…"
@@ -592,30 +581,24 @@ export function CourseDetailView({
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
             />
-            <button type="submit" className="btn" aria-label="Send" disabled={busy || !input.trim()}>
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M5 12h13M13 6l6 6-6 6" />
-              </svg>
+            <button type="submit" className={c("btn")} aria-label="Send" disabled={busy || !input.trim()}>
+              <i aria-hidden="true">→</i>
             </button>
           </form>
-          <div className="composer-meta">
-            <span>Answers cite their sources</span>
-            <span className="num">
-              {chatUsage && chatUsage.limit > 0 ? `${chatUsage.used}/${chatUsage.limit} today` : ""}
+          <div className={c("ft")}>
+            <span className={c("num")}>
+              {chatUsage && chatUsage.limit > 0
+                ? `${chatUsage.used} of ${chatUsage.limit} questions used today`
+                : "Answers show their sources"}
             </span>
+            {messages.length > 0 && (
+              <button type="button" className={c("plain")} disabled={busy} onClick={() => void handleClear()}>
+                Clear chat
+              </button>
+            )}
           </div>
         </aside>
       </div>
-    </>
+    </div>
   );
 }
