@@ -64,6 +64,9 @@ class FeedbackTests(unittest.TestCase):
         fb = TemplateFeedback().write(self.analysis, CONTEXT)
         self.assertEqual(set(fb["course_notes"]), {c["uni_code"] for c in self.analysis["courses"]})
         self.assertIn("close to home", fb["course_notes"]["NEAR"]["note"])
+        for note in fb["course_notes"].values():  # the card already shows the place
+            self.assertFalse(note["note"].startswith("#"), note["note"])
+        self.assertTrue(fb["course_notes"]["NEAR"]["note"].startswith("Here mainly because"))
         self.assertEqual([p["profile"] for p in fb["priorities"]],
                          ["closer_to_home", "interest_first", "selectivity_first"])
         self.assertTrue(fb["summary"])
