@@ -409,7 +409,7 @@ export interface AdminCostsStatus {
   } | null;
   day_percent?: number | null;
   month_percent?: number | null;
-  level: "ok" | "warning" | "over";
+  level: "ok" | "warning" | "over" | "unknown";
 }
 
 export interface AdminSiteOverview {
@@ -422,14 +422,23 @@ export interface AdminSiteOverview {
   notes: string[];
 }
 
+export interface AdminCostRow {
+  name: string;
+  cost_usd: number;
+  calls: number;
+  input_tokens: number;
+  output_tokens: number;
+}
+
 export interface AdminCosts {
   days: number;
   status: AdminCostsStatus;
   total_usd: number;
-  by_day: { day: string; usd: number; calls: number }[];
-  by_feature: { feature: string; usd: number; calls: number; tokens: number }[];
-  by_model: { model: string; usd: number; calls: number; input_tokens: number; output_tokens: number }[];
-  unpriced_models: { model: string; calls: number; tokens: number }[];
+  /** Only the days with a call, oldest first. */
+  by_day: { day: string; cost_usd: number }[];
+  by_feature: AdminCostRow[];
+  by_model: AdminCostRow[];
+  unpriced_models: { model: string; calls: number }[];
   alerts: { at: string; action: string; detail: Record<string, unknown> }[];
   notes: string[];
 }

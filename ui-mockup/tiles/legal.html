@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PodiGuide privacy and terms, tiles mockup</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('podi-mockup-theme')}catch(e){}
+document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();
+</script>
+<link rel="icon" href="logo-whales.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=3">
+<link rel="stylesheet" href="app.css?v=3">
+<style>
+main.wrap{max-width:900px}
+h1{margin:26px 0 10px}
+article{margin-top:30px}
+article>div{display:grid;gap:30px}article h3{margin-bottom:10px;color:var(--ink)}article{color:var(--muted);line-height:1.7}article ul{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}article strong{color:var(--ink)}
+article li::marker{color:var(--accent)}
+</style>
+</head>
+<body data-page="legal" data-public>
+<main class="wrap"><div class="tabs" id="tabs"><button type="button" data-t="privacy">Privacy Policy</button><button type="button" data-t="terms">Terms of Service</button></div>
+<h1 id="h"></h1><p class="muted sm">Last updated: December 26, 2026</p>
+<article class="box" id="privacy"><div>
+<p>
+PodiGuide respects your privacy and aims to protect your personal information in line with
+Sri Lanka&apos;s Personal Data Protection Act (PDPA, No. 9 of 2022).
+</p>
+<section>
+<h3>1. Information we collect</h3>
+<ul>
+<li>Account details: your email address, display name, and sign-in provider (email/password or Google).</li>
+<li>Academic details you enter: A/L stream, A/L subjects and grades, O/L results, CGT mark, Z-score, admission district, home district/town, and course preferences.</li>
+<li>Usage data: your saved course shortlist, course chat messages, and daily usage counts.</li>
+<li>Security/anti-abuse hashes: one-way hashes to detect abnormal account sharing (never raw marks in that table).</li>
+</ul>
+</section>
+<section>
+<h3>2. Why we use it</h3>
+<ul>
+<li>To check your eligibility for Sri Lankan state university courses and estimate admission bands and travel times.</li>
+<li>To save your results, shortlist, and chat history across devices when you sign in.</li>
+<li>To answer your course-specific questions and improve reliability and prevent abuse.</li>
+</ul>
+</section>
+<section>
+<h3>3. Third-party &amp; cross-border services</h3>
+<p>
+To run PodiGuide, data may be securely processed by trusted service providers (which may operate outside Sri Lanka):
+</p>
+<ul>
+<li><strong>Supabase</strong> — authentication and encrypted PostgreSQL database hosting.</li>
+<li><strong>Google OAuth</strong> — optional sign-in with your Google account.</li>
+<li><strong>AI/LLM API providers</strong> — to process course chat questions, career research, and optional AI preference matching.</li>
+<li><strong>Observability / tracing tools (e.g. Langfuse)</strong> — to monitor errors and service quality.</li>
+</ul>
+</section>
+<section>
+<h3>4. Data security &amp; retention</h3>
+<p>
+Database tables use Row Level Security (RLS) so clients cannot read other users&apos; records directly.
+We keep your account data only while your account is active or as needed to provide the service.
+</p>
+</section>
+<section>
+<h3>5. Your rights &amp; contact</h3>
+<p>
+You can clear your course chats anytime from the course page. To request access to, export, correction,
+or deletion of your account and personal data, contact us at 
+<a href="mailto:info@podiguide.lk">
+info@podiguide.lk
+</a>
+.
+</p>
+</section>
+</div></article>
+<article class="box" id="terms" hidden><div>
+<section>
+<h3>1. Independent guide disclaimer</h3>
+<p>
+PodiGuide is an independent educational guide built using the UGC Student Handbook (2024/25) and historical cut-off data.
+We are <strong>not</strong> the official University Grants Commission (UGC) website. Always verify your final eligibility,
+rules, and application through the official UGC process.
+</p>
+</section>
+<section>
+<h3>2. AI &amp; estimates disclaimer</h3>
+<p>
+Course chat answers, career outlook summaries, travel-time estimates, and admission chance bands are informational guidance
+and may contain errors or change over time. They do not guarantee admission to any university or course.
+</p>
+</section>
+<section>
+<h3>3. Accounts &amp; acceptable use</h3>
+<ul>
+<li>Keep your login credentials secure and do not share one account across multiple students.</li>
+<li>Do not attempt to scrape, overload, reverse-engineer, or abuse the API or usage limits.</li>
+<li>We may suspend or deactivate accounts showing suspicious or abusive activity.</li>
+</ul>
+</section>
+<section>
+<h3>4. Availability &amp; changes</h3>
+<p>
+We may update features, usage limits, or these Terms as PodiGuide evolves. Continued use of the service after changes
+means you accept the updated Terms.
+</p>
+</section>
+<section>
+<h3>5. Contact</h3>
+<p>
+Questions about these Terms? Email us at 
+<a href="mailto:info@podiguide.lk">
+info@podiguide.lk
+</a>
+.
+</p>
+</section>
+</div></article></main>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=4"></script>
+<script>
+function show() { const t = location.hash === '#terms' ? 'terms' : 'privacy'; $('privacy').hidden = t !== 'privacy'; $('terms').hidden = t !== 'terms'; $('h').innerHTML = t === 'terms' ? 'Terms of <em>Service</em>' : 'Privacy <em>Policy</em>'; [...$('tabs').children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === t)); scrollTo(0, 0); }
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { history.replaceState(null, '', '#' + b.dataset.t); show(); } });
+addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>

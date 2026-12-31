@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- For the web server to show by itself when the app is not running. Everything is inside this one file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PodiGuide, can't connect</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('podi-mockup-theme')}catch(e){}
+document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0E2B;--surface:#151943;--ink:#ECEAFF;--muted:#A8A8BF;--line:#3A3A7E;--hub:#ECEAFF;--accent:#C9B8F5;--script:#F2B84B;--primary:#C9B8F5;--on:#14185C;color-scheme:dark}
+:root[data-theme="light"]{--bg:#FAF9FF;--surface:#fff;--ink:#14185C;--muted:#585B88;--line:#CFCFE0;--hub:#ECE4FD;--accent:#3550C4;--script:#8A5B00;--primary:#14185C;--on:#fff;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;grid-template-rows:auto 1fr;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;padding:28px 20px 0;font-weight:800;font-size:23px;letter-spacing:-.035em}
+.brand svg{width:36px;height:36px}.brand em{font-style:normal;color:#4F6FE8}:root[data-theme="dark"] .brand em{color:#6A86FF}
+main{display:grid;justify-items:center;align-content:center;text-align:center;padding:20px 20px 64px}
+.art{width:min(440px,84vw,62dvh);height:auto;display:block}
+h1{margin:22px 0 0;font-size:clamp(38px,4.8vw,66px);font-weight:600;letter-spacing:-.035em;line-height:1.05}
+h1 em{font-style:normal;color:var(--accent)}
+p{margin:14px 0 0;max-width:44ch;color:var(--muted);text-wrap:balance}
+.msg{max-width:46ch;padding:12px 22px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);font-weight:600}
+a.btn{display:inline-flex;align-items:center;min-height:50px;margin-top:26px;padding:0 28px;border-radius:999px;background:var(--primary);color:var(--on);font-weight:700;font-size:15px;text-decoration:none}
+a.btn:focus-visible{outline:3px solid #6A86FF;outline-offset:3px}
+@media(max-height:720px){.brand{padding-top:18px}main{padding:12px 20px 28px}}
+</style>
+</head>
+<body>
+<div class="brand"><svg aria-hidden="true" viewBox="31 36 952 952"><path fill="#F2B84B" d="M109.0 208.0C149.7 190.3 189.3 203.7 219.0 245.0C215.0 190.0 238.3 154.7 289.0 139.0C298.2 193.7 291.0 228.0 263.0 257.0C341.0 301.0 289.0 126.0 404.8 103.3C520.0 80.0 583.0 169.0 547.4 259.4C475.0 416.0 271.5 425.0 209.0 289.0C151.8 292.5 122.5 266.0 109.0 208.0Z"/>
+  <path fill="#4F6FE8" d="M41.0 560.0C129.0 541.0 191.0 568.3 242.0 639.0C238.0 547.0 280.3 494.3 369.0 469.0C380.3 548.3 358.2 626.0 301.0 678.0C520.0 764.0 470.0 389.0 719.9 343.3C851.5 320.0 1000.0 390.5 968.3 559.7C927.5 799.0 688.5 970.0 440.2 912.3C335.0 889.5 254.0 821.0 210.0 728.0C120.3 726.7 64.0 668.7 41.0 560.0Z"/></svg><span>podi<em>guide</em></span></div>
+<main>
+<svg class="art" viewBox="0 0 332 212" aria-hidden="true"><path d="M4 176C52 176 30 106 74 106" fill="none" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/><rect x="70" y="84" width="38" height="44" rx="11" fill="#F2B84B"/><rect x="104" y="92" width="18" height="7" rx="3.5" fill="var(--ink)"/><rect x="104" y="113" width="18" height="7" rx="3.5" fill="var(--ink)"/><path d="M134 78L128 66M142 74V60M134 134L128 146M142 138V152" stroke="#C9B8F5" stroke-width="6" stroke-linecap="round"/><rect x="150" y="80" width="40" height="52" rx="11" fill="#4F6FE8"/><rect x="154" y="92" width="13" height="7" rx="3.5" fill="#14185C"/><rect x="154" y="113" width="13" height="7" rx="3.5" fill="#14185C"/><circle cx="246" cy="106" r="65" fill="var(--hub)" stroke="#4F6FE8" stroke-width="15"/><svg x="209" y="69" width="74" height="74" viewBox="31 36 952 952"><path fill="#F2B84B" d="M109.0 208.0C149.7 190.3 189.3 203.7 219.0 245.0C215.0 190.0 238.3 154.7 289.0 139.0C298.2 193.7 291.0 228.0 263.0 257.0C341.0 301.0 289.0 126.0 404.8 103.3C520.0 80.0 583.0 169.0 547.4 259.4C475.0 416.0 271.5 425.0 209.0 289.0C151.8 292.5 122.5 266.0 109.0 208.0Z"/>
+  <path fill="#4F6FE8" d="M41.0 560.0C129.0 541.0 191.0 568.3 242.0 639.0C238.0 547.0 280.3 494.3 369.0 469.0C380.3 548.3 358.2 626.0 301.0 678.0C520.0 764.0 470.0 389.0 719.9 343.3C851.5 320.0 1000.0 390.5 968.3 559.7C927.5 799.0 688.5 970.0 440.2 912.3C335.0 889.5 254.0 821.0 210.0 728.0C120.3 726.7 64.0 668.7 41.0 560.0Z"/></svg></svg>
+<h1>We can’t <em>connect</em> right now</h1>
+<p>The problem is on our side, not yours. Please wait a few minutes and try again.</p>
+<a class="btn" href="index.html">Try again</a>
+</main>
+</body>
+</html>

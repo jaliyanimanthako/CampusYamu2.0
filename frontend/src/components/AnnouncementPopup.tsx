@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { SiteAnnouncement } from "../api/types.ts";
 import { useMockupI18n } from "../i18n/mockupI18n.tsx";
+import { cx } from "../styles/tiles/cx.ts";
 import { pickText } from "../utils/pickText.ts";
+
+const c = cx();
 
 const VISIT_KEY = "cy_seen_announcements";
 
@@ -97,7 +100,7 @@ export function AnnouncementPopup({ announcements, dismissedIds, onDismiss, hold
   const total = position + waiting.length;
   return (
     <div
-      className="modal-backdrop"
+      className={c("tk veil")}
       role="dialog"
       aria-modal="true"
       aria-labelledby="ann-title"
@@ -110,9 +113,9 @@ export function AnnouncementPopup({ announcements, dismissedIds, onDismiss, hold
         }
       }}
     >
-      <div key={current.id} ref={cardRef} tabIndex={-1} className={`modal-card ann-card${warning ? " warning" : ""}`}>
-        <span className="ann-icon" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <div key={current.id} ref={cardRef} tabIndex={-1} className={c("pop")}>
+        <span className={c("disc", warning && "warn")} aria-hidden="true">
+          <svg viewBox="0 0 24 24">
             {warning ? (
               <path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
             ) : (
@@ -122,10 +125,10 @@ export function AnnouncementPopup({ announcements, dismissedIds, onDismiss, hold
         </span>
         <h2 id="ann-title">{warning ? "Important notice" : "Announcement"}</h2>
         <p id="ann-text">{pickText(lang, current.text_en, current.text_si, current.text_ta)}</p>
-        <button ref={buttonRef} type="button" className="btn" onClick={close}>
+        <button ref={buttonRef} type="button" className={c("btn")} onClick={close}>
           {waiting.length > 0 ? "Next" : "Got it"}
         </button>
-        <span className="faint ann-foot">
+        <span className={c("muted sm")}>
           {total > 1 ? `${position} of ${total} · ` : ""}You can read this again under the bell.
         </span>
       </div>

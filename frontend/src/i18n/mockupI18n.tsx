@@ -3,7 +3,7 @@ import { LANGS, STR, type LangId } from "./mockupData.ts";
 
 export { LANGS, type LangId };
 
-export const ENABLED_LANGS = LANGS.filter((l) => l.id === "en");
+export const ENABLED_LANGS = LANGS.filter((l) => l.id === "en") as ((typeof LANGS)[number] & { id: LangId })[];
 
 function readInitialLang(): { lang: LangId; chosen: boolean } {
   return { lang: "en", chosen: true };

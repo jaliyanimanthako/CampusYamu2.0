@@ -2,7 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getAnnouncements, getMyNotifications, markNotificationsRead } from "../api/client.ts";
 import type { RecentAnnouncement, StudentNotification } from "../api/types.ts";
 import { useMockupI18n } from "../i18n/mockupI18n.tsx";
+import { cx } from "../styles/tiles/cx.ts";
 import { pickText } from "../utils/pickText.ts";
+
+const c = cx();
 
 interface NotificationsBellProps {
   signedIn: boolean;
@@ -27,12 +30,15 @@ function fmtRelative(iso?: string | null): string {
 export function NotificationsBell({ signedIn }: NotificationsBellProps) {
   const { lang } = useMockupI18n();
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<BellTab>(signedIn ? "notifications" : "announcements");
+  // null until the student picks one: the account loads after the bell, so the first tab can't be fixed at the start
+  const [picked, setPicked] = useState<BellTab | null>(null);
+  const tab: BellTab = signedIn ? (picked ?? "notifications") : "announcements";
   const [notifications, setNotifications] = useState<StudentNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [announcements, setAnnouncements] = useState<RecentAnnouncement[]>([]);
   const [loading, setLoading] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   const loadNotifications = useCallback(async () => {
     if (!signedIn) {
@@ -76,7 +82,9 @@ export function NotificationsBell({ signedIn }: NotificationsBellProps) {
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
     };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
@@ -123,234 +131,78 @@ export function NotificationsBell({ signedIn }: NotificationsBellProps) {
     }
   };
 
+  const empty = (text: string) => <p className={c("muted sm wait")}>{text}</p>;
+
   return (
-    <div ref={wrapRef} style={{ position: "relative" }}>
+    <div ref={wrapRef} className={c("bell")}>
       <button
+        ref={buttonRef}
         type="button"
-        className="icon-btn"
-        aria-label={
-          unreadCount > 0
-            ? `Notifications (${unreadCount} unread)`
-            : "Notifications and announcements"
-        }
+        className={c("ib")}
+        aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} new` : "Notifications and announcements"}
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={handleToggle}
-        style={{ position: "relative" }}
       >
-        <svg
-          width="19"
-          height="19"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0" />
         </svg>
-        {unreadCount > 0 && (
-          <span
-            className="num"
-            style={{
-              position: "absolute",
-              top: 2,
-              right: 2,
-              minWidth: 16,
-              height: 16,
-              padding: "0 4px",
-              borderRadius: 999,
-              background: "#E5484D",
-              color: "#fff",
-              fontSize: 10,
-              fontWeight: 700,
-              lineHeight: "16px",
-              textAlign: "center",
-            }}
-          >
-            {unreadCount > 99 ? "99+" : unreadCount}
-          </span>
-        )}
+        {unreadCount > 0 && <span className={c("new")} />}
       </button>
 
       {open && (
-        <div
-          role="dialog"
-          aria-label="Notifications and announcements"
-          className="card"
-          style={{
-            position: "fixed",
-            top: 76,
-            right: 16,
-            left: "auto",
-            width: "min(380px, calc(100vw - 32px))",
-            maxHeight: "min(520px, calc(100dvh - 110px))",
-            display: "flex",
-            flexDirection: "column",
-            padding: 0,
-            overflow: "hidden",
-            zIndex: 65,
-            boxShadow: "var(--shadow-hover)",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 8,
-              padding: "12px 14px",
-              borderBottom: "1px solid var(--line-soft)",
-            }}
-          >
-            <div style={{ display: "flex", gap: 6 }}>
-              {signedIn && (
-                <button
-                  type="button"
-                  className={`btn sm ${tab === "notifications" ? "" : "outline"}`}
-                  onClick={() => setTab("notifications")}
-                  style={{ height: 32, padding: "0 12px", fontSize: 13 }}
-                >
-                  Notifications{unreadCount > 0 ? ` (${unreadCount})` : ""}
-                </button>
-              )}
-              <button
-                type="button"
-                className={`btn sm ${tab === "announcements" ? "" : "outline"}`}
-                onClick={() => setTab("announcements")}
-                style={{ height: 32, padding: "0 12px", fontSize: 13 }}
-              >
-                Announcements
-              </button>
-            </div>
-            {tab === "notifications" && signedIn && unreadCount > 0 && (
-              <button
-                type="button"
-                className="faint"
-                style={{
-                  background: "none",
-                  border: 0,
-                  padding: "4px 6px",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                  color: "var(--blue-ink)",
-                }}
-                onClick={() => void handleMarkAll()}
-              >
-                Mark all read
+        <div role="dialog" aria-label="Notifications and announcements" className={c("panel")}>
+          <div className={c("tabs")}>
+            {signedIn && (
+              <button type="button" aria-pressed={tab === "notifications"} onClick={() => setPicked("notifications")}>
+                Notifications
+                {unreadCount > 0 && <small>{unreadCount}</small>}
               </button>
             )}
+            <button type="button" aria-pressed={tab === "announcements"} onClick={() => setPicked("announcements")}>
+              Announcements
+            </button>
           </div>
-
-          <div style={{ overflowY: "auto", padding: 10, display: "grid", gap: 8 }}>
-            {loading && notifications.length === 0 && announcements.length === 0 ? (
-              <p className="muted" style={{ margin: "20px 0", textAlign: "center", fontSize: 13.5 }}>
-                Loading…
-              </p>
-            ) : tab === "notifications" ? (
-              notifications.length === 0 ? (
-                <p className="muted" style={{ margin: "24px 12px", textAlign: "center", fontSize: 13.5 }}>
-                  No notifications yet.
-                </p>
-              ) : (
-                notifications.map((n) => {
-                  const unread = !n.read_at;
-                  const title = pickText(lang, n.title_en, n.title_si, n.title_ta);
-                  const body = pickText(lang, n.body_en, n.body_si, n.body_ta);
-                  return (
-                    <button
-                      key={n.id}
-                      type="button"
-                      onClick={() => void handleMarkOne(n)}
-                      style={{
-                        textAlign: "left",
-                        border: "1px solid var(--line-soft)",
-                        borderLeft: n.level === "warning" ? "3px solid #E5484D" : "3px solid var(--blue)",
-                        borderRadius: 12,
-                        padding: "10px 12px",
-                        background: unread ? "var(--lilac-2)" : "var(--surface)",
-                        cursor: unread ? "pointer" : "default",
-                        display: "grid",
-                        gap: 4,
-                        width: "100%",
-                      }}
-                    >
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                        <strong style={{ fontSize: 13.5, color: "var(--ink)", display: "flex", alignItems: "center", gap: 6 }}>
-                          {unread && (
-                            <span
-                              aria-label="Unread"
-                              style={{
-                                width: 7,
-                                height: 7,
-                                borderRadius: "50%",
-                                background: "var(--blue)",
-                                flex: "none",
-                              }}
-                            />
-                          )}
-                          {title}
-                        </strong>
-                        <span className="faint" style={{ fontSize: 11, whiteSpace: "nowrap" }}>
-                          {fmtRelative(n.created_at)}
-                        </span>
+          {tab === "notifications" && unreadCount > 0 && (
+            <button type="button" className={c("link")} onClick={() => void handleMarkAll()}>
+              Mark all read
+            </button>
+          )}
+          <div className={c("notes")}>
+            {loading && notifications.length === 0 && announcements.length === 0
+              ? empty("Loading…")
+              : tab === "notifications"
+                ? notifications.length === 0
+                  ? empty("No notifications yet.")
+                  : notifications.map((n) => (
+                      <button
+                        key={n.id}
+                        type="button"
+                        className={c("note", !n.read_at && "fresh", n.level === "warning" && "warn")}
+                        aria-label={n.read_at ? undefined : `New: ${pickText(lang, n.title_en, n.title_si, n.title_ta)}. ${pickText(lang, n.body_en, n.body_si, n.body_ta)}`}
+                        onClick={() => void handleMarkOne(n)}
+                      >
+                        <b>
+                          {pickText(lang, n.title_en, n.title_si, n.title_ta)}
+                          <small>{fmtRelative(n.created_at)}</small>
+                        </b>
+                        <span className={c("muted")}>{pickText(lang, n.body_en, n.body_si, n.body_ta)}</span>
+                      </button>
+                    ))
+                : announcements.length === 0
+                  ? empty("No announcements in the last 30 days.")
+                  : announcements.map((a) => (
+                      <div key={a.id} className={c("note", a.level === "warning" && "warn", !a.active && "old")}>
+                        <b>
+                          {a.level === "warning" ? "Important notice" : "Announcement"}
+                          <small>
+                            {a.active ? "" : "Ended · "}
+                            {fmtRelative(a.starts_at)}
+                          </small>
+                        </b>
+                        <span className={c("muted")}>{pickText(lang, a.text_en, a.text_si, a.text_ta)}</span>
                       </div>
-                      <span className="muted" style={{ fontSize: 13, lineHeight: 1.5, whiteSpace: "pre-line" }}>
-                        {body}
-                      </span>
-                    </button>
-                  );
-                })
-              )
-            ) : announcements.length === 0 ? (
-              <p className="muted" style={{ margin: "24px 12px", textAlign: "center", fontSize: 13.5 }}>
-                No announcements in the last 30 days.
-              </p>
-            ) : (
-              announcements.map((a) => {
-                const text = pickText(lang, a.text_en, a.text_si, a.text_ta);
-                return (
-                  <div
-                    key={a.id}
-                    style={{
-                      border: "1px solid var(--line-soft)",
-                      borderLeft: a.level === "warning" ? "3px solid #E5484D" : "3px solid var(--blue)",
-                      borderRadius: 12,
-                      padding: "10px 12px",
-                      background: "var(--surface)",
-                      opacity: a.active ? 1 : 0.72,
-                      display: "grid",
-                      gap: 6,
-                    }}
-                  >
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                      <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                        {a.level === "warning" && (
-                          <span className="chip" style={{ fontSize: 10.5, height: 20 }}>
-                            Warning
-                          </span>
-                        )}
-                        {!a.active && (
-                          <span className="chip plain" style={{ fontSize: 10.5, height: 20 }}>
-                            Ended
-                          </span>
-                        )}
-                      </div>
-                      <span className="faint" style={{ fontSize: 11 }}>
-                        {fmtRelative(a.starts_at)}
-                      </span>
-                    </div>
-                    <span className="muted" style={{ fontSize: 13, lineHeight: 1.5, whiteSpace: "pre-line", color: "var(--ink)" }}>
-                      {text}
-                    </span>
-                  </div>
-                );
-              })
-            )}
+                    ))}
           </div>
         </div>
       )}

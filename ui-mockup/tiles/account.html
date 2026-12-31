@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PodiGuide account, tiles mockup</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('podi-mockup-theme')}catch(e){}
+document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();
+</script>
+<link rel="icon" href="logo-whales.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=3">
+<link rel="stylesheet" href="app.css?v=3">
+<style>
+.who{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.who h1{font-size:clamp(34px,4.6vw,60px)}
+.who>svg{flex:none}
+.sec{margin-top:52px}.sec>h2{margin-bottom:18px}
+.opt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.opt button{display:grid;gap:12px;justify-items:start;border:2px solid var(--line);background:var(--surface);border-radius:24px;padding:14px 14px 16px;font-weight:700}
+.opt button[aria-pressed="true"]{border-color:var(--blue)}
+.opt i{display:flex;width:100%;height:74px;border-radius:14px;overflow:hidden}
+.opt i span{flex:1;display:grid;place-items:center}.opt img{width:38px}
+.met{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.met div{border-radius:28px;padding:20px 22px;background:var(--c);color:#14185C;font-weight:600}
+.met b{display:block;font-size:52px;letter-spacing:-.05em;line-height:1;margin:22px 0 14px;font-weight:600}.met b small{font-size:18px;letter-spacing:0;margin-left:6px}
+.met u{display:flex;gap:3px;height:12px;text-decoration:none}.met u i{flex:1;border-radius:4px;border:1.5px solid #14185C}.met u i.f{background:#14185C}
+.cl a{display:flex;align-items:center;gap:16px;text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:24px;padding:12px 18px 12px 12px;margin-bottom:10px}
+.cl a:hover{background:var(--surface-2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two .box{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+@media(max-width:760px){.met,.two{grid-template-columns:minmax(0,1fr)}.met b{margin:10px 0}.sec{margin-top:40px}.opt i{height:54px}.opt button{padding:8px 8px 12px;border-radius:18px;font-size:14px}.cl .tag{display:none}}
+</style>
+</head>
+<body data-page="account">
+<main class="wrap">
+  <div class="who"><span id="av"></span><div><p class="kick" style="margin-bottom:6px">Your account</p><h1>Student</h1><p class="muted" style="margin-top:8px">student@example.com</p></div><a class="btn line push" href="index.html">Sign out</a></div>
+  <section class="sec"><h2>Appearance</h2><div class="opt" id="opt"></div></section>
+  <section class="sec"><h2>Today’s use <span class="tag out" style="vertical-align:middle;letter-spacing:0">Example numbers</span></h2><div class="met" id="met"></div></section>
+  <section class="sec"><h2>Your course chats</h2><div class="cl" id="cl"></div></section>
+  <section class="sec two">
+    <div class="box"><h3>Current plan</h3><p class="muted">Your plan name, price and end date show here.</p><span class="tag band b-strong">Current</span></div>
+    <div class="box"><h3>Data and privacy</h3><p class="muted">Read how we handle your information, ask for a copy of it, or delete your account.</p><div class="row"><a class="btn line small" href="legal.html#privacy">Privacy Policy</a><a class="btn line small" href="legal.html#terms">Terms of Service</a><a class="btn line small" href="mailto:info@podiguide.lk?subject=Data%20export%20request">Request my data</a><button type="button" class="btn line small bad" id="del">Delete my account</button></div></div>
+  </section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Delete your account?</h2><p class="muted" style="margin:14px 0 20px">This permanently deletes your sign-in, saved results, list, course chats and usage history. It can’t be undone.</p>
+<form method="dialog"><div class="field"><label for="dc">Type DELETE to confirm</label><input class="input" id="dc" autocomplete="off" placeholder="DELETE"></div><div class="row" style="justify-content:flex-end;margin-top:20px"><button class="btn line small" value="no">Keep my account</button><button type="button" class="btn line small bad" id="dy" disabled>Delete permanently</button></div></form></dialog>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=4"></script>
+<script>
+$('av').innerHTML = avatar(store.get('avatar', 'fox'), 104);
+const half = { system: ['#FAF9FF', '#0B0E2B'], light: ['#FAF9FF', '#DCD0FA'], dark: ['#0B0E2B', '#262E88'] };
+const cur = () => { try { return localStorage.getItem('podi-mockup-theme') || 'system'; } catch (e) { return 'system'; } };
+const drawT = () => { $('opt').innerHTML = Object.entries(half).map(([k, c]) => `<button type="button" data-t="${k}" aria-pressed="${k === cur()}"><i aria-hidden="true"><span style="background:${c[0]}"><img src="logo-whales.svg" alt=""></span><span style="background:${c[1]}"></span></i>${k[0].toUpperCase() + k.slice(1)}</button>`).join(''); };
+drawT(); document.addEventListener('themechange', drawT);
+$('opt').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setTheme(b.dataset.t); $('opt').querySelector('[aria-pressed="true"]').focus(); } });
+$('met').innerHTML = [['Chat questions', 4, 10, 'lav'], ['AI-read searches', 1, 3, 'blue-ink'], ['Career research', 1, 2, 'mustard']].map((m) => `<div style="--c:var(--${m[3]})">${m[0]}<b class="num">${m[1]}<small> of ${m[2]}</small></b><u aria-hidden="true">${Array.from({ length: m[2] }, (_, i) => `<i class="${i < m[1] ? 'f' : ''}"></i>`).join('')}</u></div>`).join('');
+$('cl').innerHTML = [['011G', 6], ['023G', 4], ['012D', 2]].map(([id, n]) => { const r = ROW.get(id); return `<a href="course.html?c=${id}">${crest(r.uni)}<span><b>${r.name}</b><br><span class="muted sm">${r.uni}</span></span><span class="tag push">${n} messages</span></a>`; }).join('');
+$('del').addEventListener('click', () => { $('dc').value = ''; $('dy').disabled = true; $('dlg').showModal(); $('dc').focus(); });
+$('dc').addEventListener('input', () => $('dy').disabled = $('dc').value !== 'DELETE');
+$('dc').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+$('dy').addEventListener('click', () => { $('dlg').close(); toast('Mockup only: nothing was deleted'); });
+</script>
+</body>
+</html>

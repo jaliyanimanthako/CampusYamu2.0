@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PodiGuide ranked order, tiles mockup</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('podi-mockup-theme')}catch(e){}
+document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();
+</script>
+<link rel="icon" href="logo-whales.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=3">
+<link rel="stylesheet" href="app.css?v=3">
+<style>
+.intro{max-width:640px;margin:18px 0 34px;font-size:18px}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start;margin-top:16px}
+.r{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:12px 18px 12px 12px;margin-bottom:10px}
+.pos{display:grid;place-items:center;width:76px;height:76px;background:var(--bc);color:#14185C;font-size:32px;font-weight:700;letter-spacing:-.05em}
+.r:nth-child(4n+1) .pos{border-radius:50%}.r:nth-child(4n+2) .pos{border-radius:50% 50% 14px 14px}.r:nth-child(4n+3) .pos{border-radius:14px 50% 50% 14px}.r:nth-child(4n) .pos{border-radius:14px}
+.r{transition:background-color .2s,border-color .2s}.r:hover{background:var(--surface-2);border-color:var(--line-2)}
+.r h3 a{text-decoration:none}.r h3 a::after{content:"";position:absolute;inset:0;border-radius:26px} /* the link covers the whole card */
+.r h3 a:focus-visible{outline:0}.r h3 a:focus-visible::after{outline:2px solid var(--blue);outline-offset:3px}
+.r .mv,.r .save{position:relative;z-index:1}.r .mv{pointer-events:none}.r .mv .ib{pointer-events:auto;background:var(--surface)}
+.r .t{margin-top:4px;font-size:14px;color:var(--muted)}
+.r .nt{margin-top:8px;font-size:14px}
+.pt{width:170px}
+.pt div{display:flex;gap:3px;height:12px}.pt i{border-radius:4px;min-width:5px}
+.pt p{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin:5px 0 8px}
+.save{border:1px solid var(--line-2);background:transparent;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700}
+.save:hover{background:var(--surface-2)}.save.on{background:var(--mustard);border-color:var(--mustard);color:#14185C}
+.end{display:grid;justify-items:end}
+.mv{display:flex;gap:6px}
+.side{position:sticky;top:104px;background:var(--panel);border-radius:28px;overflow:hidden}
+.side .p{padding:24px 24px 6px}.side h3{margin-bottom:12px}
+.side dl{margin:18px 0 0}.side dt{font-weight:700;border-top:1px solid var(--line-2);padding-top:12px}.side dd{margin:4px 0 14px;font-size:14px;color:var(--muted)}
+.side svg{padding:0 10px}
+.tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;min-height:40px}
+.empty{text-align:center;padding:50px 24px}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:620px){.r{grid-template-columns:56px minmax(0,1fr);gap:12px;padding-right:12px}.pos{width:56px;height:56px;font-size:24px}.end{grid-column:1/-1;justify-items:stretch}.pt{width:auto}.mv{justify-content:flex-end}.save{width:100%}}
+#sheet{display:none}
+/* on paper: only the plain table */
+@media print{
+@page{margin:16mm}
+:root{color-scheme:light!important}
+html,body{background:#fff!important;color:#000!important}
+main.wrap{padding:0!important;max-width:none}
+main>*:not(#sheet){display:none!important}
+#sheet{display:block}
+#sheet h2{font-size:22pt;margin-bottom:4pt}
+#sheet p{font-size:10pt;margin-bottom:14pt}
+table{width:100%;border-collapse:collapse;font-size:11pt;line-height:1.35}
+thead{display:table-header-group}tr{break-inside:avoid}
+th,td{text-align:left;padding:7pt 8pt;border:1px solid #888;vertical-align:middle}
+th{font-size:9.5pt;border-bottom:2px solid #000}
+th:first-child,td:first-child{width:34pt;text-align:center}
+.uc{width:80pt;text-align:center}td.uc{font-size:14pt;font-weight:700;letter-spacing:.06em}
+}
+</style>
+</head>
+<body data-page="order">
+<main class="wrap"><p class="kick" id="k"></p><h1 id="h"></h1><p class="muted intro" id="p"></p>
+<div class="tabs" id="tabs"></div><div class="lay"><div><div class="tool" id="tool"></div><div id="rows"></div></div><aside class="side" id="side"></aside></div><section id="sheet"></section></main>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=4"></script>
+<script>
+const MODES = [['distance', 'Balanced'], ['zscore', 'By chance'], ['preference', 'By interest'], ['list', 'My list']];
+let tab = location.hash === '#list' ? 'list' : 'distance', sure = false;
+const line = (r) => `${r.uni} · ${mins(r.car)} · ${bandName(r.band)} · ${r.id}`;
+const parts = (p) => { const a = [['Interest', p.interest, 'var(--blue)'], ['Demand', p.cutoff, 'var(--lav)'], ['Distance', p.distance, 'var(--mustard)']]; return `<div class="pt"><div aria-hidden="true">${a.map((x) => `<i style="flex:${Math.abs(x[1]) || .01};background:${x[2]}"></i>`).join('')}</div><p>${a.map((x) => `<span>${x[0]}</span>`).join('')}</p></div>`; };
+const TIPS = [['Dream choices first', 'Listing an ambitious course first never hurts your chances for the safer choices below it.'], ['Keep safer backups', 'Put Strong and Competitive courses further down so you don’t miss a place.'], ['Up to 125 courses', 'No repeats. Changes save by themselves.']];
+function draw() {
+  const mine = tab === 'list', ids = list.all(); setNav(mine ? 'list' : 'order');
+  $('k').textContent = mine ? 'Your final list' : 'Ranked order'; $('h').innerHTML = mine ? 'My <em>list</em>' : 'The order to <em>list them</em>';
+  $('p').textContent = mine ? 'Put these in the order you really want them. This is the order for your UGC application.' : 'Three ways to order the same courses. Use one as a start, then make it your own in My list.';
+  $('tabs').innerHTML = MODES.map((m) => `<button type="button" data-t="${m[0]}" aria-pressed="${m[0] === tab}">${m[1]}${m[0] === 'list' ? ` <small>${ids.length}</small>` : ''}</button>`).join('');
+  const on = $('tabs').querySelector('[aria-pressed="true"]'); $('tabs').scrollLeft = on.offsetLeft - $('tabs').offsetLeft - 60;
+  $('tool').innerHTML = mine ? `<span class="tag">${ids.length} / 125</span><span class="tag out">Saved on this device</span>${ids.length ? `<span class="push"></span><button type="button" class="btn line small" data-do="copy">Copy</button><button type="button" class="btn line small" data-do="print">Print</button>${sure ? '<button type="button" class="btn line small bad" data-do="clear">Yes, clear it</button><button type="button" class="btn line small" data-do="keep">Keep it</button>' : '<button type="button" class="btn line small" data-do="ask">Clear</button>'}` : ''}` : `<button type="button" class="btn line small push" data-do="use">Use this order for My list</button>`;
+  const src = mine ? ids.map((id) => ({ id })) : REPORT.rank[tab].slice(0, 10);
+  $('rows').innerHTML = src.map((s, i) => { const r = ROW.get(s.id); return `<article class="r b-${r.band}"><div class="pos num">${i + 1}</div><div><h3><a href="course.html?c=${r.id}">${r.name}</a></h3><p class="t">${line(r)}</p></div><div class="end">${mine ? `<div class="mv">${[['top', '⤒', 'Move to top', !i], ['up', '↑', 'Move up', !i], ['down', '↓', 'Move down', i === ids.length - 1], ['del', '✕', 'Remove', false]].map((b) => `<button type="button" class="ib" data-mv="${b[0]}" data-i="${i}" aria-label="${b[2]}: ${r.name}" title="${b[2]}" ${b[3] ? 'disabled' : ''}>${b[1]}</button>`).join('')}</div>` : (s.parts ? parts(s.parts) : `<p class="sm muted num" style="margin-bottom:8px">Last cut-off <b style="color:var(--ink)">${s.last?.toFixed(4) ?? '—'}</b></p>`) + saveBtn(r.id)}</div></article>`; }).join('') || `<div class="box empty"><h2>Your list is empty</h2><p class="muted" style="margin:12px auto 22px;max-width:420px">Add courses from the Courses page, or start from one of our suggested orders.</p><div class="row" style="justify-content:center">${MODES.slice(0, 3).map((m) => `<button type="button" class="btn line small" data-do="use" data-m="${m[0]}">Start from ${m[1]}</button>`).join('')}</div></div>`;
+  $('sheet').innerHTML = `<h2>${mine ? 'My course list' : 'Ranked order: ' + MODES.find((m) => m[0] === tab)[1]}</h2><p>PodiGuide, ${src.length} courses in order of preference. Check each Uni-code in the UGC Handbook.</p><table><thead><tr><th>No.</th><th class="uc">Uni-code</th><th>Course</th><th>University</th></tr></thead><tbody>${src.map((x, i) => { const c = ROW.get(x.id); return `<tr><td>${i + 1}</td><td class="uc num">${c.id}</td><td>${c.name}</td><td>${c.uni.replace('Univ.', 'University')}</td></tr>`; }).join('')}</tbody></table>`;
+  const cap = (t) => t[0].toUpperCase() + t.slice(1), S = mine ? ['Tips for your list', 'Put the courses you want most at the top. The UGC places you in the highest choice your Z-score clears.', TIPS] : ['Advice', REPORT.summary, REPORT.priorities.map((x) => [cap(x.label), x.advice])];
+  $('side').innerHTML = `<div class="p"><h3>${S[0]}</h3><p class="sm">${S[1]}</p><dl>${S[2].map((t) => `<dt>${t[0]}</dt><dd>${t[1]}</dd>`).join('')}</dl></div><svg viewBox="0 0 290 84" aria-hidden="true">${[[8, 34, BL], [102, 8, MU], [196, 34, BL]].map(([x, y, c], i) => whale(x, y, 84, c) + `<text x="${x + 57}" y="${y + 33}" text-anchor="middle" font-size="18" font-weight="800" fill="${c === MU ? N : PA}">${i + 1}</text>`).join('')}</svg>`;
+}
+document.querySelector('main').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset; let a = list.all(), back;
+  if (d.t) { tab = d.t; sure = false; history.replaceState(null, '', tab === 'list' ? '#list' : '#order'); back = `[data-t="${tab}"]`; }
+  else if (d.save) { list.toggle(d.save); back = `[data-save="${d.save}"]`; }
+  else if (d.mv) { const i = +d.i, [x] = a.splice(i, 1), j = { top: 0, up: i - 1, down: i + 1 }[d.mv]; if (j != null) a.splice(j, 0, x); else toast('Removed from your list'); list.save(a); back = j == null ? null : `[data-mv="${d.mv}"][data-i="${j}"]:not(:disabled),[data-i="${j}"]:not(:disabled)`; }
+  else if (d.do === 'use') { list.save(REPORT.rank[d.m || tab].map((x) => x.id)); tab = 'list'; history.replaceState(null, '', '#list'); toast('Loaded into your list'); }
+  else if (d.do === 'ask') sure = true; else if (d.do === 'keep') sure = false;
+  else if (d.do === 'clear') { list.save([]); sure = false; toast('List cleared'); }
+  else if (d.do === 'print') return print();
+  else if (d.do === 'copy') { try { await navigator.clipboard.writeText(a.map((id, i) => `${i + 1}. ${id} ${ROW.get(id).name}, ${ROW.get(id).uni}`).join('\n')); toast('Copied your list'); } catch (x) { toast('Could not copy'); } return; }
+  else return;
+  draw(); if (back) document.querySelector(back)?.focus({ preventScroll: true });
+});
+addEventListener('hashchange', () => { tab = location.hash === '#list' ? 'list' : tab === 'list' ? 'distance' : tab; draw(); scrollTo(0, 0); });
+draw();
+</script>
+</body>
+</html>

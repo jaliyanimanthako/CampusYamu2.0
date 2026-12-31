@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PodiGuide page not found, tiles mockup</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('podi-mockup-theme')}catch(e){}
+document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();
+</script>
+<link rel="icon" href="logo-whales.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=3">
+<link rel="stylesheet" href="app.css?v=3">
+<style>
+body{min-height:calc(100dvh - 16px)}
+main.wrap{text-align:center;padding-top:44px;padding-bottom:56px}
+/* the 0 is a magnifying glass: we looked, and the page is not there */
+.four{display:flex;justify-content:center;align-items:center;gap:.05em;font-size:clamp(130px,23vw,290px);font-weight:700;letter-spacing:-.05em;line-height:.9;margin-bottom:30px}
+.lens{width:.84em;height:.84em;flex:none;overflow:visible}
+main h1{font-size:clamp(38px,4.6vw,64px)}
+.say{margin:14px auto 0;max-width:46ch}
+.addr{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.acts{justify-content:center;margin:26px 0 38px}
+.go{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:left;max-width:980px;margin:0 auto}
+.go a{display:block;padding:18px 20px;border-radius:22px;background:var(--gc);color:#14185C;text-decoration:none}
+.go b{display:flex;justify-content:space-between;font-size:17px}
+.go b i{font-style:normal;transition:transform .25s}.go a:hover i{transform:translateX(4px)}
+.go span{font-size:14px;line-height:1.4;display:block;margin-top:4px}
+@media (max-width:760px){main.wrap{padding-top:34px}.go{grid-template-columns:1fr 1fr;gap:10px}.go a{padding:15px 16px}}
+@media (prefers-reduced-motion:reduce){.go b i{transition:none}}
+</style>
+</head>
+<body data-page="404" data-public>
+<main class="wrap">
+<div class="four" aria-hidden="true"><span>4</span><svg class="lens" viewBox="0 0 100 100"><path d="M78 78L99 99" stroke="#F2B84B" stroke-width="13" stroke-linecap="round"/><circle cx="48" cy="48" r="42" fill="var(--hub)" stroke="#4F6FE8" stroke-width="10"/><image href="logo-whales.svg" x="21" y="21" width="54" height="54"/></svg><span>4</span></div>
+<h1>Page not <em>found</em></h1>
+<p class="muted say">We couldn’t find <span class="addr" id="addr">this page</span>. It may have moved, or the address may have a typing mistake.</p>
+<div class="row acts"><a class="btn" href="index.html">Go home <i>→</i></a><button type="button" class="btn line" id="back">Go back</button></div>
+<nav class="go" aria-label="Other pages">
+<a href="results.html" style="--gc:#C9B8F5"><b>My results <i>→</i></b><span>Your subjects and <span style="display:inline;white-space:nowrap">Z-score</span></span></a>
+<a href="courses.html" style="--gc:#A4B5FF"><b>Courses <i>→</i></b><span>What you can apply for</span></a>
+<a href="order.html#order" style="--gc:#F2B84B"><b>Ranked order <i>→</i></b><span>Your courses in order</span></a>
+<a href="order.html#list" style="--gc:#DCD0FA"><b>My list <i>→</i></b><span>Courses you saved</span></a>
+</nav>
+</main>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=4"></script>
+<script>
+/* show the wrong address, as plain text only */
+if (!/\/404(\.html)?$/.test(location.pathname)) {
+  let a = location.pathname; try { a = decodeURIComponent(a); } catch (e) {}
+  $('addr').textContent = a.length > 60 ? a.slice(0, 60) + '…' : a;
+}
+if (history.length < 2) $('back').hidden = true;
+$('back').addEventListener('click', () => history.back());
+</script>
+</body>
+</html>

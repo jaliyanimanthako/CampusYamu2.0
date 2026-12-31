@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PodiGuide home, tiles mockup</title>
+<script>
+/* set before first paint: saved choice, else the device setting */
+(function(){var t=null;try{t=localStorage.getItem('podi-mockup-theme')}catch(e){}
+document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();
+</script>
+<link rel="icon" href="logo-whales.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=3">
+<style>
+/* the question card stays navy in both modes */
+.qcard{--ink:#ECEAFF;--line-2:#3A3A7E;--accent:#C9B8F5;color:var(--ink)}
+*{box-sizing:border-box}
+html{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Plus Jakarta Sans","Noto Sans Sinhala",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+h1,h2,h3{font-weight:600;letter-spacing:-.035em;line-height:1.02;margin:0}
+.h2{font-size:clamp(36px,4.6vw,64px)}
+.script{font-weight:700;color:var(--script);letter-spacing:-.01em;font-size:17px;line-height:1.3;margin:0}
+.tag{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.muted{color:var(--muted)}
+.pin{position:relative}
+.sticky{position:sticky;top:0;height:100vh;overflow:hidden}
+
+/* header: floating pill */
+header{position:sticky;top:16px;z-index:50;margin:16px auto 0;max-width:1180px;padding:0 16px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid var(--glassline);box-shadow:inset 0 1px 0 var(--glasshi),0 8px 28px rgba(11,14,43,.12);border-radius:999px;padding:10px 20px 10px 22px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:23px;letter-spacing:-.035em}
+.brand img{width:36px;height:36px}
+.word{color:var(--ink);line-height:1;padding-bottom:.12em}
+.word b{font-weight:inherit;color:var(--blue)}
+nav{display:flex;gap:30px;font-size:14px;font-weight:500}
+nav a{text-decoration:none;color:var(--muted)}nav a:hover{color:var(--ink)}
+.cta{display:inline-flex;align-items:center;text-decoration:none;font-weight:700;font-size:14px;color:var(--on-primary)}
+.cta .arr{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--primary);font-size:16px;transition:transform .25s}
+.cta .lbl{white-space:nowrap;display:flex;align-items:center;height:40px;padding:0 20px;border-radius:999px;background:var(--primary)}
+.cta:hover .arr{transform:rotate(45deg)}
+.mode{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--line-2);background:transparent;padding:0}
+.mode:hover{background:var(--surface-2)}
+.mode svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mode .moon,[data-theme="light"] .mode .sun{display:none}
+[data-theme="light"] .mode .moon{display:block}
+.signin{font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap;padding:10px 6px}
+.signin:hover{text-decoration:underline;text-underline-offset:4px}
+.lang{font-size:13px;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:6px 12px}
+
+/* hero */
+.hero{padding-top:72px}
+.hero-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:32px}
+.hero h1{flex:1 1 600px;font-size:clamp(50px,6.4vw,92px)}
+.rot{display:inline-block;color:var(--accent);overflow:hidden;vertical-align:bottom;height:1.04em}
+.rot span{display:block;transition:transform .5s cubic-bezier(.7,0,.2,1)}
+.hero-sub{flex:0 1 340px;margin:0 0 10px;font-size:20px;line-height:1.45;font-weight:500;letter-spacing:-.01em}
+.hero-sub p{margin:0 0 22px}
+.big-cta{font-size:17px}
+.big-cta .arr{width:54px;height:54px;font-size:20px}
+.big-cta .lbl{height:54px;padding:0 28px}
+.stage{position:relative;margin-top:56px;border-top:1px solid var(--line);overflow:hidden}
+.col{position:relative;max-width:1100px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.air{height:150px}
+.mosaic{position:relative;display:grid;grid-template-columns:repeat(12,1fr);cursor:pointer}
+.mosaic::before,.mosaic::after{content:"";position:absolute;left:-50vw;right:-50vw;height:1px;background:var(--line)}
+.mosaic::before{top:0}.mosaic::after{bottom:0}
+.corner{position:absolute;width:7px;height:7px;background:var(--ink);z-index:2}
+.lab{position:absolute;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);white-space:nowrap}
+.lab.l{right:calc(100% + 10px)}.lab.r{left:calc(100% + 10px)}
+.lab.t{top:-18px}.lab.b{bottom:4px}
+.cell{position:relative;aspect-ratio:1/1;will-change:transform}
+.sh{position:absolute;inset:0;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.5,.5,1),background-color .5s,border-radius .5s,clip-path .5s}
+.mosaic.in .sh{transform:scale(1)}
+.circ{border-radius:50%}
+.triA{clip-path:polygon(0 100%,100% 0,100% 100%)}
+.triB{clip-path:polygon(0 0,100% 100%,0 100%)}
+.arch{border-radius:50% 50% 0 0/50% 50% 0 0}
+.dee{border-radius:0 50% 50% 0/0 50% 50% 0}
+.quar{border-radius:0 100% 0 0}
+.dia{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.none{background:transparent!important}
+.logo-tile{display:grid;place-items:center;border-radius:50%}
+.logo-tile img{width:66%;height:66%}
+.uni{display:grid;place-items:center;border-radius:50%;background:var(--hub)}
+.uni img{width:74%;height:74%;object-fit:contain}
+.crests{display:flex}
+.crests i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--hub);border:2px solid var(--surface);margin-right:-6px}
+.crests img{width:22px;height:22px;object-fit:contain}
+.below{height:96px;background:var(--grid);position:relative}
+.hint{position:absolute;right:12px;bottom:10px;font-size:12px;color:var(--dim)}
+
+/* what is + the four-piece circle */
+.what{display:flex;flex-wrap:wrap;gap:40px;padding-top:140px}
+.what .script{flex:0 0 220px}
+.reveal{flex:1 1 560px;font-size:clamp(26px,3.3vw,44px);line-height:1.18;font-weight:600;letter-spacing:-.03em;margin:0}
+.reveal .w{color:var(--line-2);transition:color .3s}
+.reveal .w.lit{color:var(--ink)}
+.loop{overflow-x:clip;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:40px 64px;padding:60px 0 150px}
+.pie{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:540px;height:540px;flex:none;margin:0;padding:0;list-style:none}
+.pie li{display:grid;place-items:center;color:#14185C;text-align:center;opacity:0;transform:translate(calc(var(--x) * 90px),calc(var(--y) * 90px));transition:transform .9s var(--ease),opacity .5s}
+.pie li:nth-child(1){--x:-1;--y:-1;background:var(--lav);border-radius:100% 14px 14px 14px}
+.pie li:nth-child(2){--x:1;--y:-1;background:var(--blue-ink);border-radius:14px 100% 14px 14px}
+.pie li:nth-child(3){--x:1;--y:1;background:var(--mustard);border-radius:14px 14px 100% 14px}
+.pie li:nth-child(4){--x:-1;--y:1;background:var(--lav-2);border-radius:14px 14px 14px 100%}
+.pie.in li{opacity:1;transform:none}
+.pie.in li:hover{transform:translate(calc(var(--x) * 10px),calc(var(--y) * 10px))}
+.pie li div{width:164px;transform:translate(calc(var(--x) * -12px),calc(var(--y) * -8px))}
+.pie b{display:block;font-size:26px;letter-spacing:-.03em;line-height:1.1}
+.pie i{display:grid;place-items:center;width:32px;height:32px;margin:0 auto 8px;border-radius:50%;background:#14185C;color:#ECEAFF;font-style:normal;font-size:15px;font-weight:700}
+.pie span{display:block;margin-top:6px;font-size:14px;font-weight:500;line-height:1.35}
+.pie .mid{position:absolute;left:50%;top:50%;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;background:var(--hub);border:10px solid var(--bg);box-sizing:border-box;opacity:1;transform:scale(0);transition:transform .6s .55s var(--ease)}
+.pie.in .mid,.pie.in .mid:hover{transform:none}
+.pie .mid img{width:68px;height:68px}
+.loop p{max-width:340px;margin:0 0 24px;font-size:20px;font-weight:500;line-height:1.45}
+
+/* questions (pinned) */
+#qpin{height:320vh}
+.qcard{position:absolute;background:var(--navy-0);border:1px solid var(--line-2);overflow:hidden}
+.qcard .vl{position:absolute;top:0;bottom:0;width:1px;background:var(--line-2)}
+.qcard .hl{position:absolute;left:0;right:0;height:1px;background:var(--line-2)}
+.q1,.q2{position:absolute;font-size:clamp(34px,4.6vw,64px)}
+.q1{left:7%;top:16%}
+.q2{right:7%;bottom:15%;text-align:right}
+.qmid{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(640px,88%);display:flex;flex-direction:column;align-items:center}
+.paren{position:absolute;top:50%;left:50%;font-size:clamp(90px,10vw,150px);font-weight:300;color:var(--lav);line-height:1;margin-top:-.62em}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.chip{border:0;border-radius:999px;background:var(--paper);color:var(--navy-0);font-size:15px;font-weight:600;padding:11px 18px;opacity:0;transform:scale(.6) translateY(10px);transition:opacity .35s,transform .45s cubic-bezier(.3,1.6,.5,1),background .2s}
+.chip.on{opacity:1;transform:none}
+.chip:hover,.chip[aria-pressed=true]{background:var(--mustard)}
+.answer{margin:18px 0 0;text-align:center;font-size:15px;color:var(--lav-2);min-height:46px;max-width:520px}
+
+/* that's why (pinned) */
+#whypin{height:280vh}
+.why{background:var(--whybg)}
+.pix{position:absolute;inset:0;display:grid}
+.pix span{transition:background-color .6s}
+#whyh{position:absolute;left:50%;top:50%;font-size:clamp(46px,7.6vw,118px);text-align:center;white-space:nowrap;color:var(--count);transform-origin:50% 50%;z-index:2}
+.dashw{position:absolute;left:50%;top:240px;width:min(980px,90vw);z-index:3;transform-origin:50% 0}
+.helps{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:-52px 34px 0}
+.help{color:#14185C;border-radius:20px;padding:16px 18px 18px;border:5px solid var(--whybg);opacity:0}
+.help b{display:block;font-size:18px;letter-spacing:-.02em}
+.help small{display:block;font-size:13px;font-weight:500;margin:2px 0 12px}
+.help svg{display:block;width:100%;height:auto}
+.dash{position:relative;background:var(--bg);border:1px solid var(--line-2);border-radius:24px;display:grid;grid-template-columns:56px 1fr;overflow:hidden;min-height:430px}
+.dside{border-right:1px solid var(--line);padding:16px 0;display:flex;flex-direction:column;align-items:center;gap:14px}
+.dside i{width:22px;height:22px;border-radius:6px;background:var(--surface-2)}
+.dside i.on{background:var(--lav)}
+.dmain{padding:22px 26px}
+.dtop{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+.dgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-top:14px}
+.dc{background:var(--surface);border-radius:16px;padding:16px}
+.dc h4{margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:600}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv:last-child{border-bottom:0}
+.dcta{position:relative;display:flex;justify-content:center;padding:80px 0 60px}
+.ring{position:absolute;left:50%;top:50%;width:200px;height:56px;margin:-28px 0 0 -100px;border:1px solid var(--accent);border-radius:999px;opacity:0;animation:pulse 3s var(--ease) infinite}
+.ring:nth-child(2){animation-delay:.75s}.ring:nth-child(3){animation-delay:1.5s}.ring:nth-child(4){animation-delay:2.25s}
+@keyframes pulse{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.5,1.9)}}
+.dcta .cta{position:relative;z-index:2}
+
+/* handbook hunt (pinned) */
+#huntpin{height:300vh}
+.hunt .wrap{padding-top:96px;text-align:center}
+.hgrid{position:relative;max-width:1100px;margin:28px auto 0;height:calc(100vh - 300px);min-height:400px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr)}
+.gcell{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gcell.c0{border-left:1px solid var(--line)}.gcell.r0{border-top:1px solid var(--line)}
+.hc{margin:6px;background:var(--surface);border:1px solid var(--line-2);border-radius:14px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;will-change:transform,opacity;z-index:2}
+.hc .ic{width:26px;height:26px}
+.hc b{display:block;font-size:15px;letter-spacing:-.02em}
+.hc small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+.ht{padding:14px;display:flex;flex-direction:column;justify-content:center;z-index:2}
+.ht .big{font-size:52px;font-weight:600;letter-spacing:-.05em;line-height:1}
+.ht b{font-size:17px}
+.orb2{position:absolute;left:50%;top:4%;width:var(--S);height:var(--S);margin-left:calc(var(--S) / -2);z-index:3;opacity:0}
+.orb2 .dc2{position:absolute;inset:0;border:2px dashed var(--accent);border-radius:50%}
+.orb2 .hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px}
+.orb2 .hub i{width:76px;height:76px;border-radius:50%;background:var(--hub);display:grid;place-items:center}
+.orb2 .hub img{width:50px;height:50px}
+.orb2 .hub span{border:1px solid var(--line-2);background:var(--paper);color:var(--navy-0);border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;white-space:nowrap}
+.orb2 .lb{position:absolute;transform:translate(-50%,-50%);background:var(--bg);border:1px solid var(--line-2);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.fin{position:absolute;left:50%;bottom:3%;width:300px;margin-left:-150px;z-index:3;opacity:0;text-align:center}
+.fin .stem{width:2px;height:28px;background:var(--accent);margin:0 auto}
+.fin .box{background:var(--lav);color:var(--navy-0);border-radius:18px;padding:16px}
+.fin .box b{display:block;font-size:18px}
+.fin .box .big{font-size:46px;font-weight:700;letter-spacing:-.05em;line-height:1.05}
+.side{position:absolute;top:50%;transform:translateY(-50%);font-size:clamp(22px,2.4vw,34px);font-weight:600;letter-spacing:-.03em;line-height:1.1;z-index:3;opacity:0;white-space:nowrap}
+.side.l{left:0;text-align:right;width:22%}.side.r{right:0;width:22%}
+
+/* features (stacking) */
+.feats{padding-top:130px;padding-bottom:60px}
+.fh{text-align:center;margin-bottom:50px}
+.fcard{position:sticky;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-radius:32px;overflow:hidden;border:1px solid var(--line-2);margin-bottom:16vh;transform-origin:50% 0;background:var(--surface);will-change:transform}
+.fcard:last-child{margin-bottom:0}
+.sl{background:var(--surface);padding:34px;display:flex;flex-direction:column;gap:16px}
+.sl h3{font-size:32px}
+.sl ul{list-style:none;margin:auto 0 0;padding:0}
+.sl li{padding:11px 0;border-top:1px solid var(--line-2);display:flex;gap:12px;align-items:center;font-size:15px}
+.sl li::before{content:"";width:8px;height:8px;background:var(--ink);flex:none}
+.sr-ui{padding:34px;display:flex;align-items:center;justify-content:center}
+.ui{width:100%;max-width:520px;background:var(--bg);border-radius:22px;padding:22px;color:var(--ink);border:1px solid var(--navy-0)}
+.ui-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.ex{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.crow:last-child{border-bottom:0}
+.crow small{display:block;color:var(--muted);font-size:12px}
+.band{border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--navy-0);white-space:nowrap}
+.b-strong{background:var(--lav)}.b-comp{background:var(--blue-ink)}.b-reach{background:var(--mustard)}.b-un{background:var(--line-2);color:var(--ink)}
+.bars{display:flex;align-items:flex-end;gap:12px;height:170px;position:relative;margin-top:18px;padding-bottom:22px}
+.bars .b{flex:1;border-radius:8px 8px 0 0;position:relative;transform-origin:50% 100%;transform:scaleY(0);transition:transform .7s var(--ease)}
+.fcard.seen .bars .b{transform:none}
+.bars .b span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted)}
+.bars .you{position:absolute;left:0;right:0;border-top:2px dashed var(--mustard)}
+.bars .you em{position:absolute;right:0;top:-22px;font-style:normal;font-size:12px;font-weight:700;color:var(--script)}
+.order{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.order li{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:14px;padding:10px 12px;font-size:14px}
+.order .n{width:26px;height:26px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-size:12px;font-weight:700}
+.order .grip{margin-left:4px;color:var(--dim);letter-spacing:-2px}
+.note{margin-top:14px;background:var(--mustard);color:var(--navy-0);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600}
+.bub-me{margin:18px 0 0 auto;background:var(--lav);color:var(--navy-0);border-radius:18px 18px 4px 18px;padding:11px 15px;max-width:80%;font-weight:600;font-size:14px;width:fit-content}
+.bub-ai{margin-top:12px;background:var(--surface-2);border-radius:18px 18px 18px 4px;padding:14px;max-width:90%;font-size:14px}
+.cite{display:inline-block;background:var(--navy);color:var(--blue-ink);border-radius:6px;padding:0 6px;font-size:11px;font-weight:700}
+.typing{display:inline-flex;gap:4px;margin-top:12px;background:var(--surface-2);border-radius:14px;padding:10px 12px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:dot 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes dot{50%{transform:translateY(-4px);opacity:.4}}
+
+/* folders */
+.studying{padding-top:120px;padding-bottom:40px}
+.cbox{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
+.cleft{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:40px;display:flex;flex-direction:column;justify-content:space-between;gap:40px;min-height:520px}
+.cleft h2{font-size:clamp(38px,4.4vw,60px)}
+.folders{border-radius:28px;overflow:hidden;background:var(--surface-2);display:flex;flex-direction:column;justify-content:flex-end;padding-top:30px}
+.fold{position:relative;height:64px;margin-top:-18px;transform:translateY(90px);opacity:0;transition:transform .7s var(--ease),opacity .5s}
+.folders.in .fold{transform:none;opacity:1}
+.folders.in .fold:hover{transform:translateY(-10px)}
+.fold .body{position:absolute;inset:18px 0 0 0}
+.fold .tab{position:absolute;top:0;height:40px;width:170px;border-radius:14px 14px 0 0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;letter-spacing:-.01em;color:var(--navy-0)}
+.fold .tab::before,.fold .tab::after{content:"";position:absolute;bottom:0;width:18px;height:18px;background:inherit}
+.fold .tab::before{left:-12px;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.fold .tab::after{right:-12px;clip-path:polygon(0 0,100% 100%,0 100%)}
+
+/* stages */
+.stages{padding-top:110px;padding-bottom:110px;background:var(--grid)}
+.srow{display:grid;grid-template-columns:240px 1fr;gap:32px;align-items:start;padding:44px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}
+.srow h3{font-size:26px;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{border-radius:18px;padding:18px;min-height:236px;display:flex;flex-direction:column;justify-content:space-between;color:var(--navy-0);opacity:0;transform:translateY(80px) rotate(-7deg) skewX(-12deg);transition:transform .8s var(--ease),opacity .6s}
+.card.in{opacity:1;transform:none}
+.card.in:hover{transform:translateY(-6px)}
+.card b{font-size:19px;letter-spacing:-.02em}
+.card small{display:block;font-size:13px;font-weight:500;color:var(--navy);margin-top:4px}
+.card{overflow:hidden}
+.card .scene{display:block;width:calc(100% + 36px);height:auto;max-height:190px;margin:14px -18px -18px;overflow:visible}
+.scene [class^=a-]{transform-box:fill-box;transform-origin:center}
+.scene .a-wobble,.scene .a-bar{transform-origin:50% 100%}
+@media (hover:hover){
+  .card.in:hover .a-swim{animation-name:swim;animation-duration:2.6s;animation-timing-function:ease-in-out}
+  .card.in:hover .a-wobble{animation-name:wobble;animation-duration:1.1s;animation-timing-function:ease-in-out}
+  .card.in:hover .a-look{animation-name:look;animation-duration:1.6s;animation-timing-function:ease-in-out}
+  .card.in:hover .a-star{animation-name:twinkle;animation-duration:1.2s;animation-timing-function:ease-in-out}
+  .card.in:hover .a-leap{animation-name:leapover;animation-duration:1.5s;animation-timing-function:ease-in-out}
+  .card.in:hover .a-bar{animation-name:barwave;animation-duration:1s;animation-timing-function:ease-in-out}
+  .card.in:hover .a-bob{animation-name:bobup;animation-duration:1.3s;animation-timing-function:ease-in-out}
+  .card.in:hover .a-trip{animation-name:trip;animation-duration:3s;animation-timing-function:ease-in-out}
+  .card.in:hover .a-pin{animation-name:pin;animation-duration:3s;animation-timing-function:ease-in-out}
+  .card.in:hover .a-card{animation-name:cardup;animation-duration:.8s;animation-timing-function:ease-in-out}
+  .card.in:hover .a-line{animation-name:inline;animation-duration:2.4s;animation-timing-function:ease-in-out}
+  .card.in:hover .a-dot{animation-name:dot;animation-duration:.9s;animation-timing-function:ease-in-out}
+}
+@media (hover:none){ /* phones: play once as the card appears */
+  .card.in .a-swim{animation:swim 2.6s ease-in-out .7s}
+  .card.in .a-wobble{animation:wobble 1.1s ease-in-out .7s}
+  .card.in .a-look{animation:look 1.6s ease-in-out .7s}
+  .card.in .a-star{animation:twinkle 1.2s ease-in-out .7s}
+  .card.in .a-leap{animation:leapover 1.5s ease-in-out .7s}
+  .card.in .a-bar{animation:barwave 1s ease-in-out .7s}
+  .card.in .a-bob{animation:bobup 1.3s ease-in-out .7s}
+  .card.in .a-trip{animation:trip 3s ease-in-out .7s}
+  .card.in .a-pin{animation:pin 3s ease-in-out .7s}
+  .card.in .a-card{animation:cardup .8s ease-in-out .7s}
+  .card.in .a-line{animation:inline 2.4s ease-in-out .7s}
+  .card.in .a-dot{animation:dot .9s ease-in-out .7s}
+}
+@keyframes swim{49.9%{transform:translateX(310px);opacity:1}50%{transform:translateX(310px);opacity:0}50.1%{transform:translateX(-160px);opacity:0}51%{opacity:1}}
+@keyframes wobble{25%{transform:rotate(-7deg)}60%{transform:rotate(6deg)}}
+@keyframes look{50%{transform:translate(8px,-6px) rotate(-8deg)}}
+@keyframes twinkle{50%{transform:scale(1.18) rotate(20deg)}}
+@keyframes leapover{0%{transform:none}35%{transform:translate(-90px,70px) rotate(-22deg)}70%{transform:translateY(-6px)}}
+@keyframes barwave{50%{transform:scaleY(1.28)}}
+@keyframes bobup{50%{transform:translateY(-7px) rotate(-4deg)}}
+@keyframes trip{55%,72%{transform:translate(118px,14px);opacity:1}80%{transform:translate(118px,14px);opacity:0}81%{transform:none;opacity:0}}
+@keyframes pin{0%,48%{transform:none}58%{transform:translateY(-9px)}68%{transform:none}}
+@keyframes cardup{50%{transform:translateY(-10px)}}
+@keyframes inline{40%,75%{transform:translateY(42px)}}
+@keyframes dot{45%{transform:translateY(-6px)}}
+
+/* steps wheel (pinned) */
+#wheelpin{height:340vh}
+.wheelsec{text-align:center}
+.wheelsec .head{padding-top:100px}
+.wheel{position:absolute;left:50%;width:0;height:0}
+.wheel svg{position:absolute;pointer-events:none}
+.wc{position:absolute;left:0;top:0;width:var(--W);transform-origin:0 0;border:1px solid var(--line-2);background:var(--paper);color:var(--navy-0);border-radius:22px;overflow:hidden;text-align:left;transition:opacity .4s}
+.wc .stop{position:relative;height:150px;overflow:hidden}
+.wc .num{position:absolute;right:-6px;bottom:-34px;font-size:180px;font-weight:700;letter-spacing:-.08em;line-height:1;color:var(--paper)}
+.wc .tag{position:absolute;left:16px;top:16px;color:var(--navy-0);background:var(--paper)}
+.wc .script{position:absolute;left:16px;bottom:16px;color:var(--navy-0);font-size:14px;background:var(--paper);border-radius:999px;padding:5px 12px}
+.wc ul{list-style:none;margin:0;padding:12px 18px 18px}
+.wc li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #C9C6EA;font-size:14px}
+.wc li:last-child{border-bottom:0}
+.wc li::before{content:"";width:8px;height:8px;background:var(--navy-0);flex:none;margin-top:6px}
+.wc b{display:block;padding:14px 18px 0;font-size:18px;letter-spacing:-.02em}
+
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:48px;padding-top:120px;padding-bottom:110px}
+.qa{border:1px solid var(--line-2);border-radius:22px;margin-bottom:10px;overflow:hidden;transition:background .2s}
+.qa.on{background:var(--surface)}
+.qa button{width:100%;background:none;border:0;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 22px;font-size:17px;font-weight:600;min-height:44px}
+.qa .pm{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--surface-2);flex:none;transition:transform .25s}
+.qa.on .pm{transform:rotate(45deg);background:var(--mustard);color:var(--navy-0)}
+.qa .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease)}
+.qa.on .ans{grid-template-rows:1fr}
+.qa .ans p{overflow:hidden;margin:0;padding:0 22px;color:var(--muted);max-width:640px}
+.qa.on .ans p{padding-bottom:22px}
+
+
+/* closing: a calm sea, with the footer in the water */
+.sea{position:relative;overflow:hidden;padding-top:40px}
+.sea h2{position:relative;z-index:4;margin:0;max-width:7.4em;font-size:clamp(44px,min(6.6vw,11vh),100px);line-height:1.02;font-weight:600;letter-spacing:-.045em;color:var(--ink)}
+.water{position:relative;height:clamp(130px,min(15vw,24vh),210px);margin-top:-60px}
+.wave{overflow:visible;position:absolute;left:0;bottom:-1px;width:200%;height:clamp(60px,7vw,100px);animation:drift 26s linear infinite}
+.wave.back{bottom:clamp(18px,2.2vw,32px);color:var(--sea1);animation-duration:40s;animation-direction:reverse}
+.wave.front{color:var(--sea2);z-index:3}
+@keyframes drift{to{transform:translateX(-50%)}}
+.pod{position:absolute;z-index:2;right:max(24px,calc((100vw - 1180px) / 2));bottom:clamp(0px,1vw,14px);width:clamp(180px,min(29vw,46vh),400px);transform:translateX(-90vw);transition:transform 3.4s cubic-bezier(.2,.7,.2,1)}
+.sea.in .pod{transform:none}
+.pod svg{display:block;width:100%;overflow:visible}
+.pod path{transform-box:fill-box;transform-origin:center;animation:bob 6s ease-in-out infinite}
+.pod .baby{animation:leap 4.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-16px) rotate(-2deg)}}
+@keyframes leap{50%{transform:translateY(-34px) rotate(-7deg)}}
+footer{position:relative;z-index:4;background:var(--sea2);color:#D9D6F5;font-size:15px}
+footer .cols{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,4fr) minmax(0,2fr);gap:32px;padding-top:20px;padding-bottom:28px}
+footer .brand{font-size:23px}
+footer .word{color:#ECEAFF}
+footer .word b{color:#6A86FF}
+footer h3{margin:0 0 6px;font-size:14px;font-weight:600;color:#F2B84B}
+footer .links{display:grid;grid-template-columns:max-content max-content;gap:0 36px}
+footer .cols div a:not(.brand){display:block;width:max-content;padding:5px 0;color:#fff;text-decoration:none}
+footer .cols div a:not(.brand):hover{text-decoration:underline;text-underline-offset:4px}
+footer .legal{margin:10px 0 0;max-width:460px;font-size:13px;line-height:1.5}
+
+@media (max-width:900px){
+  nav,.lang{display:none}
+  .fcard{position:relative;top:auto!important;grid-template-columns:1fr;margin-bottom:16px}
+  .srow{grid-template-columns:1fr;gap:16px}
+  .faq,.cbox{grid-template-columns:1fr}
+  .cleft{min-height:0}
+  .side{display:none}
+  .hgrid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);margin-left:20px;margin-right:20px}
+}
+@media (max-width:760px){
+  .wrap{padding:0 20px}
+  .hero{padding-top:48px}
+  .hero h1{font-size:40px;flex-basis:100%}
+  .bar{padding-left:14px;gap:8px}
+  header .brand{font-size:20px;gap:8px}
+  header .mode{width:36px;height:36px}
+  .col{margin:0 16px}
+  .air{height:56px}
+  .mosaic{grid-template-columns:repeat(6,1fr)}
+  .lab.l{right:auto;left:0}.lab.r{left:auto;right:0}
+  .lab.t{top:-20px}.lab.b{bottom:auto;top:calc(100% + 6px)}
+  .below{height:64px}
+  .what{padding-top:90px;gap:20px}
+  .what .script{flex-basis:100%}
+  .pie{width:calc(100% - 40px);max-width:400px;height:auto;aspect-ratio:1/1;gap:8px}
+  .pie li div{width:auto;transform:translate(calc(var(--x) * -8px),calc(var(--y) * -8px))}
+  .pie b{font-size:18px}.pie i{width:26px;height:26px;font-size:13px;margin-bottom:5px}
+  .pie span{display:none}
+  .pie .mid{width:88px;height:88px;margin:-44px 0 0 -44px;border-width:8px}.pie .mid img{width:46px;height:46px}
+  .loop{padding:40px 0 100px}
+  .loop p{font-size:17px}
+  .paren{display:none}
+  .q1{left:20px;top:12%}.q2{right:20px;bottom:9%}
+  .qmid{width:calc(100% - 40px)}
+  .chip{font-size:13px;padding:8px 12px}
+  .dash{grid-template-columns:1fr;min-height:0}
+  .dside{display:none}
+  .dgrid{grid-template-columns:1fr}
+  .dmain{padding:16px}
+  .dashw{top:170px}
+  .helps{gap:6px;margin:10px 0 0}
+  .help{padding:10px 9px;border-width:0;border-radius:14px}
+  .help b{font-size:13px;margin-bottom:8px}.help small,.help:last-child text{display:none}
+  .hunt .wrap{padding-top:90px}
+  .hunt .wrap h2{font-size:30px}
+  .hgrid{height:calc(100vh - 240px);margin-top:20px}
+  .hc{padding:10px}.hc small{display:none}
+  .ht{display:none}
+  .sl,.sr-ui,.cleft{padding:24px}
+  .wrap.faq{padding-bottom:64px}
+  .water{margin-top:20px;height:145px}
+  footer .cols{grid-template-columns:1fr 1fr;gap:20px 32px;padding-bottom:20px}
+  footer .cols > div:first-child{grid-column:1/-1}
+  footer .links{grid-template-columns:1fr}
+  footer .cols div a:not(.brand){padding:10px 0}
+  .sl h3{font-size:26px}
+  .cards{grid-template-columns:1fr}
+  .card{min-height:0}
+  .fold .tab{width:130px;font-size:20px}
+  .wheelsec .head{padding-top:90px}
+  .wheelsec .head h2{font-size:32px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .sh{transform:scale(1)}
+  .pin{height:auto!important}
+}
+.uni img[src$="uwu.png"]{mix-blend-mode:multiply}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a class="brand" aria-label="PodiGuide home" href="#top"><img src="logo-whales.svg" alt=""><span class="word">podi<b>guide</b></span></a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#stages">What's included</a>
+      <a href="#faq">Questions</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:10px">
+      <a class="lang" href="language.html" aria-label="Choose your language" style="text-decoration:none">EN · සිං · த</a>
+      <button type="button" class="mode" id="mode">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+      </button>
+      <a class="signin" href="sign-in.html">Sign in</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<!-- 1. Hero: morphing tiles that shrink away on scroll -->
+<section class="hero">
+  <div class="wrap hero-top">
+    <h1>Courses that fit<br>your <span class="rot" aria-live="polite"><span id="rot">Z-score</span></span></h1>
+    <div class="hero-sub"><p>The A/L course guide built on the UGC Handbook 2024/25. Enter your results once and see every course you can apply for.</p>
+      <a class="cta big-cta" href="sign-in.html#create"><span class="arr" aria-hidden="true">↗</span><span class="lbl">Get started</span></a></div>
+  </div>
+  <div class="stage">
+    <div class="col">
+      <div class="air"></div>
+      <div class="mosaic" id="mosaic" role="button" tabindex="0" aria-label="Shuffle the tiles">
+        <span class="corner" style="left:-4px;top:-4px"></span><span class="corner" style="right:-4px;top:-4px"></span>
+        <span class="corner" style="left:-4px;bottom:-4px"></span><span class="corner" style="right:-4px;bottom:-4px"></span>
+        <span class="lab l t">SUBJECTS</span><span class="lab r t">Z-SCORE</span>
+        <span class="lab l b">DISTRICT</span><span class="lab r b">COURSES</span>
+      </div>
+      <div class="below"><span class="hint">Tap the tiles to shuffle</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. What is + four steps that join into one circle -->
+<section class="wrap what">
+  <p class="script">What is PodiGuide</p>
+  <p class="reveal" id="reveal">PodiGuide helps A/L students in Sri Lanka find every university course they can apply for, in one place. There's less to work out from the handbook, and more time to choose well.</p>
+</section>
+<section class="wrap loop">
+  <ol class="pie" id="pie">
+    <li><div><i>1</i><b>Results</b><span>Enter your subjects and Z-score</span></div></li>
+    <li><div><i>2</i><b>Eligibility</b><span>See every course you can apply for</span></div></li>
+    <li style="order:2"><div><i>3</i><b>Chances</b><span>Compare six years of cut-offs</span></div></li>
+    <li style="order:1"><div><i>4</i><b>Order</b><span>Put your courses in the right order</span></div></li>
+    <li class="mid" aria-hidden="true"><img src="logo-whales.svg" alt=""></li>
+  </ol>
+  <div class="loop-txt"><p>Every application follows the same loop: results, eligibility, chances, order. PodiGuide keeps it moving, so you always know what comes next.</p>
+    <a class="cta big-cta" href="sign-in.html#create"><span class="arr" aria-hidden="true">↗</span><span class="lbl">Get started</span></a></div>
+</section>
+
+<!-- 3. Questions (pinned) -->
+<section class="pin" id="qpin">
+  <div class="sticky">
+    <div class="qcard" id="qcard">
+      <span class="vl" style="left:7%"></span><span class="vl" style="right:7%"></span>
+      <span class="hl" style="top:12%"></span><span class="hl" style="bottom:12%"></span>
+      <h2 class="q1">So many questions<br>before results day</h2>
+      <div class="qmid">
+        <span class="paren" id="pl" aria-hidden="true">(</span><span class="paren" id="pr" aria-hidden="true">)</span>
+        <div class="chips" id="chips"></div>
+        <p class="answer" id="answer" aria-live="polite"></p>
+      </div>
+      <h2 class="q2">and only one<br>application form.</h2>
+    </div>
+  </div>
+</section>
+
+<!-- 4. That's why (pinned): pixel tiles, heading shrinks, app rises -->
+<section class="pin" id="whypin">
+  <div class="sticky why">
+    <div class="pix" id="pix" aria-hidden="true"></div>
+    <h2 id="whyh">That's why<br>PodiGuide exists</h2>
+    <div class="dashw" id="dashw">
+      <div class="dash">
+        <div class="dside" aria-hidden="true"><img src="logo-whales.svg" alt="" style="width:32px"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="dmain">
+          <div class="dtop"><span>Home</span><span class="ex">Example</span></div>
+          <h3 style="font-size:30px;margin-top:10px">Welcome back</h3>
+          <div class="dgrid">
+            <div class="dc">
+              <h4>Your shortlist</h4>
+              <div class="crow"><div>Engineering<small>University of Moratuwa</small></div><span class="band b-strong">Strong</span></div>
+              <div class="crow"><div>Computer Science<small>University of Colombo</small></div><span class="band b-comp">Competitive</span></div>
+              <div class="crow"><div>Quantity Surveying<small>University of Moratuwa</small></div><span class="band b-reach">Reach</span></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="dc"><h4>Your results</h4>
+                <div class="kv"><span class="muted">Stream</span><b>Physical Science</b></div>
+                <div class="kv"><span class="muted">District</span><b>Colombo</b></div>
+              </div>
+              <div class="dc" style="display:flex;align-items:flex-end;gap:12px"><span style="font-size:54px;font-weight:700;letter-spacing:-.05em;line-height:.9;color:var(--accent)">8</span><span class="muted" style="font-size:14px">courses saved<br>for application day</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="helps" id="helps">
+        <div class="help" style="background:var(--blue-ink)"><b>Cut-offs</b><small>Six years, next to your Z-score</small>
+          <svg viewBox="0 0 240 60" aria-hidden="true"><g fill="#4F6FE8"><rect x="0" y="26" width="30" height="34" rx="5"/><rect x="42" y="18" width="30" height="42" rx="5"/><rect x="84" y="30" width="30" height="30" rx="5"/><rect x="126" y="12" width="30" height="48" rx="5"/><rect x="168" y="22" width="30" height="38" rx="5"/><rect x="210" y="16" width="30" height="44" rx="5"/></g><path d="M0 7H240" stroke="#14185C" stroke-width="3" stroke-dasharray="8 6"/></svg></div>
+        <div class="help" style="background:var(--lav)"><b>Order check</b><small>Warns you before you send</small>
+          <svg viewBox="0 0 240 60" aria-hidden="true"><g font-size="17" font-weight="800" text-anchor="middle"><rect x="0" y="10" width="70" height="46" rx="12" fill="#14185C"/><text x="35" y="39" fill="#ECEAFF">1</text><rect x="85" y="10" width="70" height="46" rx="12" fill="#F2B84B"/><text x="120" y="39" fill="#14185C">2</text><rect x="170" y="10" width="70" height="46" rx="12" fill="#14185C"/><text x="205" y="39" fill="#ECEAFF">3</text><circle cx="152" cy="12" r="11" fill="#ECEAFF"/><text x="152" y="18" fill="#14185C">!</text></g></svg></div>
+        <div class="help" style="background:var(--mustard)"><b>Course chat</b><small>Answers show their source</small>
+          <svg viewBox="0 0 240 60" aria-hidden="true"><rect x="60" y="0" width="180" height="26" rx="13" fill="#14185C"/><rect x="0" y="33" width="190" height="27" rx="13" fill="#ECEAFF"/><g font-size="12.5" font-weight="700"><text x="73" y="17.5" fill="#ECEAFF">Is there an aptitude test?</text><text x="14" y="51" fill="#14185C">From the UGC Handbook</text></g></svg></div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="dcta">
+  <a class="cta big-cta" href="sign-in.html#create"><span class="arr" aria-hidden="true">↗</span><span class="lbl">Get started</span></a></div>
+
+<!-- 5. Handbook hunt (pinned): cards fly into one circle -->
+<section class="pin" id="huntpin">
+  <div class="sticky hunt">
+    <div class="wrap">
+      <p class="script">The handbook hunt</p>
+      <h2 class="h2" style="margin-top:10px">Choosing a course shouldn't take six tabs</h2>
+    </div>
+    <div class="hgrid" id="hgrid">
+      <div class="side l" id="sideL">The whole<br>handbook,<br>in one app</div>
+      <div class="side r" id="sideR">Everything<br>on it,<br>connected.</div>
+      <div class="orb2" id="orb2"><div class="dc2"></div>
+        <div class="hub"><i><img src="logo-whales.svg" alt=""></i><span>Your application</span></div>
+      </div>
+      <div class="fin" id="fin"><div class="stem"></div><div class="box"><b>PodiGuide</b><small>All of the above</small><div class="big">Free</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Features (stacking cards) -->
+<section id="features" class="wrap feats">
+  <h2 class="h2 fh">Everything around your choice, handled</h2>
+  <div id="stack">
+    <article class="fcard">
+      <div class="sl">
+        <p class="script" style="color:var(--accent)">1/4</p>
+        <h3>See every course you can apply for</h3>
+        <p class="muted" style="margin:0">We check each course's subject rules against your stream and grades, so you only see courses that are open to you.</p>
+        <ul><li>Subject rules checked</li><li>Works before your Z-score is out</li><li>Filter by field or university</li></ul>
+      </div>
+      <div class="sr-ui" style="background:var(--lav-2)">
+        <div class="ui">
+          <div class="ui-h"><b>Your courses</b><span class="ex">Example</span></div>
+          <div class="crow"><div>Engineering<small>University of Moratuwa</small></div><span class="band b-strong">Strong</span></div>
+          <div class="crow"><div>Computer Science<small>University of Colombo</small></div><span class="band b-comp">Competitive</span></div>
+          <div class="crow"><div>Quantity Surveying<small>University of Moratuwa</small></div><span class="band b-reach">Reach</span></div>
+          <div class="crow"><div>Architecture<small>University of Moratuwa</small></div><span class="band b-un">Unlikely</span></div>
+        </div>
+      </div>
+    </article>
+    <article class="fcard">
+      <div class="sl">
+        <p class="script" style="color:var(--accent)">2/4</p>
+        <h3>Know where you stand</h3>
+        <p class="muted" style="margin:0">Your Z-score next to six years of cut-offs for your district, in plain words, not percentages.</p>
+        <ul><li>Cut-offs for all 25 districts</li><li>Six years to read the trend</li><li>Strong, competitive, reach or unlikely</li></ul>
+      </div>
+      <div class="sr-ui" style="background:var(--blue-ink)">
+        <div class="ui">
+          <div class="ui-h"><div><b>Engineering</b><div class="muted" style="font-size:12px">Cut-offs for your district</div></div><span class="ex">Example</span></div>
+          <div class="bars" id="cutbars"></div>
+          <p style="margin:8px 0 0;font-size:14px">Your Z-score is above the cut-off in <b>5 of the last 6 years</b>. <span class="band b-comp" style="margin-left:4px">Competitive</span></p>
+        </div>
+      </div>
+    </article>
+    <article class="fcard">
+      <div class="sl">
+        <p class="script" style="color:var(--accent)">3/4</p>
+        <h3>Check your order before you send it</h3>
+        <p class="muted" style="margin:0">Put your saved courses in order and we flag choices that could leave you with nothing.</p>
+        <ul><li>Spots risky orders</li><li>Explains why, in plain words</li><li>Uses your saved list</li></ul>
+      </div>
+      <div class="sr-ui" style="background:var(--mustard)">
+        <div class="ui">
+          <div class="ui-h"><b>My order</b><span class="ex">Example</span></div>
+          <ol class="order">
+            <li><span class="n">1</span>Medicine · Colombo<span class="band b-reach" style="margin-left:auto">Reach</span><span class="grip" aria-hidden="true">⋮⋮</span></li>
+            <li><span class="n">2</span>Dental Surgery · Peradeniya<span class="band b-reach" style="margin-left:auto">Reach</span><span class="grip" aria-hidden="true">⋮⋮</span></li>
+            <li><span class="n">3</span>Pharmacy · Jaffna<span class="band b-strong" style="margin-left:auto">Strong</span><span class="grip" aria-hidden="true">⋮⋮</span></li>
+          </ol>
+          <div class="note">Your first two choices are both reaches. A safer choice higher up keeps more options open.</div>
+        </div>
+      </div>
+    </article>
+    <article class="fcard">
+      <div class="sl">
+        <p class="script" style="color:var(--accent)">4/4</p>
+        <h3>Ask about any course</h3>
+        <p class="muted" style="margin:0">Every course has its own chat that knows your results and the handbook. Every answer shows where it came from.</p>
+        <ul><li>Entry rules and aptitude tests</li><li>Career research</li><li>40 free questions a day</li></ul>
+      </div>
+      <div class="sr-ui" style="background:var(--lav)">
+        <div class="ui" id="chatui">
+          <div class="ui-h"><b>Ask about this course</b><span class="band b-reach">Architecture</span></div>
+          <div class="bub-me">Is there an aptitude test for Architecture?</div>
+          <div class="typing" id="typing"><i></i><i></i><i></i></div>
+          <div class="bub-ai" id="aians" style="display:none"></div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 7. Go back to studying: folders rise -->
+<section class="wrap studying">
+  <div class="cbox">
+    <div class="cleft">
+      <div>
+        <h2>Go back to studying</h2>
+        <p class="muted" style="margin:16px 0 0;font-size:17px;max-width:380px">PodiGuide does the handbook part. Enter your results once and keep your list ready for application day.</p>
+      </div>
+      <a class="cta" href="sign-in.html#create" style="align-self:flex-start"><span class="arr" aria-hidden="true">↗</span><span class="lbl">Get started</span></a>
+    </div>
+    <div class="folders" id="folders" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- 8. Stages: cards fly in and straighten -->
+<section id="stages" class="stages">
+  <div class="wrap">
+    <p class="script">What's included</p>
+    <h2 class="h2" style="margin-top:10px;max-width:700px">Everything you need, at every stage</h2>
+    <div id="srows" style="margin-top:30px"></div>
+  </div>
+</section>
+
+<!-- 9. Steps on a turning wheel (pinned) -->
+<section class="pin" id="wheelpin">
+  <div class="sticky wheelsec" id="how">
+    <div class="head wrap">
+      <p class="script">How it works</p>
+      <h2 class="h2" style="margin-top:10px">Four steps. About two minutes.</h2>
+    </div>
+    <div class="wheel" id="wheel"></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="wrap faq">
+  <div><p class="script">Questions</p><h2 class="h2" style="margin-top:10px">What students ask us</h2></div>
+  <div id="faqs"></div>
+</section>
+
+</main>
+
+<!-- 11. Closing: calm sea with the two whales, footer in the water -->
+<section class="sea" id="sea">
+  <div class="wrap"><h2>Made for A/L students in Sri&nbsp;Lanka</h2></div>
+  <div class="water">
+    <svg class="wave back" viewBox="0 0 2880 120" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 60C240 0 480 0 720 60S1200 120 1440 60S1920 0 2160 60S2640 120 2880 60V400H0Z"/></svg>
+    <div class="pod" aria-hidden="true"><svg viewBox="31 90 952 845">
+      <path class="baby" fill="#F2B84B" d="M109.0 208.0C149.7 190.3 189.3 203.7 219.0 245.0C215.0 190.0 238.3 154.7 289.0 139.0C298.2 193.7 291.0 228.0 263.0 257.0C341.0 301.0 289.0 126.0 404.8 103.3C520.0 80.0 583.0 169.0 547.4 259.4C475.0 416.0 271.5 425.0 209.0 289.0C151.8 292.5 122.5 266.0 109.0 208.0Z"/>
+      <path fill="#4F6FE8" d="M41.0 560.0C129.0 541.0 191.0 568.3 242.0 639.0C238.0 547.0 280.3 494.3 369.0 469.0C380.3 548.3 358.2 626.0 301.0 678.0C520.0 764.0 470.0 389.0 719.9 343.3C851.5 320.0 1000.0 390.5 968.3 559.7C927.5 799.0 688.5 970.0 440.2 912.3C335.0 889.5 254.0 821.0 210.0 728.0C120.3 726.7 64.0 668.7 41.0 560.0Z"/>
+    </svg></div>
+    <svg class="wave front" viewBox="0 0 2880 120" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 60C240 0 480 0 720 60S1200 120 1440 60S1920 0 2160 60S2640 120 2880 60V400H0Z"/></svg>
+  </div>
+</section>
+<footer>
+  <div class="wrap cols">
+    <div><a class="brand" aria-label="PodiGuide home" href="#top"><img src="logo-whales.svg" alt=""><span class="word">podi<b>guide</b></span></a><p class="legal">An independent guide built on the UGC Handbook 2024/25. Not the official UGC website. University logos belong to their universities, which are not linked to PodiGuide.</p></div>
+    <div><h3>Explore</h3><div class="links"><a href="#how">How it works</a><a href="#features">Features</a><a href="#stages">What’s included</a><a href="#faq">Questions</a></div></div>
+    <div><h3>Your account</h3><a href="sign-in.html#create">Create account</a><a href="sign-in.html">Sign in</a><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#terms">Terms of Service</a></div>
+  </div>
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = (t) => 1 - Math.pow(1 - t, 3);
+const seg = (p, a, b) => ease(clamp((p - a) / (b - a)));
+// theme colours by name, so everything drawn from here changes with the mode
+const C = { blue:'var(--blue)', bink:'var(--blue-ink)', lav:'var(--lav)', lav2:'var(--lav-2)', mus:'var(--mustard)', navy:'var(--navy)', s2:'var(--tile)' };
+const cssList = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).split(',').map((x) => x.trim());
+const PAL = [C.blue, C.bink, C.lav, C.lav2, C.mus, C.navy, C.s2];
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const mobile = () => innerWidth <= 760;
+
+/* 1. Rotating word */
+const rot = ['Z-score', 'subjects', 'district', 'future'];
+let ri = 0;
+setInterval(() => {
+  ri = (ri + 1) % rot.length;
+  const el = $('rot');
+  if (reduce) { el.textContent = rot[ri]; return; }
+  el.style.transform = 'translateY(-110%)';
+  setTimeout(() => { el.style.transition = 'none'; el.textContent = rot[ri]; el.style.transform = 'translateY(110%)';
+    void el.offsetWidth; el.style.transition = ''; el.style.transform = 'translateY(0)'; }, 480);
+}, 2400);
+
+/* 1. Mosaic: pop in, keep morphing, shrink away on scroll */
+const SH = ['sq', 'circ', 'triA', 'triB', 'arch', 'dee', 'quar', 'dia'];
+const seed = [
+  ['sq',1],['sq',6],['triA',4],['none'],['sq',0],['sq',6],['sq',2],['dia',4],['sq',3],['none'],['arch',1],['sq',5],
+  ['none'],['circ',4],['sq',3],['triB',0],['sq',1],['logo'],['sq',2],['dee',6],['dee',5],['sq',0],['none'],['quar',2],
+  ['sq',5],['sq',3],['none'],['sq',6],['sq',4],['arch',2],['sq',0],['sq',1],['circ',4],['none'],['sq',3],['sq',2]
+];
+/* University crests: five at a time, never touching each other or the whale logo */
+const UNI = [['uom', 'University of Moratuwa'], ['cmb', 'University of Colombo'], ['pdn', 'University of Peradeniya'], ['jfn', 'University of Jaffna'], ['sjp', 'University of Sri Jayewardenepura'],
+  ['rjt', 'Rajarata University'], ['sab', 'Sabaragamuwa University'], ['wyb', 'Wayamba University'], ['esn', 'Eastern University'], ['seu', 'South Eastern University'], ['vau', 'University of Vavuniya'],
+  ['kln', 'University of Kelaniya'], ['ruh', 'University of Ruhuna'], ['uwu', 'Uva Wellassa University'], ['gwu', 'Gampaha Wickramarachchi University of Indigenous Medicine']];
+const uniStart = [3, 9, 12, 26, 33];
+let un = 0;
+function crest(sh) {
+  const [id, name] = UNI[un++ % UNI.length];
+  sh.className = 'sh uni'; sh.style.background = ''; sh.dataset.uni = name;
+  sh.innerHTML = `<img src="crests/${id}.png" alt="" draggable="false">`;
+}
+const m = $('mosaic'), cells = [];
+seed.forEach(([s, c], i) => {
+  const cell = document.createElement('div'); cell.className = 'cell';
+  const sh = document.createElement('div');
+  if (s === 'logo') { sh.className = 'sh logo-tile'; sh.style.background = 'var(--hub)'; sh.innerHTML = '<img src="logo-whales.svg" alt="">'; }
+  else if (uniStart.includes(i)) crest(sh);
+  else { sh.className = 'sh ' + s; if (s !== 'none') sh.style.background = PAL[c]; }
+  sh.style.transitionDelay = (reduce ? 0 : (i % 12) * 40 + Math.floor(i / 12) * 90) + 'ms';
+  cell.appendChild(sh); m.appendChild(cell);
+  cells.push({ cell, sh, logo: s === 'logo', d: Math.random() });
+});
+setTimeout(() => { m.classList.add('in'); setTimeout(() => cells.forEach((c) => c.sh.style.transitionDelay = '0ms'), 1500); }, 150);
+function morph(sh) {
+  const s = Math.random() < .14 ? 'none' : pick(SH);
+  if (sh.dataset.uni) { delete sh.dataset.uni; sh.innerHTML = ''; }
+  sh.className = 'sh ' + s; sh.style.background = s === 'none' ? '' : pick(PAL);
+}
+// a free tile with no crest or whale next to it (the grid is narrower on a phone)
+function freeTile() {
+  const cols = getComputedStyle(m).gridTemplateColumns.split(' ').length;
+  const taken = cells.flatMap((c, i) => c.logo || c.sh.dataset.uni ? [i] : []);
+  const ok = cells.filter((c, i) => taken.every((t) => Math.max(Math.abs(i % cols - t % cols), Math.abs(Math.floor(i / cols) - Math.floor(t / cols))) > 1));
+  return ok.length ? pick(ok).sh : null;
+}
+const shuffle = () => {
+  cells.forEach((c) => { if (!c.logo) morph(c.sh); });
+  for (let i = 0; i < 5; i++) { const t = freeTile(); if (t) crest(t); }
+};
+// hover or tap a crest to see its name
+const hintEl = document.querySelector('.hint'), hint0 = hintEl.textContent;
+const nameOf = (e) => e.target.closest('.uni')?.dataset.uni;
+m.addEventListener('pointerover', (e) => { hintEl.textContent = nameOf(e) || hint0; });
+m.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hintEl.textContent = hint0; });
+m.addEventListener('click', (e) => { const n = nameOf(e); if (n) hintEl.textContent = n; else shuffle(); });
+m.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); shuffle(); } });
+if (!reduce) setInterval(() => { if (scrollY < 40) { const c = pick(cells.filter((x) => !x.logo && !x.sh.dataset.uni)); morph(c.sh); } }, 420);
+// one crest moves on and the next university appears somewhere else
+if (!reduce) setInterval(() => {
+  if (scrollY >= 40 || m.matches(':hover')) return;
+  const t = freeTile(); if (!t) return;
+  morph(pick(cells.filter((c) => c.sh.dataset.uni)).sh); crest(t);
+}, 2600);
+
+/* 2. Word reveal */
+const rv = $('reveal');
+rv.innerHTML = rv.textContent.split(' ').map((w) => `<span class="w">${w}</span>`).join(' ');
+const ws = rv.querySelectorAll('.w');
+
+/* 3. Question chips */
+const qs = [
+  ['Is my Z-score enough?', 'Your Z-score sits next to six years of cut-offs for your district, so you can see where you stand.'],
+  ['Which courses fit my subjects?', 'Every course\u2019s subject rules are checked against your stream and grades.'],
+  ['What was last year\u2019s cut-off?', 'Past cut-offs for all 25 districts are on every course page.'],
+  ['Is there an aptitude test?', 'Courses with an aptitude or practical test are marked, and the course chat explains it.'],
+  ['How far is that campus?', 'Each course shows travel time from your home district.'],
+  ['What order should I put them in?', 'The order check flags choices that could leave you with nothing.'],
+  ['Where\u2019s that handbook page?', 'Answers point to the handbook section they came from.'],
+  ['Medicine or Dental?', 'Ask the course chat. It compares entry rules and careers, with sources.'],
+  ['Did the cut-off go up?', 'Six years of cut-offs show which way a course is moving.']
+];
+$('chips').innerHTML = qs.map((q, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="false">${q[0]}</button>`).join('');
+const chips = [...$('chips').children];
+$('chips').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  chips.forEach((c) => c.setAttribute('aria-pressed', c === b));
+  $('answer').textContent = qs[+b.dataset.i][1];
+});
+
+/* 4. Pixel tiles behind "That's why" */
+const pix = $('pix'); let PCOL = cssList('--pix');
+let pcells = [];
+function buildPix() {
+  const cols = mobile() ? 8 : 18, cw = innerWidth / cols, rows = Math.ceil(innerHeight / cw);
+  pix.style.gridTemplateColumns = `repeat(${cols},1fr)`; pix.style.gridAutoRows = cw + 'px';
+  pix.innerHTML = Array.from({ length: cols * rows }, () => `<span style="background:${pick(PCOL)}"></span>`).join('');
+  pcells = [...pix.children];
+}
+if (!reduce) setInterval(() => {
+  const r = $('whypin').getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+  for (let k = 0; k < 10; k++) pick(pcells).style.background = pick(PCOL);
+}, 160);
+
+/* 5. Handbook hunt grid */
+const shp = {
+  sq: (c) => `<svg class="ic" viewBox="0 0 34 34"><rect width="34" height="34" rx="4" fill="${c}"/></svg>`,
+  ci: (c) => `<svg class="ic" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="${c}"/></svg>`,
+  tr: (c) => `<svg class="ic" viewBox="0 0 34 34"><path d="M0 34L34 0V34Z" fill="${c}"/></svg>`,
+  ar: (c) => `<svg class="ic" viewBox="0 0 34 34"><path d="M0 34V17A17 17 0 0 1 34 17V34Z" fill="${c}"/></svg>`,
+  di: (c) => `<svg class="ic" viewBox="0 0 34 34"><path d="M17 0L34 17L17 34L0 17Z" fill="${c}"/></svg>`,
+  qu: (c) => `<svg class="ic" viewBox="0 0 34 34"><path d="M0 34V0A34 34 0 0 1 34 34Z" fill="${c}"/></svg>`
+};
+const hunt = [
+  [shp.sq(C.lav), 'Handbook PDF', 'Subject rules for 126 courses', [0, 0], [0, 0]],
+  [shp.ci(C.blue), 'Cut-off tables', 'One per district, 25 of them', [2, 0], [1, 0]],
+  [shp.tr(C.mus), 'Past years', 'Six years of cut-offs', [1, 1], [0, 1]],
+  ['<div class="crests">' + ['uom', 'cmb', 'pdn', 'jfn'].map((u) => `<i><img src="crests/${u}.png" alt=""></i>`).join('') + '</div>', 'Campus list', '20 universities and institutes', [3, 1], [1, 1]],
+  [shp.di(C.lav2), 'Maps', 'How far each campus is', [0, 2], [0, 2]],
+  [shp.qu(C.s2), 'Calculator', 'Your Z-score against each cut-off', [2, 2], [1, 2]]
+];
+const hg = $('hgrid');
+hg.insertAdjacentHTML('afterbegin',
+  Array.from({ length: 20 }, (_, i) => `<div class="gcell" data-i="${i}"></div>`).join('') +
+  hunt.map((h) => `<div class="hc">${h[0]}<div><b>${h[1]}</b><small>${h[2]}</small></div></div>`).join('') +
+  `<div class="ht" id="ht1"><div class="big">6</div><b>places to look</b></div><div class="ht" id="ht2"><b>and you keep<br>them in sync</b></div>`);
+const hcs = [...hg.querySelectorAll('.hc')], gcs = [...hg.querySelectorAll('.gcell')];
+const labs = ['Subjects', 'Cut-offs', 'Past years', 'Campuses', 'Travel time', 'Z-score'];
+$('orb2').insertAdjacentHTML('beforeend', labs.map((l, i) => {
+  const a = (i / labs.length) * Math.PI * 2 - Math.PI / 2;
+  return `<span class="lb" style="left:${50 + 50 * Math.cos(a)}%;top:${50 + 50 * Math.sin(a)}%">${l}</span>`;
+}).join(''));
+let hoff = [];
+function layoutHunt() {
+  const mob = innerWidth <= 900, cols = mob ? 2 : 5, rows = mob ? 4 : 3;
+  gcs.forEach((g, i) => {
+    const show = i < cols * rows; g.style.display = show ? '' : 'none';
+    g.style.gridColumn = (i % cols) + 1; g.style.gridRow = Math.floor(i / cols) + 1;
+    g.classList.toggle('c0', i % cols === 0); g.classList.toggle('r0', i < cols);
+  });
+  hcs.forEach((el, i) => { const [c, r] = mob ? hunt[i][4] : hunt[i][3]; el.style.gridColumn = c + 1; el.style.gridRow = r + 1; });
+  ['ht1', 'ht2'].forEach((id, k) => { const el = $(id); el.style.display = mob ? 'none' : ''; el.style.gridArea = mob ? '' : `${k + 2}/5`; });
+  const S = Math.min(mob ? 230 : 300, hg.clientHeight * .52);
+  $('orb2').style.setProperty('--S', S + 'px');
+  hcs.forEach((el) => el.style.transform = 'none');
+  const g = hg.getBoundingClientRect(), cx = g.left + g.width / 2, cy = g.top + hg.clientHeight * .04 + S / 2;
+  hoff = hcs.map((el) => { const r = el.getBoundingClientRect(); return [cx - (r.left + r.width / 2), cy - (r.top + r.height / 2)]; });
+}
+
+/* 6. Cut-off bars (example figures) and typing chat */
+const cuts = [62, 70, 66, 74, 69, 80], you = 72;
+$('cutbars').innerHTML = cuts.map((h, i) => `<div class="b" style="height:${h}%;background:${h > you ? 'var(--barhi)' : 'var(--blue)'};transition-delay:${i * 90}ms"><span>Y${i + 1}</span></div>`).join('') +
+  `<div class="you" style="bottom:calc(22px + (100% - 22px) * ${you / 100})"><em>Your Z-score</em></div>`;
+const fcards = [...document.querySelectorAll('.fcard')];
+fcards.forEach((f, i) => f.style.top = `calc(110px + ${i * 18}px)`);
+const answer = 'Yes. Architecture needs a practical aptitude test before selection <span class="cite">S1</span>. Your Z-score is above this year\u2019s estimated cut-off for your district <span class="cite">S2</span>.';
+let typed = false;
+function typeAnswer() {
+  if (typed) return; typed = true;
+  setTimeout(() => {
+    $('typing').style.display = 'none'; const el = $('aians'); el.style.display = 'block';
+    if (reduce) { el.innerHTML = answer; return; }
+    const parts = answer.split(/(<span class="cite">S\d<\/span>)/); let out = '', pi = 0, ci = 0;
+    const t = setInterval(() => {
+      if (pi >= parts.length) return clearInterval(t);
+      if (parts[pi].startsWith('<span')) { out += parts[pi++]; ci = 0; }
+      else { out += parts[pi][ci++] || ''; if (ci >= parts[pi].length) { pi++; ci = 0; } }
+      el.innerHTML = out;
+    }, 18);
+  }, 1100);
+}
+
+/* 7. Folders */
+const fields = ['Engineering', 'Medicine', 'IT', 'Management', 'Science', 'Arts', 'Law', 'Agriculture', 'Architecture'];
+const fcol = [C.lav2, C.bink, C.lav, C.mus, C.blue, C.lav2, C.bink, C.mus, C.lav];
+const fpos = [.82, .4, 0, .7, .22, .95, .5, .08, .62];
+$('folders').innerHTML = fields.map((f, i) => `
+  <div class="fold" style="transition-delay:${i * 80}ms"><div class="body" style="background:${fcol[i]}"></div><div class="tab" style="left:calc((100% - 210px) * ${fpos[i]} + 20px);background:${fcol[i]}">${f}</div></div>`).join('');
+
+/* 8. Stages */
+// Scenes: each one uses the big whale from the logo (logo-whales.svg), drawn on a 290 x 130 stage
+const WP = 'M41.0 560.0C129.0 541.0 191.0 568.3 242.0 639.0C238.0 547.0 280.3 494.3 369.0 469.0C380.3 548.3 358.2 626.0 301.0 678.0C520.0 764.0 470.0 389.0 719.9 343.3C851.5 320.0 1000.0 390.5 968.3 559.7C927.5 799.0 688.5 970.0 440.2 912.3C335.0 889.5 254.0 821.0 210.0 728.0C120.3 726.7 64.0 668.7 41.0 560.0Z';
+const N = '#14185C', PA = '#ECEAFF', MU = '#F2B84B', BL = '#4F6FE8', L1 = '#C9B8F5', L2 = '#DCD0FA', BI = '#A4B5FF';
+const whale = (x, y, w, fill = N, cls = '', o = {}) => `<g transform="translate(${x} ${y})${o.flip ? ` translate(${w} 0) scale(-1 1)` : ''}${o.rot ? ` rotate(${o.rot} ${w / 2} ${w * .31})` : ''}"><g class="${cls}"><path fill="${fill}" transform="scale(${w / 932}) translate(-41 -339)" d="${WP}"/>${o.more || ''}</g></g>`;
+const scene = (inner) => `<svg class="scene" viewBox="0 0 290 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${inner}</svg>`;
+const star5 = (x, y, r, fill, cls) => `<polygon class="${cls}" fill="${fill}" points="${Array.from({ length: 10 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * .45 : r; return (x + Math.cos(a) * q).toFixed(1) + ',' + (y + Math.sin(a) * q).toFixed(1); }).join(' ')}"/>`;
+const tile = (x, k, fill) => [
+  `<rect x="${x}" y="84" width="34" height="34" rx="5" fill="${fill}"/>`,
+  `<circle cx="${x + 17}" cy="101" r="17" fill="${fill}"/>`,
+  `<path d="M${x} 118V101a17 17 0 0 1 34 0V118Z" fill="${fill}"/>`,
+  `<path d="M${x} 118L${x + 34} 84V118Z" fill="${fill}"/>`][k];
+const num = (w, n, fill) => `<text x="${w * .68}" y="${w * .4}" text-anchor="middle" font-size="19" font-weight="800" fill="${fill}">${n}</text>`;
+const scenes = {
+  explore: scene([[18, 0, BL], [62, 1, MU], [106, 2, N], [150, 3, BL], [194, 1, PA], [238, 2, MU]].map((t) => tile(...t)).join('') + whale(24, 12, 100, N, 'a-swim')),
+  rules: scene(whale(40, 58, 170, N, '') + `<g class="a-wobble"><rect x="146" y="38" width="38" height="20" rx="4" fill="${MU}"/><rect x="150" y="17" width="32" height="20" rx="4" fill="${PA}"/><rect x="153" y="-4" width="26" height="20" rx="4" fill="${BL}"/></g>`),
+  career: scene(whale(14, 46, 150, N, 'a-look', { rot: -14 }) + star5(226, 38, 30, PA, 'a-star') + star5(184, 16, 8, PA, 'a-star') + star5(262, 88, 10, PA, 'a-star')),
+  chance: scene(`<path d="M-500 92H800" stroke="${N}" stroke-width="3" stroke-dasharray="10 8"/><text x="18" y="114" font-size="12" font-weight="700" fill="${N}">Cut-off</text>` + whale(100, 6, 112, N, 'a-leap', { rot: -10 })),
+  cutoffs: scene(Array.from({ length: 46 }, (_, k) => { const n = k - 18, h = 34 + 15 * Math.sin(n * .85 + .5) + 7 * Math.sin(n * 1.9); return `<rect class="a-bar" style="animation-delay:${((n + 18) % 10) * 60}ms" x="${n * 29 + 4}" y="${(130 - h).toFixed(1)}" width="21" height="${(h + 8).toFixed(1)}" rx="5" fill="${n % 3 ? BL : MU}"/>`; }).join('') + whale(84, 2, 108, N, 'a-bob')),
+  travel: scene(`<path d="M28 108C80 108 92 74 138 82S196 116 246 92" fill="none" stroke="${N}" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 11"/><g class="a-pin"><path d="M246 90C228 66 222 56 222 44a24 24 0 0 1 48 0c0 12-6 22-24 46Z" fill="${N}"/><circle cx="246" cy="44" r="9" fill="${MU}"/></g>` + whale(18, 44, 84, MU, 'a-trip')),
+  saved: scene([[58, 28, -12, PA], [96, 12, 0, L2], [132, 14, 10, PA]].map(([x, y, r, f], k) => `<g transform="rotate(${r} ${x + 20} ${y + 28})"><g class="a-card" style="animation-delay:${k * 90}ms"><rect x="${x}" y="${y}" width="42" height="62" rx="7" fill="${f}"/><path d="M${x + 14} ${y + 9}h14v17l-7-5-7 5Z" fill="${BL}"/></g></g>`).join('') + whale(14, 44, 236, N, '')),
+  order: scene(whale(10, 66, 82, N, '', { more: num(82, 1, PA) }) + whale(104, 24, 82, PA, 'a-line', { more: num(82, 2, N) }) + whale(198, 66, 82, N, '', { more: num(82, 3, PA) }) + `<path d="M108 122h70" stroke="${N}" stroke-width="3" stroke-dasharray="7 6"/>`),
+  chat: scene(whale(-14, 54, 152, N, '') + whale(196, 74, 80, MU, 'a-bob', { flip: 1 }) + `<path d="M136 4h74a16 16 0 0 1 16 16v14a16 16 0 0 1-16 16h-52l-16 13V50h-6a16 16 0 0 1-16-16V20a16 16 0 0 1 16-16Z" fill="${PA}"/>` + [153, 173, 193].map((x, k) => `<circle class="a-dot" style="animation-delay:${k * 130}ms" cx="${x}" cy="27" r="5" fill="${N}"/>`).join(''))
+};
+const stages = [
+  ['Before results', 'Know your options', [
+    ['Course explorer', '126 courses, sorted by field', scenes.explore, C.lav2],
+    ['Subject rules', 'What each course needs from your A/Ls', scenes.rules, C.bink],
+    ['Career research', 'Where each degree can take you', scenes.career, C.mus]]],
+  ['Results day', 'See where you stand', [
+    ['Chance checker', 'Your Z-score against six years', scenes.chance, C.lav],
+    ['District cut-offs', 'For all 25 districts', scenes.cutoffs, C.lav2],
+    ['Travel time', 'How far each campus is from home', scenes.travel, C.bink]]],
+  ['Application', 'Send it with confidence', [
+    ['Saved list', 'Keep the courses you like', scenes.saved, C.mus],
+    ['Order check', 'Spot risky choices before you send', scenes.order, C.lav],
+    ['Course chat', 'Ask anything, with sources', scenes.chat, C.bink]]]
+];
+$('srows').innerHTML = stages.map((s) => `
+  <div class="srow">
+    <div><span class="tag">${s[0]}</span><h3>${s[1]}</h3></div>
+    <div class="cards">${s[2].map((c, i) => `<div class="card" style="background:${c[3]};transition-delay:${i * 120}ms"><div><b>${c[0]}</b><small>${c[1]}</small></div>${c[2]}</div>`).join('')}</div>
+  </div>`).join('');
+
+/* 9. Wheel */
+const steps = [
+  ['Start here', 'Enter your A/L results', ['Pick your stream and subjects', 'Add your Z-score, if you have it', 'Choose your home district'], C.lav],
+  ['Automatic', 'We check every course', ['Subject rules for 126 courses', 'Cut-offs for your district', 'Six years of history'], C.blue],
+  ['Your list', 'See your chances', ['Sorted by chance of admission', 'Travel time from home', 'A suggested order'], C.mus],
+  ['Any time', 'Ask about any course', ['Entry rules and aptitude tests', 'Career options', 'Every answer shows its source'], C.bink]
+];
+const wheel = $('wheel');
+wheel.innerHTML = '<svg id="wring"></svg>' + steps.map((s, i) => `
+  <div class="wc"><div class="stop" style="background:${s[3]}"><span class="tag">Step</span><span class="num">0${i + 1}</span><span class="script">${s[0]}</span></div>
+  <b>${s[1]}</b><ul>${s[2].map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('');
+const wcs = [...wheel.querySelectorAll('.wc')];
+let WG = {};
+function layoutWheel() {
+  const mob = mobile(), R = mob ? 780 : 1100, step = mob ? 42 : 28, W = mob ? 240 : 300;
+  const top = wheel.parentElement.querySelector('.head').getBoundingClientRect().height + (mob ? 56 : 40);
+  wheel.style.top = (top + R) + 'px';
+  wcs.forEach((c) => c.style.setProperty('--W', W + 'px'));
+  const rr = R + 44, sz = rr * 2 + 40, ring = $('wring');
+  ring.setAttribute('viewBox', `0 0 ${sz} ${sz}`);
+  Object.assign(ring.style, { width: sz + 'px', height: sz + 'px', left: -sz / 2 + 'px', top: -sz / 2 + 'px' });
+  ring.innerHTML = `<circle cx="${sz / 2}" cy="${sz / 2}" r="${rr}" fill="none" stroke="#F2B84B" stroke-width="26" stroke-dasharray="2 8" opacity=".55"/>`;
+  WG = { R, step, W };
+}
+
+/* FAQ */
+const faqs = [
+  ['Is PodiGuide free?', 'Yes. Searching courses and a set number of chat questions every day cost nothing.'],
+  ['Is this the official UGC website?', 'No. PodiGuide is an independent guide built on the UGC Handbook 2024/25. Always apply through the official UGC process.'],
+  ['My Z-score isn\u2019t out yet. Can I still use it?', 'Yes. Leave the Z-score empty to see every course you are eligible for, then add it later to see your chances.'],
+  ['How accurate are the chances?', 'They compare your Z-score with six years of past cut-offs for your district. Cut-offs change every year, so treat them as a guide, not a guarantee.'],
+  ['Which languages can I use?', 'The app is in Sinhala, Tamil and English. Course names and handbook text stay in English, as in the official handbook.']
+];
+$('faqs').innerHTML = faqs.map((f, i) => `
+  <div class="qa${i === 0 ? ' on' : ''}"><button type="button" aria-expanded="${i === 0}"><span>${f[0]}</span><span class="pm" aria-hidden="true">+</span></button><div class="ans"><p>${f[1]}</p></div></div>`).join('');
+$('faqs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const qa = b.parentElement, open = !qa.classList.contains('on');
+  qa.classList.toggle('on', open); b.setAttribute('aria-expanded', open);
+});
+
+/* In-view triggers */
+const io = new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting) return;
+  const t = e.target;
+  if (t.id === 'folders') { t.classList.add('in'); setTimeout(() => [...t.children].forEach((f) => f.style.transitionDelay = '0ms'), 1600); }
+  else if (t.classList.contains('card')) { t.classList.add('in'); setTimeout(() => t.style.transitionDelay = '0ms', 1200); }
+  else if (t.classList.contains('fcard')) { t.classList.add('seen'); if (t === fcards[3]) typeAnswer(); }
+  else if (t.id === 'pie') t.classList.add('in');
+  else if (t.id === 'sea') t.classList.add('in');
+  io.unobserve(t);
+}), { threshold: .3 });
+[$('folders'), $('sea'), $('pie'), ...document.querySelectorAll('.card'), ...fcards].forEach((el) => io.observe(el));
+
+/* Scroll-linked frame */
+const pinP = (el) => { const r = el.getBoundingClientRect(), tot = r.height - innerHeight; return reduce ? 1 : tot <= 0 ? 1 : clamp(-r.top / tot); };
+function frame() {
+  const vh = innerHeight;
+  // hero tiles shrink away, logo stays
+  const ph = reduce ? 0 : clamp(scrollY / (vh * .75));
+  cells.forEach((c) => { if (!c.logo) { const k = clamp((ph - c.d * .5) / .5); c.cell.style.transform = k ? `scale(${1 - k})` : ''; } });
+  // word reveal
+  const r = rv.getBoundingClientRect();
+  const pw = reduce ? 1 : clamp((vh * .85 - r.top) / (r.height + vh * .35));
+  const n = Math.round(pw * ws.length); ws.forEach((w, i) => w.classList.toggle('lit', i < n));
+  // questions
+  const pq = pinP($('qpin')), e0 = seg(pq, 0, .14), mob = mobile();
+  const ins = (1 - e0) * (mob ? 14 : 32);
+  Object.assign($('qcard').style, { inset: `${ins + (mob ? 76 : 86) * (1 - e0)}px ${ins}px ${ins}px`, borderRadius: (1 - e0) * 28 + 'px' });
+  const sp = 24 + seg(pq, .1, .3) * (Math.min(innerWidth * .4, 400) - 24);
+  $('pl').style.transform = `translateX(calc(-50% - ${sp}px))`; $('pr').style.transform = `translateX(calc(-50% + ${sp}px))`;
+  chips.forEach((c, i) => c.classList.toggle('on', pq > .26 + i * .055));
+  if (pq > .82 && !$('answer').textContent) $('answer').textContent = 'Tap a question to see how PodiGuide answers it.';
+  // that's why
+  const py = pinP($('whypin')), e1 = seg(py, .05, .45), e2 = seg(py, .15, .62);
+  const hy = -(vh / 2 - (mob ? 115 : 128)) * e1;
+  $('whyh').style.transform = `translate(-50%,-50%) translateY(${hy}px) scale(${1 - .58 * e1})`;
+  const dw = $('dashw'), fit = Math.min(1, (vh - dw.offsetTop - 22) / dw.offsetHeight); // shrink on short screens so the cards stay in view
+  dw.style.transform = `translate(-50%, ${(1 - e2) * vh}px) scale(${fit})`;
+  [...$('helps').children].forEach((c, i) => { const k = seg(py, .52 + i * .1, .74 + i * .1); c.style.opacity = clamp(k * 2); c.style.transform = `translateY(${(1 - k) * 90}px)`; });
+  // handbook hunt
+  const pp = pinP($('huntpin')), h1 = seg(pp, .08, .42), h2 = seg(pp, .38, .58), h3 = seg(pp, .56, .8);
+  hcs.forEach((el, i) => { el.style.transform = `translate(${hoff[i][0] * h1}px, ${hoff[i][1] * h1}px) scale(${1 - .55 * h1}) rotate(${(i % 2 ? 1 : -1) * 20 * h1}deg)`; el.style.opacity = 1 - h1; });
+  $('ht1').style.opacity = $('ht2').style.opacity = 1 - h1;
+  Object.assign($('orb2').style, { opacity: h2, transform: `scale(${.6 + .4 * h2}) rotate(${(1 - h2) * -90}deg)` });
+  Object.assign($('fin').style, { opacity: h3, transform: `translateY(${(1 - h3) * 50}px)` });
+  $('sideL').style.opacity = $('sideR').style.opacity = h3;
+  // stacking feature cards
+  if (innerWidth > 900) {
+    const tops = fcards.map((f) => f.getBoundingClientRect().top);
+    fcards.forEach((f, i) => {
+      let s = 0;
+      for (let j = i + 1; j < fcards.length; j++) { const h = f.offsetHeight; s += clamp(1 - (tops[j] - tops[i] - 18 * (j - i)) / h); }
+      f.style.transform = s ? `scale(${1 - .045 * s})` : '';
+    });
+  } else fcards.forEach((f) => f.style.transform = '');
+  // wheel
+  const pr = pinP($('wheelpin')), ang = -pr * (steps.length - 1) * WG.step, act = Math.round(pr * (steps.length - 1));
+  wcs.forEach((c, i) => {
+    const a = i * WG.step + ang;
+    c.style.transform = `rotate(${a}deg) translate(-50%, ${-WG.R}px)`;
+    c.style.opacity = Math.abs(a) > 75 ? 0 : 1; c.style.zIndex = i === act ? 2 : 1;
+  });
+  $('wring').style.transform = `rotate(${ang}deg)`;
+}
+let tick = false;
+addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(() => { frame(); tick = false; }); } }, { passive: true });
+function layout() { buildPix(); layoutHunt(); layoutWheel(); frame(); }
+addEventListener('resize', layout);
+layout();
+
+/* Light / dark switch */
+const modeLabel = () => $('mode').setAttribute('aria-label', document.documentElement.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+modeLabel();
+$('mode').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('podi-mockup-theme', next); } catch (e) {}
+  PCOL = cssList('--pix');
+  buildPix(); modeLabel();
+});
+</script>
+</body>
+</html>

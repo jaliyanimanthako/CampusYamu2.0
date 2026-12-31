@@ -6,7 +6,9 @@ import {
   setLocalAuthSession,
 } from "../auth/supabase.ts";
 import { AnimalAvatar, AVATARS, saveAvatar, type AvatarId } from "./AnimalAvatar.tsx";
-import { ArrowRightIcon } from "./BrandMark.tsx";
+import { cx } from "../styles/tiles/cx.ts";
+
+const c = cx();
 
 interface AvatarPickerModalProps {
   initialAvatar?: AvatarId;
@@ -51,40 +53,22 @@ export function AvatarPickerModal({
   };
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="av-modal-title">
-      <div className="modal-card">
-        <div>
-          <span className="label">One last step</span>
-          <h2 id="av-modal-title" style={{ marginTop: 8, fontSize: "clamp(24px, 3vw, 32px)" }}>
-            Choose your <span className="accent">avatar.</span>
-          </h2>
-          <p className="muted" style={{ margin: "8px 0 0", fontSize: 15 }}>
-            Pick your animal friend now. It cannot be changed later.
-          </p>
-        </div>
-
-        <div className="avatar-grid" style={{ justifyContent: "center" }} role="group" aria-label="Choose your animal avatar">
+    <div className={c("tk veil")} role="dialog" aria-modal="true" aria-labelledby="av-modal-title">
+      <div className={c("pop")}>
+        <h2 id="av-modal-title">
+          Choose your <em>avatar.</em>
+        </h2>
+        <p className={c("muted")}>Pick your animal friend now. It cannot be changed later.</p>
+        <div className={c("avs")} role="group" aria-label="Choose your animal avatar">
           {AVATARS.map((av) => (
-            <button
-              key={av.id}
-              type="button"
-              className="avatar-opt"
-              aria-pressed={selected === av.id}
-              onClick={() => setSelected(av.id)}
-            >
+            <button key={av.id} type="button" aria-pressed={selected === av.id} onClick={() => setSelected(av.id)}>
               <AnimalAvatar id={av.id} size={48} />
-              <span>{av.label}</span>
+              {av.label}
             </button>
           ))}
         </div>
-
-        <button
-          type="button"
-          className="btn block"
-          disabled={busy}
-          onClick={() => void handleConfirm()}
-        >
-          {busy ? "Saving…" : "Save & continue"} <ArrowRightIcon />
+        <button type="button" className={c("btn")} disabled={busy} onClick={() => void handleConfirm()}>
+          {busy ? "Saving…" : "Save and continue"} <i aria-hidden="true">→</i>
         </button>
       </div>
     </div>
