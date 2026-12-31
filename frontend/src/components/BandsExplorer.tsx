@@ -78,6 +78,7 @@ export function BandsExplorer({
       competitive: [],
       reach: [],
       unlikely: [],
+      rarely_selected: [],
       no_history: [],
     };
     for (const band of BAND_ORDER) {

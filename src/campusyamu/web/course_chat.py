@@ -72,6 +72,7 @@ from .guardrail import ScopeGuard, Verdict
 from .university_pages import UniversityPages
 from campusyamu.prompts.course_chat import COURSE_CHAT_STREAM_FORMAT, STREAM_META_START
 from campusyamu.prompts.course_chat import COURSE_CHAT_SYSTEM as SYSTEM_PROMPT
+from campusyamu.prompts.course_chat import HANDBOOK_YEAR, RESEARCH_DONE
 
 log = logging.getLogger(__name__)
 
@@ -89,7 +90,7 @@ SEARCH_RETRY_SECONDS = 60
 REPORT_FIELDS = (
     "uni_code", "course_name", "university", "site", "band", "predicted_cutoff", "uncertainty",
     "latest_cutoff", "latest_year", "expected_margin", "years_met", "years_compared",
-    "historical_alignment", "evidence_confidence", "zscore_note", "car_min", "bus_min_est", "road_km",
+    "historical_alignment", "evidence_confidence", "zscore_note", "nqc_years", "new_course", "car_min", "bus_min_est", "road_km",
     "status", "ol_met", "ol_failed", "ol_unknown", "aptitude_test", "preference_score",
     "preference_marks", "order3_position", "order3_note", "parts",
 )
@@ -194,6 +195,46 @@ def parse_meta(raw: str | None) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
+STARTED = re.compile(r"\bresearch(?:ing)?\b(?:(?!\bnot\b|n['\u2019]t\b|\bnever\b)[^.!?\n]){0,40}\b(?:started|begun|under\s?way)\b"
+                     r"|\b(?:started|starting|begun)\s+(?:(?:the|that|this|your|web|online)\s+)*research\b", re.I)
+NOT_STARTED = re.compile(r"(?:\bnot|n['\u2019]t|\bnever|\bbefore|\bonce|\bif|\bwhen)\b[^.!?\n]{0,40}$", re.I)
+
+
+def says_research_started(answer: str) -> bool:
+    """True when the answer tells the student that the web research has started. The model sometimes says so
+    without setting start_career_research; the research is then started, so what the student was told is true."""
+
+    return any(not NOT_STARTED.search(answer[:m.start()]) for m in STARTED.finditer(answer or ""))
+
+
+# A student asking for the web research itself (English; other languages rely on the prompt).
+_RESEARCH = r"research(?!\s+(?:projects?|papers?|thesis|work|degrees?|methods?|components?|opportunit\w+|areas?|topics?|centres?|facilities))"
+ASKS = re.compile(
+    r"\b(?:research|search|google|browse|look(?:\s+\w+){0,4}\s+up|look|find|check)\b[^.?!\n]{0,70}\b(?:web|internet|online)\b"
+    r"|\b(?:do|start|run|begin|redo|restart)\s+(?:(?:the|that|this|a|some|more|your|web|online|internet|new)\s+)*(?:web\s+)?" + _RESEARCH + r"\b"
+    r"|^(?:(?:please|pls|yes|yeah|ok|okay|can you|could you|will you|then)[\s,]+)*" + _RESEARCH + r"\s+(?:this|it|that|the|about|on|more|for|again)\b",
+    re.I)
+NOT_ASKING = re.compile(r"\b(?:do\s?n[o']t|don\u2019t|do not|not|never|stop|(?:can|could|do|did|should|will|may|must) (?:i|we|they|students)"
+                        r"|where|how|did you|have you|was|were|is it|is there|are there)\b", re.I)
+AGAIN = re.compile(r"^(?:(?:please|pls|yes|yeah|ok|okay|can you|could you|then)[\s,]+)*"
+                   r"(?:(?:start|try|do|run|search|look)(?:\s+(?:it|that|this))?(?:\s+over)?\s+again|retry|restart(?:\s+it)?|redo(?:\s+it)?)\b", re.I)
+YES = re.compile(r"^(?:yes|yeah|yep|yea|ya|sure|ok|okay|okey|please|pls|go ahead|do it|do that|start it|start)\b[\w\s,'!.]{0,30}$", re.I)
+OFFER = re.compile(r"(?:would you like|do you want|shall i|should i|want me to|just ask me to|just say)\b", re.I)
+
+
+def asks_for_research(question: str, last_answer: str = "", state: str = "") -> bool:
+    """True when the message itself asks for the web research ("search the web for this", "start again" after a run
+    that stopped) or says yes to the chat's offer of it: it starts at once, without asking the student again."""
+
+    text = " ".join(str(question or "").split())
+    about = re.search(r"\bresearch", last_answer or "", re.I) is not None
+    if YES.match(text) and about and OFFER.search(last_answer):
+        return True
+    if AGAIN.match(text) and (about or state in ("stopped", "failed")):
+        return True
+    return ASKS.search(text) is not None and not NOT_ASKING.search(text)
+
+
 def cited_ids(text: str, known: set[str]) -> list[str]:
     """Source ids cited inline ([S1], [R], [S1, H2] ...), in order of first use, limited to `known`."""
 
@@ -211,6 +252,7 @@ class CourseChat:
                  websites: UniversityPages | None = None, memory: ChatMemory | None = None,
                  guard: ScopeGuard | None = None) -> None:
         self.handbook = handbook or HandbookCourseIndex()
+        self.system_prompt = SYSTEM_PROMPT
         self.memory = memory
         self.guard = guard                              # None: no scope check (the prompt's rules only)
         self._pool: ThreadPoolExecutor | None = None
@@ -226,6 +268,12 @@ class CourseChat:
         self._search_error: str | None = None
         self._search_failed_at = 0.0
         self.stream_model: Any = None                   # tests: a fake LangChain chat model for streaming
+
+    def use_handbook(self, handbook: HandbookCourseIndex, year: str) -> None:
+        """Answer from this handbook from now on (a new book went live while the server runs)."""
+
+        self.handbook = handbook
+        self.system_prompt = SYSTEM_PROMPT.replace(f"UGC {HANDBOOK_YEAR} handbook", f"UGC {year} handbook")
 
     def rewriter(self) -> ChatMemory:
         """Rewrites a Sinhala or Tamil question into English for the search. The chat's memory when there is one,
@@ -358,7 +406,8 @@ class CourseChat:
 
     def request_payload(self, question: str, course: dict[str, Any], student: dict[str, Any],
                         history: list[dict[str, str]], sources: list[dict[str, Any]],
-                        memory: dict[str, Any] | None = None, trim_history: bool = True) -> dict[str, Any]:
+                        memory: dict[str, Any] | None = None, trim_history: bool = True,
+                        research: dict[str, Any] | None = None) -> dict[str, Any]:
         """trim_history=False: the turns come from memory, already cut to its token budget."""
 
         turns = []
@@ -371,6 +420,8 @@ class CourseChat:
             "student": {k: _trim(v) for k, v in student.items()},
             "sources": [{k: s[k] for k in ("id", "title", "citation", "text")} for s in sources],
         }
+        have = [s["id"] for s in sources if s["id"] in ("W", "D", "C")]
+        context["web_research"] = {**(research or {"state": "not_started"}), "results_in_sources": have or "none"}
         if memory:
             context["memory"] = memory
         schema = {
@@ -385,7 +436,7 @@ class CourseChat:
         }
         return {
             "model": self.model, "store": False, "max_output_tokens": 1500,
-            "input": [{"role": "system", "content": SYSTEM_PROMPT},
+            "input": [{"role": "system", "content": self.system_prompt},
                       {"role": "system", "content": "Context:\n" + json.dumps(context, ensure_ascii=False, default=str)},
                       *turns, {"role": "user", "content": question}],
             "text": {"format": {"type": "json_schema", "name": "course_answer", "strict": True, "schema": schema}},
@@ -430,10 +481,12 @@ class CourseChat:
 
     def ask(self, question: str, course: dict[str, Any], student: dict[str, Any] | None = None,
             history: list[dict[str, str]] | None = None, user_id: str | None = None,
-            on_token: Callable[[str], None] | None = None, recall_future: Future | None = None) -> dict[str, Any]:
+            on_token: Callable[[str], None] | None = None, recall_future: Future | None = None,
+            research: dict[str, Any] | None = None) -> dict[str, Any]:
         """Answer one question. With a user_id (and memory configured) the earlier turns come from memory
         and `history` is ignored; the turn is saved afterwards (in the background). With `on_token`, the answer is
         streamed: on_token(piece) as it is written (a refusal arrives whole, in the result, with no pieces).
+        `research`: where the web research for this course stands (CareerResearchJobs.for_chat).
         `recall_future`: the memory.recall() the caller already started (so it ran while the limits were checked)."""
 
         question = " ".join(str(question or "").split())[:MAX_QUESTION]
@@ -477,11 +530,25 @@ class CourseChat:
         else:
             search_question, sources, source_notes = find()
         notes += source_notes
+        # research runs only when the student asks, and only while something is still missing
+        kinds = {s["kind"] for s in sources}
+        possible = (research or {}).get("state") not in ("running", "busy") and not (
+            "career_outlook" in kinds
+            and ("university_website" in kinds or not (self.websites is not None and self.websites.enabled)))
+        last = next((str(t.get("content") or "") for t in reversed(history or []) if t.get("role") == "assistant"), "")
+        asked_for_it = possible and asks_for_research(question, last, str((research or {}).get("state") or ""))
+        if asked_for_it:
+            research = {**(research or {"state": "not_started"}), "requested_now": True}
         payload = self.request_payload(question, course, student or {}, history or [], sources,
-                                       memory=recall.context() if recall else None, trim_history=recall is None)
+                                       memory=recall.context() if recall else None, trim_history=recall is None,
+                                       research=research)
         raw = self._stream(payload, sources, on_token) if on_token else self._call(payload)
         known = {s["id"] for s in sources}
         used = [s for s in raw.get("sources_used", []) if s in known]
+        start = bool(raw.get("start_career_research")) or asked_for_it
+        if not start and says_research_started(str(raw.get("answer", ""))):
+            log.warning("the chat said the research started without the flag (%s): starting it", course.get("uni_code"))
+            start = True
         result = {
             "answer": str(raw.get("answer", "")).strip() or "Sorry, I could not answer that.",
             "status": raw.get("status") if raw.get("status") in STATUSES else "answered",
@@ -489,12 +556,7 @@ class CourseChat:
                         for s in sources if s["id"] in used],
             "career_research": any(s["kind"] == "career_outlook" for s in sources),
             "website_research": any(s["kind"] == "university_website" for s in sources),
-            # research runs only when the student asks, and only while something is still missing
-            "start_career_research": bool(raw.get("start_career_research")) and raw.get("status") != "out_of_scope"
-            and not (
-                any(s["kind"] == "career_outlook" for s in sources)
-                and (any(s["kind"] == "university_website" for s in sources)
-                     or not (self.websites is not None and self.websites.enabled))),
+            "start_career_research": start and possible and raw.get("status") != "out_of_scope",
             "notes": notes, "model": self.model,
             "search_question": search_question,
         }
@@ -507,3 +569,26 @@ class CourseChat:
             except Exception as exc:
                 notes.append(f"this turn was not saved to memory ({str(exc)[:120]})")
         return result
+
+    def research_answer(self, course: dict[str, Any], student: dict[str, Any] | None, asked: list[str],
+                        user_id: str) -> dict[str, Any] | None:
+        """The answer the chat adds by itself when the web research the student asked for has finished: to what they
+        asked (`asked`: their last messages, oldest first, the last one started the research), from the new sources.
+        Saved in their chat; None when there is no chat any more (deleted meanwhile) or nothing to say."""
+
+        uni_code = str(course.get("uni_code") or "")
+        if self.memory is None or self.memory.recall(user_id, uni_code).conversation is None:
+            return None
+        sources, _ = self.sources(course, " ".join(asked)[-MAX_QUESTION:])
+        recall = self.memory.recall(user_id, uni_code)
+        lines = "\n".join(f"- {a[:MAX_QUESTION]}" for a in asked)
+        payload = self.request_payload(RESEARCH_DONE + lines, course, student or {}, [], sources,
+                                       memory=recall.context(), research={"state": "finished"})
+        raw = self._call(payload)
+        answer = str(raw.get("answer") or "").strip()
+        if not answer or raw.get("status") == "out_of_scope":
+            return None
+        used = set(raw.get("sources_used") or [])
+        cited = [{k: s[k] for k in ("id", "kind", "title", "citation", "links") if k in s}
+                 for s in sources if s["id"] in used]
+        return {"answer": answer, "sources": cited} if self.memory.save_answer(user_id, uni_code, answer, cited) else None

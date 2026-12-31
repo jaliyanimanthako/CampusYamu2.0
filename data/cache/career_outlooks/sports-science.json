@@ -1,0 +1,575 @@
+{
+ "course": "Sports Science",
+ "region": "Sri Lanka",
+ "generated_at": "2026-12-31T18:17:33.941321+00:00",
+ "status": "success",
+ "model": "gpt-4o-mini",
+ "web_source": "TavilyClient",
+ "horizon_years": 5,
+ "collection": {
+  "retained_after_deduplication": 37,
+  "trusted_sources": 3,
+  "career_paths": [
+   "physical education teacher",
+   "dietician",
+   "nutritionist",
+   "performance analyst",
+   "sports coach",
+   "sports therapist",
+   "fitness center manager",
+   "sports administrator"
+  ],
+  "emerging_areas": [
+   "sleep science in sports",
+   "data-driven performance analysis",
+   "psychosocial demands management",
+   "sustainability in sports governance",
+   "wearable technology analysis"
+  ]
+ },
+ "analysis": {
+  "course": "Sports Science",
+  "status": "success",
+  "analysis_context": {
+   "analysis_year": 2026,
+   "expected_entry_year": 2031,
+   "horizon_years": 5,
+   "evidence_collected_at": "2026-12-31T18:16:12.170354+00:00",
+   "confidence_ratings_lowered": 2,
+   "specificity_problems_found": 3,
+   "revised": true,
+   "generic_items_dropped": 2,
+   "advice_or_advert_sentences_removed": 0,
+   "remaining_problems": []
+  },
+  "evidence_synthesis": [
+   {
+    "theme": "Local Job Market",
+    "key_details": [
+     "Current job openings in sports science include roles such as physical education teachers, sports coaches, and fitness center managers in Sri Lanka (E001, E002, E010).",
+     "High demand for sports coaching positions, particularly in academic and competitive settings (E010).",
+     "Significant competition for roles, with a notable mismatch between available positions and qualified applicants (E012)."
+    ],
+    "takeaway": "The local job market features a variety of roles in sports science, primarily in coaching and education, but faces challenges from high unemployment among educated youth and competitive application processes.",
+    "agreement": "mixed",
+    "evidence_refs": [
+     "E001",
+     "E002",
+     "E010",
+     "E012"
+    ]
+   },
+   {
+    "theme": "Emerging Trends and Specialisations",
+    "key_details": [
+     "Emerging areas include data-driven performance analysis and sustainability in sports management (E022, E024).",
+     "Technological advancements such as wearable technology and AI tools for athlete performance monitoring are gaining prominence (E030, E031).",
+     "ISO 20121 certification is becoming essential for sports organizations to implement sustainability in events (E032, E033)."
+    ],
+    "takeaway": "Emerging specializations in sports science are increasingly focused on technology integration, sustainability practices, and data analytics in performance optimization.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E022",
+     "E024",
+     "E032",
+     "E033"
+    ]
+   },
+   {
+    "theme": "Career Pathways and Further Study",
+    "key_details": [
+     "Graduate roles can include sports coaching, performance analysis, fitness management, and dietetics post-Bachelor's in Sports Science (E006, E008, E017).",
+     "Further study may enhance qualifications for specialized roles in sports science and is supported by institutions like the University of Sri Jayewardenepura (E006, E015).",
+     "Licensing and certification are often required for roles like dietitian and sports therapist (E004)."
+    ],
+    "takeaway": "Further education in sports science can open up more specialized and lucrative career pathways, particularly in areas such as performance nutrition and sports therapy.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E006",
+     "E008",
+     "E004"
+    ]
+   },
+   {
+    "theme": "Global Outlook and Opportunities",
+    "key_details": [
+     "Global trends indicate a continued rise in demand for sports scientists, driven by increasing investment in health and wellness (E004, E022).",
+     "International certifications, such as those from established bodies like ACSM and ESSA, may offer pathways to global opportunities (E035).",
+     "Turkey and the United Arab Emirates are particularly noted for recruiting sports professionals including nutritionists and therapists (E005, E009)."
+    ],
+    "takeaway": "International opportunities in sports science tend to be more abundant, with higher compensation available abroad, particularly in developed markets.",
+    "agreement": "consistent",
+    "evidence_refs": [
+     "E004",
+     "E005",
+     "E009"
+    ]
+   }
+  ],
+  "course_introduction": {
+   "overview": "Sports Science combines physical education, health, and human physiology to enhance athletic performance and promote wellness. Students learn about exercise physiology, sports nutrition, and coaching techniques.",
+   "career_paths": [
+    {
+     "role": "Physical Education Teacher",
+     "what_you_do": "Teach students about physical fitness and sports."
+    },
+    {
+     "role": "Dietician/Nutritionist",
+     "what_you_do": "Advise clients on nutrition to improve health and performance."
+    },
+    {
+     "role": "Sports Coach",
+     "what_you_do": "Train athletes and develop their skills in specific sports."
+    },
+    {
+     "role": "Fitness Center Manager",
+     "what_you_do": "Oversee operations and programs in fitness facilities."
+    },
+    {
+     "role": "Performance Analyst",
+     "what_you_do": "Analyze athlete performance data to improve outcomes."
+    }
+   ],
+   "evidence_refs": [
+    "E001",
+    "E006",
+    "E020"
+   ]
+  },
+  "future_swot": {
+   "strengths": [
+    {
+     "course_specifics": [
+      "Comprehensive degree covering exercise physiology and sports psychology",
+      "Collaboration with leading academic departments at USJP"
+     ],
+     "finding": "The Sports Science program at USJP provides a comprehensive education in various aspects of sports performance and health, enhancing employability across diverse roles in the field.",
+     "evidence_refs": [
+      "E006",
+      "E020"
+     ],
+     "reasoning_type": "direct_evidence",
+     "confidence": "medium"
+    },
+    {
+     "course_specifics": [
+      "Implementation of modern coaching and sports science principles",
+      "Integration of technology such as AI for performance analysis"
+     ],
+     "finding": "The growing emphasis on technology and modern methodologies in training and performance analysis is a major strength for graduates in sports science.",
+     "evidence_refs": [
+      "E030",
+      "E031"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    }
+   ],
+   "weaknesses": [
+    {
+     "course_specifics": [
+      "High unemployment rate among graduates",
+      "Challenges in aligning skill sets with market demands"
+     ],
+     "finding": "Despite having a degree, many graduates face unemployment challenges due to a gap in the practical skills expected by employers in the sports sector.",
+     "evidence_refs": [
+      "E012",
+      "E003"
+     ],
+     "reasoning_type": "direct_evidence",
+     "confidence": "medium"
+    }
+   ],
+   "opportunities": [
+    {
+     "course_specifics": [
+      "Integration of data analytics for performance improvement",
+      "Growth of ISO 20121 certification among sports organizations"
+     ],
+     "finding": "As sports organizations increasingly focus on data analytics and sustainability practices, emerging opportunities in these niches are likely to expand significantly for graduates.",
+     "evidence_refs": [
+      "E022",
+      "E032"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    },
+    {
+     "course_specifics": [
+      "Regulatory reforms generating demand for skilled professionals",
+      "Collaboration with international organizations for governance best practices"
+     ],
+     "finding": "Recent governance reforms in Sri Lanka are creating new administrative career pathways, which could enhance job availability in sports management roles.",
+     "evidence_refs": [
+      "E027",
+      "E028"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    }
+   ],
+   "threats": [
+    {
+     "course_specifics": [
+      "Increase in emigration of skilled professionals",
+      "Preference for overseas jobs by graduates"
+     ],
+     "finding": "A trend of skilled graduates seeking employment abroad may deplete local talent pools in the sports science field, threatening local job availability.",
+     "evidence_refs": [
+      "E003",
+      "E012"
+     ],
+     "reasoning_type": "forward_inference",
+     "confidence": "medium"
+    }
+   ]
+  },
+  "local_vs_overseas": {
+   "label": "overseas_stronger",
+   "explanation": "Overseas opportunities in sports science, especially with higher salaries and demand for specialized roles, appear stronger than those in Sri Lanka.",
+   "evidence_refs": [
+    "E004",
+    "E005",
+    "E009"
+   ]
+  },
+  "further_study": {
+   "role": "helpful",
+   "explanation": "Further study or certification can enhance career prospects, especially in specialized fields like nutrition and performance analysis, which are highly regarded.",
+   "evidence_refs": [
+    "E004",
+    "E035"
+   ]
+  },
+  "niche_specialisations": [
+   {
+    "area": "Data-driven performance analysis",
+    "why_it_matters": "Technological advancements are driving the need for professionals skilled in performance metrics and optimization, responding to both local and global trends.",
+    "evidence_refs": [
+     "E022",
+     "E030"
+    ]
+   },
+   {
+    "area": "ISO 20121 Certification",
+    "why_it_matters": "This standard aids in promoting sustainability in sports management, which is increasingly critical to event planning and governance.",
+    "evidence_refs": [
+     "E032",
+     "E033"
+    ]
+   }
+  ],
+  "overall_outlook": {
+   "label": "positive",
+   "summary": "The outlook for sports science graduates entering the job market in 2031 appears positive, with expanding roles in coaching, performance analysis, and management. Technological advancements and sustainability trends are shaping new opportunities. However, competition and economic conditions could impact job availability, making it crucial for graduates to build skills in emerging areas.",
+   "evidence_refs": [
+    "E011",
+    "E012"
+   ],
+   "confidence": "medium"
+  },
+  "limitations": [
+   "The evidence primarily focuses on roles available currently and may not accurately reflect future changes in the job market.",
+   "Limited local data on salary expectations and specific employer needs could affect the completeness of the analysis.",
+   "Community discussion sources reflect anecdotes from a small group and may not represent the broader job market experience."
+  ]
+ },
+ "evidence_index": [
+  {
+   "evidence_id": "E001",
+   "title": "Sports and Wellness Jobs in Sri Lanka [ Job Vacancies] | ikmanJobs",
+   "url": "https://ikman.lk/en/ads/sri-lanka/sports-and-wellness-jobs",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E002",
+   "title": "National Institute of Sports Science (NISS) Jobs in Sri Lanka",
+   "url": "https://job.govdoc.lk/category/national-institute-of-sports-science",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E003",
+   "title": "Uncovering Sri Lanka’s hidden and often overlooked talent crisis | Daily FT",
+   "url": "https://www.ft.lk/columns/Uncovering-Sri-Lanka-s-hidden-and-often-overlooked-talent-crisis/4-793010",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_challenges"
+  },
+  {
+   "evidence_id": "E004",
+   "title": "Dietitians and Nutritionists : Occupational Outlook Handbook: : U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/ooh/healthcare/dietitians-and-nutritionists.htm",
+   "source_tier": "global_official",
+   "trusted": true,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E005",
+   "title": "Kavindu Wijerathne - physical Education Teacher,sports coach ...",
+   "url": "https://lk.linkedin.com/in/kavindu-wijerathne-1632b5186",
+   "source_tier": "local_live_jobs",
+   "trusted": true,
+   "query_category": "international_pathways"
+  },
+  {
+   "evidence_id": "E006",
+   "title": "UGC approved the Establishment of the Department of Sports Science at USJP – Faculty of Applied Sciences",
+   "url": "https://science.sjp.ac.lk/blog/ugc-approved-the-establishment-of-the-department-of-sports-science-at-usjp",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "further_study"
+  },
+  {
+   "evidence_id": "E007",
+   "title": "Sports Industry 5.0: reimagining sport through technology, humanity, and sustainability",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12713203",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E008",
+   "title": "Sports Science & Medicine Technician",
+   "url": "https://srilankacricket.lk/wp-content/uploads/2017/11/Sports-Science-Medicine-Technician-Quarter-BW-1.pdf",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "career_paths"
+  },
+  {
+   "evidence_id": "E009",
+   "title": "Need an advice from physical Science degree holders",
+   "url": "https://www.reddit.com/r/ask_srilanka/comments/1uvdtva/need_an_advice_from_physical_science_degree/",
+   "source_tier": "community_discussion",
+   "trusted": false,
+   "query_category": "community_signals"
+  },
+  {
+   "evidence_id": "E010",
+   "title": "Sports Coach Jobs in Sri Lanka — Salary, Skills & Career Path | paths.lk",
+   "url": "https://www.paths.lk/career-paths/sports-coach",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E011",
+   "title": "How the Global Sports Economy Works — Lessons from the World and India, and What Sri Lanka Can Do Next | Sri Lankan Sports TV",
+   "url": "https://srilankansportstv.com/how-the-global-sports-economy-works-lessons-from-the-world-and-india-and-what-sri-lanka-can-do-next",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E012",
+   "title": "Where is Sri Lanka’s job market falling short? | The Morning",
+   "url": "https://www.themorning.lk/articles/yHuq4N2iZh5pH9mw0ogS",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_challenges"
+  },
+  {
+   "evidence_id": "E013",
+   "title": "2027 Physical Education Degree Careers Ranked by Salary, Growth, and Work-Life Balance | Research.com",
+   "url": "https://research.com/physical-education/physical-education-degree-careers-ranked-by-salary-growth-and-work-life-balance",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E014",
+   "title": "Personal trainer/Nutritionist in Ranala, Colombo - TeacherOn",
+   "url": "https://www.teacheron.com/personal_trainer_nutritionist-tutors-in-ranala",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "international_pathways"
+  },
+  {
+   "evidence_id": "E015",
+   "title": "Evolution and Overview – Department of Sports Science",
+   "url": "https://science.sjp.ac.lk/sports/about/evolution-and-overview",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "further_study"
+  },
+  {
+   "evidence_id": "E016",
+   "title": "2027 Sports Science Job Market Report: Open Roles, Salary Bands, and Hiring Momentum | Research.com",
+   "url": "https://research.com/degrees/sports-science-job-market-report-open-roles-salary-bands-hiring-momentum",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "emerging_specialisations"
+  },
+  {
+   "evidence_id": "E017",
+   "title": "Sports Medicine & Exercise Physiology Jobs in Sri Lanka",
+   "url": "https://www.academicjobs.com/lk/higher-ed-jobs/medicine-jobs/sports-medicine-exercise-physiology-jobs",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "career_paths"
+  },
+  {
+   "evidence_id": "E018",
+   "title": "I’m 27 years old and from Sri Lanka. I’m planning to sit for the G.C.E. A/L examination in August 2028",
+   "url": "https://www.reddit.com/r/ask_srilanka/comments/1vypjcp/im_27_years_old_and_from_sri_lanka_im_planning_to/",
+   "source_tier": "community_discussion",
+   "trusted": false,
+   "query_category": "community_signals"
+  },
+  {
+   "evidence_id": "E019",
+   "title": "Nirmalath_Cooray_CV_SL1.pdf - Physical Education",
+   "url": "https://www.scribd.com/document/1091498438/Nirmalath-Cooray-CV-SL1-pdf",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_live_jobs"
+  },
+  {
+   "evidence_id": "E020",
+   "title": "Sports Science Jobs Sri Lanka | Academic Jobs",
+   "url": "https://www.academicjobs.com/en-lk/sports-science-jobs",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E021",
+   "title": "Beyond Algorithms: The Data Ecosystem Behind Ai-Driven Personalized Sports Performance - Gatorade Sports Science Institute",
+   "url": "https://www.gssiweb.org/sports-science-exchange/article/beyond-algorithms--the-data-ecosystem-behind-ai-driven-personalized-sports-performance",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E022",
+   "title": "The Future of Sports Science Research - Human Expertise Enhanced by AI",
+   "url": "https://sportscienceai.com/posts/2025-01-04_the-future-of-sports-science-research",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E023",
+   "title": "Sports Science AI – 精准健康与医学观察实验室",
+   "url": "https://sites.duke.edu/dukesail/sportai",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E024",
+   "title": "Frontiers | Environmental sustainability in sports events: specifications for responsible management",
+   "url": "https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2026.1749862/full",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E025",
+   "title": "Sustainability in Sport Management | AISTS",
+   "url": "https://aists.org/sport-management-sustainability",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E026",
+   "title": "Frontiers | Twin transformation as a strategic approach in sport management: the synergy of digitalization and sustainability in sports",
+   "url": "https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2024.1403793/full",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E027",
+   "title": "Major Shake-Up in Sports Governance: New 2025 Regulations Reform National Sports Bodies in Sri Lanka | Sri Lankan Sports TV",
+   "url": "https://srilankansportstv.com/major-shake-up-in-sports-governance-new-2025-regulations-reform-national-sports-bodies-in-sri-lanka",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "field_sources"
+  },
+  {
+   "evidence_id": "E028",
+   "title": "Sports Ministry presents fresh set of regulations to all NSAs | Print Edition - The Sunday Times, Sri Lanka",
+   "url": "https://www.sundaytimes.lk/250525/sports/sports-ministry-present-fresh-set-of-regulations-to-all-nsas-599491.html",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "field_sources"
+  },
+  {
+   "evidence_id": "E029",
+   "title": "Sri Lanka Cricket Bill 2026: A New Legal Framework for Governing the Country’s Most Powerful Sport",
+   "url": "https://www.conciliumjurist.lk/blog/sri-lanka-cricket-bill-2026-a-new-legal-framework-for-governing-the-countrys-most-powerful-sport",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "field_sources"
+  },
+  {
+   "evidence_id": "E030",
+   "title": "10 Best AI Tools for Sport Scientists & Coaches in 2026",
+   "url": "https://litslink.com/blog/10-ai-tools-for-sports-science-and-player-analytics-in-2026",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E031",
+   "title": "Top 5 Tools for Sports Scientists in 2025 (and Why Sports Science AI Stands Out)",
+   "url": "https://sportscienceai.com/posts/2025-01-04_top-5-tools-for-sports-scientists-in-2025",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "global_outlook"
+  },
+  {
+   "evidence_id": "E032",
+   "title": "Go Green program recognized with ISO 20121 certification",
+   "url": "https://www.philadelphiaeagles.com/news/go-green-program-recognized-with-iso-20121-certification",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E033",
+   "title": "World Athletics achieves re-certification of ISO 20121, the leading sustainable event management international standard",
+   "url": "https://worldathletics.org/organisation/news/world-athletics-iso-20121-international-standard-sustainable-event-management",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E034",
+   "title": "World Athletics receives ISO 20121 certification for its Sustainable Event Management System | World Athletics",
+   "url": "https://worldathletics.org/organisation/news/iso-20121-certification-sustainable-event-management-system",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "local_market"
+  },
+  {
+   "evidence_id": "E035",
+   "title": "Accreditation Associations for working in the sport sciences",
+   "url": "https://www.topendsports.com/testing/accreditation.htm",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "field_sources"
+  },
+  {
+   "evidence_id": "E036",
+   "title": "Approved and accredited courses - FSE - ARU",
+   "url": "https://www.aru.ac.uk/science-and-engineering/psychology-sport-and-sensory-science/about-us/approved-and-accredited-courses",
+   "source_tier": "other",
+   "trusted": false,
+   "query_category": "field_sources"
+  },
+  {
+   "evidence_id": "E037",
+   "title": "International Confederation of Sport and Exercise Science Practice",
+   "url": "https://au.linkedin.com/company/icsesp",
+   "source_tier": "local_live_jobs",
+   "trusted": true,
+   "query_category": "field_sources"
+  }
+ ]
+}

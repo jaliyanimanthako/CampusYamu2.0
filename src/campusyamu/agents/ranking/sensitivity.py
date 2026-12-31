@@ -14,7 +14,7 @@ from typing import Any, Iterable
 
 from campusyamu.core import settings
 
-from .ranking import CUTOFF_WEIGHT, DEFAULT_LIMIT, DISTANCE_MODE, distance_parts
+from .ranking import CUTOFF_WEIGHT, DEFAULT_LIMIT, DISTANCE_MODE, RARE, _demand, distance_parts
 
 NUDGE = settings.get("what_if.nudge", 1.5)
 PROFILES: dict[str, dict[str, float]] = {
@@ -41,7 +41,7 @@ CLOSE_GAP = settings.get("what_if.close_gap", 0.15)  # score points between neig
 
 def _ranks(parts: list[tuple[dict[str, Any], dict[str, float]]], weights: dict[str, float]) -> dict[str, tuple[int, float]]:
     scored = [(sum(weights[k] * v for k, v in p.items()), r) for r, p in parts]
-    scored.sort(key=lambda sr: (-sr[0], sr[1]["car_min"], -sr[1]["latest_cutoff"], sr[1]["uni_code"]))
+    scored.sort(key=lambda sr: (-sr[0], sr[1]["car_min"], _demand(sr[1]), sr[1]["uni_code"]))
     return {r["uni_code"]: (i, round(score, 2)) for i, (score, r) in enumerate(scored, 1)}
 
 
@@ -102,7 +102,8 @@ def analyse(rows: Iterable[dict[str, Any]], limit: int | None = DEFAULT_LIMIT, w
         "thresholds": {"notable_move": NOTABLE_MOVE, "safe_top": SAFE_TOP, "close_gap": CLOSE_GAP,
                        "list_size": top, "options_ranked": len(parts)},
         "courses": courses,
-        "safe_picks": [c["uni_code"] for c in courses if c["in_list"] and c["worst_rank"] <= SAFE_TOP],
+        "safe_picks": [c["uni_code"] for c in courses if c["in_list"] and c["worst_rank"] <= SAFE_TOP
+                       and c["band"] != RARE],
         "risers": risers,                     # outside the list, but in it under that profile
         "close_calls": close_calls,
     }

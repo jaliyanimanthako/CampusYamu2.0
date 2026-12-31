@@ -420,8 +420,8 @@ def create_app(auth: AdminAuth | None = None, runs: Runs | None = None, store: A
                        admin: Admin = Depends(current_admin)) -> dict[str, Any]:
         """Put a saved edition live, exactly as it was saved: handbook text, knowledge graph and rules, name
         mappings, travel data and cut-offs (interest categories stay). The live edition is saved first, so this
-        can be undone the same way. Runs like an update: follow it with GET /runs/{id}/events; restart the
-        student API afterwards."""
+        can be undone the same way. Runs like an update: follow it with GET /runs/{id}/events. The
+        student API uses it from the next search."""
 
         import re
 

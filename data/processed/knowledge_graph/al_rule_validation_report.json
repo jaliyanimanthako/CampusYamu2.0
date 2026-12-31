@@ -1,14 +1,14 @@
 {
   "schema_version": 2,
   "status": "passed",
-  "requests_attempted": 128,
+  "requests_attempted": 123,
   "model_calls": 0,
-  "requests_validated": 128,
-  "validated_rules": 180,
-  "semantically_complete_requests": 128,
+  "requests_validated": 123,
+  "validated_rules": 175,
+  "semantically_complete_requests": 123,
   "requests_needing_review": 0,
   "review_counts": {
-    "auto_accepted": 128,
+    "auto_accepted": 123,
     "unverified": 0,
     "unresolved": 0
   },

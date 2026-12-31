@@ -100,7 +100,7 @@
 .tag{display:inline-flex;align-items:center;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;background:var(--surface-2);color:var(--ink);white-space:nowrap}
 .tag.out{background:transparent;border:1px solid var(--line-2);color:var(--muted)}
 .b-strong{--bc:var(--lav)}.b-competitive{--bc:var(--blue-ink)}.b-reach{--bc:var(--mustard)}.b-unlikely,
-.b-no_history{--bc:var(--hub)}
+.b-no_history{--bc:var(--hub)}.b-rarely_selected{--bc:var(--rare)}.b-new{--bc:var(--new)}
 .tag.band{background:var(--bc);color:var(--n)}
 .tabs{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:5px;border:1px solid var(--line-2);border-radius:999px;width:max-content;max-width:100%}
 .tabs::-webkit-scrollbar{display:none}
@@ -158,7 +158,7 @@
 
 /* added for the real app: things the mockup did not have */
 .tk{font:400 16px/1.55 "Plus Jakarta Sans","Noto Sans Sinhala","Noto Sans Tamil",sans-serif;color:var(--ink)}
-.wait{display:grid;justify-items:center;gap:16px;text-align:center;color:var(--muted);padding:56px 24px}
+.wait{display:grid;justify-items:center;gap:16px;text-align:center;color:var(--muted);padding:56px 24px}.wait .row{justify-content:center}
 .err{color:var(--err);font-size:14px;font-weight:600}
 .banner{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;border:1px solid var(--line-2);background:var(--surface);border-radius:22px;padding:14px 20px;margin-bottom:26px}
 .banner.warn{border-color:var(--mustard)}
@@ -189,6 +189,15 @@
 .other{--surface:var(--tint);--surface-2:var(--tint-2);--line:var(--tint-line);--line-2:var(--tint-line)}
 .tint-note{display:flex;align-items:center;gap:10px;margin:8px 0 14px;font-size:14px;color:var(--muted)}
 .tint-note i{flex:none;width:18px;height:18px;border-radius:6px;background:var(--tint);border:1px solid var(--tint-line)}
+/* rarely selected from the student's district, and new courses; both win over .other. Dark: deep plum and
+   violet with orange and green marks (those two turn muddy when mixed into navy). Light: a soft tint. */
+:where(.pg,.tk){--rare:#FF9F5A;--new:#9FE0B4}
+.rare{--mark:var(--rare);--surface:#43204F;--surface-2:#4E285B;--line:#613670;--line-2:#805290;--muted:#D3BCDD}
+.fresh{--mark:var(--new);--surface:#3A2F86;--surface-2:#443896;--line:#5447AC;--line-2:#7466CC;--muted:#CBC4F0}
+.rare .mark{color:var(--mark)}
+:root[data-theme="light"] :is(.rare,.fresh){--surface:color-mix(in srgb,var(--mark) 20%,#fff);--surface-2:color-mix(in srgb,var(--mark) 26%,#fff);--line:color-mix(in srgb,var(--mark) 60%,#fff);--line-2:var(--line);--muted:color-mix(in srgb,#14185C 70%,#FAF9FF)}
+:root[data-theme="light"] .rare .mark{color:inherit}
+.tint-note i:is(.rare,.fresh){background:var(--mark);border-color:var(--mark)}
 .other.b-unlikely,.other.b-no_history{--bc:#fff}
 
 /* first-visit tips: the page dims, except for the part the tip is about */

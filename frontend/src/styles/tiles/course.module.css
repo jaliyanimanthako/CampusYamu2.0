@@ -14,7 +14,8 @@
 .page .bars>div{position:absolute;bottom:0;width:calc(50% - 5px);min-height:78px;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;justify-content:flex-end;color:#14185C;font-size:14px;font-weight:600;transform-origin:bottom;animation:grow .8s var(--ease) both}
 .page .bars b{font-size:24px;letter-spacing:-.03em;line-height:1.2}
 .page .bars .you{left:0;background:var(--bc)}.page .b-unlikely .you,
-.page .b-no_history .you{background:#DCD0FA}.page .bars .cut{right:0;background:var(--barcut);color:#ECEAFF;animation-delay:.12s}
+.page .b-no_history .you,
+.page .b-new .you{background:#DCD0FA}.page .bars .cut{right:0;background:var(--barcut);color:#ECEAFF;animation-delay:.12s}
 .page .bars>i{position:absolute;left:0;right:calc(50% + 5px);border-top:3px dashed #14185C}
 @keyframes grow{from{transform:scaleY(0)}}
 .page .g{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
@@ -50,8 +51,8 @@
 .page .dots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:dot 1.2s infinite}
 .page .dots i:nth-child(2){animation-delay:.2s}.page .dots i:nth-child(3){animation-delay:.4s}
 @keyframes dot{50%{transform:translateY(-4px);opacity:.4}}
-.page .job{display:grid;gap:7px;margin:0 18px 12px;font-size:13px}
-.page .job u{display:flex;gap:3px;height:8px;text-decoration:none}.page .job u i{flex:1;border-radius:4px;background:var(--line-2)}.page .job u i.f{background:var(--mustard)}
+.page .job{display:flex;align-items:center;gap:13px;margin:0 18px 12px;font-size:14px}.page .job b,.page .job small{display:block}.page .job small{font-size:13px;color:var(--muted)}
+.page .ring{flex:none;width:46px;height:46px;fill:none;stroke:var(--mustard);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.page .ring circle{transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset 2.2s linear}.page .ring circle:first-child{stroke:var(--line-2)}.page .ring path{stroke-width:3.5}.page .ring.off circle:last-of-type{stroke:var(--line-2)}
 .page .plain{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px}
 .page .gone{margin-top:16px}
 .page .under{margin-top:14px}

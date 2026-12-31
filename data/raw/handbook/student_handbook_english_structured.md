@@ -1,14 +1,22 @@
 # Admission to Undergraduate Courses of the Universities in Sri Lanka
 
-**Academic Year:** 2024/2025  
-**Based on:** G.C.E. (A/L) Examination 2024  
+**Academic Year:** 2025/2026  
+**Based on:** G.C.E. (A/L) Examination 2025  
 **Publisher:** University Grants Commission, Sri Lanka
 
-<!-- Source: University Grants Commission student handbook PDF, 208 pages. PDF page markers are preserved below for traceability. Original tables are intentionally empty. Figures/screenshots are referenced but not transcribed. -->
+<!-- Source: University Grants Commission student handbook PDF, 210 pages. Converted by campusyamu.admin_panel.handbook (no rewording). PDF page markers are preserved for traceability. Original tables are intentionally empty. -->
 
 <!-- PDF page 1 -->
 
 <!-- Figure or screenshot in PDF page 1; original image not embedded -->
+
+<!-- Figure or screenshot in PDF page 1; original image not embedded -->
+
+<!-- Figure or screenshot in PDF page 1; original image not embedded -->
+
+<!-- Figure or screenshot in PDF page 1; original image not embedded -->
+
+**[** Based on the G ~~.~~ C ~~.~~ E (A/L) Examination 2025 **]**
 
 <!-- PDF page 2 -->
 
@@ -24,58 +32,17 @@
 
 ## Contents
 
-- Message from the Chairman of the University Grants Commission (printed p. 1)
-- Abbreviations (printed p. 4)
-- Section 1 — Policies and Principles governing admission to first degree programmes in State Universities & Higher Educational Institutes under the University Grants Commission (printed p. 7)
-  - 1.1 Admissions Policy for State Universities and Higher Educational Institutes (p. 8)
-  - 1.2 Minimum requirements for university admission (p. 9)
-  - 1.3 Z score obtained by the students at the G.C.E. (Advanced Level) Examination (p. 9)
-  - 1.4 Cut-off Marks required for admission to different courses of study at different universities (p. 10)
-  - 1.5 Criteria for determination of the district of a candidate for university admission (p. 10)
-  - 1.6 Admission criteria for State Universities and Higher Educational Institutes established under the Universities Act No. 16 of 1978 (as amended) (p. 11)
-  - 1.7 Ineligibility for admission to a State University or a Higher Educational Institute established under the Universities Act No. 16 of 1978 (as amended) (p. 13)
-  - 1.8 Steps taken to reduce the delay in admission of students to the universities (p. 15)
-- Section 2 — Essential information for preparation for admission to first degree programmes conducted by State Universities & Higher Educational Institutes under the University Grants Commission (printed p. 17)
-  - 2.1 Titles of each course of study under different subject streams (p. 21)
-  - 2.2 G.C.E. (Advanced Level) subject pre-requisites to satisfy the entry requirements for first degree programmes (p. 32)
-- Section 3 — Introduction to Uni-Codes system and instructions to use Uni-Codes for indicating the order of preference (printed p. 113)
-  - 3.1 Introduction to Uni-Codes system and instructions to use Uni-Codes for indicating the order of preference (p. 114)
-  - 3.2 Basis of assignment of students to courses of study of the universities (Uni-Codes) (p. 115)
-  - 3.3 Change the order of preference for the courses of study of the universities (p. 118)
-- Section 4 — Application procedure and other important instructions (printed p. 119)
-  - 4.1 Application procedure (p. 120)
-  - 4.2 Procedure for filling of vacancies / method adopted for not getting selected to some of the higher preferred courses of study of universities under filling of vacancies or to remain in the currently selected course of study and the university without getting elevated to any of the higher preferences under filling of vacancies (p. 121)
-  - 4.3 Procedure to obtain a transfer from one university to another for the same course of study (p. 123)
-  - 4.4 Procedure to make an appeal (p. 124)
-  - 4.5 Procedure to make a complaint/objection regarding selection of a particular student for a course of study/university (p. 125)
-  - 4.6 Postponement of admission (p. 125)
-  - 4.7 Inquiries on university admission (p. 126)
-- Section 5 — Method of online application for university admission (printed p. 127)
-  - “Uni-Codes” assigned for each course of study of university (p. 143)
-  - G.C.E. (Ordinary Level) Examination requirements (p. 150)
-  - Requirement to pass the practical/aptitude test (p. 152)
-- Section 6 — Admission of students under special provisions (printed p. 163)
-  - 6.1 Blind and differently abled candidates (p. 164)
-  - 6.2 Students who have excelled in extracurricular activities (p. 164)
-  - 6.3 Candidates with exceptional abilities/skills in sports (p. 165)
-  - 6.4 Enlisted personnel of armed forces, police service & special task force (p. 166)
-  - 6.5 Sri Lankans who have studied abroad and foreign students (p. 166)
-  - 6.6 Admission of teachers (p. 167)
-  - 6.7 Additional intake (p. 168)
-- Section 7 — Weblink for the introduction to State universities and higher educational institutes functioning under the University Grants Commission and the courses of study conducted by them (printed p. 169)
-- Section 8 — Weblink for Frequently Asked Questions by the students (FAQs) (printed p. 169)
-- Section 9 — ‘Cut-off’ marks of the previous year, to be used as a guide for the students to understand the patterns of demand for courses of study (printed p. 171)
-- Section 10 — Specimen application forms (printed p. 183)
-  - Annex - I: Specimen Application Form for appeals
-  - Annex - II: Application for admission of candidates who have excelled in extracurricular activities
-  - Annex - III: Application for admission of blind/differently abled candidates
-- Annex (a) — Places available for admission (printed p. 191)
-- Annex (b) — Proposed distribution of the intake by university
-- Annex (c) — Addresses of universities and institutes
+<!-- Table intentionally left empty; see original PDF page 4 -->
 
 <!-- PDF page 5 -->
 
+<!-- Table intentionally left empty; see original PDF page 5 -->
+
 <!-- PDF page 6 -->
+
+<!-- Table intentionally left empty; see original PDF page 6 -->
+
+##### Annexes
 
 <!-- PDF page 7 -->
 
@@ -87,19 +54,19 @@ Access to higher education is the ultimate dream in many young minds. The respon
 
 This publication provides the necessary guidance to help you to select the courses of study of your preference. It also provides detailed information regarding policies, rules and regulations, minimum qualifications required for university admission and other details. There is a separate section in the official website of the UGC for Frequently Asked Questions (FAQs).
 
-State University System offers 261 courses of study of Universities (Uni Codes). Within the government policy on Higher Education, all courses are offered free. The Government has also spent Rs. 93,137 million for the year 2024 for universities and HEIs under the purview of the UGC.
+State University System offers 255 courses of study of Universities (Uni Codes). Within the government policy on Higher Education, all courses are offered free. The Government has also spent Rs. 107,464 million for the year 2025 for universities and HEIs under the purview of the UGC.
 
-Further, students are supported with Mahapola scholarships, government bursary and several other financial scholarships offered by non-state organizations and philanthropists. Data indicates that 70% - 80% of students receive such financial assistance. Hostel accommodation is provided at very subsidized rates and most peripherally located Universities offer hostel accommodation throughout the period of stay in the university.
+Further,  students are supported with Mahapola scholarships, government bursary and several other financial scholarships offered by non-state organizations and philanthropists. Starting from 2026, Mahapola scholarship installment provided to university students has been increased to Rs. 10,000 from Rs. 7,500 and the Bursary installment has been increased to Rs. 9,000 from Rs. 6,500.  Data indicates that 70% - 80% of students receive such financial assistance. Hostel accommodation is provided at subsidized rates and peripherally located some Universities offer hostel accommodation throughout the entire university study period.
 
-Due to the fact that All Island Merit is considered as the sole criteria for the selection to courses of study in Arts degree programmes and, 60% of selection to all other degree programmes are on District Basis, entry to State University System has become very competitive. For example, out of 87,776 students who applied for university admission for the academic year 2023/2024, only around 42,280 students were selected under the Normal Intake. The University Grants Commission together with the State Universities is continuing to create more opportunities to enhance the student access to higher education in Sri Lanka.
+Due to the fact that All Island Merit is considered as the sole criteria for the selection to courses of study in Arts degree programmes and, 60% of selection to all other degree programmes are on District Basis, entry to State University System has become very competitive. For example, out of 90,674 students who applied for university admission for the academic year 2024/2025, only around 42,172 students were selected under the Normal Intake. In the academic year 2024/2025 students were admitted to 12 courses of study under the visually impaired and differently abled intake removing barriers that existed for differently abled children and visually impaired children to enter into various undergraduate courses. From the next academic year onwards effort will be made to further increase university admission opportunities for visually impaired and differently abled students. The University Grants Commission together with the State Universities is continuing to create more opportunities to enhance the student access to higher education in Sri Lanka.
 
-Life skills are an essential component for personality development for undergraduates and are sought and highly rated by potential employers. There are ample opportunities within universities to enhance life skills and other extra-curricular activities of undergraduates. University Grants Commission lays special emphasis on enhancing English and IT as essential soft skills of all undergraduates. During the year 2017, new Departments of English Language Teaching (DELT) have been established in the Universities. Especially, IT Departments have been established within the Faculties of Arts to improve the IT knowledge of students who are selected for the course of study in Arts.
+Life skills are an essential component for personality development for undergraduates and are sought and highly rated by potential employers. There are ample opportunities within universities to enhance life skills and other extra-curricular activities of undergraduates.
 
-Currently, university students have access to a wide array of sports activities including opportunities to participate at  international sports events. The university experiences of students can be enriched by their association with various student bodies in relation to subjects (e.g: Physiology or Geography Club), arts,
+University students have access to a wide array of sports activities including opportunities to participate at international sports events. The university experiences of students can be enriched by their association
 
 <!-- PDF page 9 -->
 
-culture (e.g: Arts Circle), religion (e.g: Buddhist Brotherhood, Muslim Majilis) and student unions etc. I strongly encourage students to get involved in such activities.
+with various student bodies in relation to subjects (e.g: Physiology or Geography Club), arts,  culture (e.g: Arts Circle), religion (e.g: Buddhist Brotherhood, Muslim Majilis) and student unions etc. I strongly encourage students to get involved in such extra curricular activities.
 
 The UGC is the legally mandated authority for registration of students to State Universities & Higher Educational Institutes established under the Universities Act No. 16 of 1978. Therefore, online submission of applications for University admission and online registration with the UGC for the selected course of study of the University is a mandatory requirement. The UGC certified lists of registered students are then sent to Universities and Higher Educational Institutes. Universities enroll students only from the certified lists sent by the UGC. The UGC will undertake the responsibility of the security of online systems.
 
@@ -107,17 +74,17 @@ The UGC is the legally mandated authority for registration of students to State 
 
 I hope that students will make the best out of all the facilities provided by universities to develop their knowledge and skills, and will actively contribute to the development of our country upon successful completion of degree programmes. Further, I wish you success in all your future endeavors !
 
-**Chairman**
+##### Chairman
 
-##### University Grants Commission,  Sri Lanka
+##### University Grants Commission, Sri Lanka
 
 <!-- PDF page 10 -->
 
-##### Number of Students Admitted to the State Universities and Higher Educational Institutes (HEIs) Under the Purview of the UGC from 2018 to 2023
+##### Number of Students Admitted to the State Universities and Higher Educational Institutes (HEIs) Under the Purview of the UGC from 2018 to 2024
 
 <!-- Figure or screenshot in PDF page 10; original image not embedded -->
 
-##### Government Expenditure on the State Universities and HEIs in the year 2024
+##### Government Expenditure on the State Universities and HEIs in the year 2025
 
 <!-- Table intentionally left empty; see original PDF page 10 -->
 
@@ -129,7 +96,7 @@ I hope that students will make the best out of all the facilities provided by un
 
 <!-- PDF page 12 -->
 
-<!-- Map showing locations of universities in Sri Lanka; refer to PDF page 12 -->
+<!-- Figure or screenshot in PDF page 12; original image not embedded -->
 
 <!-- PDF page 13 -->
 
@@ -137,21 +104,21 @@ I hope that students will make the best out of all the facilities provided by un
 
 ## Section 1 — Policies and Principles governing admission to first degree programmes in State Universities and Higher Educational Institutes under the University Grants Commission
 
-- 1.1 Admissions Policy for State Universities and Higher Educational Institutes
+- **1.1 Admissions Policy for State Universities and Higher Educational Institutes**
 
-- 1.2 Minimum requirements for university admission
+- **1.2 Minimum requirements for university admission**
 
-- 1.3 Z-score obtained by the students at the G.C.E. (Advanced Level) Examination
+- **1.3 Z-score obtained by the students at the G.C.E. (Advanced Level) Examination**
 
-- 1.4 ‘Cut-off ’ marks required for admission to different courses of study at different universities
+- **1.4 ‘Cut-off ’ marks required for admission to different courses of study at different universities**
 
-- 1.5 Criteria for determination of the district of a candidate for university admission
+- **1.5 Criteria for determination of the district of a candidate for university admission**
 
-- 1.6 Admission criteria for State Universities and Higher Educational Institutes established under the Universities Act No. 16 of 1978 (as amended)
+- **1.6 Admission criteria for State Universities and Higher Educational Institutes established under the Universities Act No. 16 of 1978 (as amended)**
 
-- 1.7 Ineligibility for admission to a State University or a Higher Educational Institute established under the Universities Act No. 16 of 1978 (as amended)
+- **1.7 Ineligibility for admission to a State University or a Higher Educational Institute established under the Universities Act No. 16 of 1978 (as amended)**
 
-- 1.8 Steps taken to reduce the delay in admission of students to the universities
+- **1.8 Steps taken to reduce the delay in admission of students to the universities**
 
 <!-- PDF page 15 -->
 
@@ -195,7 +162,9 @@ total population of  the 16  districts  recognized as disadvantaged districts. T
 
 The 16 districts categorized as ‘educationally disadvantaged’ are,
 
-1. Nuwara Eliya 7. Vavuniya 13. Polonnaruwa 2. Hambantota 8. Trincomalee 14. Badulla 3. Jaffna 9. Batticaloa 15. Monaragala 4. Kilinochchi 10. Ampara 16. Ratnapura 5. Mannar 11. Puttalam 6. Mullaitivu 12. Anuradhapura
+<!-- Table intentionally left empty; see original PDF page 16 -->
+
+Above calculations are done based on the mid-year population data obtained from the Registrar General’s Department relevant to the G.C.E. (Advanced Level) Examination year.
 
 **However, in selecting students for a given course of study, it will be ensured that the quota allocated to any district (i.e. the total of 55% and 5%) will not be below the quota in the academic year 1993/1994 or 2002/2003, whichever is greater.**
 
@@ -205,11 +174,11 @@ A limited number of students will also be admitted on special grounds as specifi
 
 ### 1.2 Minimum requirements for university admission
 
-Candidates who are pronounced eligible for university admission by the Commissioner General of  Examinations  should have obtained;
+Candidates who are pronounced eligible for university admission by the Commissioner General of  Examinations should have obtained;
 
 - (a) At least ‘S’ grades in all three approved subjects in one sitting, within a maximum of three attempts.
 
-- (b) A minimum mark of  30% for the Common General Paper
+- (b) A minimum mark of 30% for the Common General Paper
 
 - **Candidates who have not obtained 30% or above for the common general paper are not eligible for registration for the courses of study of the universities for which they have been selected based on the Z Score in the current academic year.**
 
@@ -217,11 +186,11 @@ Candidates who are pronounced eligible for university admission by the Commissio
 
 - **Candidates who have not obtained a minimum of 30% shall re-sit and obtain a minimum of 30% for the common general paper in a next available year within three attempts allowed for university admission, to be eligible to get registered for the courses of study of the universities for which the candidates have already been selected based on Z Score, in a future academic year.**
 
+<!-- PDF page 17 -->
+
 ### 1.3 Z score obtained by the students at the G.C.E. (Advanced Level) Examination
 
 Z score is calculated by the Department of Examinations of the Ministry of Education, Higher Education and Vocational Education and given to the UGC. This is a statistical calculation.
-
-<!-- PDF page 17 -->
 
 The calculation is based on three factors.
 
@@ -247,15 +216,13 @@ Sometimes, some students may not apply for university admission expecting to sit
 
 In order to decide the district of a candidate for university admission, the candidate must provide evidence of enrolment in schools for the period of last three years in his/her application form for university admission. For this purpose, the Head of the school in which the candidate is currently studying should certify the accuracy of the information provided by the school candidate in his/her application form on the basis of school records and for private candidates, a Justice of Peace/ Commissioner for Oaths should certify the accuracy of the information provided by the candidate in his/ her application form on the basis of the School Leaving Certificate.
 
-The three year period is calculated backwards from the last date of the month, which is the month, immediately preceding the month in which the candidate sat the advanced level examination to qualify for university admission. For example, if the advanced level examination is held in December the three year is calculated backwards from 30<sup>th</sup> November of the same year.
+The three year period is calculated backwards from the last date of the month, which is the month, immediately preceding the month in which the candidate sat the advanced level examination to qualify for university admission. For example, if the advanced level examination is held in January, the three year is calculated backwards from 31<sup>st</sup> December of the previous year.
 
 Accordingly, the district of the school of which the candidate has studied at least one year or more during the three year period considered, will be considered as the district of the candidate for university admission.
 
-If the candidate has enrolled in more than one school during the said three-years period, then, the district of the school of which the candidate has studied most number of days is considered as the district of that candidate for the purpose of university admission. However, that duration
-
 <!-- PDF page 18 -->
 
-compulsorily should be at least one year or more. For example, a candidate has studied in a school located in a district for one year and three months and the remaining one year and nine months in a school located in another district, then the district of the school in which the candidate has studied for one year and nine months will be the district for the purpose of university admission.
+If the candidate has enrolled in more than one school during the said three-years period, then, the district of the school of which the candidate has studied most number of days is considered as the district of that candidate for the purpose of university admission. However, that duration compulsorily should be at least one year or more. For example, a candidate has studied in a school located in a district for one year and three months and the remaining one year and nine months in a school located in another district, then the district of the school in which the candidate has studied for one year and nine months will be the district for the purpose of university admission.
 
 However, let us assume, if a candidate has studied in a school located in one district for eleven months and in two schools located in another district for nine months and ten months respectively. Then the second district will be considered as the district of the candidate for the purpose of university admission as the total period studied in that district (one year and seven months) is greater than the period studied in the first district (eleven months) and also the total period studied in the second district is greater than one year.
 
@@ -315,9 +282,7 @@ For private candidates, it is compulsory to submit the original School Leaving C
 
 - xi. Sabaragamuwa University of Sri Lanka
 
-- xii. Wayamba University of Sri Lanka
-
-- xiii. Uva Wellassa University of Sri Lanka
+- xii. Wayamba University of Sri Lanka xiii. Uva Wellassa University of Sri Lanka
 
 - xiv. University of the Visual & Performing Arts
 
@@ -327,7 +292,7 @@ For private candidates, it is compulsory to submit the original School Leaving C
 
 - xvii. Sripalee Campus, University of Colombo
 
-xviii. Trincomalee Campus, Eastern University, Sri Lanka
+- xviii. Trincomalee Campus, Eastern University, Sri Lanka
 
 - xix. University of Colombo School of Computing
 
@@ -377,7 +342,7 @@ Students need not sit the examination consecutively, but once the three attempts
 
 - b . National Diploma in Engineering Sciences (NDES) at Institute of Engineering Technology (IET) of the National Apprentice and Industrial Training Authority (NAITA)
 
-**Important:**
+##### Important:
 
 However, a student who is registered as a full time student to follow a course of study of a three (03) years duration or more to obtain a Higher National Diploma (HND) at an institution which comes under the Sri Lanka Institute of Advanced Technological Education (SLIATE) and or National Diploma in Engineering Sciences (NDES) at Institute of Engineering Technology (IET) of the National Apprentice and Industrial Training Authority (NAITA) is given the opportunity to withdraw the registration within 60 days from the last date given for registration by the relevant Institute and apply for university admission to follow a course of study in a University or a Higher Educational Institute established under the Universities Act No. 16 of 1978 (as amended) on the basis of the results of a G.C.E. (Advanced Level) Examination held in a later year.
 
@@ -391,7 +356,7 @@ However, a student who is admitted **to fill a vacancy** of a Higher National Di
 
 9. A student who has made a false declaration and/or produced forged documents for application and/ or registration for university admission in the current academic year or in a previous academic year.
 
-**Note:**
+##### Note:
 
 - **(i) If the information provided by the candidate along with the application for university admission or at the registration found to be false or inaccurate prior to his/ her admission to the University/ Higher Educational Institute, actions will be taken to cancel the selections and the application for university admission submitted by the candidate for that particular academic year and he/ she will not be allowed to apply for university admissions in any of the future academic years.**
 
@@ -421,11 +386,11 @@ However, a student who is admitted **to fill a vacancy** of a Higher National Di
 
 <!-- PDF page 24 -->
 
-## Section 2 — Essential information for preparation for admission to first degree programmes conducted by State Universities and Higher Educational Institutes under the University Grants Commission
+## Section 2 — Essential information for preparation for admission to first degree programmes conducted by State Universities & Higher Educational Institutes under the University Grants Commission
 
-- 2.1 Titles of each course of study under different subject streams
+- **2.1 Titles of each course of study under different subject streams**
 
-- 2.2 G.C.E. (Advanced Level) subject pre-requisites to satisfy the entry requirements for first degree programmes
+- **2.2 G.C.E. (Advanced Level) subject pre-requisites to satisfy the entry requirements for first degree programmes**
 
 <!-- Table intentionally left empty; see original PDF page 24 -->
 
@@ -439,9 +404,7 @@ However, a student who is admitted **to fill a vacancy** of a Higher National Di
 
 <!-- PDF page 27 -->
 
-<!-- Table intentionally left empty; see original PDF page 27 -->
-
-<!-- PDF page 28 -->
+##### Essential information for preparation for admission to first degree programmes conducted by State Universities and Higher Educational Institutes under the University Grants Commission
 
 ### 2.1 Titles of each course of study under different subject streams
 
@@ -461,9 +424,9 @@ Subjects available at the G.C.E. (Advanced Level) Examination are classified int
 
 - **(6) Biosystems Technology Stream**
 
-Page numbers from 21 - 112 will guide you to obtain details of the courses of study under each of the above subject streams you are interested in such as names of the universities, names of the degrees,  entry requirements of the courses of study etc.
+Page numbers from 20 - 109 will guide you to obtain details of the courses of study under each of the above subject streams you are interested in such as names of the universities, names of the degrees,  entry requirements of the courses of study etc.
 
-#### (1) ARTS STREAM
+- **(1)  ARTS STREAM**
 
 ##### 1. Arts
 
@@ -489,29 +452,29 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - Sripalee Campus, University of Colombo
 
-##### 3. Arts (SAB)
+**3. Arts (SAB)**
 
 - Sabaragamuwa University of Sri Lanka
 
-##### 4. Communication Studies
+**4. Communication Studies**
 
-- Trincomalee Campus of the Eastern University, Sri Lanka
+- Trincomalee Campus, Eastern University, Sri Lanka
 
-##### 5. Peace and Conflict Resolution
+**5. Peace and Conflict Resolution**
 
 - University of Kelaniya
 
-<!-- PDF page 29 -->
+<!-- PDF page 28 -->
 
 ##### 6. Islamic Studies
 
 - South Eastern University of Sri Lanka
 
-##### 7. Arabic Language
+**7. Arabic Language**
 
 - South Eastern University of Sri Lanka
 
-##### 8. Teaching English as a Second Language (TESL)
+**8. Teaching English as a Second Language (TESL)**
 
 - University of Kelaniya
 
@@ -519,7 +482,7 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - Sabaragamuwa University of Sri Lanka
 
-##### 9. Social Work
+**9. Social Work**
 
 - University of Peradeniya
 
@@ -531,7 +494,7 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 ##### Admission to courses of study mentioned in 1 to 10 above will be made on an All Island Merit basis.
 
-##### 11. Music
+**11. Music**
 
 - University of Sri Jayewardenepura
 
@@ -539,9 +502,11 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - University of the Visual & Performing Arts
 
-- Swamy Vipulananda Institute of Aesthetic Studies, Eastern University, Sri Lanka
+- Swamy Vipulananda Institute of Aesthetic Studies, Eastern University,
 
-##### 12. Dance
+- Sri Lanka
+
+**12. Dance**
 
 - University of Jaffna
 
@@ -559,23 +524,23 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - University of the Visual & Performing Arts
 
-##### 15. Visual & Technological Arts
+**15. Visual & Technological Arts**
 
 - Swamy Vipulananda Institute of Aesthetic Studies, Eastern University, Sri Lanka
 
-##### 16. Art & Design
+**16. Art & Design**
 
 - University of Jaffna
 
-#### (2) COMMERCE STREAM
+<!-- PDF page 29 -->
+
+##### (2) COMMERCE STREAM
 
 ##### 1. Management
 
 - University of Colombo
 
 - University of Peradeniya
-
-<!-- PDF page 30 -->
 
 - University of Sri Jayewardenepura
 
@@ -615,29 +580,25 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - South Eastern University of Sri Lanka
 
-##### 5. Management Studies (TV)
+**5. Management Studies (TV)**
 
 - University of Vavuniya, Sri Lanka
 
 - Trincomalee Campus, Eastern University, Sri Lanka
 
-##### 6. Business Information Systems (Honours) (BIS)
+**6. Business Information Systems (Honours) (BIS)**
 
 - University of Sri Jayewardenepura
 
-##### 7. Accounting Information Systems
+**7. Accounting Information Systems**
 
 - University of Kelaniya
 
-##### 8. Banking and Insurance
+**8. Banking and Insurance**
 
 - University of Vavuniya, Sri Lanka
 
-##### 9. Service Management
-
-- Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka
-
-#### (3) BIOLOGICAL SCIENCE STREAM
+##### (3) BIOLOGICAL SCIENCE STREAM
 
 ##### 1. Medicine
 
@@ -659,29 +620,29 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - Wayamba University of Sri Lanka
 
+<!-- PDF page 30 -->
+
 - Sabaragamuwa University of Sri Lanka
 
 - University of Moratuwa
 
 - Uva Wellassa University of Sri Lanka
 
-<!-- PDF page 31 -->
-
-##### 2. Dental Surgery
+**2. Dental Surgery**
 
 - University of Peradeniya
 
 - University of Sri Jayewardenepura
 
-##### 3. Veterinary Science
+**3. Veterinary Science**
 
 - University of Peradeniya
 
-##### 4. Agricultural Technology & Management
+**4. Agricultural Technology & Management**
 
 - University of Peradeniya
 
-##### 5. Agriculture
+**5. Agriculture**
 
 - University of Jaffna
 
@@ -693,11 +654,23 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - Wayamba University of Sri Lanka
 
-##### 6. Food Science & Nutrition
+**6. Agricultural Resource Management and Technology**
+
+- University of Ruhuna
+
+**7. Agribusiness Management**
+
+- University of Ruhuna
+
+**8. Green Technology**
+
+- University of Ruhuna
+
+##### 9. Food Science & Nutrition
 
 - Wayamba University of Sri Lanka
 
-##### 7. Food Science & Technology
+##### 10. Food Science & Technology
 
 - University of Peradeniya
 
@@ -705,23 +678,23 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - Sabaragamuwa University of Sri Lanka
 
-##### 8. Ayurveda Medicine and Surgery
+##### 11. Ayurveda Medicine and Surgery
 
 - University of Colombo
 
 - Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka
 
-##### 9. Unani Medicine and Surgery
+**12. Unani Medicine and Surgery**
 
 - University of Colombo
 
-##### 10. Siddha Medicine and Surgery
+**13. Siddha Medicine and Surgery**
 
 - University of Jaffna
 
 - Trincomalee Campus, Eastern University, Sri Lanka
 
-##### 11. Biological Science
+##### 14. Biological Science
 
 - University of Colombo
 
@@ -731,6 +704,8 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - University of Kelaniya
 
+<!-- PDF page 31 -->
+
 - University of Jaffna
 
 - University of Ruhuna
@@ -739,7 +714,7 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - South Eastern University of Sri Lanka
 
-##### 12. Applied Sciences (Biological Science)
+**15. Applied Sciences (Biological Science)**
 
 - Rajarata University of Sri Lanka
 
@@ -747,13 +722,11 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - University of Vavuniya, Sri Lanka
 
-##### 13. Health Promotion
+**16. Health Promotion**
 
 - Rajarata University of Sri Lanka
 
-<!-- PDF page 32 -->
-
-##### 14. Nursing
+**17. Nursing**
 
 - University of Peradeniya
 
@@ -767,7 +740,7 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - University of Colombo
 
-##### 15. Pharmacy
+##### 18. Pharmacy
 
 - University of Peradeniya
 
@@ -777,7 +750,7 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - University of Ruhuna
 
-##### 16. Medical Laboratory Sciences
+**19. Medical Laboratory Sciences**
 
 - University of Peradeniya
 
@@ -787,135 +760,127 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - University of Ruhuna
 
-##### 17. Radiography
+**20. Radiography**
 
 - University of Peradeniya
 
-##### 18. Physiotherapy
+**21. Physiotherapy**
 
 - University of Colombo
 
 - University of Peradeniya
 
-##### 19. Biochemistry & Molecular Biology
+**22. Biochemistry & Molecular Biology**
 
 - University of Colombo
 
-##### 20. Fisheries & Marine Sciences
+**23. Fisheries & Marine Sciences**
 
 - University of Ruhuna
 
-##### 21. Environmental Conservation & Management
+**24. Environmental Conservation & Management**
 
 - University of Kelaniya
 
-##### 22. Animal Science & Fisheries
+**25. Animal Science & Fisheries**
 
 - University of Peradeniya
 
-##### 23. Food Production & Technology Management
+**26. Food Production & Technology Management**
 
 - Wayamba University of Sri Lanka
 
-##### 24. Agricultural Resource Management and Technology
+<!-- PDF page 32 -->
 
-- University of Ruhuna
-
-##### 25. Agribusiness Management
-
-- University of Ruhuna
-
-##### 26. Green Technology
-
-- University of Ruhuna
-
-##### 27. Animal Production and Food Technology
+**27. Animal Production and Food Technology**
 
 - Uva Wellassa University of Sri Lanka
 
-<!-- PDF page 33 -->
-
-##### 28. Export Agriculture
-- Uva Wellassa University of Sri Lanka
-
-##### 29. Aquatic Resources Technology
+**28. Export Agriculture**
 
 - Uva Wellassa University of Sri Lanka
 
-##### 30. Occupational Therapy
+**29. Aquatic Resources Technology**
+
+- Uva Wellassa University of Sri Lanka
+
+**30. Occupational Therapy**
 
 - University of Kelaniya
 
-##### 31. Optometry
+**31. Optometry**
 
 - University of Sri Jayewardenepura
 
-##### 32. Applied Chemistry
+**32. Applied Chemistry**
 
 - University of Kelaniya
 
-##### 33. Indigenous Medicinal Resources
-
-- Gampaha Wickramarachchi University of  Indigenous Medicine, Sri Lanka
-
-##### 34. Aquatic Bioresources
+**33. Aquatic Bioresources**
 
 - University of Sri Jayewardenepura
 
-##### 35. Urban Bioresources
+**34. Urban Bioresources**
 
 - University of Sri Jayewardenepura
 
-##### 36. Medical Imaging Technology
+**35. Medical Imaging Technology**
 
 - University of Colombo
 
-##### 37. Speech and Hearing Sciences
+**36. Speech and Hearing Sciences**
 
 - University of Kelaniya
 
-#### (4) PHYSICAL SCIENCE STREAM
+**(4) PHYSICAL SCIENCE STREAM**
 
 ##### 1. Engineering
 
 - University of Peradeniya
 
 - University of Jaffna
+
 - University of Ruhuna
+
 - University of Moratuwa
+
 - South Eastern University of Sri Lanka
+
 - University of Sri Jayewardenepura
 
-##### 2. Engineering (EM) - Earth Resources Engineering
+**2. Engineering (EM) - Earth Resources Engineering**
 
 - University of Moratuwa
 
-##### 3. Engineering (TM) - Textile & Apparel Engineering
+**3. Engineering (TM) - Textile & Apparel Engineering**
 
 - University of Moratuwa
 
-##### 4. Transport Management & Logistics Engineering (TMLE)
+**4. Transport Management & Logistics Engineering (TMLE)**
 
 - University of Moratuwa
 
-##### 5. Physical Science
+**5. Physical Science**
 
 - University of Colombo
 
 - University of Peradeniya
+
 - University of Sri Jayewardenepura
+
 - University of Kelaniya
 
-<!-- PDF page 34 -->
+<!-- PDF page 33 -->
 
 - University of Jaffna
 
 - University of Ruhuna
+
 - Eastern University, Sri Lanka
 
 - South Eastern University of Sri Lanka
 
-##### 6. Computer Science
+**6. Computer Science**
 
 - University of Jaffna
 
@@ -929,7 +894,7 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - University of Sri Jayewardenepura
 
-##### 7. Applied Sciences (Physical Science)
+**7. Applied Sciences (Physical Science)**
 
 - Rajarata University of Sri Lanka
 
@@ -941,11 +906,11 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - Trincomalee Campus, Eastern University, Sri Lanka
 
-##### 8. Industrial Statistics & Mathematical Finance
+**8. Industrial Statistics & Mathematical Finance**
 
 - University of Colombo
 
-##### 9. Statistics & Operations Research
+**9. Statistics & Operations Research**
 
 - University of Peradeniya
 
@@ -959,23 +924,28 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - University of Moratuwa
 
-##### 12. Electronics and Computer Science
+**12. Electronics and Computer Science**
 
 - University of Kelaniya
 
-##### 13. Data Science
+**13. Data Science**
 
 - Sabaragamuwa University of Sri Lanka
 
-#### (5) ENGINEERING TECHNOLOGY STREAM
+**14. Electronic and Intelligent Systems Engineering**
 
-##### 1. Engineering Technology (ET)
+- University of Peradeniya
+
+##### (5) ENGINEERING TECHNOLOGY STREAM
+
+**1. Engineering Technology (ET)**
 
 - University of Sri Jayewardenepura
 
 - University of Kelaniya
 
 - University of Jaffna
+
 - University of Ruhuna
 
 - Rajarata University of Sri Lanka
@@ -988,9 +958,9 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - Sabaragamuwa University of Sri Lanka
 
-<!-- PDF page 35 -->
+<!-- PDF page 34 -->
 
-#### (6) BIOSYSTEMS TECHNOLOGY STREAM
+##### (6) BIOSYSTEMS TECHNOLOGY STREAM
 
 ##### 1. Biosystems Technology (BST)
 
@@ -1016,7 +986,7 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - University of Kelaniya
 
-#### (7) Information Communication Technology
+##### (7) Information Communication Technology
 
 - University of Sri Jayewardenepura
 
@@ -1036,47 +1006,47 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - Eastern University, Sri Lanka
 
-#### (8) COURSES OF STUDY FOR WHICH STUDENTS FROM DIFFERENT SUBJECT STREAMS ARE ELIGIBLE
+##### (8) COURSES OF STUDY FOR WHICH STUDENTS FROM DIFFERENT SUBJECT STREAMS ARE ELIGIBLE
 
-##### 1. Information Technology (IT)
+**1. Information Technology (IT)**
 
 - University of Moratuwa
 
-##### 2. Management and Information Technology (MIT)
+**2. Management and Information Technology (MIT)**
 
 - University of Kelaniya
 
-##### 3. Quantity Surveying
+**3. Quantity Surveying**
 
 - University of Moratuwa
 
-##### 4. Surveying Science
+**4. Surveying Science**
 
 - Sabaragamuwa University of Sri Lanka
 
-##### 5. Urban Informatics and Planning
+**5. Urban Informatics and Planning**
 
 - University of Moratuwa
 
-##### 6. Architecture
+**6. Architecture**
 
 - University of Moratuwa
 
-##### 7. Fashion Design & Product Development
+**7. Fashion Design & Product Development**
 
 - University of Moratuwa
 
-##### 8. Landscape Architecture
+**8. Landscape Architecture**
 
 - University of Moratuwa
 
-<!-- PDF page 36 -->
+<!-- PDF page 35 -->
 
-##### 9. Design
+**9. Design**
 
 - University of Moratuwa
 
-##### 10. Law
+**10. Law**
 
 - University of Colombo
 
@@ -1084,62 +1054,65 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - University of Jaffna
 
-##### 11. Facilities Management
+**11. Facilities Management**
 
 - University of Moratuwa
 
-##### 12. Management and Information Technology (SEUSL)
+**12. Management and Information Technology (SEUSL)**
 
 - South Eastern University of Sri Lanka
 
-##### 13. Science and Technology
+**13. Science and Technology**
 
 - Uva Wellassa University of Sri Lanka
 
-##### 14. Computer Science & Technology
+**14. Computer Science & Technology**
 
 - Uva Wellassa University of Sri Lanka
 
-##### 15. Entrepreneurship and Management
+**15. Entrepreneurship and Management**
 
 - Uva Wellassa University of Sri Lanka
 
-##### 16. Industrial Information Technology
+**16. Industrial Information Technology**
 
 - Uva Wellassa University of Sri Lanka
 
-##### 17. Mineral Resources and Technology
+**17. Mineral Resources and Technology**
 
 - Uva Wellassa University of Sri Lanka
 
-##### 18. Hospitality, Tourism and Events Management
+**18. Hospitality, Tourism and Events Management**
+
 - Uva Wellassa University of Sri Lanka
 
-##### 19. Physical Education
+**19. Physical Education**
 
 - Sabaragamuwa University of Sri Lanka
 
 - University of Jaffna
 
-##### 20. Sports Science & Management
+**20. Sports Science & Management**
 
 - University of Sri Jayewardenepura
 
 - Sabaragamuwa University of Sri Lanka
 
+**21. Sports Science**
+
 - University of Kelaniya
 
-##### 21. Information Technology & Management
+**22. Information Technology & Management**
 
 - University of Moratuwa
 
-##### 22. Tourism & Hospitality Management
+**23. Tourism & Hospitality Management**
 
 - Rajarata University of Sri Lanka
 
 - Sabaragamuwa University of Sri Lanka
 
-##### 23. Information Systems
+**24. Information Systems**
 
 - University of Colombo School of Computing
 
@@ -1147,33 +1120,35 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - Sabaragamuwa University of Sri Lanka
 
-<!-- PDF page 37 -->
+<!-- PDF page 36 -->
 
-##### 24. Translation Studies
+##### 25. Translation Studies
 
 - University of Kelaniya
 
 - University of Jaffna
 
+-
+
 - Sabaragamuwa University of Sri Lanka
 
 - Eastern University, Sri Lanka
 
-##### 25. Film & Television Studies
+##### 26. Film & Television Studies
 
 - University of Kelaniya
 
-##### 26. Project Management
+##### 27. Project Management
 
 - University of Vavuniya, Sri Lanka
 
-##### 27. Information and Communication Technology (ICT)
+##### 28. Information and Communication Technology (ICT)
 
 - Rajarata University of Sri Lanka
 
 - University of Vavuniya, Sri Lanka
 
-##### 28. Software Engineering
+##### 29. Software Engineering
 
 - University of Kelaniya
 
@@ -1181,85 +1156,65 @@ Page numbers from 21 - 112 will guide you to obtain details of the courses of st
 
 - University of Sri Jayewardenepura
 
-##### 29. Food Business Management
+**30. Food Business Management**
 
 - Sabaragamuwa University of Sri Lanka
 
-##### 30. Marine and Fresh Water Sciences
+**31. Marine and Freshwater Sciences**
 
 - University of Ruhuna
 
-##### 31. Business Science
+##### 32. Business Science
 
 - University of Moratuwa
 
-##### 32. Financial Engineering
+##### 33. Financial Engineering
 
 - University of Kelaniya
 
-##### 33. Geographical Information Science
+##### 34. Geographical Information Science
 
 - University of Peradeniya
 
-##### 34. Financial Mathematics and Industrial Statistics
+##### 35. Financial Mathematics and Industrial Statistics
 
 - University of Ruhuna
 
-##### 35. Human Resource Development
+##### 36. Human Resource Development
 
 - Uva Wellassa University of Sri Lanka
 
-##### 36. Health Information and Communication Technology
-
-- Gampaha Wickramarachchi University of  Indigenous Medicine, Sri Lanka
-
-##### 37. Health Tourism and Hospitality Management
-
-- Gampaha Wickramarachchi University of  Indigenous Medicine, Sri Lanka
-
-##### 38. Biomedical Technology
-
-- Gampaha Wickramarachchi University of  Indigenous Medicine, Sri Lanka
-
-##### 39. Indigenous Pharmaceutical Technology
-
-- Gampaha Wickramarachchi University of  Indigenous Medicine, Sri Lanka
-
-<!-- PDF page 38 -->
-
-##### 40. Yoga and Parapsychology
-
-- Gampaha Wickramarachchi University of  Indigenous Medicine, Sri Lanka
-
-##### 41. Social Studies in Indigenous Knowledge
-
-- Gampaha Wickramarachchi University of  Indigenous Medicine, Sri Lanka
-
-##### 42. Financial Economics
+**37. Financial Economics**
 
 - University of Sri Jayewardenepura
 
-##### 43. English Language & Applied Linguistics
+**38. English Language & Applied Linguistics**
 
 - Uva Wellassa University of Sri Lanka
 
-##### 44. Creative Music Technology and Production
+**39. Creative Music Technology and Production**
 
 - University of Sri Jayewardenepura
 
-##### 45. Plantation Management and Technology
+**40. Plantation Management and Technology**
 
 - Uva Wellassa University of Sri Lanka
 
-##### 46. Primary Education
+<!-- PDF page 37 -->
+
+**41. Primary Education**
 
 - University of Colombo
 
-##### 47. Polymer Science and Industrial Management
+**42. Polymer Science and Industrial Management**
 
 - University of Sri Jayewardenepura
 
-<!-- PDF page 39 -->
+**43. Geographical Information Systems**
+
+- University of Ruhuna
+
+<!-- PDF page 38 -->
 
 ### 2.2 G.C.E. (Advanced Level) subject pre-requisites to satisfy the entry requirements for first degree programmes
 
@@ -1325,7 +1280,7 @@ There are three exceptions to this rule. These are;
 
 2.  Students selecting a combination of  National and Classical languages need not to select any subject from basket 01.
 
-<!-- PDF page 40 -->
+<!-- PDF page 39 -->
 
 - **National Languages are;** Sinhala Tamil English
 
@@ -1385,13 +1340,9 @@ This can be further sub-classified as;
 
 - b.  Bharatha
 
-<!-- PDF page 41 -->
+<!-- PDF page 40 -->
 
-3. Music
-
-- a. Oriental
-
-- b.    Carnatic
+3. Music a. Oriental b.    Carnatic
 
 - c.    Western
 
@@ -1413,11 +1364,11 @@ The language basket has three subject areas.
 
 These are;
 
-- National Languages
+1. National Languages
 
-- Classical Languages
+2. Classical Languages
 
-- Foreign Languages
+3. Foreign Languages
 
 ##### National Languages are:
 
@@ -1459,13 +1410,11 @@ These are;
 
 However, there are exemptions to this rule. These exemptions are also discussed under guidance for selecting subjects from basket 01.
 
-<!-- PDF page 42 -->
+<!-- PDF page 41 -->
 
 ##### Exemptions are;
 
-- a. A student can select three National Languages.
-
-- e.g: Sinhala, Tamil and English
+- a. A student can select three National Languages. e.g: Sinhala, Tamil and English
 
 - b. A student can select at least one subject from National Languages and two subjects from Classical Languages.
 
@@ -1475,7 +1424,7 @@ However, there are exemptions to this rule. These exemptions are also discussed 
 
 - The medium of Instruction of the course of study in Arts offered by the universities are as follows.
 
-<!-- Table intentionally left empty; see original PDF page 42 -->
+<!-- Table intentionally left empty; see original PDF page 41 -->
 
 - However, some Universities and Higher Educational Institutes offer some degree programmes under Arts Stream which may expect different advanced level subject combinations for selection. The reason for offering such different combinations is to enhance the quality and relevance of such degree programmes for the purpose of employment and to be in line with the expectations of  the society.
 
@@ -1501,7 +1450,7 @@ There are 11 such courses of study offered by different Universities and Higher 
 
 10. Courses of study in Music, Dance, Drama & Theatre and Visual & Technological Arts offered by the Swamy Vipulananda Institute of  Aesthetic Studies of the Eastern University, Sri Lanka
 
-<!-- PDF page 43 -->
+<!-- PDF page 42 -->
 
 11. Course of study in Music offered by the University of Sri Jayewardenepura
 
@@ -1551,11 +1500,11 @@ The Sripalee Campus of the University of Colombo will publish a press notice cal
 
 Aptitude Test may consist of either an Interview, Practical Test or a Written Test or all three components as decided by the Sripalee Campus. Candidates may contact the Senior Assistant Registrar of the Sripalee Campus, Horana if they wish to obtain further details.
 
-<!-- PDF page 44 -->
+<!-- PDF page 43 -->
 
 **2. Course of Study in Arts offered by the Sabaragamuwa University of Sri Lanka -Arts (SAB) (Course Code - 021)**
 
-- **(Proposed Intake - 350)**
+**(Proposed Intake - 350)**
 
 Students who have satisfied the minimum requirements for admission in Arts Stream or Commerce Stream are eligible to seek admission for this programme. The two degree programmes offered are:
 
@@ -1615,9 +1564,9 @@ Under this course of study, the Trincomalee campus offers two degree programmes.
 
 Students admitted to a three year degree programme may proceed to fourth year if they so desire and satisfy the requirements of the university. In the fourth year, students will be offered extra modules of courses relevant to the areas of specialization as determined by the Faculty and Senate of the University.
 
-Selection criteria for this course of study are very flexible. That is, any student who have satisfied the minimum requirements for university admission [minimum of Ordinary Passes (S) in three subjects and 30% or more for the Common General Paper] at the G.C.E. (Advanced Level) Examination are eligible but one of the three subjects must have a Credit Pass (C) in Sinhala, Tamil or English.
+Selection criteria for this course of study are very flexible. That is, any student who have satisfied the minimum requirements for university admission [minimum of Ordinary Passes (S) in three subjects and 30% or more for the Common General Paper] at the G.C.E. (Advanced Level) Examination are eligible but, one of the three subjects must have a Credit Pass (C) in Sinhala, Tamil or English.
 
-<!-- PDF page 45 -->
+<!-- PDF page 44 -->
 
 However, because the medium of instructions of this course of study is English, to be eligible, the student also must have obtained at least a Credit Pass (C) in English at the G.C.E. (Ordinary Level) Examination.
 
@@ -1641,9 +1590,7 @@ Name of the degree programme is Bachelor of Arts in Islamic Studies. Duration of
 
 Candidates with at least Ordinary Passes (S) in any three subjects at the G.C.E. (Advanced Level) Examination are eligible. However, one must include a subject of Islam or Islamic Civilization.
 
-**6.  Course of Study in Arabic Language offered by the South Eastern University of Sri Lanka (Course Code - 084)**
-
-- **(Proposed Intake - 225)**
+**6.  Course of Study in Arabic Language offered by the South Eastern University of Sri Lanka (Course Code - 084) (Proposed Intake - 225)**
 
 Name of the degree programme is Bachelor of Arts in Arabic Language. Duration of the programme is 03 years.
 
@@ -1651,15 +1598,15 @@ Candidates with at least Ordinary Passes (S) in any three subjects at the G.C.E.
 
 **7.  Course of Study in Teaching English as a Second Language (TESL) offered by the University of Kelaniya, University of Sri Jayewardenepura and Sabaragamuwa University of Sri Lanka (Course Code - 105)**
 
-**(Proposed Intake - 150)**
+- **(Proposed Intake - 150)**
 
 Name of the degree programme is Bachelor of Arts Honours in TESL.
 
 In order to be eligible for this course of study, candidates should have obtained a minimum grade of ‘S’ or above for English and passes in any other two subjects at the G.C.E. (Advanced Level) Examination.
 
-<!-- PDF page 46 -->
+<!-- PDF page 45 -->
 
-Duration of the degree programme is 04 years.
+- Duration of the degree programme is 04 years.
 
 This course is conducted only in English Medium.
 
@@ -1699,7 +1646,7 @@ The University of Jaffna offers 03 degree programmes. These are;
 
 3. Bachelor of Fine Arts (Art & Design)
 
-<!-- PDF page 47 -->
+<!-- PDF page 46 -->
 
 **Guidance for the selection of subjects at the G.C.E. (Advanced Level) Examination to be eligible to enter the above 03 courses of study is given below:**
 
@@ -1715,9 +1662,9 @@ The medium of instructions for the above degree programmes conducted by the Univ
 
 **10. Courses of Study in Music, Dance, Drama & Theatre and Visual & Technological Arts offered by the Swamy Vipulananda Institute of Aesthetic Studies of the Eastern University, Sri Lanka**
 
-- **(Course Codes : Music - 068; Dance - 069; Drama & Theatre - 071; Visual & Technological Arts - 072)**
+**(Course Codes : Music - 068; Dance - 069; Drama & Theatre - 071; Visual & Technological Arts - 072)**
 
-- **(Proposed Intakes : Music - 103; Dance - 93; Drama & Theatre - 104; Visual & Technological Arts - 94)**
+**(Proposed Intakes : Music - 103; Dance - 93; Drama & Theatre - 104; Visual & Technological Arts - 94)**
 
 A total of 394 seats are offered.
 
@@ -1737,7 +1684,7 @@ In the three subjects at the G.C.E. (Advanced Level) Examination, students must 
 
 The Institute also conducts Practical/Aptitude Tests for selection. These are for Music, Dance, Drama & Theatre and Visual & Technological Arts.
 
-<!-- PDF page 48 -->
+<!-- PDF page 47 -->
 
 If a student fails the Practical/Aptitude Test he/she is deemed ineligible for admission for the relevant course of study. However, such student is eligible to be considered for other courses of study of his/her preference mentioned in the application form, subject to satisfying the relevant requirements.
 
@@ -1747,9 +1694,7 @@ The medium of instructions for all degree programmes conducted by the Swamy Vipu
 
 **11. Course of Study in Music offered by the University of Sri Jayewardenepura**
 
-**(Course Code : 068)**
-
-- **(Proposed Intake - 50)**
+**(Course Code : 068) (Proposed Intake - 50)**
 
 Name of the degree programme is Bachelor of Arts Honours in Music [BAHons (Mus)].
 
@@ -1769,7 +1714,7 @@ The mediums of instruction for this degree programme are Sinhala and English.
 
 - **(Course Code - 112)**
 
-- **(Proposed Intake - 101)**
+**(Proposed Intake - 101)**
 
 Name of the degree programme is Bachelor of Social Work Honours [BSW(Hons)].
 
@@ -1779,7 +1724,7 @@ Duration of the degree programme is 04 years.
 
 The medium of instructions is English.
 
-<!-- PDF page 49 -->
+<!-- PDF page 48 -->
 
 ##### 2.2.1.3 Course of Study in Arts - Information Technology offered by the University of Sri Jayewardenepura
 
@@ -1827,6 +1772,8 @@ The medium of instructions is English.
 
 - Sports Science & Management
 
+- Sports Science
+
 - Information Technology & Management
 
 - Tourism & Hospitality Management
@@ -1839,9 +1786,9 @@ The medium of instructions is English.
 
 - Film & Television Studies
 
-- Project Management
+<!-- PDF page 49 -->
 
-<!-- PDF page 50 -->
+- Project Management
 
 - Financial Engineering
 
@@ -1851,10 +1798,6 @@ The medium of instructions is English.
 
 - Human Resource Development
 
-- Yoga and Parapsychology
-
-- Social Studies in Indigenous Knowledge
-
 - Financial Economics
 
 - English Language & Applied Linguistics
@@ -1863,7 +1806,9 @@ The medium of instructions is English.
 
 - Primary Education
 
-<!-- PDF page 51 -->
+- Geographical Information Systems
+
+<!-- PDF page 50 -->
 
 #### 2.2.2 COMMERCE STREAM
 
@@ -1871,7 +1816,7 @@ The medium of instructions is English.
 
 **(Course Code - 016)**
 
-**(Proposed Intake - 5424)**
+**(Proposed Intake - 5474)**
 
 ##### 2.2.2.2 Management and Public Policy (Course Code - 028)
 
@@ -1881,9 +1826,7 @@ The medium of instructions is English.
 
 **(Proposed Intake - 70)**
 
-##### 2.2.2.4 Commerce
-
-**(Course Code - 018)**
+##### 2.2.2.4 Commerce (Course Code - 018)
 
 **(Proposed Intake - 884)**
 
@@ -1927,9 +1870,11 @@ To enter into some degree programmes such as Accountancy, Auditing & Forensic Ac
 
 Durations of the degree programmes are 04 years.
 
-##### Names of the universities and the degree programmes available at those universities:
+<!-- PDF page 51 -->
 
-##### _University of Colombo_
+**Names of the universities and the degree programmes available at those universities:**
+
+##### University of Colombo
 
 - Bachelor of Business Administration Honours
 
@@ -1939,8 +1884,6 @@ Durations of the degree programmes are 04 years.
 
 - Bachelor of Business Administration Honours in Marketing
 
-<!-- PDF page 52 -->
-
 - Bachelor of Business Administration Honours in Accounting
 
 - Bachelor of Business Administration Honours in Business Economics
@@ -1949,7 +1892,7 @@ Durations of the degree programmes are 04 years.
 
 - Bachelor of Business Administration Honours in Hospitality and Leisure Management
 
-##### _University of Sri Jayewardenepura_
+##### University of Sri Jayewardenepura
 
 - Bachelor of Science Honours in Business Administration
 
@@ -1975,7 +1918,7 @@ Durations of the degree programmes are 04 years.
 
 - Bachelor of Science Honours in Entrepreneurship
 
-##### _University of Kelaniya_
+##### University of Kelaniya
 
 - Bachelor of Business Management Honours in Human Resource
 
@@ -1993,9 +1936,9 @@ Durations of the degree programmes are 04 years.
 
 - Bachelor of Commerce Honours in Financial Management
 
-- Bachelor of Business Management Honours in Insurance
+- Bachelor of Business Management Honours in Insurance and Finance
 
-- Bachelor of Business Management Honours in Banking
+- Bachelor of Business Management Honours in Banking and Finance
 
 - Bachelor of Business Management Honours in Auditing and Forensic Accounting
 
@@ -2005,11 +1948,15 @@ Durations of the degree programmes are 04 years.
 
 - Bachelor of Business Management Honours in Digital Marketing
 
-##### _University of Jaffna_
+- Bachelor of Business Management Honours in Human Resource Analytics
+
+##### University of Jaffna
 
 - Bachelor of Business Administration Honours in Tourism and Hospitality Management
 
 - Bachelor of Business Administration Honours in Accounting
+
+<!-- PDF page 52 -->
 
 - Bachelor of Business Administration Honours in Financial Management
 
@@ -2023,13 +1970,11 @@ Durations of the degree programmes are 04 years.
 
 - Bachelor of Commerce Honours
 
-##### _University of Ruhuna_
+##### University of Ruhuna
 
 - Bachelor of Business Administration Honours in Accounting
 
 - Bachelor of Business Administration Honours in Business Management
-
-<!-- PDF page 53 -->
 
 - Bachelor of Business Administration Honours in Entrepreneurship
 
@@ -2039,9 +1984,9 @@ Durations of the degree programmes are 04 years.
 
 - Bachelor of Business Administration Honours in Marketing
 
-- **_Student must have passed G.C.E. (Advanced Level) in Commerce Stream covering Accounting and Economics together with Business Studies or Business Statistics._**
+- **_Student must have passed G.C.E. (Advanced Level) Examination in Commerce Stream covering Accounting and Economics together with Business Studies or Business Statistics._**
 
-##### _Eastern University, Sri Lanka_
+##### Eastern University, Sri Lanka
 
 - Bachelor of Business Administration Honours
 
@@ -2057,19 +2002,17 @@ Durations of the degree programmes are 04 years.
 
 - Bachelor of Commerce Honours in Business Economics
 
-##### _South Eastern University of Sri Lanka_
+##### South Eastern University of Sri Lanka
 
-- Bachelor of  Business Administration Honours
+- Bachelor of Business Administration Honours
 
 - Bachelor of Commerce Honours
 
-##### _Rajarata University of Sri Lanka_
+##### Rajarata University of Sri Lanka
 
 - Bachelor of Science Honours in Accountancy & Finance
 
 - Bachelor of Science Honours in Business Management
-
-- Bachelor of Science Honours in Tourism and Hospitality Management
 
 - Bachelor of Science Honours in Marketing Management
 
@@ -2077,7 +2020,7 @@ Durations of the degree programmes are 04 years.
 
 - Bachelor of Science Honours in Information Systems
 
-##### _Wayamba University of Sri Lanka_
+##### Wayamba University of Sri Lanka
 
 - Bachelor of Science Honours in Accountancy & Business Finance
 
@@ -2087,7 +2030,11 @@ Durations of the degree programmes are 04 years.
 
 - Bachelor of Science Honours in Insurance & Finance
 
-##### _Sabaragamuwa University of Sri Lanka_
+- Bachelor of Science Honours in Human Resource Management
+
+<!-- PDF page 53 -->
+
+##### Sabaragamuwa University of Sri Lanka
 
 - Bachelor of Science Honours in Business Management
 
@@ -2095,13 +2042,11 @@ Durations of the degree programmes are 04 years.
 
 - Bachelor of Science Honours in Marketing Management
 
-- Bachelor of Science Honours in Tourism Management
-
 - Bachelor of Science Honours in Eco Business Management
 
 - Bachelor of Science Honours in Banking & Insurance
 
-##### _University of Peradeniya_
+##### University of Peradeniya
 
 - Bachelor of Business Administration Honours in Human Resource Management
 
@@ -2113,13 +2058,11 @@ Durations of the degree programmes are 04 years.
 
 - Bachelor of Business Administration Honours in Organizational Management
 
-<!-- PDF page 54 -->
-
 ##### 2.2.2.5 Management Studies (TV)
 
-**(Course Code - 022)**
+##### (Course Code - 022)
 
-**(Proposed Intake - 458)**
+**(Proposed Intake - 462)**
 
 Candidates who have satisfied the minimum requirements for admission having offered any three subjects at the G.C.E. (Advanced Level) Examination are eligible to seek admission to follow a degree course in Management Studies (TV) at one of the following Institutions.
 
@@ -2131,9 +2074,9 @@ However, when selecting students, it will be ensured that at least 60% of the in
 
 Students admitted to a three year degree programme may proceed to the fourth year if they so desire and satisfy the requirements of the University. In the fourth year students will be offered extra modules of courses relevant to the areas of specialization as determined by the Faculty/Senate of the University.
 
-**Names of the universities and the degree programmes available:**
+##### Names of the universities and the degree programmes available:
 
-**_University of Vavuniya, Sri Lanka_**
+##### University of Vavuniya, Sri Lanka
 
 - Bachelor of Business Management
 
@@ -2147,7 +2090,7 @@ Students admitted to a three year degree programme may proceed to the fourth yea
 
 - Bachelor of Business Management Honours in Entrepreneurship
 
-##### _Trincomalee Campus of the Eastern University, Sri Lanka_
+##### Trincomalee Campus of the Eastern University, Sri Lanka
 
 - Bachelor of Science Honours in Management
 
@@ -2160,6 +2103,8 @@ Students admitted to a three year degree programme may proceed to the fourth yea
 - Bachelor of Science Honours in Accounting and Finance
 
 - Bachelor of Science in Management
+
+<!-- PDF page 54 -->
 
 ##### 2.2.2.6 Business Information Systems (Honours) (BIS)
 
@@ -2190,8 +2135,6 @@ At least ‘S’ grades for two subjects given above and the third subject from 
 - Business Statistics
 
 - Physics
-
-<!-- PDF page 55 -->
 
 - Degree Programme : Bachelor of Science Honours in Business Information
 
@@ -2227,6 +2170,8 @@ At least a ‘S’ grade in Accounting and at least ‘S’ grades for two subje
 
 - Medium : English
 
+<!-- PDF page 55 -->
+
 ##### 2.2.2.8 Banking and Insurance
 
 **(Course Code - 133)**
@@ -2241,39 +2186,15 @@ At least ‘S’ grades in Accounting and Economics and the third subject from a
 
 - Available University : University of Vavuniya, Sri Lanka
 
-- Duration : 04 years
-
-- Medium : English
-
-<!-- PDF page 56 -->
-
-##### 2.2.2.9 Service Management
-
-**(Course Code - 140)**
-
-<!-- Figure or screenshot in PDF page 56; original image not embedded -->
-
-- **(Proposed Intake - 50)**
-
-**Minimum eligibility requirements for admission :**
-
-At least ‘S’ grades for three subjects in the Commerce Stream at the G.C.E. (Advanced Level) Examination;
-
-- Degree Programme
-
-- : Bachelor of Science Honours in Service Management [BScHons (Serv Mgt)]
-
-- Available University
-
-- : Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka
-
 - Duration
 
 - : 04 years
 
 - Medium : English
 
-**Candidates are selected by the UGC for admission to a degree programme in Management, Management and Public Policy, Real Estate Management and Valuation, Management Studies (TV) or to a degree programme in Commerce.**
+##### Important
+
+**The selection of students for the course of study in Service Management offered by the Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka is temporarily suspended due to an ongoing curriculum review. Therefore, students will not be selected for it for the Academic Year 2025/2026.**
 
 **The relevant Faculty of the University to which the student has been admitted will make selection for a particular field of specialization within Management, Commerce and Management Studies (TV) on a criterion determined by them.**
 
@@ -2309,11 +2230,13 @@ At least ‘S’ grades for three subjects in the Commerce Stream at the G.C.E. 
 
 - Physical Education
 
+<!-- PDF page 56 -->
+
 - Sports Science & Management
 
-- Hospitality, Tourism and Events Management
+- Sports Science
 
-<!-- PDF page 57 -->
+- Hospitality, Tourism and Events Management
 
 - Information Technology & Management
 
@@ -2337,12 +2260,6 @@ At least ‘S’ grades for three subjects in the Commerce Stream at the G.C.E. 
 
 - Human Resource Development
 
-- Health Tourism and Hospitality Management
-
-- Yoga and Parapsychology
-
-- Social Studies in Indigenous Knowledge
-
 - Financial Economics
 
 - English Language & Applied Linguistics
@@ -2351,7 +2268,7 @@ At least ‘S’ grades for three subjects in the Commerce Stream at the G.C.E. 
 
 - Primary Education
 
-<!-- PDF page 58 -->
+<!-- PDF page 57 -->
 
 #### 2.2.3 BIOLOGICAL SCIENCE STREAM
 
@@ -2369,9 +2286,7 @@ At least two ‘C’ grades and a ‘S’ grade in Biology, Chemistry and Physic
 
 - Faculty of Medicine - University of Colombo Location - Colombo
 
-- Faculty of Medicine - University of Peradeniya
-
-- Location - Peradeniya
+- Faculty of Medicine - University of Peradeniya Location - Peradeniya
 
 - Faculty of Medicine - University of Jaffna Location - Jaffna
 
@@ -2379,35 +2294,27 @@ At least two ‘C’ grades and a ‘S’ grade in Biology, Chemistry and Physic
 
 - Location - Karapitiya, Galle
 
-- Faculty of Medicine - University of Kelaniya
+- Faculty of Medicine - University of Kelaniya Location - Ragama
 
-- Location - Ragama
-
-- Faculty of Medical Sciences - University of Sri Jayewardenepura
-
-- Location - Gangodawila
+- Faculty of Medical Sciences - University of Sri Jayewardenepura Location - Gangodawila
 
 - Faculty of Medicine & Allied Sciences - Rajarata  University of Sri Lanka Location - Saliyapura,  Anuradhapura
 
-- Faculty of Health - Care Sciences - Eastern University, Sri Lanka
+- Faculty of Health - Care Sciences - Eastern University, Sri Lanka Location - Batticaloa
 
-- Location - Batticaloa
+- Faculty of Medicine - Wayamba University of Sri Lanka Location - Kuliyapitiya
 
-- Faculty of Medicine - Wayamba University of Sri Lanka
+- Faculty of Medicine - Sabaragamuwa University of Sri Lanka Location - Ratnapura
 
-- Location - Kuliyapitiya
+- Faculty of Medicine - University of Moratuwa
 
-- Faculty of Medicine - Sabaragamuwa University of Sri Lanka
-
-- Location - Ratnapura
-
-- Faculty of Medicine - University of Moratuwa Location - Kalutara
+- Location - Kalutara
 
 - Faculty of Medicine - Uva Wellassa University of Sri Lanka Location - Badulla
 
 Duration: 05 Years
 
-<!-- PDF page 59 -->
+<!-- PDF page 58 -->
 
 ##### 2.2.3.2 Dental Surgery
 
@@ -2429,9 +2336,7 @@ At least three ‘S’ grades in Chemistry, Physics and Biology at the G.C.E. (A
 
 Duration: 05 Years
 
-##### 2.2.3.3 Veterinary Science
-
-( **Course Code : 003) (Proposed Intake : 110)**
+##### 2.2.3.3 Veterinary Science ( Course Code : 003) (Proposed Intake : 110)
 
 **Minimum eligibility requirements for admission :**
 
@@ -2455,19 +2360,19 @@ At least three ‘S’ grades for one of the following combinations of subjects 
 
 - (i) Chemistry; Physics; and Biology (ii) Chemistry; Physics or Mathematics; Biology or Agricultural Science (iii) Chemistry; Biology; Agricultural Science or Mathematics
 
-- Degree Programme : Bachelor of Science in Agricultural Technology & Management
+- Degree Programme
+
+- : Bachelor of Science in Agricultural Technology & Management
 
 - Available University  : University of  Peradeniya
 
 - Duration : 04 years
 
-<!-- PDF page 60 -->
+<!-- PDF page 59 -->
 
-##### 2.2.3.5 Agriculture
+##### 2.2.3.5 Agriculture (Course Code - 004)
 
-**(Course Code - 004)**
-
-**(Proposed Intake – 845)**
+**(Proposed Intake – 820)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -2475,13 +2380,17 @@ At least three ‘S’ grades for one of the following combinations of subjects 
 
 - (i) Chemistry; Physics; and Biology
 
-- (ii) Chemistry; Physics or Mathematics; Biology or Agricultural Science (iii) Chemistry; Biology; Agricultural Science or Mathematics
+- (ii) Chemistry; Physics or Mathematics; Biology or Agricultural Science
+
+- (iii) Chemistry; Biology; Agricultural Science or Mathematics
 
 - Degree Programmes & : Bachelor of Science in Agriculture
 
 - Available Universities Sabaragamuwa University of Sri Lanka
 
-- Bachelor of Science Honours in Agriculture Eastern University, Sri Lanka University of Jaffna
+- Bachelor of Science Honours in Agriculture
+
+- Eastern University, Sri Lanka University of Jaffna
 
 - Rajarata University of Sri Lanka
 
@@ -2491,7 +2400,81 @@ At least three ‘S’ grades for one of the following combinations of subjects 
 
 - : 04 years
 
-##### 2.2.3.6 Food Science & Nutrition (Course Code - 005)
+##### 2.2.3.6 Agricultural Resource Management and Technology
+
+**(Course Code - 093)**
+
+**(Proposed Intake - 181)**
+
+**Minimum eligibility requirements for admission :**
+
+At least three ‘S’ grades for one of the following combinations of subjects at the G.C.E. (Advanced Level) Examination;
+
+- (i) Chemistry; Physics; and Biology
+
+- (ii) Chemistry; Physics or Mathematics; Biology or Agricultural Science
+
+- (iii) Chemistry; Biology; Agricultural Science or Mathematics
+
+- Degree Programme : Bachelor of Science in Agricultural Resource Management & Technology
+
+- Available University   : University of Ruhuna
+
+- Duration : 04 years
+
+##### 2.2.3.7 Agribusiness Management (Course Code - 094)
+
+**(Proposed Intake - 78)**
+
+**Minimum eligibility requirements for admission :**
+
+At least ‘S’ grades in Biology, Chemistry and the third subject from the following subjects at the G.C.E. (Advanced Level) Examination;
+
+- Physics
+
+- Agricultural Science
+
+- Food Technology/ Bio - Resource Technology/ Agro Technology
+
+<!-- PDF page 60 -->
+
+- Degree Programme     : Bachelor of Science in Agribusiness Management
+
+- Available University :
+
+- University of Ruhuna
+
+- Duration : 04 years
+
+##### 2.2.3.8 Green Technology
+
+**(Course Code - 095)**
+
+**(Proposed Intake - 72)**
+
+**Minimum eligibility requirements for admission :**
+
+At least ‘S’ grades in Biology, Chemistry and the third subject from the following subjects at the G.C.E. (Advanced Level) Examination;
+
+- Physics
+
+- Agricultural Science
+
+- Food Technology/Bio - Resource Technology/Agro Technology
+
+In addition to that, at least a Credit Pass (C) in English at the G.C.E. (Ordinary Level) Examination.
+
+- Degree Programme : Bachelor of Science in Green Technology
+
+- Available University : University of Ruhuna
+
+- Duration : 04 years
+
+Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grade along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Green Technology
+
+##### 2.2.3.9 Food Science & Nutrition
+
+**(Course Code - 005)**
 
 **(Proposed Intake – 165)**
 
@@ -2499,25 +2482,27 @@ At least three ‘S’ grades for one of the following combinations of subjects 
 
 At least three ‘S’ grades for one of the following combinations of subjects at the G.C.E. (Advanced Level) Examination.
 
-- (i) Chemistry; Physics; and Biology (ii) Chemistry; Physics or Mathematics; Biology or Agricultural Science
+- (i) Chemistry; Physics; and Biology
+
+- (ii) Chemistry; Physics or Mathematics; Biology or Agricultural Science
 
 - (iii)  Chemistry; Biology; Agricultural Science or Mathematics
 
-- Degree Programme
+- Degree Programme : Bachelor of Science Honours in Food Science & Nutrition [BScHons (Food Sc & Nutr)]
 
-- : Bachelor of Science Honours in Food Science & Nutrition [BScHons (Food Sc & Nutr)]
+- Available University : Wayamba University of Sri Lanka
 
-- Available University
+- Duration
 
-- : Wayamba University of Sri Lanka
-
-- Duration : 04 years
+- : 04 years
 
 - Fields of Specialization  : Food Science & Technology Applied Nutrition
 
+- Food Science & Technology
+
 <!-- PDF page 61 -->
 
-##### 2.2.3.7 Food Science & Technology
+##### 2.2.3.10 Food Science & Technology
 
 **(Course Code - 035)**
 
@@ -2533,25 +2518,31 @@ At least three ‘S’ grades in Chemistry, Physics and Biology at the G.C.E. (A
 
 - Duration : 04 years
 
-##### 2.2.3.8 Ayurveda Medicine and Surgery (Course Code - 032)
+##### 2.2.3.11 Ayurveda Medicine and Surgery
 
-- **(Proposed Intake- 383)**
+**(Course Code - 032)**
+
+**(Proposed Intake- 383)**
 
 **Minimum eligibility requirements for admission :**
 
 At least three ‘S’ grades in Chemistry, Physics and Biology at the G.C.E. (Advanced Level) Examination.
 
-- Degree Programme : Bachelor of Ayurveda Medicine and Surgery (B.A.M.S)
+- Degree Programme : Bachelor of Ayurveda Medicine and Surgery (B.A.M.S.)
 
-- Available Universities  : University of Colombo Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka
+- Available Universities  : University of Colombo
+
+- Gampaha Wickramarachchi University of Indigenous
+
+- Medicine, Sri Lanka
 
 - Duration : 05 years
 
 - Medium : English
 
-##### 2.2.3.9 Unani Medicine and Surgery (Course Code - 033)
+##### 2.2.3.12 Unani Medicine and Surgery (Course Code - 033)
 
-**(Proposed Intake - 89)**
+- **(Proposed Intake - 89)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -2567,7 +2558,7 @@ At least three ‘S’ grades in Chemistry, Physics and Biology at the G.C.E. (A
 
 <!-- PDF page 62 -->
 
-##### 2.2.3.10 Siddha Medicine and Surgery
+##### 2.2.3.13 Siddha Medicine and Surgery
 
 **(Course Code - 036)**
 
@@ -2589,9 +2580,9 @@ At least three ‘S’ grades in Chemistry, Physics and Biology at the G.C.E. (A
 
 - Trincomalee Campus, Eastern University, Sri Lanka - English
 
-##### 2.2.3.11 Biological Science
+##### 2.2.3.14 Biological Science
 
-**(Course Code - 006)**
+- **(Course Code - 006)**
 
 **(Proposed Intake - 1683)**
 
@@ -2611,11 +2602,15 @@ At least ‘S’ grades in Biology, Chemistry and the third subject from the fol
 
 - Degree Programme : Bachelor of Science in Biological Science
 
-- Available Universities  : University of Colombo University of Peradeniya University of Sri Jayewardenepura University of Kelaniya University of Jaffna University of Ruhuna Eastern University, Sri Lanka South Eastern University of Sri Lanka
+- Available Universities  : University of Colombo
+
+- University of Peradeniya University of Sri Jayewardenepura University of Kelaniya University of Jaffna
+
+University of Ruhuna Eastern University, Sri Lanka South Eastern University of Sri Lanka
 
 <!-- PDF page 63 -->
 
-##### 2.2.3.12 Applied Sciences (Biological Science) (Course Code - 007)
+##### 2.2.3.15 Applied Sciences (Biological Science) (Course Code - 007)
 
 - **(Proposed Intake - 425)**
 
@@ -2665,7 +2660,7 @@ Names of the Universities and the degree programmes offered by them are given be
 
 <!-- PDF page 64 -->
 
-##### 2.2.3.13 Health Promotion
+##### 2.2.3.16 Health Promotion
 
 **(Course Code - 050)**
 
@@ -2699,7 +2694,7 @@ Bachelor of Science Honours in Health Promotion [BScHons (Hlth Prom)] Duration :
 
 - : Rajarata University of Sri Lanka
 
-##### 2.2.3.14 Nursing
+##### 2.2.3.17 Nursing
 
 **(Course Code - 037) (Proposed Intake - 573)**
 
@@ -2735,7 +2730,7 @@ The following universities offer a 120 credit curriculum leading to a Bachelor o
 
 - If you get selected for the course of study in Nursing, based on false/ inaccurate information provided in the application, your admission for the course of study in Nursing will be cancelled.
 
-##### 2.2.3.15 Pharmacy
+##### 2.2.3.18 Pharmacy
 
 **(Course Code - 051)**
 
@@ -2759,7 +2754,9 @@ The following universities offer a 120 credit curriculum leading to a Bachelor o
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Pharmacy.
 
-##### 2.2.3.16 Medical Laboratory Sciences (Course Code - 052)
+##### 2.2.3.19 Medical Laboratory Sciences
+
+**(Course Code - 052)**
 
 **(Proposed Intake – 226)**
 
@@ -2779,11 +2776,13 @@ The following universities offer a 120 credit curriculum leading to a Bachelor o
 
 - University of Jaffna
 
+-
+
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grade along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Medical Laboratory Sciences.
 
 <!-- PDF page 66 -->
 
-##### 2.2.3.17 Radiography
+##### 2.2.3.20 Radiography
 
 **(Course Code - 053)**
 
@@ -2799,7 +2798,7 @@ The University of Peradeniya offers a 120 credit curriculum leading to a Bachelo
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grade along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Radiography.
 
-##### 2.2.3.18 Physiotherapy
+##### 2.2.3.21 Physiotherapy
 
 **(Course Code - 054)**
 
@@ -2827,19 +2826,23 @@ The following universities offer a 120 credit curriculum leading to a Bachelor o
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grade along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Physiotherapy.
 
-##### 2.2.3.19 Biochemistry & Molecular Biology
+<!-- PDF page 67 -->
 
-**(Course Code - 058) (Proposed Intake - 80)**
+##### 2.2.3.22 Biochemistry & Molecular Biology (Course Code - 058)
+
+**(Proposed Intake - 80)**
 
 **Minimum eligibility requirements for admission :**
 
 At least three ‘S’ grades in Chemistry, Physics and Biology at the G.C.E. (Advanced Level) Examination.
 
-- Degree Programmes : Bachelor of Science Duration  : 03 years
+- Degree Programmes : Bachelor of Science
 
-<!-- PDF page 67 -->
+- Duration  : 03 years
 
-Bachelor of Science Honours in Biochemistry & Molecular Biology Duration  : 04 years
+Bachelor of Science Honours in Biochemistry & Molecular Biology
+
+Duration  : 04 years
 
 Bachelor of Science Honours in Molecular Biology & Biotechnology
 
@@ -2847,7 +2850,7 @@ Duration  : 04 years
 
 - Available University : University of Colombo
 
-##### 2.2.3.20 Fisheries & Marine Sciences (Course Code - 062)
+##### 2.2.3.23 Fisheries & Marine Sciences (Course Code - 062)
 
 **(Proposed Intake - 150)**
 
@@ -2867,7 +2870,7 @@ At least three ‘S’ grades in Chemistry, Physics and Biology at the G.C.E. (A
 
 - Medium : English
 
-##### 2.2.3.21 Environmental Conservation & Management (Course Code - 055)
+##### 2.2.3.24 Environmental Conservation & Management (Course Code - 055)
 
 **(Proposed Intake - 109)**
 
@@ -2883,21 +2886,21 @@ At least ‘S’ grades in Biology, Chemistry and the third subject from the fol
 
 - Agricultural Science
 
-- Degree Programmes : Bachelor of Science in Environmental Conservation and
+<!-- PDF page 68 -->
 
-- Management Duration : 03 years
+- Degree Programmes : Bachelor of Science in Environmental Conservation and Management
+
+- Duration : 03 years
 
 Bachelor of Science Honours in Environmental
 
-Conservation and Management [BScHons (Env Con Mgt)]
+- Conservation and Management [BScHons (Env Con Mgt)]
 
 Duration : 04 years
 
 - Available University : University of Kelaniya
 
-<!-- PDF page 68 -->
-
-##### 2.2.3.22 Animal Science & Fisheries
+##### 2.2.3.25 Animal Science & Fisheries
 
 **(Course Code - 086)**
 
@@ -2917,9 +2920,9 @@ At least three ‘S’ grades for one of the following combinations of subjects 
 
 - Duration : 04 years
 
-##### 2.2.3.23 Food Production & Technology Management
+##### 2.2.3.26 Food Production & Technology Management
 
-- **(Course Code - 087)**
+**(Course Code - 087)**
 
 **(Proposed Intake - 140)**
 
@@ -2943,85 +2946,9 @@ At least three ‘S’ grades for one of the following combinations of subjects 
 
 - Aquaculture and Fisheries
 
-##### 2.2.3.24 Agricultural Resource Management and Technology
-
-- **(Course Code - 093)**
-
-**(Proposed Intake - 181)**
-
-**Minimum eligibility requirements for admission :**
-
-At least three ‘S’ grades for one of the following combinations of subjects at the G.C.E. (Advanced Level) Examination;
-
-- (i) Chemistry; Physics; and Biology
-
-- (ii) Chemistry; Physics or Mathematics; Biology or Agricultural Science
-
-- (iii) Chemistry; Biology; Agricultural Science or Mathematics
-
 <!-- PDF page 69 -->
 
-- Degree Programme : Bachelor of Science in Agricultural Resource Management
-
-- & Technology
-
-- Available University   : University of Ruhuna
-
-- Duration : 04 years
-
-##### 2.2.3.25 Agribusiness Management
-
-#### (Course Code - 094)
-
-**(Proposed Intake - 78)**
-
-**Minimum eligibility requirements for admission :**
-
-At least ‘S’ grades in Biology, Chemistry and the third subject from the following subjects at the G.C.E. (Advanced Level) Examination;
-
-- Physics
-
-- Agricultural Science
-
-- Food Technology/ Bio - Resource Technology/ Agro Technology
-
-- Degree Programme     : Bachelor of Science in Agribusiness Management
-
-- Available University :
-
-- University of Ruhuna
-
-- Duration : 04 years
-
-##### 2.2.3.26 Green Technology (Course Code - 095)
-
-**(Proposed Intake - 72)**
-
-**Minimum eligibility requirements for admission :**
-
-At least ‘S’ grades in Biology, Chemistry and the third subject from the following subjects at the G.C.E. (Advanced Level) Examination;
-
-- Physics
-
-- Agricultural Science
-
-- Food Technology/Bio - Resource Technology/Agro Technology
-
-In addition to that, at least a Credit Pass (C) in English at the G.C.E. (Ordinary Level) Examination.
-
-- Degree Programme : Bachelor of Science in Green Technology
-
-- Available University : University of Ruhuna
-
-- Duration : 04 years
-
-Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grade along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Green Technology.
-
-<!-- PDF page 70 -->
-
-##### 2.2.3.27 Animal Production and Food Technology
-
-**(Course Code - 067)**
+##### 2.2.3.27 Animal Production and Food Technology (Course Code - 067)
 
 **(Proposed Intake - 108)**
 
@@ -3039,7 +2966,9 @@ At least ‘S’ grades in Biology, Chemistry and the third subject from the fol
 
 - Physics
 
-- Degree Programme : Bachelor of Science Honours in Animal Production and Food Technology [BScHons (Animal Production and Food Technology)]
+- Degree Programme : Bachelor of Science Honours in Animal Production and Food Technology
+
+[BScHons (Animal Production and Food Technology)]
 
 - Available University  : Uva Wellassa University of Sri Lanka
 
@@ -3077,7 +3006,7 @@ At least ‘S’ grades in Biology, Chemistry and the third subject from the fol
 
 - Medium :   English
 
-<!-- PDF page 71 -->
+<!-- PDF page 70 -->
 
 Students will be selected for one of the following specialization areas at the beginning of the third academic year.
 
@@ -3089,7 +3018,7 @@ In the final year all students should carry out an industrial training and a res
 
 ##### 2.2.3.29 Aquatic Resources Technology
 
-- **(Course Code - 088)**
+##### (Course Code - 088)
 
 - **(Proposed Intake - 114)**
 
@@ -3135,7 +3064,7 @@ At least three ‘S’ grades in Physics, Biology and Chemistry at the G.C.E. (A
 
 - Medium :   English
 
-<!-- PDF page 72 -->
+<!-- PDF page 71 -->
 
 ##### 2.2.3.31 Optometry
 
@@ -3185,31 +3114,7 @@ At least three ‘S’ grades in Chemistry, Physics and the third subject from t
 
 - Medium :   English
 
-##### 2.2.3.33 Indigenous Medicinal Resources (Course Code - 120) (Proposed Intake - 70)
-
-**Minimum eligibility requirements for admission :**
-
-At least ‘S’ grades for any three subjects from the following list of subjects at the G.C.E. (Advanced Level) Examination;
-
-- Chemistry
-
-- Physics
-
-- Biology
-
-- Agricultural Science
-
-<!-- PDF page 73 -->
-
-- Degree Programme : Bachelor of Science Honours in Indigenous Medicinal Resources [BScHons (Indigenous Medicinal Resources)]
-
-- Available University : Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka
-
-- Duration : 04 years
-
-- Medium :   English
-
-##### 2.2.3.34 Aquatic Bioresources
+##### 2.2.3.33 Aquatic Bioresources
 
 **(Course Code - 129)**
 
@@ -3219,12 +3124,17 @@ At least ‘S’ grades for any three subjects from the following list of subjec
 
 At least three ‘S’ grades in Biological Science Stream at the G.C.E. (Advanced Level) Examination.
 
-- Degree Programmes : Bachelor of Science in Aquatic Bioresources [BSc (Aquatic Bioresources)] Duration:  03 years Bachelor of Science Honours in Aquatic Bioresources [BScHons (Aquatic Bioresources)] Duration:  04 years
+- Degree Programmes : Bachelor of Science in Aquatic Bioresources [BSc (Aquatic Bioresources)] Duration:  03 years
+
+<!-- PDF page 72 -->
+
+Bachelor of Science Honours in Aquatic Bioresources [BScHons (Aquatic Bioresources)] Duration:  04 years
 
 - Available University : University of Sri Jayewardenepura
+
 - Medium : English
 
-##### 2.2.3.35 Urban Bioresources
+##### 2.2.3.34 Urban Bioresources
 
 **(Course Code - 130)**
 
@@ -3234,15 +3144,15 @@ At least three ‘S’ grades in Biological Science Stream at the G.C.E. (Advanc
 
 At least three ‘S’ grades in Biological Science Stream at the G.C.E. (Advanced Level) Examination.
 
-- Degree Programmes : Bachelor of Science in Urban Bioresources [BSc (Urb Bioresources)] Duration:  03 years Bachelor of Science Honours in Urban Bioresources [BScHons (Urb Bioresources)] Duration:  04 years
+- Degree Programmes : Bachelor of Science in Urban Bioresources [BSc (Urb Bioresources)] Duration:  03 years
+
+Bachelor of Science Honours in Urban Bioresources [BScHons (Urb Bioresources)] Duration:  04 years
+
 - Available University : University of Sri Jayewardenepura
+
 - Medium : English
 
-<!-- PDF page 74 -->
-
-##### 2.2.3.36 Medical Imaging Technology
-
-**(Course Code - 138)**
+##### 2.2.3.35 Medical Imaging Technology (Course Code - 138)
 
 **(Proposed Intake - 50)**
 
@@ -3250,9 +3160,7 @@ At least three ‘S’ grades in Biological Science Stream at the G.C.E. (Advanc
 
 At least three ‘S’ grades in Physics, Biology and Chemistry at the G.C.E. (Advanced Level) Examination.
 
-- Degree Programme : Bachelor of Science Honours in Medical Imaging
-
-- Technology [BScHons (M Im Tech)]
+- Degree Programme : Bachelor of Science Honours in Medical Imaging Technology [BScHons (M Im Tech)]
 
 - Available University : University of Colombo
 
@@ -3260,7 +3168,9 @@ At least three ‘S’ grades in Physics, Biology and Chemistry at the G.C.E. (A
 
 - Medium : English
 
-##### 2.2.3.37 Speech and Hearing Sciences
+<!-- PDF page 73 -->
+
+##### 2.2.3.36 Speech and Hearing Sciences
 
 - **(Course Code - 083)**
 
@@ -3274,7 +3184,9 @@ In addition to that, at least an Ordinary Pass (S) in English at the G.C.E. (Ord
 
 - Degree Programme
 
-- :   Bachelor of Science Honours in Speech and Hearing Sciences
+- :   Bachelor of Science Honours in Speech and Hearing
+
+- Sciences
 
 - Available University  :
 
@@ -3290,7 +3202,9 @@ This degree is offered with specializations in Speech and Language Therapy or Au
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grade along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Speech and Hearing Sciences.
 
-<!-- PDF page 75 -->
+##### Important
+
+**The selection of students for the course of study in Indigenous Medicinal Resources offered by the Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka is temporarily suspended due to an ongoing curriculum review. Therefore, students will not be selected for it for the Academic Year 2025/2026.**
 
 **Candidates who have offered subjects in the Biological Science Stream at the G.C.E. (Advanced Level) Examination could also seek admission to the following courses of study offered by different universities, provided that they have fulfilled the entry requirements for those courses of study.**
 
@@ -3316,6 +3230,8 @@ Candidates are required to submit the duly certified copy of the original G.C.E.
 
 - Science and Technology
 
+<!-- PDF page 74 -->
+
 - Computer Science & Technology
 
 - Entrepreneurship and Management
@@ -3329,6 +3245,8 @@ Candidates are required to submit the duly certified copy of the original G.C.E.
 - Physical Education
 
 - Sports Science & Management
+
+- Sports Science
 
 - Hospitality, Tourism and Events Management
 
@@ -3344,21 +3262,13 @@ Candidates are required to submit the duly certified copy of the original G.C.E.
 
 - Project Management
 
-- Marine and Fresh Water Sciences
+- Marine and Freshwater Sciences
 
 - Food Business Management
 
 - Geographical Information Science
 
 - Human Resource Development
-
-- Health Tourism and Hospitality Management
-
-- Indigenous Pharmaceutical Technology
-
-- Yoga and Parapsychology
-
-- Social Studies in Indigenous Knowledge
 
 - English Language & Applied Linguistics
 
@@ -3370,7 +3280,9 @@ Candidates are required to submit the duly certified copy of the original G.C.E.
 
 - Polymer Science and Industrial Management
 
-<!-- PDF page 76 -->
+- Geographical Information Systems
+
+<!-- PDF page 75 -->
 
 #### 2.2.4 PHYSICAL SCIENCE STREAM
 
@@ -3386,7 +3298,7 @@ At least three ‘S’ grades in Chemistry, Combined Mathematics and Physics at 
 
 ##### Fields of specialization available in each university are :
 
-##### _University of Peradeniya:_
+##### University of Peradeniya:
 
 - Civil Engineering
 
@@ -3400,7 +3312,7 @@ At least three ‘S’ grades in Chemistry, Combined Mathematics and Physics at 
 
 - Manufacturing & Industrial Engineering
 
-##### _University of Moratuwa:_
+##### University of Moratuwa:
 
 - Biomedical Engineering
 
@@ -3418,7 +3330,7 @@ At least three ‘S’ grades in Chemistry, Combined Mathematics and Physics at 
 
 - Materials Science & Engineering
 
-##### _University of Ruhuna:_
+##### University of Ruhuna:
 
 - Civil and Environmental Engineering
 
@@ -3430,7 +3342,7 @@ At least three ‘S’ grades in Chemistry, Combined Mathematics and Physics at 
 
 - Computer Engineering
 
-##### _University of Jaffna:_
+##### University of Jaffna:
 
 - Civil Engineering
 
@@ -3440,7 +3352,7 @@ At least three ‘S’ grades in Chemistry, Combined Mathematics and Physics at 
 
 - Computer Engineering
 
-##### _South Eastern University of Sri Lanka:_
+##### South Eastern University of Sri Lanka:
 
 - Civil Engineering
 
@@ -3452,9 +3364,9 @@ At least three ‘S’ grades in Chemistry, Combined Mathematics and Physics at 
 
 - #  For the time being Electrical Engineering and Electronic Engineering will be combined and offered as ‘Electrical & Electronic Engineering’.
 
-<!-- PDF page 77 -->
+<!-- PDF page 76 -->
 
-##### _University of Sri Jayewardenepura:_
+##### University of Sri Jayewardenepura:
 
 - Civil Engineering
 
@@ -3466,7 +3378,9 @@ At least three ‘S’ grades in Chemistry, Combined Mathematics and Physics at 
 
 Selection for a particular field of specialization specified above would be done by the University to which the candidate has been admitted.
 
-##### 2.2.4.2 Engineering (EM)** - **Earth Resources Engineering (Course Code - 009)
+##### 2.2.4.2 Engineering (EM) - Earth Resources Engineering
+
+- **(Course Code - 009)**
 
 - **(Proposed Intake - 80)**
 
@@ -3474,9 +3388,7 @@ Selection for a particular field of specialization specified above would be done
 
 At least three ‘S’ grades in Chemistry, Combined Mathematics and Physics at the G.C.E. (Advanced Level) Examination.
 
-- Degree Programme : Bachelor of the Science of Engineering Honours in Earth
-
-- Resources Engineering
+- Degree Programme : Bachelor of the Science of Engineering Honours in Earth Resources Engineering
 
 - Available University : University of Moratuwa
 
@@ -3484,9 +3396,9 @@ At least three ‘S’ grades in Chemistry, Combined Mathematics and Physics at 
 
 ##### 2.2.4.3 Engineering (TM) - Textile & Apparel Engineering
 
-- **(Course Code - 010)**
+**(Course Code - 010)**
 
-- **(Proposed Intake - 98)**
+**(Proposed Intake - 98)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -3506,7 +3418,7 @@ At least  three ‘S’  grades in Chemistry, Combined Mathematics and Physics a
 
 **(Course Code - 057)**
 
-**(Proposed Intake - 91)**
+- **(Proposed Intake - 91)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -3514,7 +3426,7 @@ At least three ‘S’ grades in Chemistry, Combined Mathematics and Physics at 
 
 - Degree Programme : Bachelor of the Science of Engineering Honours in Transport Management & Logistics Engineering [BScEngHons (Transport Management & Logistics Engineering)]
 
-<!-- PDF page 78 -->
+<!-- PDF page 77 -->
 
 - Available University : University of Moratuwa
 
@@ -3524,7 +3436,7 @@ At least three ‘S’ grades in Chemistry, Combined Mathematics and Physics at 
 
 **(Course Code - 013)**
 
-**(Proposed Intake - 2262)**
+**(Proposed Intake - 2312)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -3556,15 +3468,23 @@ At least ‘S’ grades in following three subjects at the G.C.E. (Advanced Leve
 
 - Available Universities : University of Colombo
 
-- University of Peradeniya University of Sri Jayewardenepura University of Kelaniya University of Jaffna
+- University of Peradeniya
 
-- University of Ruhuna Eastern University, Sri Lanka South Eastern University of Sri Lanka
+- University of Sri Jayewardenepura
+
+- University of Kelaniya University of Jaffna
+
+- University of Ruhuna
+
+- Eastern University, Sri Lanka
+
+- South Eastern University of Sri Lanka
 
 ##### 2.2.4.6 Computer Science
 
 **(Course Code - 012)**
 
-**(Proposed Intake - 686)**
+**(Proposed Intake - 716)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -3588,7 +3508,7 @@ At least ‘S’ grades in two other subjects listed below at the G.C.E. (Advanc
 
 - Degree Programme : Bachelor of Science in Computer Science
 
-<!-- PDF page 79 -->
+<!-- PDF page 78 -->
 
 - Available Institutions  : University of Colombo School of Computing (UCSC) University of Jaffna University of Ruhuna
 
@@ -3612,9 +3532,9 @@ In addition, following Universities/ Institutes offer 04 year Honours degrees:
 
 ##### 2.2.4.7 Applied Sciences (Physical Science)
 
-#### (Course Code - 015)
+**(Course Code - 015)**
 
-- **(Proposed Intake - 778)**
+**(Proposed Intake - 778)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -3646,11 +3566,13 @@ At least ‘S’ grades in following three subjects at the G.C.E. (Advanced Leve
 
 ##### Details of the degree programmes under Applied Sciences (Physical Science) in different universities are given below:
 
-##### _Rajarata University of Sri Lanka:_
+##### Rajarata University of Sri Lanka:
 
-- Bachelor of Science in Applied Sciences Duration:  03 years
+- Bachelor of Science in Applied Sciences
 
-<!-- PDF page 80 -->
+- Duration:  03 years
+
+<!-- PDF page 79 -->
 
 - Bachelor of Science Honours in Applied Sciences Duration:  04 years
 
@@ -3662,7 +3584,7 @@ At least ‘S’ grades in following three subjects at the G.C.E. (Advanced Leve
 
 - Duration: 04 years
 
-##### _Sabaragamuwa University of Sri Lanka:_
+##### Sabaragamuwa University of Sri Lanka:
 
 - Bachelor of Science (Applied Sciences) Honours in Chemical Technology
 
@@ -3672,15 +3594,17 @@ At least ‘S’ grades in following three subjects at the G.C.E. (Advanced Leve
 
 - Bachelor of Science (Applied Sciences) in Physical Sciences
 
-##### _University of Vavuniya, Sri Lanka:_
+##### University of Vavuniya, Sri Lanka:
 
 - Bachelor of Science in Applied Mathematics & Computing
 
 - Duration:  03 years
 
-- Bachelor of Science Honours in Computer Science Duration:  04 years
+- Bachelor of Science Honours in Computer Science
 
-##### _Trincomalee Campus, Eastern University, Sri Lanka:_
+- Duration:  04 years
+
+##### Trincomalee Campus, Eastern University, Sri Lanka:
 
 - Bachelor of Science in Applied Physics and Electronics
 
@@ -3688,9 +3612,11 @@ At least ‘S’ grades in following three subjects at the G.C.E. (Advanced Leve
 
 - Bachelor of Science Honours in Electronics
 
-##### _Wayamba University of Sri Lanka:_
+##### Wayamba University of Sri Lanka:
 
-- Bachelor of Science (English Medium,  03 years)
+- Bachelor of Science
+
+(English Medium,  03 years)
 
 - Bachelor of Science (Joint Major) in Major 1 and Major 2 †   (English Medium,  04 years)
 
@@ -3720,7 +3646,7 @@ At least ‘S’ grades in Combined Mathematics and any two subjects given below
 
 - Information & Communication Technology
 
-<!-- PDF page 81 -->
+<!-- PDF page 80 -->
 
 - Degree Programmes : Bachelor of Science Duration : 03 years
 
@@ -3732,9 +3658,7 @@ Bachelor of Science Honours in Mathematical Finance Duration : 04 years
 
 ##### 2.2.4.9 Statistics & Operations Research
 
-**(Course Code - 060)**
-
-**(Proposed Intake - 79)**
+**(Course Code - 060) (Proposed Intake - 79)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -3776,13 +3700,17 @@ At least ‘S’ grades in Combined Mathematics and two of the following subject
 
 At least ‘S’ grades in Combined Mathematics, Physics and Information & Communication Technology at the G.C.E. (Advanced Level) Examination.
 
-- Degree Programmes : Bachelor of Science in Physics and Electronics and Universities University of Kelaniya Bachelor of Science in Physics and ICT [BSc (PICT)] University of  Sri Jayewardenepura
+- Degree Programmes : Bachelor of Science in Physics and Electronics and Universities University of Kelaniya
+
+- Bachelor of Science in Physics and ICT [BSc (PICT)]
+
+- University of  Sri Jayewardenepura
 
 - Duration : 03 years
 
-<!-- PDF page 82 -->
+##### The respective Faculties of the University to which the student has been admitted will do the selection for a particular degree programme within a University.
 
-**The respective Faculties of the University to which the student has been admitted will do the selection for a particular degree programme within a University.**
+<!-- PDF page 81 -->
 
 ##### 2.2.4.11 Artificial Intelligence
 
@@ -3792,9 +3720,7 @@ At least ‘S’ grades in Combined Mathematics, Physics and Information & Commu
 
 **Minimum eligibility requirements for admission :**
 
-At least a ‘C’ grade in Combined Mathematics or Physics or Higher Mathematics;
-
-and
+At least a ‘C’ grade in Combined Mathematics or Physics or Higher Mathematics; and
 
 At least ‘S’ grades in two other subjects listed below at the G.C.E. (Advanced Level) Examination;
 
@@ -3820,7 +3746,9 @@ At least ‘S’ grades in two other subjects listed below at the G.C.E. (Advanc
 
 ##### 2.2.4.12 Electronics and Computer Science
 
-**(Course Code - 119) (Proposed Intake - 80)**
+**(Course Code - 119)**
+
+**(Proposed Intake - 80)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -3842,11 +3770,11 @@ Should have passed the three subjects at the G.C.E. (Advanced Level) Examination
 
 Bachelor of Science Honours in Electronics and Computer Science [BScHons (Elnc & Comp Sc)] Duration : 04 years
 
-<!-- PDF page 83 -->
-
 - Available University  : University of  Kelaniya
 
 - Medium : English
+
+<!-- PDF page 82 -->
 
 ##### 2.2.4.13 Data Science
 
@@ -3856,9 +3784,7 @@ Bachelor of Science Honours in Electronics and Computer Science [BScHons (Elnc &
 
 **Minimum eligibility requirements for admission :**
 
-At least a ‘C’ grade in Combined Mathematics or Physics or Higher Mathematics;
-
-and
+At least a ‘C’ grade in Combined Mathematics or Physics or Higher Mathematics; and
 
 At least ‘S’ grades for two of the following subjects at the G.C.E. (Advanced Level) Examination;
 
@@ -3874,7 +3800,9 @@ At least ‘S’ grades for two of the following subjects at the G.C.E. (Advance
 
 In addition to that, the candidates should have obtained at least a Credit Pass (C) in English at the G.C.E. (Ordinary Level) Examination.
 
-- Degree Programme : Bachelor of Science Honours in Data Science
+- Degree Programme
+
+- : Bachelor of Science Honours in Data Science
 
 - [BScHons (Dat Sc)]
 
@@ -3882,11 +3810,33 @@ In addition to that, the candidates should have obtained at least a Credit Pass 
 
 - Duration : 04 years
 
-- Medium : English
+- Medium
+
+- : English
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grade along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Data Science.
 
-**Candidates who have offered subjects in the Physical Science Stream at the G.C.E. (Advanced Level) Examination could also seek admission to the following courses of study offered by different universities, provided that they have fulfilled the entry requirements for those courses of study.**
+##### 2.2.4.14 Electronic and Intelligent Systems Engineering
+
+- **(Course Code - 143)**
+
+**(Proposed Intake - 50)**
+
+**Minimum eligibility requirements for admission :**
+
+At least three ‘S’ grades in Combined Mathematics, Physics and Chemistry at the G.C.E. (Advanced Level) Examination.
+
+- Degree Programme : Bachelor of the Science of Engineering Honours in Electronic and Intelligent Systems Engineering [BScEngHons (Elnc & Intelligent Sys Eng)]
+
+- Available University  : University of Peradeniya
+
+- Duration : 04 years
+
+- Medium : English
+
+<!-- PDF page 83 -->
+
+##### Candidates who have offered subjects in the Physical Science Stream at the G.C.E. (Advanced Level) Examination could also seek admission to the following courses of study offered by different universities, provided that they have fulfilled the entry requirements for those courses of study.
 
 - Quantity Surveying
 
@@ -3906,8 +3856,6 @@ Candidates are required to submit the duly certified copy of the original G.C.E.
 
 - Management and Information Technology (MIT)
 
-<!-- PDF page 84 -->
-
 - Urban Informatics and Planning
 
 - Peace and Conflict Resolution
@@ -3915,27 +3863,47 @@ Candidates are required to submit the duly certified copy of the original G.C.E.
 - Information and Communication Technology (ICT)
 
 - Facilities Management
+
 - Science and Technology
+
 - Computer Science & Technology
+
 - Entrepreneurship and Management
+
 - Physiotherapy
+
 - Industrial Information Technology
+
 - Mineral Resources and Technology
+
 - Physical Education
+
 - Sports Science & Management
+
+- Sports Science
+
 - Management and Information Technology (SEUSL)
+
 - Hospitality, Tourism and Events Management
+
 - Information Technology & Management
+
 - Tourism & Hospitality Management
+
 - Information Systems
+
 - Landscape Architecture
+
 - Software Engineering
+
 - Film & Television Studies
-- Marine and Fresh Water Sciences
+
+- Marine and Freshwater Sciences
 
 - Food Business Management
 
 - Business Science
+
 - Geographical Information Science
 
 - Financial Mathematics and Industrial Statistics
@@ -3944,11 +3912,6 @@ Candidates are required to submit the duly certified copy of the original G.C.E.
 
 - Applied Chemistry
 
-- Health Tourism and Hospitality Management
-
-- Yoga and Parapsychology
-
-- Social Studies in Indigenous Knowledge
 - English Language and Applied Linguistics
 
 - Creative Music Technology and Production
@@ -3959,7 +3922,9 @@ Candidates are required to submit the duly certified copy of the original G.C.E.
 
 - Polymer Science and Industrial Management
 
-<!-- PDF page 85 -->
+- Geographical Information Systems
+
+<!-- PDF page 84 -->
 
 #### 2.2.5 ENGINEERING TECHNOLOGY STREAM
 
@@ -3967,7 +3932,7 @@ Candidates are required to submit the duly certified copy of the original G.C.E.
 
 **(Course Code - 102)**
 
-**(Proposed Intake - 1336)**
+**(Proposed Intake - 1331)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -4009,7 +3974,7 @@ Bachelor of Engineering Technology Honours [BET(Hons)] degree programme is avail
 
 - Bachelor of Engineering Technology Honours
 
-**University of Ruhuna**
+##### University of Ruhuna
 
 - Bachelor of Engineering Technology Honours
 
@@ -4023,19 +3988,17 @@ Bachelor of Engineering Technology Honours [BET(Hons)] degree programme is avail
 
 ##### Uva Wellassa University of Sri Lanka
 
-Bachelor of Engineering Technology Honours in Mechanical Engineering
-
-- Technology
+- Bachelor of Engineering Technology Honours in Mechanical Engineering Technology
 
 ##### University of Colombo
 
-Bachelor of Engineering Technology Honours in Instrumentation and Automation
+- Bachelor of Engineering Technology Honours in Instrumentation and Automation
 
 ##### Sabaragamuwa University of Sri Lanka
 
-Bachelor of Engineering Technology Honours
+- Bachelor of Engineering Technology Honours
 
-<!-- PDF page 86 -->
+<!-- PDF page 85 -->
 
 **Candidates who have offered subjects in the Engineering Technology Stream at the G.C.E. (Advanced Level) Examination could also seek admission to the following courses of study offered by different universities, provided that they have fulfilled the entry requirements for those courses of study.**
 
@@ -4048,6 +4011,8 @@ Bachelor of Engineering Technology Honours
 - Information and Communication Technology (ICT)
 
 - Sports Science & Management
+
+- Sports Science
 
 - Physical Education
 
@@ -4067,18 +4032,6 @@ Bachelor of Engineering Technology Honours
 
 - Human Resource Development
 
-- Health Information and Communication Technology
-
-- Health Tourism and Hospitality Management
-
-- Biomedical Technology
-
-- Indigenous Pharmaceutical Technology
-
-- Yoga and Parapsychology
-
-- Social Studies in Indigenous Knowledge
-
 - English Language and Applied Linguistics
 
 - Creative Music Technology and Production
@@ -4087,7 +4040,7 @@ Bachelor of Engineering Technology Honours
 
 - Information Systems
 
-<!-- PDF page 87 -->
+<!-- PDF page 86 -->
 
 #### 2.2.6 BIOSYSTEMS TECHNOLOGY STREAM
 
@@ -4095,7 +4048,7 @@ Bachelor of Engineering Technology Honours
 
 **(Course Code - 103)**
 
-**(Proposed Intake - 1324)**
+**(Proposed Intake - 1320)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -4145,7 +4098,7 @@ Bachelor of Biosystems Technology Honours [BBST(Hons)] degree programme is avail
 
 ##### Rajarata University of Sri Lanka
 
-Bachelor of Biosystems Technology Honours
+- Bachelor of Biosystems Technology Honours
 
 ##### Wayamba University of Sri Lanka
 
@@ -4153,13 +4106,13 @@ Bachelor of Biosystems Technology Honours
 
 ##### Uva Wellassa University of Sri Lanka
 
-Bachelor of Biosystems Technology Honours
+- Bachelor of Biosystems Technology Honours
 
 ##### University of Colombo
 
 Bachelor of Biosystems Technology Honours in Environmental Technology Bachelor of Biosystems Technology Honours in Agriculture
 
-<!-- PDF page 88 -->
+<!-- PDF page 87 -->
 
 ##### Sabaragamuwa University of Sri Lanka
 
@@ -4171,7 +4124,7 @@ Bachelor of Biosystems Technology Honours
 
 ##### University of Kelaniya
 
-Bachelor of Biosystems Technology Honours
+- Bachelor of Biosystems Technology Honours
 
 **Candidates who have offered subjects in the Biosystems Technology Stream at the G.C.E. (Advanced Level) Examination could also seek admission to the following courses of study offered by different universities, provided that they have fulfilled the entry requirements for those courses of study.**
 
@@ -4184,6 +4137,8 @@ Bachelor of Biosystems Technology Honours
 - Information and Communication Technology (ICT)
 
 - Sports Science & Management
+
+- Sports Science
 
 - Physical Education
 
@@ -4203,18 +4158,6 @@ Bachelor of Biosystems Technology Honours
 
 - Human Resource Development
 
-- Health Information and Communication Technology
-
-- Health Tourism and Hospitality Management
-
-- Biomedical Technology
-
-- Indigenous Pharmaceutical Technology
-
-- Yoga and Parapsychology
-
-- Social Studies in Indigenous Knowledge
-
 - English Language and Applied Linguistics
 
 - Creative Music Technology and Production
@@ -4223,13 +4166,13 @@ Bachelor of Biosystems Technology Honours
 
 - Information Systems
 
-<!-- PDF page 89 -->
+<!-- PDF page 88 -->
 
 #### 2.2.7 Information Communication Technology
 
 **(Course Code - 104)**
 
-**(Proposed Intake - 1020)**
+**(Proposed Intake - 1023)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -4237,11 +4180,11 @@ At least ‘S’ grades for Information & Communication Technology (ICT), Scienc
 
 Bachelor of Information and Communication Technology Honours [BICT(Hons)] degree programme is available in following Universities;
 
-- **University of Sri Jayewardenepura**
+##### University of Sri Jayewardenepura
 
 - Bachelor of Information and Communication Technology Honours
 
-- **University of Kelaniya**
+##### University of Kelaniya
 
 - Bachelor of Information and Communication Technology  Honours
 
@@ -4283,11 +4226,13 @@ Bachelor of Information and Communication Technology Honours [BICT(Hons)] degree
 
 - Sports Science & Management
 
+- Sports Science
+
 - Physical Education
 
-- Fashion Design & Product Development
+<!-- PDF page 89 -->
 
-<!-- PDF page 90 -->
+- Fashion Design & Product Development
 
 - Design
 
@@ -4301,12 +4246,6 @@ Bachelor of Information and Communication Technology Honours [BICT(Hons)] degree
 
 - Human Resource Development
 
-- Health Tourism and Hospitality Management
-
-- Yoga and Parapsychology
-
-- Social Studies in Indigenous Knowledge
-
 - English Language and Applied Linguistics
 
 - Creative Music Technology and Production
@@ -4317,7 +4256,7 @@ Bachelor of Information and Communication Technology Honours [BICT(Hons)] degree
 
 **Three specific degree programmes are offered under the Technology Stream. They are Bachelor of Engineering Technology Honours [BET(Hons)], Bachelor of Biosystems Technology Honours [BBST(Hons)] and Bachelor of Information and Communication Technology Honours [BICT(Hons)]. All these degrees are designed to satisfy the market and industrial needs of the country. The Bachelor of Engineering Technology Honours [BET(Hons)] degrees are designed based on the Accreditation Manual prepared by the Institution of Engineers, Sri Lanka following the attributes of the Sydney Accord. The Bachelor of Information and Communication Technology Honours [BICT(Hons)] degrees are formulated according to the guidelines given by the Computer Society of Sri Lanka. With the commencement of the National Biotechnology Industry Association (NBIA) in September 2016, University Grants Commission identified National Biotechnology Industry Association (NBIA) as the relevant professional body for this sector in Sri Lanka to accredit Biosystems Technology degree programmes. All these courses contain a minimum of 120 credits.**
 
-<!-- PDF page 91 -->
+<!-- PDF page 90 -->
 
 #### 2.2.8 COURSES OF STUDY FOR WHICH STUDENTS FROM DIFFERENT SUBJECT STREAMS ARE ELIGIBLE
 
@@ -4375,7 +4314,7 @@ In addition to that, candidates should have satisfied the following requirements
 
 - Duration : 04 years
 
-<!-- PDF page 92 -->
+<!-- PDF page 91 -->
 
 - **At the end of 1**<sup>**st**</sup> **year of study, students are selected to follow either Bachelor of Science Honours in Management and Information Technology or Bachelor of Science Honours in Information Technology based on their preference and performance.**
 
@@ -4419,21 +4358,17 @@ In addition to that, candidates should have satisfied the following requirements
 
 - (c)  At least a Credit Pass (C) in English Language
 
-- Degree Programme
-
-- : Bachelor of Science Honours in Quantity Surveying
+- Degree Programme : Bachelor of Science Honours in Quantity Surveying
 
 - Available University
 
 - : University of Moratuwa
 
-- Duration
-
-- : 04 years
+- Duration : 04 years
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Quantity Surveying.
 
-<!-- PDF page 93 -->
+<!-- PDF page 92 -->
 
 ##### 2.2.8.4 Surveying Science
 
@@ -4451,9 +4386,11 @@ At least ‘S’ grades in Physics, Combined Mathematics and in any other subjec
 
 - Duration : 04 years
 
-##### 2.2.8.5 Urban Informatics and Planning (Course Code - 030)
+##### 2.2.8.5 Urban Informatics and Planning
 
-- **(Proposed Intake - 88)**
+**(Course Code - 030)**
+
+**(Proposed Intake - 88)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -4467,6 +4404,8 @@ At least ‘S’ grades in Physics, Combined Mathematics and in any other subjec
 
 - Biology
 
+or
+
 II One or two subject/s from the above and the other subject/ subjects from the following subjects.
 
 - Accounting
@@ -4477,9 +4416,7 @@ II One or two subject/s from the above and the other subject/ subjects from the 
 
 - Business Statistics
 
-- Information & Communication
-
-- Technology
+- Information & Communication Technology
 
 - Economics
 
@@ -4505,21 +4442,15 @@ In addition to that, candidates should have satisfied the following requirements
 
 - (b)  At least a Credit Pass (C) in Mathematics
 
-- Degree Programme : Bachelor of Science Honours in Urban Informatics and Planning
-
-- [BScHons (Urb Informatics & Plan)]
+- Degree Programme : Bachelor of Science Honours in Urban Informatics and Planning [BScHons (Urb Informatics & Plan)]
 
 - Available University  : University of Moratuwa
 
 - Duration : 04 years
 
-<!-- PDF page 94 -->
+<!-- PDF page 93 -->
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Urban Informatics and Planning.
-
-**Note:**
-
-**The degree programme, ‘Bachelor of Science Honours in Town  & Country Planning’ will be changed as ‘ Bachelor of Science Honours in Urban Informatics and Planning’ from the academic year 2024/2025 onwards.**
 
 ##### 2.2.8.6 Architecture
 
@@ -4534,11 +4465,12 @@ A candidate should have obtained at least ‘S’ passes at the G.C.E. (Advanced
 (i)  At least one of the following subjects;
 
 - Art
-- Chemistry
 
 - Higher Mathematics
 
 - Combined Mathematics
+
+- Chemistry
 
 - Biology
 
@@ -4548,7 +4480,7 @@ A candidate should have obtained at least ‘S’ passes at the G.C.E. (Advanced
 
 - and
 
-- (ii) The other subject/ subjects from the following list;
+(ii) The other subject/ subjects from the following list;
 
 - Accounting
 
@@ -4606,6 +4538,8 @@ A candidate should have obtained at least ‘S’ passes at the G.C.E. (Advanced
 
 - Agricultural Science
 
+- Korean
+
 In addition, candidates must fulfill the following requirements;
 
 - (a) At least an Ordinary Pass (S) in English at the G.C.E. (Ordinary Level) Examination
@@ -4622,15 +4556,17 @@ In addition, candidates must fulfill the following requirements;
 
 - : University of Moratuwa
 
-<!-- PDF page 95 -->
-
 - Duration : 05 years
 
 The University of Moratuwa will publish a press notice calling for applications to sit the aptitude test for the Architecture programme and candidates may contact the Registrar of the University of Moratuwa for further particulars.
 
+<!-- PDF page 94 -->
+
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Architecture.
 
-##### 2.2.8.7 Fashion Design & Product Development (Course Code - 034)
+##### 2.2.8.7 Fashion Design & Product Development
+
+**(Course Code - 034)**
 
 **(Proposed Intake - 79)**
 
@@ -4654,7 +4590,7 @@ It is desirable that the candidates have a
 
 - Keen interest in Fashion and Textile Design
 
-- • Commitment to individual project based learning
+- Commitment to individual project based learning
 
 - Genuine interest and passion in creative applied arts and culture, heritage, fine art,
 
@@ -4662,23 +4598,21 @@ It is desirable that the candidates have a
 
 The course will be conducted in a semester–based system of study and offers modules relating to following two areas of study and the selection of students to these areas is done according to a set criterion that is based on first year results and students choice.
 
-##### 1.  Fashion Design
+**1.  Fashion Design**
 
 Develop core skills including design research, concept development, fashion product design and development (pattern making and garment technology) marketing (strategic marketing, consumer behavior and branding)
 
-##### 2.  Textile Design
+**2.  Textile Design**
 
-- Develop core skills including design research, concept development, textile product design and development (handloom/ power loom weaving, knitting, constructed textiles, and other textile surface developments such as colouring, printing and finishing  methods), marketing (strategic marketing, consumer behavior and branding).
+Develop core skills including design research, concept development, textile product design and development (handloom/ power loom weaving, knitting, constructed textiles, and other textile surface developments such as colouring, printing and finishing  methods), marketing (strategic marketing, consumer behavior and branding).
 
 Students will be responsible for the creation of a higher standard final portfolio including the sourcing of required materials.
 
-This Degree course blends individual creativity with commercial realism and graduates
-
-<!-- PDF page 96 -->
-
-will be able to apply skills and knowledge of the professional design practice from concept to final product aligned to a specific customer, brand and market.
+This Degree course blends individual creativity with commercial realism and graduates will be able to apply skills and knowledge of the professional design practice from concept to final product aligned to a specific customer, brand and market.
 
 The University of Moratuwa will publish a press notice calling for applications to sit the aptitude test for the Fashion Design & Product Development degree programme and candidates may contact the Registrar of the University of Moratuwa for further particulars.
+
+<!-- PDF page 95 -->
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Fashion Design & Product Development.
 
@@ -4692,25 +4626,27 @@ Candidates are required to submit the duly certified copy of the original G.C.E.
 
 A candidate should have obtained at least ‘S’ passes at the G.C.E. (Advanced Level) Examination in;
 
-(i) At least one of the following subjects;
+- (i) At least one of the following subjects;
 
 - Art
-- Geography
 
 - Biology
 
 - Chemistry
 
+- Combined Mathematics
+
+- Geography
+
 - Higher Mathematics
 
 - Physics
 
-- Combined Mathematics
 - Agricultural Science
 
 - and
 
-(ii) The other subject/ subjects from the following list;
+- (ii) The other subject/ subjects from the following list;
 
 - Accounting
 
@@ -4738,7 +4674,7 @@ A candidate should have obtained at least ‘S’ passes at the G.C.E. (Advanced
 
 - Tamil
 
-- Hindi
+- Christian Civilization
 
 - Hindu Civilization
 
@@ -4762,9 +4698,13 @@ A candidate should have obtained at least ‘S’ passes at the G.C.E. (Advanced
 
 - Communication & Media Studies
 
-- Information & Communication Technology
+- Information & Communication
 
-- Christian Civilization
+- Technology
+
+- Korean
+
+- Hindi
 
 In addition, candidates must fulfill the following requirements;
 
@@ -4776,13 +4716,15 @@ In addition, candidates must fulfill the following requirements;
 
 - Degree Programme : Bachelor of Landscape Architecture
 
-- Available University  : University of Moratuwa
+- Available University  :
 
-<!-- PDF page 97 -->
+- University of Moratuwa
 
 - Duration : 04 years
 
 University of  Moratuwa will publish a press notice calling for applications to sit the aptitude test for the Landscape Architecture programme and candidates may contact the Registrar of the University of Moratuwa for further particulars.
+
+<!-- PDF page 96 -->
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Landscape Architecture.
 
@@ -4814,21 +4756,21 @@ This course of study offers following three fields of specialization, and the se
 
 ##### i. Fashion and Lifestyle Design:
 
-- Develop core skills related to Fashion Design & Technology, Costume design, Textile design, Jewellery design, and Fashion Accessory Design.
+Develop core skills related to Fashion Design & Technology, Costume design, Textile design, Jewellery design, and Fashion Accessory Design.
 
-##### ii.  Media and Communication Design:
+##### ii. Media and Communication Design:
 
 - Develop core skills related to Editorial Design, User Experience Design, Interaction Design, Advertising, Packaging Design, and Still & Moving Image Design.
 
-##### iii.  Product Design:
+##### iii. Product Design:
 
 Develop core skills related to Product/ Industrial Design, Furniture Design, Ceramic Design, Consumer Electronics Design, Exhibition and Display Design, Toys and Games Design, and Packaging Design.
 
 University of Moratuwa will publish a press notice calling for applications to sit the Aptitude Test for the Design programme and candidates may contact the Registrar of the University of Moratuwa for further particulars.
 
-<!-- PDF page 98 -->
-
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Design.
+
+<!-- PDF page 97 -->
 
 ##### 2.2.8.10 Law
 
@@ -4838,9 +4780,9 @@ Candidates are required to submit the duly certified copy of the original G.C.E.
 
 **Minimum eligibility requirements for admission :**
 
-A candidate should have obtained ‘S’ grades for;
+At least two ‘C’ grades and one ‘S’ grade in three subjects selected as follows at the G.C.E. (Advanced Level) Examination;
 
-- (i) Three subjects from the following list at the G.C.E. (Advanced Level) Examination;
+- (a) Three subjects from the following list;
 
 - Accounting
 
@@ -4868,52 +4810,57 @@ A candidate should have obtained ‘S’ grades for;
 
 - Physics
 
-- Mathematics/ Combined Mathematics
+- Mathematics/Combined Mathematics
 
 - Communication & Media Studies
 
-- Information & Communication
-
-- Technology
+- Information & Communication Technology
 
 - or
 
-- (ii) One or two subjects from the above list and the other subject/ subjects from the following list;
+- (b) One or two subjects from the above list and the other subject/ subjects from the following list;
 
 - Buddhism/ Buddhist Civilization
+
 - Islam/ Islamic Civilization
 
 - Christianity/ Christian Civilization
 
 - Chinese
 
-- English
-
 - Greek & Roman Civilization
 
 - Japanese
 
-- French
-
 - Pali
-
-- German
 
 - Sanskrit
 
-- Arabic
-
 - Sinhala
-
-- Hindi
 
 - Tamil
 
-- Russian
-
 - Hinduism/ Hindu Civilization
 
-In addition to that, candidates should have obtained at least a Credit Pass (C) in English at the G.C.E. (Ordinary Level) Examination or at least an Ordinary Pass (S) in English at the G.C.E. (Advanced Level) Examination.
+- English
+
+- French
+
+- German
+
+- Arabic
+
+- Hindi
+
+- Russian
+
+- Korean
+
+In addition to that, candidates should have satisfied the following requirements at the G.C.E. (Ordinary Level) Examination;
+
+- (i)  At least a Credit Pass (C) in English
+
+- (ii)  At least a Credit Pass (C) in Sinhala or Tamil
 
 - Degree Programme : Bachelor of Laws
 
@@ -4925,96 +4872,7 @@ In addition to that, candidates should have obtained at least a Credit Pass (C) 
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Law.
 
-<!-- PDF page 99 -->
-
-**Important:**
-
-**Since the candidates who opt to practice as attorneys are required to complete the professional qualification offered by the Sri Lankan Law College, please refer to the Gazette Extraordinary  No.2208/ 13 published in this regard on 30/ 12/ 2020 for more information.**
-
-**Note:**
-
-**In order to be eligible for the course of study in Law, candidates should have fulfilled the following requirements from the academic year 2025/ 2026 onwards.**
-
-**A candidate should have passed the three subjects as follows including two ‘C’ grades and one ‘S’ grade at the G.C.E. (Advanced Level) Examination;**
-
-#### (a) Three subjects from the following list;
-
-- **Accounting**
-
-- **Agricultural Science**
-
-- **Biology**
-
-- **Business Statistics**
-
-- **Business Studies**
-
-- **Chemistry**
-
-- **Physics**
-
-- **Political Science**
-
-- **Geography**
-
-- **Higher Mathematics**
-
-- **History**
-
-- **Logic & Scientific Method**
-
-- **Economics**
-
-- **Mathematics/Combined Mathematics**
-
-- **Communication & Media Studies**
-- **Information & Communication**
-
-- **Technology**
-
-- **or**
-
-#### (b) One or two subjects from the above list and the other subject/ subjects from the following list;
-
-- **Buddhism/ Buddhist Civilization**
-- **Islam/ Islamic Civilization**
-
-- **Christianity/ Christian Civilization**
-- **Chinese**
-
-- **Greek & Roman Civilization**
-
-- **Japanese**
-
-- **Pali**
-
-- **Sanskrit**
-
-- **Sinhala**
-
-- **Tamil**
-
-- **English**
-
-- **French**
-
-- **German**
-
-- **Arabic**
-
-- **Hindi**
-
-- **Russian**
-
-- **Hinduism/ Hindu Civilization**
-
-**In addition to that, candidates should have satisfied the following requirements  at the G.C.E. (Ordinary Level) Examination;**
-
-- **(i)  At least a Credit Pass (C) in English**
-
-- **(ii)  At least a Credit Pass (C) in Sinhala or Tamil**
-
-<!-- PDF page 100 -->
+<!-- PDF page 98 -->
 
 ##### 2.2.8.11 Facilities Management
 
@@ -5036,7 +4894,7 @@ Should have obtained at least ‘S’ grades in Business Studies, Economics and 
 
 or
 
-Two subjects including Accounting from the above Category (B) and the other subject from the following subjects.
+Should have obtained at least ‘S’ grades for two subjects including Accounting from the above Category (B) and the other subject from the following subjects.
 
 - Agricultural Science
 
@@ -5060,6 +4918,8 @@ Two subjects including Accounting from the above Category (B) and the other subj
 
 - Information & Communication Technology
 
+- Korean
+
 In addition to fulfilling the minimum requirements under one of the above two categories, the **c** andidates should have satisfied the following requirements at the G.C.E. (Ordinary Level) Examination;
 
 - (a) At least a Credit Pass (C) in English
@@ -5076,11 +4936,11 @@ In addition to fulfilling the minimum requirements under one of the above two ca
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Facilities Management.
 
-<!-- PDF page 101 -->
+<!-- PDF page 99 -->
 
 ##### 2.2.8.12 Management and Information Technology (SEUSL) (Course Code - 079)
 
-**(Proposed Intake - 170)**
+- **(Proposed Intake - 170)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -5090,13 +4950,13 @@ This degree programme has combined course units of Management and Information Te
 
 - Degree Programme
 
-- Available University
-
-- Duration
-
 - : Bachelor of Science in Management and Information Technology (B.Sc. in MIT)
 
+- Available University
+
 - : South Eastern University of Sri Lanka
+
+- Duration
 
 - : 03 years
 
@@ -5146,27 +5006,25 @@ At least ‘S’ grades in following three subjects at the G.C.E. (Advanced Leve
 
 - Physics
 
-- Degree Programme : Bachelor of Science Honours  in Science & Technology [BScHons (Science Tec)]
+- Degree Programme : Bachelor of Science Honours  in Science & Technology
 
-- Available University
+- [BScHons (Science Tec)]
 
-- : Uva Wellassa University of Sri Lanka
+- Available University : Uva Wellassa University of Sri Lanka
 
 - Duration : 04 years
 
-- Medium : English
+- Medium
 
-<!-- PDF page 102 -->
+- : English
+
+<!-- PDF page 100 -->
 
 Students will be selected for one of the following specializations at the beginning of the third academic year.
 
-- Food Engineering and Bioprocess Technology
+- Food Engineering and Bioprocess Technology Degree Programme  : Bachelor of Science Honours in Science & Technology in Food Engineering and Bioprocess Technology [BScHons (Science Tec) (FEBT)]
 
-- Degree Programme  : Bachelor of Science Honours in Science & Technology in Food Engineering and Bioprocess Technology [BScHons (Science Tec) (FEBT)]
-
-- Materials Science and Technology
-
-- Degree Programme  : Bachelor of Science Honours in Science & Technology in Materials Science and Technology [BScHons (Science Tec) (MST)]
+- Materials Science and Technology Degree Programme  : Bachelor of Science Honours in Science & Technology in Materials Science and Technology [BScHons (Science Tec) (MST)]
 
 - Mechatronics Degree Programme  : Bachelor of Science Honours in Science & Technology in Mechatronics [BScHons (Science Tec) (Mechatronics)]
 
@@ -5174,9 +5032,9 @@ In the final year all students should carry out an industrial training and a res
 
 ##### 2.2.8.14 Computer Science & Technology
 
-- **(Course Code - 065)**
+**(Course Code - 065)**
 
-- **(Proposed Intake - 101)**
+**(Proposed Intake - 101)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -5220,17 +5078,17 @@ At least ‘S’ grades in following three subjects at the G.C.E. (Advanced Leve
 
 - Available University :   Uva Wellassa University of Sri Lanka
 
-<!-- PDF page 103 -->
+<!-- PDF page 101 -->
 
 - Duration :   04 years
 
-- Medium : English
+- Medium :  English
 
 In the final year all students should carry out an industrial training and an individual project relevant to their area of interest.
 
 ##### 2.2.8.15 Entrepreneurship and Management
 
-#### (Course Code - 066)
+**(Course Code - 066)**
 
 **(Proposed Intake - 101)**
 
@@ -5243,7 +5101,8 @@ At least ‘S’ grades in any three subjects in the Commerce Stream or Biologic
 - Available University : Uva Wellassa University of Sri Lanka
 
 - Duration : 04 years
-- Medium : English
+
+- Medium :   English
 
 In the final year all students should carry out an industrial training and a research project relevant to their area of interest.
 
@@ -5251,7 +5110,7 @@ In the final year all students should carry out an industrial training and a res
 
 **(Course Code - 075)**
 
-- **(Proposed Intake - 100)**
+**(Proposed Intake - 100)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -5263,25 +5122,27 @@ and
 
 In addition to that, candidates should have satisfied the following requirements at the G.C.E. (Ordinary Level) Examination;
 
-- (i)   At least a Credit Pass (C) in English
+- (i)    At least a Credit Pass (C) in English
 
 - (ii)   At least a Credit Pass (C) in Mathematics
 
 - Degree Programme : Bachelor of Science Honours in Industrial Information Technology [BScHons (IIT)]
 
 - Available University : Uva Wellassa University of Sri Lanka
+
 - Duration : 04 years
+
 - Medium : English
 
-In the final year all students should carry out an industrial training and a research relevant to their area of interest.
+<!-- PDF page 102 -->
 
-<!-- PDF page 104 -->
+In the final year all students should carry out an industrial training and a research relevant to their area of interest.
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Industrial Information Technology.
 
 ##### 2.2.8.17 Mineral Resources and Technology
 
-- **(Course Code - 076)**
+**(Course Code - 076)**
 
 **(Proposed Intake - 106)**
 
@@ -5309,13 +5170,13 @@ Students will be selected for one of the following specializations at the beginn
 
 - Water Science and Technology
 
-- Degree Programme : Bachelor of Science Honours in Mineral Resources and Technology in Water Science and Technology [BScHons (MRT) (WST)]
+- Degree Programme   : Bachelor of Science Honours in  Mineral Resources and Technology in Water Science and Technology [BScHons (MRT) (WST)]
 
 In the final year all students should carry out an industrial training and a research relevant to their area of interest.
 
-##### 2.2.8.18 Hospitality, Tourism and Events Management
+<!-- PDF page 103 -->
 
-**(Course Code - 090)**
+##### 2.2.8.18 Hospitality, Tourism and Events Management (Course Code - 090)
 
 **(Proposed Intake - 107)**
 
@@ -5325,13 +5186,11 @@ At least ‘S’ grades in any three subjects in the Commerce Stream or Biologic
 
 - Degree Programme   :   Bachelor of Business Management Honours in Hospitality, Tourism and Events Management
 
-- Available University :  Uva Wellassa University of Sri Lanka
-
-<!-- PDF page 105 -->
+- Available University  : Uva Wellassa University of Sri Lanka
 
 - Duration : 04 years
 
-- Medium : English
+- Medium :   English
 
 In the final year all students should carry out an industrial training and a research relevant to their area of interest.
 
@@ -5345,7 +5204,7 @@ In the final year all students should carry out an industrial training and a res
 
 At least ‘S’ grades in any three subjects at the G.C.E. (Advanced Level) Examination.
 
-In addition, candidates should have passed the Practical Test conducted in common to the courses of study in ‘Physical Education’ and ‘Sports Science & Management’.
+In addition, candidates should have passed the Practical Test conducted in common to the courses of study in ‘Physical Education’, ‘Sports Science & Management’ and ‘Sports Science’.
 
 - Degree Programmes & : Bachelor of Science Honours in Physical Education Available Universities Sabaragamuwa University of Sri Lanka Bachelor of Science Honours in Physical Education [BScHons (Physical Ed)] University of Jaffna
 
@@ -5355,27 +5214,25 @@ In addition, candidates should have passed the Practical Test conducted in commo
 
 The Practical Test will be conducted by the Sabaragamuwa University of Sri Lanka, the University of Jaffna, the University of Sri Jayewardenepura and the University of Kelaniya collaboratively. These universities will publish press notices/ notices in their official university websites calling for applications to face this practical test and candidates may contact the Registrars of the relevant universities for further particulars.
 
-**Important:**
+##### Important:
 
-**Please note that if a candidate wishes to apply for the courses of study in ‘Physical Education’ and ‘Sports Science & Management’, it is sufficient to apply and appear in the practical test conducted in one of the above universities.**
+**Please note that if a candidate wishes to apply for the courses of study in ‘Physical Education’, ‘Sports Science & Management’ and ‘Sports Science’, it is sufficient to apply and appear in the practical test conducted in one of the above universities.**
+
+<!-- PDF page 104 -->
 
 ##### 2.2.8.20 Sports Science & Management (Course Code - 082)
 
-**(Proposed Intake - 228)**
+**(Proposed Intake - 178)**
 
 **Minimum eligibility requirements for admission :**
 
 At least ‘S’ grades in any three subjects at the G.C.E. (Advanced Level) Examination.
 
-In addition, candidates should have passed the Practical Test conducted in common to the courses of study in ‘Sports Science & Management’ and ‘Physical Education’.
+In addition, candidates should have passed the Practical Test conducted in common to the courses of study in ‘Sports Science & Management’, ‘Sports Science’ and ‘Physical Education’.
 
 - Degree Programmes & :   Bachelor of Science Honours in Sports Science Available Universities & Management Sabaragamuwa University of Sri Lanka
 
-<!-- PDF page 106 -->
-
-Bachelor of Science Honours in Sports Science & Management  [BScHons (SSM)] University of Sri Jayewardenepura
-
-- Bachelor of Science Honours in Sports Science [BScHons (Sport Sc)] University of Kelaniya
+- Bachelor of Science Honours in Sports Science & Management  [BScHons (SSM)] University of Sri Jayewardenepura
 
 - Duration : 04 years
 
@@ -5383,28 +5240,68 @@ Bachelor of Science Honours in Sports Science & Management  [BScHons (SSM)] Univ
 
 The Practical Test will be conducted by the Sabaragamuwa University of Sri Lanka, the University of Jaffna, the University of Sri Jayewardenepura and the University of Kelaniya collaboratively. These universities will publish press notices/ notices in their official university websites calling for applications to face this practical test and candidates may contact the Registrars of the relevant universities for further particulars.
 
-**Important:**
+##### Important:
 
-**Please note that if a candidate wishes to apply for the courses of study in ‘Sports Science & Management’ and ‘Physical Education’, it is sufficient to apply and appear in the practical test conducted in one of the above universities.**
+**Please note that if a candidate wishes to apply for the courses of study in ‘Sports Science & Management’, ‘Sports Science’ and ‘Physical Education’, it is sufficient to apply and appear in the practical test conducted in one of the above universities.**
 
-##### 2.2.8.21 Information Technology & Management (Course Code - 091)
+##### 2.2.8.21 Sports Science
 
-- **(Proposed Intake - 127)**
+**(Course Code - 141)**
+
+**(Proposed Intake - 50)**
+
+**Minimum eligibility requirements for admission :**
+
+At least ‘S’ grades in any three subjects at the G.C.E. (Advanced Level) Examination.
+
+In addition, candidates should have passed the Practical Test conducted in common to the courses of study in ‘Sports Science’, ‘Sports Science & Management’ and ‘Physical Education’.
+
+- Degree Programme
+
+- :   Bachelor of Science Honours in Sports Science [BScHons (Sport Sc)]
+
+- Available University
+
+- : University of Kelaniya
+
+- Duration
+
+- : 04 years
+
+- Medium :   English
+
+<!-- PDF page 105 -->
+
+The Practical Test will be conducted by the Sabaragamuwa University of Sri Lanka, the University of Jaffna, the University of Sri Jayewardenepura and the University of Kelaniya collaboratively. These universities will publish press notices/ notices in their official university websites calling for applications to face this practical test and candidates may contact the Registrars of the relevant universities for further particulars.
+
+##### Important:
+
+**Please note that if a candidate wishes to apply for the courses of study in  ‘Sports Science’ ,‘Sports Science & Management’ and ‘Physical Education’, it is sufficient to apply and appear in the practical test conducted in one of the above universities.**
+
+##### 2.2.8.22 Information Technology & Management
+
+- **(Course Code - 091)**
+
+**(Proposed Intake - 127)**
 
 **Minimum eligibility requirements for admission :**
 
 The candidates should have passed the three subjects with at least ‘C’ grades in two of the following subjects at the G.C.E. (Advanced Level) Examination.
 
 - Higher Mathematics
+
 - Chemistry
 
 - Combined Mathematics
-- Accounting
 
 - Mathematics
+
+- Accounting
+
 - Business Statistics
 
 - Physics
+
 - Information & Communication Technology
 
 In addition to that, candidates should have satisfied the following requirements at the G.C.E. (Ordinary Level) Examination.
@@ -5423,11 +5320,11 @@ In addition to that, candidates should have satisfied the following requirements
 
 - Medium :   English
 
-<!-- PDF page 107 -->
-
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Information Technology & Management.
 
-##### 2.2.8.22 Tourism & Hospitality Management
+<!-- PDF page 106 -->
+
+##### 2.2.8.23 Tourism & Hospitality Management
 
 **(Course Code - 092)**
 
@@ -5447,17 +5344,19 @@ At least three ‘S’ grades for one of  the following combinations of  subject
 
 - Business Statistics
 
-- Degree Programmes & : Sabaragamuwa University of Sri Lanka Available Universities Bachelor of Science Honours in Tourism Management Bachelor of Science Honours in Hospitality Management
+- Degree Programmes & : Bachelor of Science Honours in Tourism Management Available Universities Bachelor of Science Honours in Hospitality Management Sabaragamuwa University of Sri Lanka
+
+- Bachelor of  Science Honours in Tourism Management Bachelor of  Science Honours in Tourism & Hospitality Management
 
 Rajarata University of Sri Lanka
-
-Bachelor of  Science Honours in Tourism Management Bachelor of  Science Honours in Tourism & Hospitality Management
 
 - Duration : 04 years
 
 - Medium :   English
 
-##### 2.2.8.23 Information Systems (Course Code - 096)
+##### 2.2.8.24 Information Systems
+
+**(Course Code - 096)**
 
 **(Proposed Intake - 350)**
 
@@ -5471,17 +5370,17 @@ At least a ‘C’ grade in Combined Mathematics or Physics or Information & Com
 
 In addition to that, candidates should have satisfied the following requirements at the G.C.E. (Ordinary Level) Examination;
 
-- (i)  At least a Credit Pass (C) in English
+- (i)   At least a Credit Pass (C) in English
 
 - (ii)  At least a Credit Pass (C) in Mathematics
 
 - Degree Programmes & : Bachelor of  Science in Information Systems
 
-- Available Institutions University of Colombo, School of Computing (UCSC) Duration : 03 years
-
-<!-- PDF page 108 -->
+- Available Institutions University of Colombo School of Computing (UCSC) Duration : 03 years
 
 Bachelor of Computing Honours in Information Systems [BCompHons (Inf Sys)] University of Sri Jayewardenepura Duration : 04 years
+
+<!-- PDF page 107 -->
 
 Bachelor of  Science Honours in Information Systems [BScHons (Inf Sys)] Sabaragamuwa University of Sri Lanka Duration : 04 years
 
@@ -5491,11 +5390,17 @@ Based on the performance and preference of students, a selected number of studen
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Information Systems.
 
-##### 2.2.8.24 Translation Studies
+##### Note:
+
+**60% of the proposed intake for the course of study in Information Systems by the relevant University/Higher Education Institute will be selected from students who have sat for Combined Mathematics or Physics subjects in the G.C.E. (Advanced Level) Examination and the remaining number will be selected from other relevant subject combinations from the 2028/2029 academic year onwards.**
+
+**Furthermore, a foundation programme will be conducted by the relevant Institutions for the students who will be selected from other relevant subject combinations.**
+
+##### 2.2.8.25 Translation Studies
 
 **(Course Code - 098)**
 
-**(Proposed Intake - 158)**
+**(Proposed Intake - 155)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -5515,7 +5420,9 @@ In addition, candidates must fulfill the following requirments;
 
 - Examination.
 
-- Degree Programmes & : Bachelor of Arts Honours in Translation Studies Available Universities (English / Sinhala)
+- Degree Programmes & Available Universities
+
+- : Bachelor of Arts Honours in Translation Studies (English / Sinhala)
 
 - University of  Kelaniya
 
@@ -5523,23 +5430,21 @@ In addition, candidates must fulfill the following requirments;
 
 - Sabaragamuwa University of Sri Lanka
 
-Bachelor of Arts Honours in Translation Studies (English / Tamil)
+<!-- PDF page 108 -->
 
-University of Jaffna
+Bachelor of Arts Honours in Translation Studies (English / Tamil) University of Jaffna
 
-Bachelor of Arts Honours in Translation Studies (English / Tamil)
-
-Eastern University, Sri Lanka
-
-<!-- PDF page 109 -->
+Bachelor of Arts Honours in Translation Studies (English / Tamil) Eastern University, Sri Lanka
 
 - Duration : 04 years
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Translation Studies.
 
-##### 2.2.8.25 Film & Television Studies
+##### 2.2.8.26 Film & Television Studies
 
-**(Course Code - 100) (Proposed Intake - 60)**
+**(Course Code - 100)**
+
+**(Proposed Intake - 50)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -5549,7 +5454,9 @@ In addition, candidates should have passed the Aptitude Test, which will be cond
 
 Therefore, the candidates who are interested in Film & Television disciplines and posses specific skills are expected to apply. The Aptitude Test may consist of either an interview, practical test or a written test or of all three components as decided by the University.
 
-- Degree Programme : Bachelor of Arts Honours in Film & Television Studies
+- Degree Programme
+
+- : Bachelor of Arts Honours in Film & Television Studies
 
 - Available University : University of Kelaniya
 
@@ -5557,15 +5464,19 @@ Therefore, the candidates who are interested in Film & Television disciplines an
 
 The University of Kelaniya will publish a press notice calling for applications to sit the Aptitude Test. Candidates may contact the Registrar of the University of Kelaniya for further particulars.
 
-##### 2.2.8.26 Project Management
+##### 2.2.8.27 Project Management
 
-**(Course Code - 101) (Proposed Intake - 101)**
+**(Course Code - 101)**
+
+**(Proposed Intake - 101)**
 
 **Minimum eligibility requirements for admission :**
 
 The candidates should have passed the three subjects with at least ‘C’ grades in two of the following subjects at the G.C.E. (Advanced Level) Examination;
 
 - Accounting
+
+- Mathematics/Combined Mathematics
 
 - Business Studies
 
@@ -5575,8 +5486,6 @@ The candidates should have passed the three subjects with at least ‘C’ grade
 
 - Geography
 
-- Mathematics/Combined Mathematics
-
 - Biology
 
 - Agricultural Science
@@ -5585,23 +5494,25 @@ The candidates should have passed the three subjects with at least ‘C’ grade
 
 - Biosystems Technology
 
-- Information & Communication Technology
+- Information & Communication
+
+- Technology
+
+<!-- PDF page 109 -->
 
 - Degree Programmes   :    Bachelor of Business Management in Project Management
 
 - & Durations 03 years
 
-Bachelor of Business Management Honours in Project Management [BBMHons (Project Management)] 04 years
-
-<!-- PDF page 110 -->
+- Bachelor of Business Management Honours in Project Management [BBMHons (Project Management)] 04 years
 
 - Available University : University of Vavuniya, Sri Lanka
 
 - Medium :    English
 
-##### 2.2.8.27 Information and Communication Technology (ICT) (Course Code - 038)
+##### 2.2.8.28 Information and Communication Technology (ICT) (Course Code - 038)
 
-**(Proposed Intake - 285)**
+- **(Proposed Intake - 285)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -5621,7 +5532,7 @@ In addition to that, candidates should have satisfied the following requirements
 
 - Rajarata University of Sri Lanka
 
-Bachelor of Science in Information Technology University of Vavuniya, Sri Lanka
+- Bachelor of Science in Information Technology University of Vavuniya, Sri Lanka
 
 - Duration : 03 years
 
@@ -5629,19 +5540,21 @@ Based on the performance and preference of students, a selected number of studen
 
 - Degree Programmes & :   Bachelor of Science Honours in Information Technology
 
-- Available Universities    [BScHons (IT)] Rajarata University of Sri Lanka
+- Available Universities    [BScHons (IT)]
+
+- Rajarata University of Sri Lanka
 
 - Bachelor of Science Honours in Information Technology University of Vavuniya, Sri Lanka
 
 - Duration : 04 years
 
-Medium of instructions is English only.
+- Medium : English
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Information and Communication Technology (ICT).
 
-<!-- PDF page 111 -->
+<!-- PDF page 110 -->
 
-##### 2.2.8.28 Software Engineering
+##### 2.2.8.29 Software Engineering
 
 **(Course Code - 099)**
 
@@ -5661,7 +5574,7 @@ A candidate should have obtained at least ‘S’ grades in Combined Mathematics
 
 - Sabaragamuwa University of Sri Lanka
 
-Bachelor of Computing Honours in Software Engineering [BCompHons (Soft Eng)]
+- Bachelor of Computing Honours in Software Engineering [BCompHons (Soft Eng)]
 
 - University of Sri Jayewardenepura
 
@@ -5669,9 +5582,9 @@ Bachelor of Computing Honours in Software Engineering [BCompHons (Soft Eng)]
 
 - Medium :   English
 
-##### 2.2.8.29 Food Business Management
+##### 2.2.8.30 Food Business Management
 
-- **(Course Code - 107)**
+**(Course Code - 107)**
 
 **(Proposed Intake - 135)**
 
@@ -5693,15 +5606,17 @@ In addition to that, candidates should have obtained at least Credit Passes (C) 
 
 - Degree Programme  : Bachelor of Science Honours in Food Business Management
 
-- Available University : Sabaragamuwa University of  Sri Lanka
+- Available University :
+
+- Sabaragamuwa University of  Sri Lanka
 
 - Duration : 04 years
 
-<!-- PDF page 112 -->
+<!-- PDF page 111 -->
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Food Business Management.
 
-##### 2.2.8.30 Marine and Fresh Water Sciences
+##### 2.2.8.31 Marine and Freshwater Sciences
 
 **(Course Code - 106)**
 
@@ -5729,7 +5644,7 @@ At least ‘S’ grades for the three subjects in one of the following combinati
 
 - Medium : English
 
-##### 2.2.8.31 Business Science
+##### 2.2.8.32 Business Science
 
 **(Course Code - 109)**
 
@@ -5743,7 +5658,7 @@ or
 
 At least ‘S’ grades in the two subjects in Physical Science Stream or Commerce Stream and at least ‘S’ grade in Information & Communication Technology as the third subject at the G.C.E. (Advanced Level) Examination.
 
-In addition to the above,candidates should have obtained at least a Credit Pass (C) in Mathematics at the G.C.E. (Ordinary Level) Examination.
+In addition to the above, candidates should have obtained at least a Credit Pass (C) in Mathematics at the G.C.E. (Ordinary Level) Examination.
 
 - Degree Programme :   Bachelor of Business Science Honours
 
@@ -5751,17 +5666,23 @@ In addition to the above,candidates should have obtained at least a Credit Pass 
 
 - Duration :   04 years
 
-- Fields of specialization :   Business Analytics Business Process Management Financial Services Management
+- Fields of specialization
 
-- Medium :   English
+- Medium
 
-<!-- PDF page 113 -->
+- :   Business Analytics Business Process Management Financial Services Management
+
+- :   English
+
+<!-- PDF page 112 -->
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Business Science.
 
-Please visit the URL business.mrt.ac.lk for more information.
+Please visit the URL https://uom.lk/business for more information.
 
-##### 2.2.8.32 Financial Engineering (Course Code - 110)
+##### 2.2.8.33 Financial Engineering
+
+**(Course Code - 110)**
 
 **(Proposed Intake - 80)**
 
@@ -5770,9 +5691,11 @@ Please visit the URL business.mrt.ac.lk for more information.
 At least ‘S’ grades in Economics, Accounting and one of the following subjects at the G.C.E. (Advanced Level) Examination;
 
 - Business Studies
+
 - Combined Mathematics
 
 - Information & Communication Technology
+
 - History
 
 - Business Statistics
@@ -5793,13 +5716,9 @@ In addition to that, candidates should have satisfied the following requirements
 
 - (ii)   At least a Credit Pass (C) in Mathematics
 
-- Degree Programme
+- Degree Programme : Bachelor of Business Management Honours in Financial Engineering
 
-- Available University
-
-- : Bachelor of Business Management Honours in Financial Engineering
-
-- : University of Kelaniya
+- Available University : University of Kelaniya
 
 - Duration : 04 years
 
@@ -5807,7 +5726,7 @@ In addition to that, candidates should have satisfied the following requirements
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Financial Engineering.
 
-##### 2.2.8.33 Geographical Information Science (Course Code - 111)
+##### 2.2.8.34 Geographical Information Science (Course Code - 111)
 
 **(Proposed Intake - 75)**
 
@@ -5815,27 +5734,25 @@ Candidates are required to submit the duly certified copy of the original G.C.E.
 
 At least ‘S’ grades in any three subjects in the Arts Stream selected according to the conditions specified in the Section 2.2.1.1 of this handbook, Biological Science Stream or Physical Science Stream at the G.C.E. (Advanced Level) Examination.
 
-- Degree Programme :   Bachelor of  Science Honours in Geographical Information Science
+- Degree Programme :   Bachelor of Science Honours in Geographical Information Science
 
-- Available University : University of Peradeniya
+- Available University :  University of Peradeniya
 
-<!-- PDF page 114 -->
+<!-- PDF page 113 -->
 
 - Duration : 04 years
 
 - Medium :   English
 
-##### 2.2.8.34 Financial Mathematics and Industrial Statistics (Course Code - 113)
+##### 2.2.8.35 Financial Mathematics and Industrial Statistics (Course Code - 113)
 
-- **(Proposed Intake - 50)**
+**(Proposed Intake - 50)**
 
 **Minimum eligibility requirements for admission :**
 
 At least ‘S’ grades for Combined Mathematics and any other two subjects at the G.C.E. (Advanced Level) Examination.
 
-- Degree Programme   :   Bachelor of Science Honours in Financial Mathematics and Industrial Statistics
-
-- [BScHons (Fin. Math & Ind. Stat.)]
+- Degree Programme   :   Bachelor of Science Honours in Financial Mathematics and Industrial Statistics [BScHons (Fin. Math & Ind. Stat.)]
 
 - Available University  : University of Ruhuna
 
@@ -5843,9 +5760,7 @@ At least ‘S’ grades for Combined Mathematics and any other two subjects at t
 
 - Medium :   English
 
-##### 2.2.8.35 Human Resource Development
-
-**(Course Code - 114)**
+##### 2.2.8.36 Human Resource Development (Course Code - 114)
 
 **(Proposed Intake - 85)**
 
@@ -5861,143 +5776,41 @@ At least ‘S’ grades in any three subjects at the G.C.E. (Advanced Level) Exa
 
 - Medium :   English
 
-##### 2.2.8.36 Health Information and Communication Technology (Course Code - 121)
+##### 2.2.8.37 Financial Economics
 
-- **(Proposed Intake - 70)**
+**(Course Code - 131)**
 
-**Minimum eligibility requirements for admission :**
-
-At least ‘S’ grades in any three subjects in Engineering Technology Stream or Biosystem Technology Stream at the G.C.E. (Advanced Level) Examination.
-
-- Degree Programme   :   Bachelor of Health Science Honours in Health Information and Communication Technology [BHScHons (Health Information and Communication Technology)]
-
-<!-- PDF page 115 -->
-
-- Available University  : Gampaha Wickramarachchi University of  Indigenous
-
-- Medicine, Sri Lanka
-
-- Duration : 04 years
-
-- Medium :   English
-
-##### 2.2.8.37 Health Tourism and Hospitality Management (Course Code - 122)
-
-- **(Proposed Intake - 70)**
-
-**Minimum eligibility requirements for admission :**
-
-At least ‘S’ grades in any three subjects in the Commerce Stream or Biological Science Stream or Physical Science Stream or Engineering Technology Stream or Biosystem Technology Stream at the G.C.E. (Advanced Level) Examination.
-
-- Degree Programme   :   Bachelor of Science Honours in Health Tourism and Hospitality Management [BScHons (Health Tourism and Hospitality Management)]
-
-- Available University  : Gampaha Wickramarachchi University of  Indigenous Medicine, Sri Lanka
-
-- Duration : 04 years
-
-- Medium :   English
-
-##### 2.2.8.38 Biomedical Technology (Course Code - 123)
-
-**(Proposed Intake - 70)**
-
-**Minimum eligibility requirements for admission :**
-
-At least ‘S’ grades in any three subjects in Engineering Technology Stream or Biosystem Technology Stream at the G.C.E. (Advanced Level) Examination.
-
-- Degree Programme   :   Bachelor of Health Science Honours in Biomedical Technology [BHScHons (Biomedical Technology)]
-
-- Available University  : Gampaha Wickramarachchi University of  Indigenous Medicine, Sri Lanka
-
-- Duration : 04 years
-- Medium :   English
-
-<!-- PDF page 116 -->
-
-##### 2.2.8.39 Indigenous Phamaceutical Technology (Course Code - 124)
-
-- **(Proposed Intake - 70)**
-
-**Minimum eligibility requirements for admission :**
-
-At least ‘S’ grades in any three subjects in Engineering Technology Stream or Biosystem Technology Stream at the G.C.E. (Advanced Level) Examination
-
-or
-
-At least ‘S’ grades in any three of the following list of subjects at the G.C.E. (Advanced Level) Examination.
-
-- Chemistry
-
-- Physics
-
-- Biology
-
-- Agricultural Science
-
-- Degree Programme :   Bachelor of Health Science Honours in Indigenous Pharmaceutical Technology [BHScHons (Indigenous Pharmaceutical Technology)]
-
-- Available University  : Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka
-
-- Duration : 04 years
-
-- Medium :   English
-
-##### 2.2.8.40 Yoga and Parapsychology
-
-- **(Course Code - 125)**
-
-**(Proposed Intake - 70)**
-
-**Minimum eligibility requirements for admission :**
-
-At least ‘S’ grades in any three subjects at the G.C.E. (Advanced Level) Examination.
-
-- Degree Programme :   Bachelor of Science Honours in Yoga and Parapsychology
-
-- [BScHons (Yoga and Parapsychology)]
-
-- Available University  : Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka
-
-- Duration : 04 years
-
-- Medium :   English
-
-<!-- PDF page 117 -->
-
-##### 2.2.8.41 Social Studies in Indigenous Knowledge (Course Code - 126) (Proposed Intake - 70)
-
-**Minimum eligibility requirements for admission :**
-
-At least ‘S’ grades in any three subjects at the G.C.E. (Advanced Level) Examination.
-
-- Degree Programme :   Bachelor of Science Honours in Social Studies in Indigenous Knowledge [BScHons (Social Studies) (Indigenous Knowledge)]
-
-- Available University  : Gampaha Wickramarachchi University of  Indigenous Medicine, Sri Lanka
-
-- Duration : 04 years
-- Medium :   English
-
-##### 2.2.8.42 Financial Economics
-
-**(Course Code - 131) (Proposed Intake - 50)**
+**(Proposed Intake - 50)**
 
 **Minimum eligibility requirements for admission :**
 
 At least a ‘B’ grade in Economics and at least ‘S’ grades for any other two subjects in Art Stream or Commerce Stream at the G.C.E. (Advanced Level) Examination.
 
-<!-- Table intentionally left empty; see original PDF page 117 -->
+- Degree Programme :   Bachelor of Arts Honours in Financial Economics [BAHons (Fin Ec)]
 
-##### 2.2.8.43 English Language & Applied Linguistics
+- Available University  : University of Sri Jayewardenepura
 
-**(Course Code - 132) (Proposed Intake - 50)**
+<!-- PDF page 114 -->
+
+- Duration : 04 years
+
+- Medium :   English
+
+##### 2.2.8.38 English Language & Applied Linguistics (Course Code - 132)
+
+- **(Proposed Intake - 50)**
 
 **Minimum eligibility requirements for admission :**
 
 At least ‘S’ grades in any three subjects at the G.C.E. (Advanced Level) Examination.
 
-<!-- Table intentionally left empty; see original PDF page 117 -->
+- Degree Programme   : Bachelor of Arts Honours in English Language & Applied Linguistics [BAHons (English Lang & App Ling)]
 
-<!-- PDF page 118 -->
+- Available University  : Uva Wellassa University of Sri Lanka
+
+- Duration : 04 years
+
+- Medium : English
 
 In addition to that, candidates must fulfill the following requirements at the G.C.E. (Ordinary Level) Examination.
 
@@ -6007,7 +5820,9 @@ In addition to that, candidates must fulfill the following requirements at the G
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in English Language & Applied Linguistics.
 
-##### 2.2.8.44 Creative Music Technology and Production (Course Code - 134)
+##### 2.2.8.39 Creative Music Technology and Production
+
+- **(Course Code - 134)**
 
 **(Proposed Intake - 50)**
 
@@ -6015,9 +5830,7 @@ Candidates are required to submit the duly certified copy of the original G.C.E.
 
 At least ‘S’ grades in any three subjects at the G.C.E. (Advanced Level) Examination.
 
-- Degree Programme : Bachelor of Arts Honours in Creative Music Technology and Production
-
-- [BAHons (Crtv Mus Tech & Prod)]
+- Degree Programme : Bachelor of Arts Honours in Creative Music Technology and Production [BAHons (Crtv Mus Tech & Prod)]
 
 - Available University : University of Sri Jayewardenepura
 
@@ -6025,9 +5838,9 @@ At least ‘S’ grades in any three subjects at the G.C.E. (Advanced Level) Exa
 
 - Medium : Sinhala / English
 
-##### 2.2.8.45 Plantation Management and Technology
+<!-- PDF page 115 -->
 
-**(Course Code - 135)**
+##### 2.2.8.40 Plantation Management and Technology (Course Code - 135)
 
 **(Proposed Intake - 216)**
 
@@ -6049,9 +5862,9 @@ At least three ‘S’ grades for one of the following combinations of subjects 
 
 - Medium : English
 
-<!-- PDF page 119 -->
+##### 2.2.8.41 Primary Education (Course Code - 137)
 
-##### 2.2.8.46 Primary Education (Course Code - 137) (Proposed Intake - 75)
+- **(Proposed Intake - 125)**
 
 **Minimum eligibility requirements for admission :**
 
@@ -6065,9 +5878,7 @@ At least ‘S’ grades in any three subjects at the G.C.E. (Advanced Level) Exa
 
 - : University of Colombo
 
-- Duration
-
-- : 04 years
+- Duration : 04 years
 
 - Medium :   Sinhala
 
@@ -6083,7 +5894,9 @@ In addition to that, candidates must fulfill the following requirements at the G
 
 Candidates are required to submit the duly certified copy of the original G.C.E. (Ordinary Level) Examination certificate confirming the above grades along with the application for university admission. Failure to submit it will result in rejection of the application for the course of study in Primary Education.
 
-##### 2.2.8.47 Polymer Science and Industrial Management (Course Code - 139)
+<!-- PDF page 116 -->
+
+##### 2.2.8.42 Polymer Science and Industrial Management (Course Code - 139)
 
 - **(Proposed Intake - 50)**
 
@@ -6101,37 +5914,73 @@ At least three ‘S’ grades for one of the following combinations of subjects 
 
 - Available University  : University of Sri Jayewardenepura
 
-- Duration
-
-- : 04 years
+- Duration : 04 years
 
 - Medium :   English
 
-<!-- PDF page 120 -->
+##### 2.2.8.43 Geographical Information Systems
+
+- **(Course Code - 142)**
+
+- **(Proposed Intake - 50)**
+
+<!-- Figure or screenshot in PDF page 116; original image not embedded -->
+
+**Minimum eligibility requirements for admission :**
+
+At least ‘S’ grades in any three subjects in the Arts Stream selected according to the conditions specified in the Section 2.2.1.1 of this handbook, Biological Science Stream or Physical Science Stream at the G.C.E. (Advanced Level) Examination.
+
+- Degree Programme :   Bachelor of Science Honours in Geographical Information Systems [BscHons (Geog Info Sys)]
+
+- Available University :  University of Ruhuna
+
+- Duration : 04 years
+
+- Medium :   English
+
+##### Important
+
+**The selection of students for the following courses of study conducted by Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka are temporarily suspended due to the ongoing curriculum reviews. Therefore, students will not be selected for those for the Academic Year 2025/2026.**
+
+- **Health Information and Communication Technology**
+
+- **Health Tourism and Hospitality Management**
+
+- **Biomedical Technology**
+
+- **Indigenous Pharmaceutical Technology**
+
+- **Yoga and Parapsychology**
+
+- **Social Studies in Indigenous Knowledge**
+
+<!-- PDF page 117 -->
+
+<!-- PDF page 118 -->
 
 ## Section 3 — Introduction to Uni-Codes system and instructions to use Uni-Codes for indicating the order of preference
 
-- 3.1 Introduction to Uni-Codes system and instructions to use Uni-Codes for  indicating the order of preference
+- **3.1 Introduction to Uni-Codes system and instructions to use Uni-Codes for  indicating the order of preference**
 
-- 3.2 Basis of assignment of  students to courses of study of  the universities (Uni-Codes)
+- **3.2 Basis of assignment of  students to courses of study of  the universities (Uni-Codes)**
 
-- 3.3 Change the order of preference for the courses of study of  the universities
+- **3.3 Change the order of preference for the courses of study of  the universities**
 
-<!-- PDF page 121 -->
+<!-- PDF page 119 -->
 
 This section mainly includes clear instructions for you to mark your preferences for the Uni-Codes and the procedure for changing the order of preference of the Uni-Codes correctly. Therefore, you are advised to read this chapter carefully and understand before filling your preferences for the UniCodes online.
 
 ### 3.1 Introduction to Uni-Codes system and instructions to use Uni-Codes for indicating the order of preference
 
-1. In the academic year 2024/2025, there are 126 different courses of study conducted by 16 National Universities, 02 Campuses and 02 Higher Education Institutes under the UGC.
+1. In the academic year 2025/2026, there are 121 different courses of study conducted by 16 National Universities, 02 Campuses and 02 Higher Education Institutes under the UGC.
 
 2. A unique code (a unique identity) is given to each individual course of study in a particular university /campus / institute.
 
 3. **This unique code is referred as “Uni-Code”.**
 
-4. In total, there are 261 Uni-Codes.
+4. In total, there are 255 Uni-Codes.
 
-5. The list of Uni-Codes is given in page no. 143- 149.
+5. The list of Uni-Codes is given in page no. 142- 148.
 
 6. Students could apply for any number of Uni-Codes (i.e. any number of courses of study of universities) to which they are eligible to apply (up to 125 Uni-codes).
 
@@ -6149,21 +5998,21 @@ For example, if a student is eligible to enter into a particular Faculty of Medi
 
 12. **Please note that a student will not be considered for a Uni-Code if the student has not requested.**
 
-<!-- PDF page 122 -->
+<!-- PDF page 120 -->
 
 13. **Students are not allowed to enter the same Uni-Code more than one occasion in the order of preference.**
 
-14. **UGC will always attempt to select the candidate to his/ her most preferred Uni-Code. However, if the seats of that Uni-Code are already filled with the candidates who have obtained higher z-scores than him/ her, then the next preferred Uni-Code for which the candidate is eligible will be considered.**
+14. **UGC will always attempt to select the candidate to his/ her most preferred Uni-Code. However, if the seats of that Uni-Code are already filled with the candidates who have obtained higher Z-scores than him/ her, then the next preferred Uni-Code for which the candidate is eligible will be considered.**
 
-15. The students are not eligible to apply for all 261 Uni-Codes. A choice for a candidate will depend on the subjects offered at the G.C.E.(Advanced Level) Examination.
+15. The students are not eligible to apply for all 255 Uni-Codes. A choice for a candidate will depend on the subjects offered at the G.C.E.(Advanced Level) Examination.
 
-E.g.: Students who offer Biological Science are not eligible to apply for Engineering, so the choice for a  particular student would be much lower than the 261 options. However, each candidate can mark up to a maximum of 125 choices in the application.
+E.g.: Students who offer Biological Science are not eligible to apply for Engineering, so the choice for a  particular student would be much lower than the 255 options. However, each candidate can mark up to a maximum of 125 choices in the application.
 
-**Students are strongly advised to mark the maximum number of Uni-Codes which they are eligible to apply, when forwarding the application.**
+##### Students are strongly advised to mark the maximum number of Uni-Codes which they are eligible to apply, when forwarding the application.
 
 ### 3.2 Basis of assignment of students to courses of study of the universities (Uni-Codes)
 
-Selection of eligible candidates to follow a particular course of study at a university will be based on the following criteria for the academic year 2024/2025. (In addition, candidates should have fulfilled the other pre - requisites of the course of study).
+Selection of eligible candidates to follow a particular course of study at a university will be based on the following criteria for the academic year 2025/2026 (In addition, candidates should have fulfilled the other pre - requisites of the course of study).
 
 - Z score obtained by the candidate
 
@@ -6173,29 +6022,17 @@ When a candidate has indicated preferences for more than one course of study of 
 
 Assume that a candidate has indicated ten courses of study with universities in the following order of preference, in his/ her application;
 
-##### E.g.   “Uni-Code”
+##### E.g. “Uni-Code”
 
-1. 0    1   6   C Management - University of Sri Jayewardenepura 2. 0    2   8   C Management and Public Policy - University of Sri Jayewardenepura
+Management - University of Sri Jayewardenepura Management and Public Policy - University of Sri Jayewardenepura Management - University of Colombo Commerce - University of Sri Jayewardenepura
 
-- Management and Public Policy - University of Sri Jayewardenepura
+1. 0    1   6   C Management - University of Sri Jayewardenepura 2. 0    2   8   C Management and Public Policy - University of Sri Jayewardenepura 3. 0    1   6    A Management - University of Colombo 4. 0    1   8   C Commerce - University of Sri Jayewardenepura 5. 0    1   7   C Real Estate Management and Valuation - Uni. of Sri Jayewardenepura 6. 0    1   6   D Management - University of  Kelaniya 7. 0    7   7   C Business Information Systems (Honours)-Uni. of Sri Jayewardenepura 8. 0    2   5   A Law - University of Colombo 9. 0    9   1   G Information Technology & Management - University of Moratuwa 10. 0    9   6   T Information Systems - UCSC
 
-- Management - University of Colombo
+Real Estate Management and Valuation - Uni. of Sri Jayewardenepura Management - University of  Kelaniya
 
-3. 0    1   6    A
+Business Information Systems (Honours)-Uni. of Sri Jayewardenepura Law - University of Colombo
 
-- Commerce - University of Sri Jayewardenepura
-
-4. 0    1   8   C
-
-5. 0    1   7   C Real Estate Management and Valuation - Uni. of Sri Jayewardenepura 6. 0    1   6   D Management - University of  Kelaniya
-
-7. 0    7   7   C Business Information Systems (Honours)-Uni. of Sri Jayewardenepura 8. 0    2   5   A Law - University of Colombo
-
-9. 0    9   1   G Information Technology & Management - University of Moratuwa
-
-10. 0    9   6   T Information Systems - UCSC
-
-<!-- PDF page 123 -->
+<!-- PDF page 121 -->
 
 This candidate will be considered first for the course of study in Management at University of Sri Jayewardenepura, then for the course of study in Management and Public Policy at University of Sri Jayewardenepura, next for the course of study in Management at University of Colombo and so on according to his/ her order of preference until he/ she is selected or found not qualified for any of these ten courses of study. Let us presume that his/ her Z- score, which is inadequate for both courses of study in Management and Management and Public Policy at University of Sri Jayewardenepura and qualifies him/ her for admission to the course of study in Management at University of Colombo, he/ she will then be selected for the course of study in Management at University of Colombo and will not then be considered for any of the preferences given in 4 to 10 above.
 
@@ -6205,7 +6042,7 @@ If a particular candidate has not given preference to a course of study of a uni
 
 **Candidates will not be considered for the courses of study of the universities to which they have not marked a preference.**
 
-**Important:**
+##### Important:
 
 **If a student is not getting registered to a selected course of study of a university (Uni-Code), he/ she will not then be considered for any other university to follow the same course of study, under filling of vacancies even if the student has given higher preferences for the same course of study in different universities in the application form for university admission. Instead, his/ her application will be considered for the next course of study higher preferred.**
 
@@ -6215,17 +6052,17 @@ If a particular candidate has not given preference to a course of study of a uni
 
 **Assume a student has indicated preferences for courses of study of universities in his/ her application form for university admission as given in the next page.**
 
-<!-- PDF page 124 -->
+<!-- PDF page 122 -->
 
 **“Uni-Code”**
 
 **1. 0     8  3 D Speech and Hearing Sciences - University of Kelaniya 2. 0     0 4 L Agriculture - Sabaragamuwa University of Sri Lanka 3. 0     0 5 M Food Science & Nutrition - Wayamba University of Sri Lanka 4. 0     0 4 M     Agriculture - Wayamba University of Sri Lanka 5. 0     0 6 A Biological Science - University of Colombo 6. 0     0 6 C Biological Science - University of  Sri Jayewardenepura 7. 0     0 6 D Biological Science - University of Kelaniya 8. 0     0 6 F Biological Science - University of Ruhuna 9. 0     0 7 L Applied Sciences (Bio)  - Sabaragamuwa University of Sri Lanka 10. 0     0 7 K Applied Sciences (Bio) - Rajarata University of Sri Lanka**
 
-**Assume that this student got selected to Biological Science at University of Ruhuna which is his/ her 8**<sup>**th**</sup> **preference in the application form for university admission under the normal intake. However, if the student did not get registered for Biological Science at University of Ruhuna, he/ she will not be considered for University of Kelaniya, University of Sri Jayewardenepura and University of Colombo which are his/ her 7**<sup>**th**</sup> **, 6**<sup>**th**</sup> **and 5**<sup>**th**</sup> **preferences respectively, to follow the course of study in Biological Science under the filling of vacancies. Instead, he/ she will be considered for preferences given in 4 to 1 above.**
+**Assume that this student got selected to Biological Science at University of Ruhuna which is his/ her 8**<sup>**th**</sup> **preference in the application form for university admission under the normal intake. However, if the student did not get registered for Biological Science at University of Ruhuna, he/ she will not be considered for University of Kelaniya, University of Sri Jayewardenepura and University of Colombo which are his/ her 7**<sup>**th**</sup> **, 6**<sup>**th**</sup> **and 5**<sup>**th**</sup> **preferences respectively, to follow the course of study in Biological Science under the filling of vacancies. Instead, he/ she will be considered for preferences given in 1 to 4 above.**
 
-**Example 2:**
+##### Example 2:
 
-**Assume that the student mentioned in the above example got registered for Biological Science at University of Ruhuna to which he/ she got selected under the normal intake and which is his/ her 8**<sup>**th**</sup> **preference in the application form. However, if the student gets selected for Biological Science at University of Kelaniya which is his/ her 7**<sup>**th**</sup> **preference in the application form, under the filling of vacancies and not getting registered for the same, then he/ she will no longer be considered for University of Sri Jayewardenepura or University of Colombo which are his/ her 6**<sup>**th**</sup> **and 5**<sup>**th**</sup> **preferences respectively to follow the course of study in Biological Science under the filling of vacancies, even if the student has already got registered at University of Ruhuna to follow the course of study in Biological Science. Instead, he/ she will be considered for preferences given in 4 to 1 above.**
+**Assume that the student mentioned in the above example got registered for Biological Science at University of Ruhuna to which he/ she got selected under the normal intake and which is his/ her 8**<sup>**th**</sup> **preference in the application form. However, if the student gets selected for Biological Science at University of Kelaniya which is his/ her 7**<sup>**th**</sup> **preference in the application form, under the filling of vacancies and not getting registered for the same, then he/ she will no longer be considered for University of Sri Jayewardenepura or University of Colombo which are his/ her 6**<sup>**th**</sup> **and 5**<sup>**th**</sup> **preferences respectively to follow the course of study in Biological Science under the filling of vacancies, even if the student has already got registered at University of Ruhuna to follow the course of study in Biological Science. Instead, he/ she will be considered for preferences given in 1 to 4 above.**
 
 **Therefore, if a student decides not to get registered for a selected course of study of a university (Uni-Code), it means that the student wishes not to get considered for any other university to follow the same course of study, to which the student has indicated higher preferences in the application form.**
 
@@ -6233,15 +6070,15 @@ If a particular candidate has not given preference to a course of study of a uni
 
 **Otherwise, his/ her application will no longer be considered for any of the higher preferred universities, i.e the 7**<sup>**th**</sup> **, 6**<sup>**th**</sup> **and 5**<sup>**th**</sup> **preferences in the application form respectively, to follow the course of study in Biological Science.**
 
-<!-- PDF page 125 -->
+<!-- PDF page 123 -->
 
 ### 3.3 Change the order of preference for the courses of study of the universities
 
 Candidates are permitted to change their order of “Uni Codes” **online within two (02) weeks of the closing date of applications** as per the instructions given in the (C) of the Section 5 of this handbook.
 
-Once the order of Uni-Codes is changed they should send the duly signed printed copy generated under registered cover to reach the Deputy Secretary/ University Admissions, University Grants Commission, No 20, Ward Place, Colombo 07, within two (02) weeks from the closing date of applications.
+Once the order of Uni-Codes is changed they should send the duly signed printed copy generated under registered cover to reach the Deputy Secretary/ University Admissions, University Grants Commission, No. 20, Ward Place, Colombo 07, within two (02) weeks from the closing date of applications.
 
-**The signature you placed in this form should be same as the signature you have already placed in your first application.**
+##### The signature you placed in this form should be same as the signature you have already placed in your first university admissions application.
 
 By changing your order of “Uni-Codes” at this stage, the entire order of preference given by you in the first application will be cancelled and you will be considered for the selection of students for university admission based on this new order of “Uni codes” given by you.
 
@@ -6249,19 +6086,21 @@ By changing your order of “Uni-Codes” at this stage, the entire order of pre
 
 **No candidates will be permitted to change the order of  “Uni Codes” after two (02) weeks from the closing date of applications.**
 
-<!-- PDF page 126 -->
+<!-- PDF page 124 -->
 
 ## Section 4 — Application procedure and other important instructions
 
-<!-- Table intentionally left empty; see original PDF page 126 -->
+<!-- Table intentionally left empty; see original PDF page 124 -->
 
-<!-- PDF page 127 -->
+<!-- PDF page 125 -->
 
 ### 4.1 Application procedure
 
 - i. Applications for university admission will be invited by the UGC by means of notices published in the press. Candidates should submit their applications online following the instructions given in the Section 5 of the handbook.
 
-##### Important: It is a compulsory requirement to apply for university admission online.
+##### Important:
+
+##### It is a compulsory requirement to apply for university admission online.
 
 - ii. It will be the responsibility of each applicant to send the printed online application form by registered post together with the relevant documents to be received by the UGC before the due date. The last date for the receipt of applications for admission will be specified in the press notice referred to above. Failure to submit the relevant documents and certificates along with the application may result in rejection of the application for university admission.
 
@@ -6271,17 +6110,17 @@ By changing your order of “Uni-Codes” at this stage, the entire order of pre
 
 - v. After the online registration, the students should send the duly signed printed form of  the online registration (Online Payment Receipt) along with evidence of required payment if paid to bank (Paying-in-voucher), via registered post to reach the UGC.
 
-**Important:**
+##### Important:
 
 ##### Anti-Ragging Declaration made by the student
 
-At the end of the online registration, you are required to download and print in an A4 paper (both side) the “Anti-Ragging Declaration made by the student”. It is **compulsory** to submit the duly filled and signed declaration to the university at the time of enrollment. Please **do not send** this Declaration to the University Grants Commission through post.
+At the end of the online registration, you are required to download and print in an A4 paper (both side) the “Anti-Ragging Declaration made by the student”. It is **<u>compulsory</u>** to submit the duly filled and signed declaration to the university at the time of enrollment. Please **<u>do not send</u>** this Declaration to the University Grants Commission through post.
 
-<!-- PDF page 128 -->
+<!-- PDF page 126 -->
 
-- **4.2 Procedure for filling of vacancies/ method adopted for not getting selected to some of the higher preferred courses of study of universities under filling of vacancies or to remain in the currently selected course of study and the university without getting elevated to any of the higher preferences under filling of vacancies**
+### 4.2 Procedure for filling of vacancies/ method adopted for not getting selected to some of the higher preferred courses of study of universities under filling of vacancies or to remain in the currently selected course of study and the university without getting elevated to any of the higher preferences under filling of vacancies
 
-#### 4.2.1
+##### 4.2.1
 
 ##### Criteria for filling of vacancies
 
@@ -6301,11 +6140,11 @@ If a particular candidate has not indicated a preference to a course of study of
 
 ##### Very Important:
 
-- **4.2.2 For students who wish not to get selected for some of the higher preferred courses of study of universities (Uni-Codes) under filling of vacancies or to remain in the currently selected course of study and the university without getting elevated to any of the higher preferences under filling of vacancies.**
+#### 4.2.2 For students who wish not to get selected for some of the higher preferred courses of study of universities (Uni-Codes) under filling of vacancies or to remain in the currently selected course of study and the university without getting elevated to any of the higher preferences under filling of vacancies.
 
-- (i) When a candidate getting registered to a course of study of a university or a higher educational institute (Uni-Code) to which he/ she got selected under the normal intake or filling of vacancies on the basis of the results of the G.C.E (Advanced Level) Examination held for the year 2024, if he/ she wishes not to be considered for **some** of the courses of study of universities (Uni-Codes) in future rounds of filling of vacancies to which he/ she has given higher
+- (i) When a candidate getting registered to a course of study of a university or a higher educational institute (Uni-Code) to which he/ she got selected under the normal intake or filling of vacancies on the basis of the results of the G.C.E (Advanced Level) Examination held for the year 2025, if he/ she wishes not to be considered for **some** of the courses of study of universities (Uni-Codes) in future rounds of filling of vacancies to which he/ she has given higher
 
-<!-- PDF page 129 -->
+<!-- PDF page 127 -->
 
 preferences than the currently selected course of study of the university (Uni-Code) in the application form for university admission or wishes to remain in the course of study of the university (Uni-Code) currently selected without getting promoted to any of the higher preferred courses of study of the universities under future rounds of filling of vacancies, should follow the following steps when getting registered online for the course of study of the university (Uni-Code) currently selected.
 
@@ -6313,13 +6152,13 @@ preferences than the currently selected course of study of the university (Uni-C
 
 2. Then, the list of higher preferred Uni-Codes than the currently selected course of study of the university, arranged according to your order of preference will be displayed.
 
-3. Carefully select  the **Uni-Codes for which you do not want to be considered** under future  rounds of  filling of  vacancies  for which  you  have  given  higher preferences than the already selected Uni-Code (put a “  ” mark in relevant check boxes). However, if you do not want to be considered for any of the courses of study of  universities (Uni-Codes) in future for which  you have given higher preferences and wish to remain in the already selected course of study of university, you may click on the check box in the last column of the header row to select all the  Uni-Codes in one go. The Uni-Codes selected by you for removal will  be striked off.
+3. Carefully select  the **Uni-Codes for which you do not want to be considered** under future  rounds of  filling of  vacancies  for which  you  have  given  higher preferences than the already selected Uni-Code (put a “ ✓ ” mark in relevant check boxes). However, if you do not want to be considered for any of the courses of study of  universities (Uni-Codes) in future for which  you have given higher preferences and wish to remain in the already selected course of study of university, you may click on the check box in the last column of the header row to select all the  Uni-Codes in one go. The Uni-Codes selected by you for removal will  be striked off.
 
 4. Then, click on the **“REMOVE SELECTED HIGHER PREFERENCES”** button to remove your unwanted Uni-Codes from the database. When you click on the “ **REMOVE SELECTED HIGHER PREFERENCES”** button, the window will not get closed, instead your database will be updated. Next, click on the Back button to go back to the previous page (The Uni-Codes which you have selected as unwanted Uni-Codes for filling of vacancies will also be displayed in the Online Payment Receipt generated at the end of the online registration process).
 
 5. If you want to re-change the Uni-Codes list which you have selected for removal, you can repeat the steps (1) to (4) above.
 
-6. **If you fail to remove the courses of study of universities (Uni-Codes) for which you do not want to be considered in future rounds of filling of vacancies, you should accept and get registered for the course of study of a university to which you would be elevated according to the higher preferences indicated in the application form for admission.**
+6. **<u>If you fail to remove the courses of study of universities (Uni-Codes) for</u> which you do not want to be considered in future rounds of filling of vacancies, you should accept and get registered for the course of study of a university to which you would be elevated according to the higher preferences indicated in the application form for admission.**
 
 - (ii) Vacancies are filled in several steps according to the above criteria until the proposed intake of a particular course of study of a university is filled.
 
@@ -6327,13 +6166,13 @@ preferences than the currently selected course of study of the university (Uni-C
 
 In the filling of vacancies, candidate may be selected to the course of study in Radiography at University of Peradeniya (6<sup>th</sup> preference) or Physiotherapy in University of Colombo (5<sup>th</sup> preference).
 
-<!-- PDF page 130 -->
+<!-- PDF page 128 -->
 
 In the next steps of filling of vacancies, candidate may also be selected to the course of study in Biological Science at University of Peradeniya (4<sup>th</sup> preference).
 
 E.g: “Uni Codes”
 
-<!-- Table intentionally left empty; see original PDF page 130 -->
+<!-- Figure or screenshot in PDF page 128; original image not embedded -->
 
 **If the candidate wishes to remain in the selected course of study in Biological Science at University of Colombo without getting elevated to a course of study of higher preference, it should be mentioned clearly as explained in Section 4.2.2 (i) above, when getting registered online to the selected course of study of the university. Otherwise the candidate should accept the course of study of the university to which he/she would be elevated according to his/ her higher preference.**
 
@@ -6345,23 +6184,23 @@ When vacancies are filled candidates may be selected to a course of study of a u
 
 Therefore, candidates do not need to send a separate request to be selected to the same course of study conducted by a different university of higher preference given in the application.
 
-##### Also, please note that mutual transfers are not allowed under any circumstances.
+**Also, please note that mutual transfers are not allowed under any circumstances.**
 
 Courses of study and universities for which the candidates have indicated higher preferences are offered based on the vacancies available for those courses of study and universities on the basis of  Z-score as per the criteria in the Section 4.2 above.
 
-<!-- PDF page 131 -->
+<!-- PDF page 129 -->
 
 Candidates who wish to be selected for a course of study and a university for which he/ she has indicated a lower preference should make an appeal as per the instructions given in the Section 4.4.
 
-### 4.4 Procedure to make an appeal
+### 4.4 Procedure to Make an appeal
 
-After the completion of selection of candidates for admission under the normal intake for the academic year 2024/2025, the UGC will appoint an Appeals Committee to investigate and report on appeals made by candidates regarding the admission under the normal intake. Appeals will be entertained from the following:
+After the completion of selection of candidates for admission under the normal intake for the academic year 2025/2026, the UGC will appoint an Appeals Committee to investigate and report on appeals made by candidates regarding the admission under the normal intake. Appeals will be entertained from the following:
 
 - (a) Applicants who fall within the declared minimum Z-Score for selection for a particular course of study of a university for which the requirements for university admission have been fulfilled but not selected, subject to provisions made in Section 3 of this handbook.
 
 - (b) Applicants who have been selected for a particular course of study of a university, but consider that they qualify to be selected for another course of study of a university indicated by them for which the requirements for university admission have been fulfilled, subject to provisions made in Section 3 of this handbook.
 
-- (c) Applicants who request that their course of study of the university/ higher educational institute be changed to another course of study of a university/higher educational institute to which they have given a lower preference for which the requirements for admission have been fulfilled. (In order to consider appeals for a change of course of study of a university/ higher educational institute there should be vacancies in the relevant course of study of the university/higher educational institute. Students’order of  Z-Score will be taken into consideration when there are more students who have appealed than vacancies).
+- (c) Applicants who request that their course of study of the university/ higher educational institute be changed to another course of study of a university/ higher educational institute to which they have given a lower preference for which the requirements for admission have been fulfilled (In order to consider appeals for a change of course of study of a university/ higher educational institute there should be vacancies in the relevant course of study of the university/higher educational institute. Students’order of  Z-Score will be taken into consideration when there are more students who have appealed than vacancies).
 
 - (d) Applicants who failed to apply for a particular course of study of a university/ higher educational institute for which the requirements for admission have been fulfilled (In order to consider appeals under this category there should be vacancies in the relevant course of study of the university/ higher educational institute. Students’ order of Z-Score will be taken into consideration when there are more students who have appealed than vacancies).
 
@@ -6369,19 +6208,19 @@ After the completion of selection of candidates for admission under the normal i
 
 - i. Admission under special provisions ii. Admission for special subjects under an additional intake iii. Admission under filling of vacancies
 
-Those who wish to make an appeal should fill the specimen application mentioned in  AnnexI of the Section 10 of this handbook and send under registered cover to reach the Secretary - Appeals Committee on University Admissions, C/O University Grants Commission, No. 20, Ward Place, Colombo 07 **within four (04) weeks** from the date of publishing the CutOff-Points (COPs). The words “Appeals - University Admissions” should be indicated on the top left hand corner of the envelope.
+Those who wish to make an appeal should fill the specimen application mentioned in  AnnexI of the Section 10 of this handbook and send under registered cover to reach the Secretary - Appeals Committee on University Admissions, University Grants Commission, No. 20, Ward Place, Colombo 07 mentioning the words “ Appeals - University Admissions” on the top left hand corner of the envelop or handover to the Public Relations Office at the University Grants Commission **within three (03) weeks** from the date of publishing the Cut-Off-Points (COPs). If you handover to the Public Relations Office at the University Grants Commission, the acknowledgement receipt issued at the time of handover should be kept with oneself.
 
-A payment of Rs. 500/= should be made for every appeal. This payment should be made to the credit of the UGC Collection Account No. 0002323287 at Torrington Branch of the Bank of Ceylon or Collection Account No. 167-1-001-4-3169407 at Town Hall Branch of  the People’s Bank by filling in the paying-in-voucher for payment of cash to the UGC.
+A payment of Rs. 500/= should be made for every appeal. This payment should be made to the credit of the UGC Collection Account No. 0002323287 at Torrington Branch of the
 
-<!-- PDF page 132 -->
+<!-- PDF page 130 -->
+
+Bank of Ceylon or Collection Account No. 167-1-001-4-3169407 at Town Hall Branch of the People’s Bank by filling in the paying-in-voucher for payment of cash to the UGC.
 
 Every appeal should be accompanied by the counterfoil of the paying-in-voucher authenticated by the seal of one of the above-mentioned banks and the signature of an Authorised Officer on such counter foil. No appeals will be considered or notified without this payment. Also, incomplete or appeals with unclear reasons will be rejected.
 
 ##### Appeals sent through fax or e-mail will not be considered.
 
-**Specimen form for appeals is also available on the UGC web site  - www.ugc.ac.lk**
-
-**If you wish to send more than one appeal, you can use a photocopy of the specimen form for appeals.**
+**Specimen form for appeals is also available on the UGC web site - www.ugc.ac.lk If you wish to send more than one appeal, you can use a photocopy of the specimen form for appeals.**
 
 ### 4.5 Procedure to make a complaint/ objection regarding selection of a particular student for a course of study/ university
 
@@ -6397,15 +6236,23 @@ When a complaint is made, the complainant should give as much information as pos
 
 (iii) The maximum period for which such postponement is given will be one academic year.
 
-- (iv) When a postponement is given, the candidate will be admitted to the same course of study of the university/ higher educational institute for which he/ she was selected earlier. Any candidate obtaining a postponement of admission will not be eligible to seek admission to any other course of study of a university/ higher educational institute on the basis of the results of a G.C.E. (Advanced Level) Examination held in a later year, after the G.C.E. (Advanced Level) Examination held for the year 2024.
+- (iv) When a postponement is given, the candidate will be admitted to the same course of study of the university/ higher educational institute for which he/ she was selected earlier. Any candidate obtaining a postponement of admission will not be eligible to seek admission to any other course of study of a university/ higher educational institute on the basis of the results of a G.C.E. (Advanced Level) Examination held in a later year, after the G.C.E. (Advanced Level) Examination held for the year 2025.
 
-<!-- PDF page 133 -->
+<!-- PDF page 131 -->
 
-### 4.7 Inquiries on university admission
+### 4.7 Cancelling university admissions application/ university admission
+
+If an applicant wishes to cancel their university admissions application/university admission, they must notify the University Grants Commission via the Email address **<u>cancelreq@ugc.ac.lk</u>** <u>. After such notification, instructions required to cancel the university</u> admissions application/university admission will be provided to the applicant by the University Grants Commission via Email.
+
+If the applicant is selected to a course of study and has already enrolled at the relevant university after registering at the University Grants Commission, the candidate must first cancel their entrolment at the university and then notify the University Grants Commission in the manner mentioned above, along with a copy of the letter issued by the relevant university confirming it, in order to cancel their university admission.
+
+According to the Universities Act No. 16 of 1978 (as amended), the authority to select students for university admission is vested in the University Grants Commission, and therefore applicants seeking to cancel their university admission must follow the above-mentioned procedure and get confirmed the cancellation of their university admission.
+
+### 4.8 Inquiries on university admission
 
 All correspondence regarding admission to undergraduate courses should be addressed to;
 
-**Deputy Secretary/ University Admissions University Grants Commission, No 20, Ward Place, Colombo 07**
+**Deputy Secretary/ University Admissions, University Grants Commission, No 20, Ward Place, Colombo 07**
 
 **Telephone No.s :  011 - 2695301,  011 - 2695302,  011 - 2685758,  011 - 2123481,**
 
@@ -6413,9 +6260,9 @@ All correspondence regarding admission to undergraduate courses should be addres
 
 Correspondence with regard to the information about a particular course in a university should be addressed to the Registrar of the respective university. The addresses of universities are given in Annex (c).
 
-<!-- PDF page 134 -->
+<!-- PDF page 132 -->
 
-## Section 5 — Method of online application for university admission
+## Section 5 — METHOD OF ONLINE APPLICATION FOR UNIVERSITY ADMISSION
 
 **This section explains the method to apply online for courses of study and universities of preference. Clear instructions on completing the online application are provided here and if you are a candidate who is unable or does not have facilities to apply online, the facilities provided in that regard also have been mentioned here.**
 
@@ -6423,7 +6270,7 @@ Correspondence with regard to the information about a particular course in a uni
 
 **UGC team will take the responsibility for the accuracy and the safety of the online systems.**
 
-<!-- PDF page 135 -->
+<!-- PDF page 133 -->
 
 ##### Please note that it is compulsory to apply for university admission online.
 
@@ -6431,7 +6278,7 @@ If you have any difficulty in filling the online application for university admi
 
 **METHOD OF ONLINE APPLICATION FOR UNIVERSITY ADMISSION www.ugc.ac.lk**
 
-**IMPORTANT**
+##### IMPORTANT
 
 - **Please refer the Newspaper advertisement for the closing date of the application for university admission.**
 
@@ -6445,7 +6292,9 @@ If you have any difficulty in filling the online application for university admi
 
 - Candidates who do not have internet access to apply for university admission online are facilitated **free of charge** to apply for university admission online at Regional and Study Centers of the Open University of Sri Lanka (OUSL R&SC) or Internet Technology Distance Learning Hub (ITDLH) of Ministry of Education, Higher Education and Vocational Education island wide during opening hours. Contact details of all such centers are given at the end of the Section 5 of this handbook.
 
-#### (A)  To register as a user
+- Before you start filling out your university application, please make sure to disable the ‘autofill’ option in your web browser.
+
+##### (A) To register as a user
 
 1. Every candidate should register as a user for this online service through the official website of the University Grants Commission **(www.ugc.ac.lk)**
 
@@ -6453,7 +6302,7 @@ If you have any difficulty in filling the online application for university admi
 
 3. Candidates are required to prepare a **scanned copy or a photograph** of National Identity Card (both sides) before registering for this online service. E.g.: **Scanned copy** of National Identity Card
 
-<!-- PDF page 136 -->
+<!-- PDF page 134 -->
 
 **Warning : The uploaded scanned copy or photograph of your National Identity Card should be true and clear. Uploading an altered, artificially changed or forged copy of NIC will result in rejection or unnecessarily delaying of your application. Therefore, it is your responsibility to upload a true and clear scanned copy or a photograph of your NIC.**
 
@@ -6467,7 +6316,7 @@ If you have any difficulty in filling the online application for university admi
 
 - Instructions to fill each section will appear on computer screen by holding the cursor on        icon _i_
 
-**Note:**
+##### Note:
 
 The following steps have to be followed.
 
@@ -6477,17 +6326,17 @@ The following steps have to be followed.
 
 3. Then select the date issued of the NIC.
 
-4. Type the index number used at the G.C.E. (Advanced Level) Examination in the section of the details of G.C.E. (Advanced Level) Examination 2024.
+4. Type the index number used at the G.C.E. (Advanced Level) Examination in the section of the details of G.C.E. (Advanced Level) Examination 2025.
 
 5. In the next text box type the NIC number used at the G.C.E. (Advanced Level) Examination.
 
 6. Then select the date issued of that NIC.
 
-<!-- PDF page 137 -->
+<!-- PDF page 135 -->
 
-<!-- Figure or screenshot in PDF page 137; original image not embedded -->
+##### E.g.:
 
-<!-- Figure or screenshot in PDF page 137; original image not embedded -->
+<!-- Figure or screenshot in PDF page 135; original image not embedded -->
 
 5. After filling the above details, click on “Next” button to visit the next page. (a) When you fill  this section you should,
 
@@ -6505,7 +6354,7 @@ _You can enter a mobile phone number of you / your father / your mother or anybo
 
 **You should create your own password to login to your UGC account.**
 
-<!-- PDF page 138 -->
+<!-- PDF page 136 -->
 
 ##### How to create a strong password
 
@@ -6525,27 +6374,27 @@ _You can enter a mobile phone number of you / your father / your mother or anybo
 
 - Punctuation
 
-<!-- Table intentionally left empty; see original PDF page 138 -->
+<!-- Table intentionally left empty; see original PDF page 136 -->
 
-<!-- PDF page 139 -->
+<!-- PDF page 137 -->
 
-##### **_Note :_** _You should only use_ **_BLOCK CAPITAL_** _letters when entering your name & address_
+##### Note : You should only use BLOCK CAPITAL letters when entering your name & address
 
 ##### E.g.:
 
-<!-- Figure or screenshot in PDF page 139; original image not embedded -->
+<!-- Figure or screenshot in PDF page 137; original image not embedded -->
 
 Before clicking on the “Register” button, carefully read & understand the terms and conditions for users of this online service.
 
-##### Terms and Conditions for the users of this online service of University Grants Commission
+##### <u>Terms and Conditions for the users of this online service of University Grants Commission</u>
 
-_1. I agree to use this online service only for the purpose of applying for university admission based on the G.C.E. (Advanced Level) Examination, held for the year 2024 and not for any other purpose._
+_1. I agree to use this online service only for the purpose of applying for university admission based on the G.C.E. (Advanced Level) Examination, held for the year 2025 and not for any other purpose._
 
-_2. I am a candidate sat for the G.C.E. (Advanced Level) Examination held for the year 2024. I certify that the Index Number, National Identity Card Number and email address provided by me are my own and not belong to any other person._
+_2. I am a candidate sat for the G.C.E. (Advanced Level) Examination held for the year 2025. I certify that the Index Number, National Identity Card Number and email address provided by me are my own and not belong to any other person._
 
 _3. I certify that all details provided / will be provided by me in the registration and in each step of this application process for university admission via online service are true and correct._
 
-<!-- PDF page 140 -->
+<!-- PDF page 138 -->
 
 _4. I understand and agree that providing any false, misleading, inaccurate or fraudulent information, details, statements at any time or any attempt to alter the content of this website, fraudulent logins to other user accounts or alter the content or data provided by me or anybody else will result in my university admission invalid at any time and I will be subjected to legal actions._
 
@@ -6559,11 +6408,11 @@ Please select whether you agree with the terms & conditions before click on the 
 
 6. Once you click on the “Register” button you will be notified the successful registration as follows.
 
-##### E.g.:
+E.g.:
 
-<!-- Figure or screenshot in PDF page 140; original image not embedded -->
+<!-- Figure or screenshot in PDF page 138; original image not embedded -->
 
-<!-- PDF page 141 -->
+<!-- PDF page 139 -->
 
 7. You can activate your UGC account using the verification link sent to your email account and activation code sent to the given mobile phone number.
 
@@ -6571,35 +6420,47 @@ Click on the link sent to your email and verify your UGC account.
 
 E.g.:
 
-<!-- Figure or screenshot in PDF page 141; original image not embedded -->
+<!-- Figure or screenshot in PDF page 139; original image not embedded -->
 
 Once you click on the above link the following message will be displayed. Please activate your UGC account using your user ID sent to your email account with the activation link and activation code sent to the mobile phone number provided by you.
 
 E.g.:
 
-<!-- Figure or screenshot in PDF page 141; original image not embedded -->
+<!-- Figure or screenshot in PDF page 139; original image not embedded -->
 
-<!-- PDF page 142 -->
+<!-- PDF page 140 -->
 
-<!-- Figure or screenshot in PDF page 142; original image not embedded -->
+8. You will be notified the successful activation as follows.
 
-<!-- Figure or screenshot in PDF page 142; original image not embedded -->
+<!-- Figure or screenshot in PDF page 140; original image not embedded -->
+
+<!-- Figure or screenshot in PDF page 140; original image not embedded -->
+
+<!-- Figure or screenshot in PDF page 140; original image not embedded -->
 
 10. Once the registration is successful, you will be able to log in to your UGC account by using your user ID and password created by you to fill your online application for university admission.
 
-<!-- PDF page 143 -->
+<!-- PDF page 141 -->
 
-#### (B) Fill your online application for university admission
+##### (B) Fill your online application for university admission
 
 1. First log in to your UGC account. In order to log  in to your UGC account, please click on “Click Here to Login” button.
 
 2.   You can select your preferred language (Sinhala / Tamil / English) when log in to your account as well as at any step in the process of filling the application. You can read the contents of your application  in your preferred language. However,  the required details of the application should be filled **only in English.**
 
-<!-- Figure or screenshot in PDF page 143; original image not embedded -->
+<!-- Figure or screenshot in PDF page 141; original image not embedded -->
 
-**_Note :  If you have forgot the password, use “Forgot Password” option to reset your password._**
+<!-- Figure or screenshot in PDF page 141; original image not embedded -->
 
-<!-- PDF page 144 -->
+<!-- Figure or screenshot in PDF page 141; original image not embedded -->
+
+<!-- Figure or screenshot in PDF page 141; original image not embedded -->
+
+<!-- Figure or screenshot in PDF page 141; original image not embedded -->
+
+##### Note : If you have forgot the password, use “Forgot Password” option to reset your password.
+
+<!-- PDF page 142 -->
 
 ##### 4. Fill the application
 
@@ -6615,7 +6476,7 @@ E.g.:
 
 - Hold the cursor / arrow key on       icon to see the instructions to fill each section.
 
-#### STEP 1  :  Personal Details of the Applicant
+##### STEP 1 : Personal Details of the Applicant
 
 **NOTE:When you type the permanent address of residence use a comma(,) to separate each section of the address (E.g: No:, Street, Town). Use only BLOCK CAPITAL letters when entering your address.**
 
@@ -6623,13 +6484,13 @@ E.g.:
 
 The below given example shows how to fill the STEP 1.
 
-<!-- Figure or screenshot in PDF page 144; original image not embedded -->
+<!-- Figure or screenshot in PDF page 142; original image not embedded -->
 
 Once you complete  the STEP 1, click on the “Save & Next” button to Save the data entered by you and to visit the STEP 2.
 
-<!-- PDF page 145 -->
+<!-- PDF page 143 -->
 
-#### STEP 2 - G.C.E. (Ordinary Level) and G.C.E. (Advanced Level) Results
+##### STEP 2 - G.C.E. (Ordinary Level) and G.C.E. (Advanced Level) Results
 
 - When you log on STEP 2, perhaps you may see some section related to your Ordinary Level & Advanced Level results have automatically been filled.
 
@@ -6637,23 +6498,23 @@ Once you complete  the STEP 1, click on the “Save & Next” button to Save the
 
 - If not, you will be allowed to re-enter the data.
 
-- **Note: The data entered by you will be verified with the data of Examination Department of Sri Lanka by the University Grants Commission.**
+##### Note: The data entered by you will be verified with the data of Examination Department of Sri Lanka by the University Grants Commission.
 
 - If you have appeared for G.C.E. (Ordinary Level) and/ or G.C.E. (Advanced Level) Examinations in more attempts other than the attempt/ attempts given in the STEP 2, please click on the “Add” button to enter the results of each such attempt.
 
 The below given example shows how to fill the STEP 2.
 
-<!-- Figure or screenshot in PDF page 145; original image not embedded -->
+<!-- Figure or screenshot in PDF page 143; original image not embedded -->
 
 E.g.:
 
 Once you complete the STEP 2, click on the “Save and Next” button to save the data entered by you and to visit the STEP 3.
 
-<!-- PDF page 146 -->
+<!-- PDF page 144 -->
 
-#### STEP 3 - School Details of Applicant
+##### STEP 3 - School Details of Applicant
 
-##### For school candidates
+##### <u>For school candidates</u>
 
 - If you have sat for the G.C.E. (Advanced Level) Examination as a school candidate first select “School Candidate”.
 
@@ -6667,19 +6528,19 @@ The below given example shows how to fill the STEP 3 by a school candidate
 
 ##### E.g.:
 
-<!-- Figure or screenshot in PDF page 146; original image not embedded -->
+<!-- Figure or screenshot in PDF page 144; original image not embedded -->
 
-<!-- Figure or screenshot in PDF page 146; original image not embedded -->
+##### School Details of Applicant
 
-<!-- Figure or screenshot in PDF page 146; original image not embedded -->
+<!-- Figure or screenshot in PDF page 144; original image not embedded -->
 
-University Grants Commission - Sri Lanka **Copyright @ 2024 University Grants Commission - Sri Lanka. All Rights Reserved.**
+University Grants Commission - Sri Lanka **Copyright @ 2025 University Grants Commission - Sri Lanka. All Rights Reserved.**
 
-<!-- Figure or screenshot in PDF page 146; original image not embedded -->
+**CALL 1919**
 
-<!-- PDF page 147 -->
+<!-- PDF page 145 -->
 
-##### For private candidates
+##### <u>For private candidates</u>
 
 - If you have sat for the G.C.E. (Advanced Level) Examination as a private candidate, first select “Private Candidate”. School/ schools attended by the candidate are listed under the administrative district where the school/ schools are located. Therefore, please select the correct administrative district of your school/ schools are located.
 
@@ -6687,29 +6548,29 @@ The below given example shows how to fill the STEP 3 by a private candidate.
 
 E.g.:
 
-<!-- Figure or screenshot in PDF page 147; original image not embedded -->
+<!-- Figure or screenshot in PDF page 145; original image not embedded -->
 
 ##### School Details of Applicant
 
-<!-- Figure or screenshot in PDF page 147; original image not embedded -->
-
-<!-- Figure or screenshot in PDF page 147; original image not embedded -->
+<!-- Figure or screenshot in PDF page 145; original image not embedded -->
 
 Once you complete the STEP 3, click on the “Save & Next” button to save the data entered by you and to visit the STEP 4.
 
-<!-- PDF page 148 -->
+<!-- PDF page 146 -->
 
-#### STEP 4 -  Courses of Study and Universities according to your order of preference
+##### STEP 4 - Courses of Study and Universities according to your order of preference
 
 - Please carefully read Section 3.1 of this handbook before filling your order of preference for courses and universities.
 
 - **Applicants should clearly understand that in the selection, both the particular course of study and the relevant university, for which they have marked a preference will be considered together. Candidates will not be considered for the courses of study and the universities for which they have not marked a preference, even though they have obtained minimum Z-Score marks for the course of study.**
 
+-
+
 The below given example shows how to fill the Step 4
 
 - Select a course of study from the “Courses” drop down list.
 
-- **Please note that you can select only the courses of study for which you are eligible based on the three subjects offered at the G.C.E. (Advanced Level) Examination.**
+**Please note that you can select only the courses of study for which you are eligible based on the three subjects offered at the G.C.E. (Advanced Level) Examination.**
 
 - Then the “University” drop down list will display the universities in which the selected course of study is conducted.
 
@@ -6723,39 +6584,41 @@ The below given example shows how to fill the Step 4
 
 - If you need to remove a course and a university, you can use “x” button to remove from the list.
 
-The below given example shows how to prepare the order of preference for courses of study & universities.
+The example in the next page shows how to prepare the order of preference for courses of study & universities.
 
-E.g.:
+<!-- PDF page 147 -->
 
-<!-- Figure or screenshot in PDF page 148; original image not embedded -->
+<!-- Figure or screenshot in PDF page 147; original image not embedded -->
 
-<!-- Figure or screenshot in PDF page 148; original image not embedded -->
-
-<!-- PDF page 149 -->
+<!-- Figure or screenshot in PDF page 147; original image not embedded -->
 
 ##### Important :
 
-**You will be considered for courses of study & universities for which you have applied only if you have satisfied the pre-requisites given in the Section 2.2 of this handbook.**
+##### You will be considered for courses of study & universities for which you have applied only if you have satisfied the pre-requisites given in the Section 2.2 of this handbook.
 
-- The list of “Uni-Codes” is given in pages no 143-149.
+- The list of “Uni-Codes” is given in pages no 142-148.
 
-- The list of courses of study for which candidates should fulfill the requirements at the G.C.E. (Ordinary Level) Examination is given in the page 150.
+- The list of courses of study for which candidates should fulfill the requirements at the G.C.E. (Ordinary Level) Examination is given in the pages no 149-150.
 
-- The list of courses of study for which candidates should pass the Practical/ Aptitude Test is given in page 152.
+- The list of courses of study for which candidates should pass the Practical/ Aptitude Test is given in page 151.
+
+<!-- PDF page 148 -->
 
 Once you print your completed application, the order of preference (the relevant order of “Uni-Codes”) for courses of study and universities filled under Step 4, will be shown in the printout as the below given example.
 
-E.g.:
-
-<!-- Figure or screenshot in PDF page 149; original image not embedded -->
+<!-- Figure or screenshot in PDF page 148; original image not embedded -->
 
 - # Candidates should pass the practical/ aptitude test conducted by the relevant university in order to be eligible for this course of study.
 
 - @  Candidate should have obtained relevant passes for specific subjects at G.C.E. (Ordinary Level) Examination in order to be eligible for this course of study.
 
-<!-- PDF page 150 -->
+<!-- PDF page 149 -->
 
-#### “Uni-Codes” Assigned for each Course of Study of University
+##### <mark>“Uni-Codes” Assigned for each Course of Study of University</mark>
+
+<!-- Table intentionally left empty; see original PDF page 149 -->
+
+<!-- PDF page 150 -->
 
 <!-- Table intentionally left empty; see original PDF page 150 -->
 
@@ -6781,37 +6644,33 @@ E.g.:
 
 <!-- PDF page 156 -->
 
+##### G.C.E. (ORDINARY LEVEL) EXAMINATION REQUIREMENTS
+
+Every candidate who has listed under mentioned courses of study among his/ her preferences, must send the duly **certified copy** of the original G.C.E. (Ordinary Level) Examination certificate indicating that he/ she has obtained the necessary passes at the G.C.E. (Ordinary Level) Examination, along with the printed online application. If the required certificates have not been sent along with the printed application, the candidates will not be considered for those courses of study. **The candidates should have fulfilled the G.C.E. (Ordinary Level) Examination requirements relevant for the courses of study requested, by the deadline given for submission of applications for university admission.**
+
 <!-- Table intentionally left empty; see original PDF page 156 -->
 
 <!-- PDF page 157 -->
 
-#### G.C.E. (ORDINARY LEVEL) EXAMINATION REQUIREMENTS
-
-Every candidate who has listed under mentioned courses of study among his/ her preferences, must send the duly **certified copy** of the original G.C.E. (Ordinary Level) Examination certificate indicating that he/ she has obtained the necessary passes at the G.C.E. (Ordinary Level) Examination, along with the printed online application. If the required certificates have not been sent along with the printed application, the candidates will not be considered for those courses of study. **The candidates should have fulfilled the G.C.E. (Ordinary Level) Examination requirements relevant for the courses of study requested, by the deadline given for submission of applications for university admission.**
-
 <!-- Table intentionally left empty; see original PDF page 157 -->
 
+##### Sin. Lang. - Sinhala Language & Lit. Eng. - English Mat. - Maths Sci. - Science Tam. Lang. - Tamil Language & Lit.
+
+**_Note 1 :_** _The candidate should be a minimum of 4’ 10”_ **_in height_** _and_ **_should not have any kind of deformity_** _in order to be eligible for the course of study in Nursing._
+
+- _It is sufficient to obtain relevant grades in only one of these two subjects in the G.C.E. (Ordinary Level) Examination._
+
 <!-- PDF page 158 -->
-
-<!-- Table intentionally left empty; see original PDF page 158 -->
-
-**Sin. Lang. - Sinhala Language & Lit. Eng. - English Mat. - Maths Sci. - Science**
-
-**Tam. Lang. - Tamil Language & Lit.**
-
-**_Note 1 :_** _The candidate should be a minimum of_ **_4’  10” in height_** _and_ **_should not have any kind of deformity_** _in order to be eligible for the course of study in Nursing._
-
-<!-- PDF page 159 -->
 
 ##### REQUIREMENT TO PASS THE PRACTICAL/ APTITUDE TEST
 
 Every candidate who has listed undermentioned courses of study among his/ her preferences should pass the practical/ aptitude test which will be conducted by the respective universities. The university concerned will publish a press notice calling for applications to sit the practical/ aptitude tests and the students should apply directly to the respective universities in order to face the practical/ aptitude tests. The candidates may contact the Registrar of the respective university for further particulars. [The addresses and the contact numbers of the relevant universities are given in Annex (c) of this handbook]. **However, in order to consider for the course of study, it is compulsory to fulfill the cut-off mark of the relevant course of study in addition to passing the practical/aptitude test.**
 
-<!-- Table intentionally left empty; see original PDF page 159 -->
+<!-- Table intentionally left empty; see original PDF page 158 -->
 
-<!-- PDF page 160 -->
+<!-- PDF page 159 -->
 
-#### **Submitting your application……** Fee
+##### Submitting your application……
 
 1. Once you complete the STEP 4 according to the given instructions, click on “View”  button to view all details you have entered in each step.
 
@@ -6819,9 +6678,15 @@ Every candidate who has listed undermentioned courses of study among his/ her pr
 
 3. Please make sure that all details are true and correct by carefully checking the filled details relevant to each step.
 
-4. After that you can submit the application. You are required to enter your index number when submitting.
+4. After that you can submit the application. You are required to enter your index number and tick “ ✓ ” the below confirmation when submitting.
 
-##### **5. Printing the application** SS
+- “ _I hereby declare that the information provided by me is true and correct, and I assume responsibility for its accuracy_ ”
+
+E.g.:
+
+<!-- Figure or screenshot in PDF page 159; original image not embedded -->
+
+##### 5. Printing the application
 
 - After submitting your application, you can download the application in PDF format by clicking on “Print” button. **You are required to get a print out of your PDF application (Black & white print is recommended).**
 
@@ -6831,31 +6696,33 @@ Every candidate who has listed undermentioned courses of study among his/ her pr
 
 - **Submission of changed, altered print of your PDF application sent to your email account will result in REJECTION of your application and taking legal actions against you.**
 
-**6. After printing the application……**
+##### 6. After printing the application……
 
-SS 1.  The printed application contains a bar code at the bottom of the each page. In addition, **please ensure that set of machine readable bar codes are printed along with the print of your application.**
+1.  The printed application contains a bar code at the bottom of the each page. In addition, **please ensure that set of machine readable bar codes are printed along with the print of your application.**
+
+<!-- PDF page 160 -->
 
 2. The bar code should be cut & pasted on the top right hand corner of each supporting document (both sides) to be submitted along with your printed application for university admission as given in the example. (Eg: Original of the School Leaving Certificate/ Pupil’s Record Sheet/ Grama Niladhari Certificate/ Certified copy of G.C.E. (Ordinary Level) results/ affidavit to confirm difference in name.)
 
-- E.g.:
+E.g.:
 
 <!-- Figure or screenshot in PDF page 160; original image not embedded -->
-
-<!-- PDF page 161 -->
 
 3. These bar codes contain unique coding to identify your A/L Index No., NIC and online application submitted by you for university admission. Therefore, **you should not paste the bar codes printed with another candidate’s application on your supporting documents and bar codes printed along with your application should not be pasted on another candidates supporting documents.**
 
 4.        If you have applied for any course of study for which it is required to obtain relevant passes for specific subjects at G.C.E. (Ordinary Level) Examination as per the Section 2.2 of the Admissions handbook, you should submit a **duly certified copy (certified from the principal or a justice of peace) of your G.C.E. (Ordinary Level) Examination results** along with your application. If you fail to do so, you will not be considered for particular degree course.
 
-##### 5.        For School Candidates
+##### 5. For School Candidates
 
 **Section 07 of printed application** with regards to the particulars of school/ schools attended by the candidate should be checked and certified by the principal of the school with signature, date and the official frank of the principal. If the date of admission of the applicant to school in the application differs from the actual and the principal has corrected the date of admission, the principal should confirm the correction by placing his/her signature infront of the date corrected.
 
-##### 6.        For Private Candidates
+##### 6. For Private Candidates
 
 Every candidate, who sat the G.C.E. (Advanced Level) Examination as a _private candidate,_ should send the following documents along with his/ her application for university admission.
 
 - i. **_Original_** of the School Leaving Certificate or **_Original_** of the Pupil’s Record Sheet ii. **_Original_** of the Grama Niladhari Certificate (DS4 Certificate).
+
+<!-- PDF page 161 -->
 
 No copies of the above documents will be accepted. Failure to submit the relevant original certificates/ documents along with the application will result in rejection of the application.
 
@@ -6869,21 +6736,21 @@ For private candidates, if the name given in the application form by you is diff
 
 The University Grants Commission may request the applicant to submit further documents if necessary for further verifications in addition to the above. Therefore, it is the responsibility of the applicant to submit such documents as and whenever requested.
 
-<!-- PDF page 162 -->
+##### Important
 
-**Important**
+9. Please note that the electronic application you have submitted online is only for the purpose of verification of data & you should **compulsorily send the duly signed printed application form** with all supporting documents as instructed above by **registered post** before the closing date for applications in order to be considered for university admission for the academic year 2025/2026.
 
-9. Please note that the electronic application you have submitted online is only for the purpose of verification of data & you should **compulsorily send the duly signed printed application form** with all supporting documents as instructed above by **registered post** before the closing date for applications in order to be considered for university admission for the academic year 2024/2025.
+**Please note that if you fail to send the duly signed printed application to the UGC before the closing date announced by press notices, it will be assumed that you are not interested in processing your electronic application for university admission further and your electronic application will not be considered for university admission for the academic year 2025/2026.**
 
-**Please note that if you fail to send the duly signed printed application to the UGC before the closing date announced by press notices, it will be assumed that you are not interested in processing your electronic application for university admission further and your electronic application will not be considered for university admission for the academic year 2024/2025.**
-
-10. All supporting documents with bar code pasted on the top right hand corner should be placed and attached **between page 2 and 3** of the the duly signed application properly and should be sent using a **A4 sized envelope by registered post** to the address given below **on or before the closing date** pronounced by press notices. Applications received after the closing date will not be accepted.
+10.   All supporting documents with bar code pasted on the top right hand corner should be placed and attached **between page 2 and 3** of the the duly signed application properly and should be sent using a **A4 sized envelope by registered post** to the address given below **on or before the closing date** pronounced by press notices. Applications received after the closing date will not be accepted.
 
 Address:Deputy Secretary/ University Admissions, University Grants Commission, No. 20, Ward Place, Colombo 07
 
+<!-- PDF page 162 -->
+
 If you have any difficulty in filling the application for university admission online, please contact the Government Information Center (1919)
 
-#### (C) Change the order of “Uni-Codes” online
+##### (C) Change the order of “Uni-Codes” online
 
 - After the closing date of applications, candidates are permitted to log in to the UGC account to **change the order of “Uni-Codes”, add new “Uni-Codes” or remove “UniCodes”** online only once within two (02) weeks of the closing date of applications, as per the Section 3.3 of the this handbook.
 
@@ -6895,371 +6762,405 @@ If you have any difficulty in filling the application for university admission o
 
 <!-- PDF page 163 -->
 
-**These centers will help free of charge for the candidates who do not have internet facilities to apply for university admission online**
+##### These centers will help free of charge for the candidates who do not have internet facilities to apply for university admission online
 
 ##### Regional and Study Centers of the Open University of Sri Lanka (OUSL R&SC)
 
 ##### Ambalangoda
 
-The Open University of Sri Lanka,  Ambalangoda Study Centre, No. 80/1, Polwatta Road, Halwatura, Ambalangoda. Tel:  091 - 2258585
+The Open University of Sri Lanka,  Ambalangoda Study Centre, No. 80/1, Polwatta Road, Halwatura, Ambalangoda. Tel: :  091 - 2258585
 
 ##### Ampara
 
-The Open University of Sri Lanka, Ampara Study Centre, Iginiyagala Road, Samapura, Ampara. Tel: 063 - 2222052
+The Open University of Sri Lanka, Ampara Study Centre, Iginiyagala Road, Samapura, Ampara. Tel: : 063 - 2222052
 
 ##### Anuradhapura
 
-The Open University of Sri Lanka, Anuradhapura Regional Centre, Jayanthi Mawatha, (Depot Area) Anuradhapura. Tel:  025 - 2222871
+The Open University of Sri Lanka, Anuradhapura Regional Centre, Jayanthi Mawatha, (Depot Area) Anuradhapura. Tel: :  025 - 2222871
 
 ##### Badulla
 
-The Open University of Sri Lanka, Badulla Regional Centre,  No.18/1, Bandaranayaka Mw, Badulla. Tel:  055 - 3012151, 055 - 2228842
+The Open University of Sri Lanka, Badulla Regional Centre,  No.18/1, Bandaranayaka Mw, Badulla. Tel: :  055 - 3012151, 055 - 2228842
 
 ##### Batticaloa
 
-The Open University of Sri Lanka, Batticaloa Regional Centre, No. 23, New Road, Batticaloa. Tel: 065 - 2222264
+The Open University of Sri Lanka, Batticaloa Regional Centre, No. 23, New Road, Batticaloa. Tel: : 065 - 2222264
 
 ##### Matara
 
-The Open University of Sri Lanka Matara Regional Centre, Nupe, Matara. Tel: 041 - 2222943, 041 - 2229782
+The Open University of Sri Lanka Matara Regional Centre, Nupe, Matara. Tel: : 041 - 2222943, 041 - 2229782
 
 ##### Monaragala
 
-The Open University of Sri Lanka, Monaragala Study Centre, Technical College Junction, Sirigala, Potuvil Road, Monaragala. Tel:  055 - 2277395
+The Open University of Sri Lanka, Monaragala Study Centre, Technical College Junction, Sirigala, Potuvil Road, Monaragala. Tel: :  055 - 2277395
 
 ##### Nawala
 
-The Open University of Sri Lanka, Colombo Regional Centre, Nawala, Nugegoda. Tel:  011 - 2853930, 011-2881380
+The Open University of Sri Lanka, Colombo Regional Centre, Nawala, Nugegoda. Tel: :  011 - 2853930, 011-2881380
 
 ##### Polonnaruwa
 
-The Open University of Sri Lanka, Polonnaruwa Study Centre, 24 Post, Bendiwewa, Jayanthipura. Tel:  027 - 2225776
+The Open University of Sri Lanka, Polonnaruwa Study Centre, 24 Post, Bendiwewa, Jayanthipura. Tel: :  027 - 2225776
 
 ##### Jaffna
 
-The Open University of Sri Lanka Jaffna Regional Centre, Browns Road, Kokuvil, Jaffna. Tel: 021 - 2223374
+The Open University of Sri Lanka Jaffna Regional Centre, Browns Road, Kokuvil, Jaffna. Tel: : 021 - 2223374
 
 ##### Ratnapura
 
-The Open University of Sri Lanka, Ratnapura Regional Centre, Hidellana, Ratnapura. Tel:  045 - 2228660
+The Open University of Sri Lanka, Ratnapura Regional Centre, Hidellana, Ratnapura. Tel: :  045 - 2228660
 
 ##### Galle
 
-The Open University of Sri Lanka, Galle Study Centre, Labuduwa, Galle. Tel:  091 - 2223784
+The Open University of Sri Lanka, Galle Study Centre, Labuduwa, Galle. Tel: :  091 - 2223784
 
 ##### Ambalantota
 
-The Open University of Sri Lanka, Ambalantota Study Centre, Rajasaranagama Road, Lunama South, Ambalantota. Tel:  047 - 2225533
+The Open University of Sri Lanka, Ambalantota Study Centre, Rajasaranagama Road, Lunama South, Ambalantota. Tel: :  047 - 2225533
 
 ##### Gampaha
 
-The Open University of Sri Lanka, Gampaha Study Centre, Gampaha Road, Miriswatta, Mudungoda. Tel: 033 - 2234571, 033 - 2234572
+The Open University of Sri Lanka, Gampaha Study Centre, Gampaha Road, Miriswatta, Mudungoda. Tel: : 033 - 2234571, 033 - 2234572
 
 ##### Kalutara
 
-The  Open University of Sri Lanka, Kalutara Study Centre, No. 66/2, Nagoda Road, Kalutara. Tel: 034 - 2223286, 034 - 2223399
+The  Open University of Sri Lanka, Kalutara Study Centre, No. 66/2, Nagoda Road, Kalutara. Tel: : 034 - 2223286, 034 - 2223399
 
 ##### Kandy
 
-The Open University of Sri Lanka, Kandy Regional Centre, Pollgolla, Kandy. Tel:   081 - 2494083, 081-2494084, 081- 2494495, 081-2494496, 081 - 2494497
+The Open University of Sri Lanka, Kandy Regional Centre, Pollgolla, Kandy. Tel: :   081 - 2494083, 081-2494084, 081- 2494495, 081-2494496, 081 - 2494497
 
 ##### Kurunegala
 
-The Open University of Sri Lanka, Kurunegala Regional Centre, Negambo road, Malkaduwawa, Kurunegala. Tel: 037 - 2223473
+The Open University of Sri Lanka, Kurunegala Regional Centre, Negambo road, Malkaduwawa, Kurunegala. Tel: : 037 - 2223473
 
 ##### Kegalle
 
-The Open University of Sri Lanka, Kegalle Study Centre, Kumarathunga Munidasa Mawatha, Kegalle. Tel:  035 - 2222501, 035 - 2222720
+The Open University of Sri Lanka, Kegalle Study Centre, Kumarathunga Munidasa Mawatha, Kegalle. Tel: :  035 - 2222501, 035 - 2222720
 
 ##### Puttalam
 
-The Open University of Sri Lanka, Puttalam Study Centre, No. 1/137, Colombo Road, Puttalam. Tel:  032 - 2266822
+The Open University of Sri Lanka, Puttalam Study Centre, No. 1/137, Colombo Road, Puttalam.
+
+Tel: :  032 - 2266822
 
 ##### Vavuniya
 
-The Open University of Sri Lanka, Vavuniya Study Centre, No. 366, Kandy Road, Thekkawaththai, Vavuniya. Tel:  024 - 2222995
+The Open University of Sri Lanka, Vavuniya Study Centre, No. 366, Kandy Road, Thekkawaththai, Vavuniya. Tel: :  024 - 2222995
 
 <!-- PDF page 164 -->
 
 ##### Bandarawela
 
-The Open University of Sri Lanka, Bandarawela Study Centre, St. Thomas Road, Wewathenna, Bandarawela. Tel: 057 - 2222820
+The Open University of Sri Lanka, Bandarawela Study Centre, St. Thomas Road, Wewathenna, Bandarawela. Tel: : 057 - 2222820
 
 ##### Hatton
 
-The Open University of Sri Lanka **,** Hatton Study Centre, St. Gabriel Convent, Hatton. Tel: 051- 2225139
+The Open University of Sri Lanka **,** Hatton Study Centre, St. Gabriel Convent, Hatton. Tel: : 051- 2225139
 
-**ITDLH - Vadamarachchy** Puloly, Vadamaradchy Tel:  021 - 2263087, 077 - 3580755
+**ITDLH - Vadamarachchy** Puloly, Vadamaradchy Tel: :  021 - 2263087, 077 - 3580755
 
-**ITDLH - Islands** Islands Zonal Education Office, Velanai Tel:  021- 2211597, 077-6015640
+**ITDLH - Islands** Islands Zonal Education Office, Velanai Tel: :  021- 2211597, 077-6015640
 
-**ITDLH - Valikamam** Maruthanarmadam, Chunnakam Tel:  077 - 3049828
+**ITDLH - Valikamam** Maruthanarmadam, Chunnakam Tel: :  077 - 3049828
 
 ##### Kilinochchi
 
-The Open University of Sri Lanka **,** Kilinochchi Study Centre, 155<sup>th</sup> Mile Post, Kandy Road, Kilinochchi. Tel:  021 - 2283970
+The Open University of Sri Lanka **,** Kilinochchi Study Centre, 155<sup>th</sup> Mile Post, Kandy Road, Kilinochchi. Tel: :  021 - 2283970
 
 ##### Mannar
 
-The Open University of Sri Lanka, Mannar Study Centre, RDS Building, Minor Seminary Road, Chavatkaddu, Mannar. Tel:  023 - 2251999
+The Open University of Sri Lanka, Mannar Study Centre, RDS Building, Minor Seminary Road, Chavatkaddu, Mannar. Tel: :  023 - 2251999
 
 ##### Naththandiya
 
-The Open University of Sri Lanka, Naththandiya Study Centre, Maravila Road, Naththandiya. Tel:   032 - 2060405
+The Open University of Sri Lanka, Naththandiya Study Centre, Maravila Road, Naththandiya. Tel: :   032 - 2060405
 
 ##### Trincomalee
 
-The Open University of Sri Lanka, Trincomalee Study Center, No. 26/A, Post Office Road, Trincomalee. Tel:   026 - 2222088
+The Open University of Sri Lanka, Trincomalee Study Center, No. 26/A, Post Office Road, Trincomalee. Tel: :   026 - 2222088
 
 ##### Mullaitivu
 
-The Open University of Sri Lanka,  Mullaitivu Study Center, Oddusuddan Road, Puthukkudiyiruppu, Mullaitivu. Tel:   021 - 2290868
+The Open University of Sri Lanka,  Mullaitivu Study Center, Oddusuddan Road, Puthukkudiyiruppu, Mullaitivu. Tel: :   021 - 2290868
 
-**ITDLH - Kilinochchi South** A 9 Road, Ananda Puram, Kilinochchi Tel:  021-2282928, 077-2667666
+**ITDLH - Kilinochchi South** A 9 Road, Ananda Puram, Kilinochchi Tel: :  021-2282928, 077-2667666
 
-**ITDLH - Vavuniya North** V/ Puthukulam M.V. Sasthirikoolankulam, Vavuniya Tel:  024-2228696, 077-4920136
+**ITDLH - Vavuniya North** V/ Puthukulam M.V. Sasthirikoolankulam, Vavuniya Tel: :  024-2228696, 077-4920136
 
-**ITDLH - Thenmarachchy** Hensman Road, Chavakachcheri Tel:  021-2050565, 077-2627706
+**ITDLH - Thenmarachchy** Hensman Road, Chavakachcheri Tel: :  021-2050565, 077-2627706
 
-**ITDLH - Madhu** MN/ Karukandal R.C.T.M.V., Kaththankulam, Vaddakandal, Mannar. Tel:  077- 3554638
+**ITDLH - Madhu** MN/ Karunkandal R.C.T.M.V., Kaththankulam, Vaddakandal, Mannar. Tel: :  077- 3554638
 
-**ITDLH - Thunukkai** Zonal Education Office, Thunukkai, Mankulam Tel:  021-2060056, 077-0668502
+**ITDLH - Thunukkai** Zonal Education Office, Thunukkai, Mankulam Tel: :  021-2060056, 077-0668502
 
-**ITDLH - Jaffna** Zonal Education Office, Chemmani Road, Nallur Tel:  070-6845727, 077-6845727
+**ITDLH - Jaffna** Zonal Education Office, Chemmani Road, Nallur Tel: :  070-6845727, 077-6845727
 
 ##### Eastern Province
 
 ##### Matale
 
-The Open University of Sri Lanka, Matale Study Center, No. 9, MC Road, Matale. Tel:   066 - 2058083
+The Open University of Sri Lanka, Matale Study Center, No. 9, MC Road, Matale. Tel: :   066 - 2058083
 
-**Internet Technology Distance Learning Hub (ITDLH) under Ministry of Education, Higher Education and Vocational Education**
+##### Internet Technology Distance Learning Hub (ITDLH) under Ministry of Education, Higher Education and Vocational Education
 
 ##### Northern Province
 
-**ITDLH - Northern Province.** Marukkarampalai, Vavuniya. Tel:  024 - 2229666, 077 - 4272280
+**ITDLH - Northern Province.** Marukkarampalai, Vavuniya. Tel: :  024 - 2229666, 077 - 4272280
 
-**ITDLH - Vavuniya South** Zonal Education Office, Vavuniya South Tel:  024 - 2228695, 077 - 1864741
+**ITDLH - Vavuniya South** Zonal Education Office, Vavuniya South Tel: :  024 - 2228695, 077 - 1864741
 
-**ITDLH - Eastern Province** No.09, Central Road, Orr’s Hill, Trincomalee Tel:  026-2222997, 077-4916535
+**ITDLH - Eastern Province** No.09, Central Road, Orr’s Hill, Trincomalee Tel: :  026-2222997, 077-4916535
 
-**ITDLH - Kinniya** T/Ki/Al Haj Ehuthar Vidyalaya, Periyaththumunai, Kinniya. Tel:  026-2236574, 077-5571334, 075-8771334
+**ITDLH - Kinniya** T/Ki/Al Haj Ehuthar Vidyalaya, Periyaththumunai, Kinniya. Tel: :  026-2236574, 077-5571334, 075-8771334
 
-**ITDLH - Ampara** AM/Kawanthissa Maha Vidyalaya, Ampara Tel:  063-2222139, 071-9441249
+**ITDLH - Ampara** AM/Kawanthissa Maha Vidyalaya, Ampara Tel: :  063-2223166, 077-8850703
 
-**ITDLH - Trincomalee North** Thiriyaya Juction, Gomarankadawala Tel:  026-2255064, 071-8606830
+**ITDLH - Trincomalee North** Thiriyaya Juction, Gomarankadawala Tel: :  026-2255064, 071-8606830
 
-**ITDLH - Paddiruppu** BT/ PD/ Thettativu Maha Vidyalayam, Thettativu Tel:  065-2251397, 077-6728101
+**ITDLH - Paddiruppu** BT/ PD/ Thettativu Maha Vidyalayam, Thettativu Tel: :  065-2251397, 077-6728101
 
 <!-- PDF page 165 -->
 
-**ITDLH - Batticaloa** No.35, Bar Road, Arasady, Batticaloa. Tel:  065 - 2227707, 076-2101669
+**ITDLH - Batticaloa** No.35, Bar Road, Arasady, Batticaloa. Tel: :  065 - 2227707, 076-2101669
 
-**ITDLH - Kalmunai** KM/Mahamud Ladies College, Kalmunai. Tel:  067-2225095, 077-4168945
+**ITDLH - Kalmunai**
 
-**ITDLH** - **Batticaloa Central** BT/BC/Oddamavadi Fathima Balika M.V., Oddamavadi Tel:  065-2240834, 077-7249325
+KM/Mahamud Ladies College, Kalmunai. Tel: :  067-2225095, 077-4168945
 
-**ITDLH - Thirukkovil** KM/TK/ Kumara Vidyalayam, Court Road, Thirukkovil Tel:  067-2265053, 077-4154545
+**ITDLH** - **Batticaloa Central** BT/BC/Oddamavadi Fathima Balika M.V., Oddamavadi Tel: :  065-2240834, 077-7249325
 
-**ITDLH - Akkaraipattu** Zonal Education Office, Akkaraipattu. Tel:  067-2279820, 077-2660787
+**ITDLH - Thirukkovil** KM/TK/ Kumara Vidyalayam, Court Road, Thirukkovil Tel: :  067-2265053, 077-4154545
 
-**ITDLH - Sammanthurai** Malkampitty Road, Sammanthurai. Tel:  067 - 2261448, 076-7204662
+**ITDLH - Akkaraipattu** Zonal Education Office, Akkaraipattu. Tel: :  067-2279820, 077-2660787
 
-**ITDLH - Trincomalee** T/ Vipulanada College, Kinniya Road, Trincomalee Tel:  026-2051487, 076-9207820
+**ITDLH - Sammanthurai** Malkampitty Road, Sammanthurai. Tel: :  067 - 2261448, 077-5504143, 075-5213370
 
-**ITDLH - Kalkudah** Bt/KK/Kiran Central College, Kiran Tel:  065-2054855, 077-6006593
+**ITDLH - Trincomalee** T/ Vipulanada College, Kinniya Road, Trincomalee Tel: :  026-2051487, 076-9207820
 
-**ITDLH - Muthur** T/MU/St.Antony’s M.V., Market Road, Muthur Tel:  026-2238150, 077-3739239
+**ITDLH - Kalkudah** Bt/KK/Kiran Central College, Kiran Tel: :  065-2054855, 077-6006593
+
+**ITDLH - Muthur** T/MU/St.Antony’s M.V., Market Road, Muthur Tel: :  026-2238150, 077-3739239
 
 ##### North Central Province
 
-**ITDLH - North Central Province** Jayanthi Mawatha, Anuradhapura Tel:  025-2237505, 071-4429195
+**ITDLH - North Central Province** Jayanthi Mawatha, Anuradhapura Tel: :  025-2237505, 071-4429195
 
-**ITDLH - Kebithigollewa** Vavuniya Road, Kebithigollewa Tel:  070-2338057
+**ITDLH - Kebithigollewa** Vavuniya Road, Kebithigollewa Tel: :  070-2338057
 
-**ITDLH - Galendindunuwewa** Konwewa Road, Kahatagasdigiliya Tel:  025-3242604, 071-8165613
+**ITDLH - Galendindunuwewa** Konwewa Road, Kahatagasdigiliya Tel: :  025-3242604, 071-8165613
 
-**ITDLH - Dimbulagala** Zonal Education Office, Dimbulagala, Manampitiya Tel:  027-2051106, 071-6650301
+**ITDLH - Dimbulagala** Zonal Education Office, Dimbulagala, Manampitiya Tel: :  027-2050060, 071-6650301
 
-**ITDLH - Thambuttegama** School Road, Thambuttegama Tel:  025-2275573, 071-5471540
+**ITDLH - Thambuttegama** School Road, Thambuttegama Tel: :  025-2275573, 071-5471540
 
-**ITDLH - Anuradhapura** Anuradhapura Central College, Anuradhapura Tel:  071-2003531, 071-3532724
+**ITDLH - Anuradhapura** Anuradhapura Central College, Anuradhapura Tel: :  071-2003531, 071-3532724, 077-3387129
 
-**ITDLH - Hingurakgoda** Gamudawa, Hingurakgoda Tel:  027-2246633, 071-6843898
+**ITDLH - Hingurakgoda** Gamudawa, Hingurakgoda Tel: :  027-2246632, 071-6843898
 
-**ITDLH - Kekirawa** Kekirawa Central College, Kekirawa Tel:  025-2263109, 071-2003817
+**ITDLH - Kekirawa**
 
-**ITDLH - Polonnaruwa** Thopawewa National School, Polonnaruwa Tel:  027-2225747, 071-4466533
+Kekirawa Central College, Kekirawa Tel: :  025-2263109, 071-2003817
+
+**ITDLH - Polonnaruwa** Thopawewa National School, Polonnaruwa Tel: :  027-2225747, 071-4466533
 
 ##### Central Province
 
-**ITDLH - Central Province** CEDRAT, Haragama Road, Gurudeniya Tel:  081-2052095, 071-8000131
+**ITDLH - Central Province** CEDRAT, Haragama Road, Gurudeniya Tel: :  081-2052095, 071-6251501, 077-4013215
 
-**ITDLH - Wattegama** Madeena National School, Madawala Bazaar Tel:  081-2470023, 077-8590204
+**ITDLH - Wattegama** Madeena National School, Madawala Bazaar Tel: :  081-2470023, 077-8590204
 
-**ITDLH - Wilgamuwa** Wilgamuwa, Matale Tel:  066-2250182, 071-4430610
+**ITDLH - Wilgamuwa** Wilgamuwa, Matale Tel: :  066-2250182, 071-4430610
 
-**ITDLH - Hatton** Highlands College, Hatton Tel:  051-2224999, 077-8456379
+**ITDLH - Hatton** Highlands College, Hatton Tel: :  051-2224999, 077-8456379
 
-**ITDLH - Hatton - Ginigathhena** Ginigathhena Central College, Ginigathhena Tel:  051-2242500, 071-7195345
+**ITDLH - Hatton - Ginigathhena** Ginigathhena Central College, Ginigathhena Tel: :  051-2242500, 071-7195345
 
-**ITDLH - Naula** Nalanda Maha Vidyalaya, Nalanda, Matale Tel:  066-2246785, 070-7049927
+**ITDLH - Naula** Nalanda Maha Vidyalaya, Nalanda, Matale Tel: :  066-2246785, 070-7049927
 
-**ITDLH - Hanguranketha** Diyathilaka Central College, Hanguranketha Tel:  081-2369491, 071-3096270, 071-1011846
+**ITDLH - Hanguranketha** Diyathilaka Central College, Hanguranketha Tel: :  081-2369491, 071-3096270, 071-1011846
 
-**ITDLH - Teldeniya** Zonal Education Office, Teldeniya Tel:  081-2374435, 077-6224044, 071-5745348
+**ITDLH - Teldeniya** Zonal Education Office, Teldeniya Tel: :  081-2374435, 077-6224044, 071-5745348
 
-**ITDLH - Kotmale** Zonal Education Office, New Town, Kotmale Tel:  077-7836329
+**ITDLH - Kotmale** Zonal Education Office, New Town, Kotmale Tel: :  077-7836329
 
-**ITDLH - Kandy** Zonal Education Office, Kandy Tel:  081-2234522, 071-3553843
+**ITDLH - Kandy** Zonal Education Office, Kandy Tel: :  081-2234407, 071-3553843
 
-**ITDLH - Walapane** Zonal Education Office, Walapane. Tel:  037-2230333, 070-5297256
+**ITDLH - Walapane** Zonal Education Office, Walapane Tel: :  052-2279660, 070-5297256
 
 <!-- PDF page 166 -->
 
-**ITDLH - Nuwara Eliya** Gamini National School, Nuwara Eliya Tel:  052-2224689, 071-8028877
+**ITDLH - Nuwara Eliya** Gamini National School, Nuwara Eliya Tel: :  052-2224689, 071-8028877
 
-**ITDLH - Katugastota** K/ Nugawela Central College, Nugawela Tel:  081-2491230, 071-4455169
+##### ITDLH - Katugastota
 
-**ITDLH - Gampaha-Nittambuwa** Sanghabodhi M.M.V. (National School), Nittambuwa Tel:  033-2292346, 077-8249897, 071-5194716
+K/ Nugawela Central College, Nugawela Tel: :  081-2491230, 071-4455169
 
-**ITDLH - Kelaniya** Sapugaskanda M.V., Makola Tel:  011-2962165, 071-4464642
+##### ITDLH - Matale
 
-**ITDLH - Matale**
+St. Thomas’ College, Matale Tel: :  066-2232280, 071-8608811, 075-2776941
 
-St. Thomas’ College, Matale Tel:  066-2232280, 071-8608811
+##### ITDLH - Galewela
 
-**ITDLH - Galewela** CP/G/ Galewela Central College, Galewela Tel:  071-1926555, 078-4212442
+Professional Development Centre for Teachers, Ibbankatuwa, Galewela Tel: :  071-1926555, 078-4212442, 072-8338144
 
-**ITDLH - Denuwara** Sri Dheerananda College, Pilimathalawa Tel:   081-2579800, 071-4432224
+**ITDLH - Denuwara**
+
+Sri Dheerananda College, Pilimathalawa Tel: :   081-2579800, 071-4432224
 
 ##### North Western Province
 
-**ITDLH - North Western Province** Education Development Center, Chilaw Road, Wariyapola Tel:  037-2267685, 070-6994886, 077-7249608
+**ITDLH - North Western Province** Education Development Center, Chilaw Road, Wariyapola Tel: :  037-2267685, 070-6994886, 077-7249608
 
-**ITDLH - Giriulla** Negombo Road, Giriulla Tel:  037-2052112, 071-8479887, 077-5106133
+**ITDLH - Giriulla**
 
-**ITDLH - Ibbagamuwa** Dehelgamuwa, Ibbagamuwa Tel:  037-2259403, 071-9898934
+Negombo Road, Giriulla Tel: :  037-2052112, 071-8479887, 077-5106133
 
-**ITDLH - Kurunegala** “Madawala Walawwa”, Maliyadeva College, Kurunegala Tel:  037-2230333, 077-7664288
+##### ITDLH - Ibbagamuwa
 
-**ITDLH - Kuliyapitiya** Sri Saranankara National School, Bingiriya Tel:   032-2246680, 071-4461734
+Dehelgamuwa, Ibbagamuwa Tel: :  037-2259403, 071-9898934
 
-**ITDLH - Horana-Bandaragama** Bandaragama National School, Bandaragama Tel:  038-2290369, 071-8183135
+##### ITDLH - Kurunegala
 
-**ITDLH - Minuwangoda-Hunumulla** MINU/ C.W.W. Kannangara Central College, Hunumulla Tel:  031-2246282, 071-0848343
+“Madawala Walawwa”, Maliyadeva College, Kurunegala Tel: :  037-2230333, 077-7664288
 
-**ITDLH - Sri Jayawardenapura- Malabe** WP/ JAYA/ Sri Rahula Balika M.V. Malabe Tel:  011-2744527, 071-8426732
+##### ITDLH - Kuliyapitiya
 
-**ITDLH - Homagama** CO/ Homagama Central College (National School), Courts Road, Homagama Tel:    011-2748096, 077-6658813
+Sri Saranankara National School, Bingiriya Tel: :   032-2246680, 071-4461734
 
-**ITDLH - Minuwangoda-Udugampola** MINU/Senerath Paranawithana National School, Udugampola Tel:  033-2231261, 077-0204004
+##### ITDLH - Chilaw
 
-**ITDLH - Horana** Taxila Central College, Horana Tel:  034-2262905, 071-4242446
-
-**ITDLH - Kalutara** Tissa Central College, Kalutara Tel:  034-2237178, 077-4375944
-
-**ITDLH - Sri Jayawardenapura - Maharagama** President’s College, Maharagama Tel:   011-2897225, 077-9671794
-
-**ITDLH - Chilaw**
-
-Chilaw/ Medagama Abhaya Model School (National School), Panirendawa Tel:  032-2240180, 077-4377840
+Chilaw/ Medagama Abhaya Model School (National School), Panirendawa Tel: :  032-2240180, 077-4087250
 
 **ITDLH - Puttalam**
 
-Divisional Education Office, Anamaduwa Tel:   071-0172247
+Divisional Education Office, Anamaduwa Tel: :   071-0172247
 
-**ITDLH - Nikaweratiya** Sri Sumangala National School, Chilaw Road, Wariyapola Tel:  077-0030245, 071-0188995
+##### ITDLH - Nikaweratiya
+
+Sri Sumangala National School, Chilaw Road, Wariyapola Tel: :  077-0030245, 074-2192979
 
 ##### Western Province
 
-**ITDLH - Piliyandala** Prince of Wales College, Moratuwa Tel:  011-2646496, 070-3522182
+**ITDLH - Western Province** No. 76, Ananda Kumaraswami Mawatha, Colombo 07 Tel: :  071-8221172
 
-**ITDLH - Gampaha- Urapola** WP/GM/Urapola M.M.V., Urapola Tel:   033-2282712, 078-8764042
+**ITDLH - Piliyandala** Prince of Wales College, Moratuwa Tel: :  011-2646496, 070-6506909
 
-**ITDLH - Sri Jayawardenapura - Udahamulla** Sri Wijayarama Maha Vidyalaya, Udahamulla, Nugegoda Tel:   011-2802975, 071-3578410
+**ITDLH - Gampaha-Nittambuwa** Sanghabodhi M.M.V. (National School), Nittambuwa Tel: :  033-2292346, 077-8249897, 071-5194716
 
-**ITDLH - Gampaha- Indigolla** WP/GM/ Indigolla Vijitha K.V., Indigolla Tel:   033-2264907, 070-7007364
+**ITDLH - Kelaniya** Sapugaskanda M.V., Makola Tel: :  011-2962165, 071-4464642
 
-**ITDLH - Gampaha- Galahitiyawa** WP/GM/ Galahitiyawa M.M.V., Ganemulla Tel:  033-2263677, 071-8405367
+**ITDLH - Horana-Bandaragama** Bandaragama National School, Bandaragama Tel: :  038-2290369, 071-8183135
+
+**ITDLH - Minuwangoda-Hunumulla** MINU/ C.W.W. Kannangara Central College, Hunumulla Tel: :  031-2247280, 071-4385630
+
+**ITDLH - Sri Jayawardenapura- Malabe** WP/ JAYA/ Sri Rahula Balika M.V. Malabe Tel: :  011-2744527, 071-8426732
+
+**ITDLH - Homagama** CO/ Homagama Central College (National School), Courts Road, Homagama Tel: :    011-2748096, 077-6658813
+
+**ITDLH - Minuwangoda-Udugampola** MINU/Senerath Paranawithana National School, Udugampola Tel: :  033-2231261, 077-0204004
+
+**ITDLH - Horana** Taxila Central College, Horana Tel: :  034-2262905, 071-4242446
+
+##### ITDLH - Kalutara
+
+Tissa Central College, Kalutara Tel: :  034-2237178, 077-4375944
+
+**ITDLH - Sri Jayawardenapura - Maharagama** President’s College, Maharagama Tel: :   011-2897225, 077-9671794
+
+**ITDLH - Gampaha- Urapola** WP/GM/Urapola M.M.V., Urapola Tel: :   033-2282712, 078-8764042
+
+**ITDLH - Sri Jayawardenapura - Udahamulla** Sri Wijayarama Maha Vidyalaya, Udahamulla, Nugegoda Tel: :   011-2802975, 071-6142385
 
 <!-- PDF page 167 -->
 
-**ITDLH - Negombo** NG/ Dalupotha Maha Vidyalaya, Dalupotha, Negombo. Tel:  031-2223411, 077-8979450
+**ITDLH - Gampaha- Indigolla** WP/GM/ Indigolla Vijitha K.V., Indigolla Tel: :   033-2264907, 071-2883534
 
-**ITDLH - Colombo** WP/CO/ Lumbini College, Colombo 05 Tel:  011-2552094, 071-7034334
+**ITDLH - Gampaha- Galahitiyawa** WP/GM/ Galahitiyawa M.M.V., Ganemulla Tel: :  033-2263677, 071-8405367
 
-**ITDLH - Mathugama** MG/Meril Kariyawasam M.M.V., Meegahatenna Tel:   034-2284541, 077-5912849
+**ITDLH - Negombo** NG/ Dalupotha Maha Vidyalaya, Dalupotha, Negombo. Tel: :  031-2223411, 077-8979450
+
+**ITDLH - Colombo** WP/CO/ Lumbini College, Colombo 05 Tel: :  011-2552094, 071-7034334
+
+**ITDLH - Mathugama** MG/Meril Kariyawasam M.M.V., Meegahatenna Tel: :   034-2284541, 077-5912849
 
 ##### Uva Province
 
-**ITDLH - Bibila** Dodamgolla M.V., Dodamgolla, Bibila Tel:   071-1700918
+**ITDLH - Bibila**
 
-**ITDLH - Welimada** Bandarawela Road, Dambavinna, Welimada Tel:  057-2243109, 071-7892425, 077-8008208
+Dodamgolla M.V., Dodamgolla, Bibila Tel: :   055-2266603, 071-1700918
 
-**ITDLH - Badulla** Badulla Central College, Badulla Tel:   055-2223852, 071-0364362
+**ITDLH - Welimada**
 
-**ITDLH - Monaragala** MO/Mahanama M.M.V., Monaragala Tel:   055-2277097, 071-8141400
+Bandarawela Road, Dambavinna, Welimada Tel: :  057-2243109, 071-7892425, 077-8008208
 
-**ITDLH - Passara** Vidyala Mawatha, Pelgahathenna, Passara Tel:  055-2288645, 071-8480271
+**ITDLH - Badulla** Badulla Central College, Badulla Tel: :   055-2223852, 077-3971878
 
-**ITDLH - Mahiyanganaya** Bathalayaya M.V., Aluththarama Tel:  055-2258110, 071-8236506
+**ITDLH - Monaragala** MO/Mahanama M.M.V., Monaragala Tel: :   055-2277097, 071-8141400
 
-**ITDLH - Bandarawela-Walhaputenna** B/ Ananda M.M.V., Walhaputhenna, Haldummulla Tel:   057-2051652, 071-4463306
+**ITDLH - Passara**
 
-**ITDLH - Wellawaya** MO/ Malwaththawala M.M.V., Wellawaya Tel:   055-3561111, 071-9140206, 071-7552144
+Vidyala Mawatha, Pelgahathenna, Passara Tel: :  055-2288645, 071-8480271
 
-**ITDLH - Badulla - Haliela** Haliela Central College, Haliela Tel:   077-6908334
+**ITDLH - Mahiyanganaya** Bathalayaya M.V., Aluththarama Tel: :  055-2258110, 071-8236506
 
-**ITDLH - Bandarawela - Kahagolla** Kahagolla National School, Diyatalawa Tel:   057-2227260, 077-7986189
+**ITDLH - Bandarawela-Walhaputenna** B/ Ananda M.M.V., Walhaputhenna, Haldummulla Tel: :   057-2051652, 071-4463306
+
+**ITDLH - Wellawaya** MO/ Malwaththawala M.M.V., Wellawaya Tel: :   071-8581675
+
+**ITDLH - Badulla - Haliela** Haliela Central College, Haliela Tel: :   077-6908334
+
+**ITDLH - Bandarawela - Kahagolla** Kahagolla National School, Diyatalawa Tel: :   057-2227260, 077-7986189
 
 ##### Southern Province
 
-**ITDLH - Southern Province** G/ Uswathun Hasana M.V., Akuressa Road, Katugoda, Galle Tel:   091-2250740, 077-5600250, 071-8563941
+**ITDLH - Southern Province** G/ Uswathun Hasana M.V., Akuressa Road, Katugoda, Galle Tel: :   091-2250740, 070-2720979, 071-8563941
 
-**ITDLH - Tangalle** H/ Tangalle Girls’ School, Tangalle Tel:   047-2240912, 071-3402121
+**ITDLH - Tangalle** H/ Tangalle Girls’ School, Tangalle Tel: :   047-2240912, 071-3402121
 
-**ITDLH - Walasmulla** Weeraketiya Rajapaksha Central College, Weeraketiya Tel:   047-2257003, 071-4832337, 070-3832337
+**ITDLH - Walasmulla** Weeraketiya Rajapaksha Central College, Weeraketiya Tel: :   047-2257003, 071-4832337, 070-3832337
 
-**ITDLH - Deniyaya** Deniyaya Central College, Deniyaya Tel:   041-2273786, 072-9466356
+**ITDLH - Deniyaya** Deniyaya Central College, Deniyaya Tel: :   041-2273786, 072-9466356
 
-**ITDLH - Galle** G/ Ananda M.V., Kithulampitiya, Galle Tel:   077-7236406
+**ITDLH - Galle** G/ Ananda M.V., Kithulampitiya, Galle Tel: :   091-2245665
 
-**ITDLH - Matara** Zonal Education Office, Matara Tel:   041-2222949, 071-8560733
+**ITDLH - Matara** Zonal Education Office, Matara Tel: :   041-2222949, 071-8560733
 
-**ITDLH - Mulatiyana** Teacher Training Center, Udupeellegoda, Hakmana Tel:   071-9508211
+**ITDLH - Mulatiyana** Teacher Training Center, Udupeellegoda, Hakmana Tel: :   071-9508211
 
-**ITDLH - Elpitiya** G/ Karandeniya National School, Karandeniya Tel:   071-8235123
+**ITDLH - Elpitiya** G/ Karandeniya National School, Karandeniya Tel: :   071-0171764
 
-**ITDLH - Akuressa- Godapitiya** MR/ Godapitiya National School, Akuress Tel:   041-2283663, 071-4756892, 074-1128819
+**ITDLH - Akuressa- Godapitiya** MR/ Godapitiya National School, Akuressa Tel: :   041-2283663, 071-6178014
 
-**ITDLH - Akuressa - Telijjawila** MR/ Telijjawila Central College, Telijjawila Tel:   041-2240659, 077-2383424
+**ITDLH - Akuressa - Telijjawila** MR/ Telijjawila Central College, Telijjawila Tel: :   041-2240659, 077-2383424
 
-**ITDLH - Hambantota** H/ Hambantota Vidyalaya, Hambantota Tel:   047-2222284, 071-5385966
+**ITDLH - Hambantota** H/ Hambantota Vidyalaya, Hambantota Tel: :   047-2222284, 071-5385966
 
 ##### Sabaragamuwa Province
 
-**ITDLH - Sabaragamuwa Province** Education Development Centre, Atulugama, Dehiowita Tel:   036-2268143, 071-4487828
+**ITDLH - Sabaragamuwa Province** Education Development Centre, Atulugama, Dehiowita Tel: :   036-2268143, 071-4487828
 
-**ITDLH - Embilipitiya - Godakawela** R/EMB/ Rahula National School, Godakawela Tel:   045-2240164, 071-6537411
-
-**ITDLH - Embilipitiya - Kolonna** R/EMB/ Kolonna National School, Kolonna Tel:   071-6095972
-
-**ITDLH - Mawanella** KG/MW/Mayurapada M.M.V., Mawanella Tel:   035-2246110, 071-8910464
-
-**ITDLH - Dehiowita - Ruwanwella** Divisional Education Office, Ruwanwella Tel:   070-2027900
+**ITDLH - Embilipitiya - Godakawela** R/EMB/ Rahula National School, Godakawela Tel: :   045-2240164, 071-6537411
 
 <!-- PDF page 168 -->
 
-**ITDLH - Balangoda** R/ Balangoda Ananda Maithreya M.M.V., Balangoda Tel:   045-2288343, 077-5490021
+**ITDLH - Embilipitiya - Kolonna** R/EMB/ Kolonna National School, Kolonna Tel: :   071-6095972
 
-**ITDLH - Ratnapura - Pelmadulla** R/ Gankanda Central College, Pelmadulla Tel:   045-2274164, 071-4431334
+**ITDLH - Mawanella**
 
-**ITDLH - Nivithigala** Zonal ICT Education Centre, Dela Tel:   045-2279315, 071-1242776
+KG/MW/Mayurapada M.M.V., Mawanella Tel: :   035-2246110, 071-8910464
 
-**ITDLH - Kegalle** KG/ Dudley Senanayaka Central College, Tholangamuwa Tel:   035-2268472, 071-8002048
+**ITDLH - Dehiowita - Ruwanwella** Divisional Education Office, Ruwanwella Tel: :   070-2027900
 
-**ITDLH - Ratnapura - Kuruwita** R/ Kuruwita National School, Kuruwita Tel:   045-2263438, 071-3068876
+**ITDLH - Balangoda** R/ Balangoda Ananda Maithreya M.M.V., Balangoda Tel: :   045-2288343, 077-5490021
+
+**ITDLH - Ratnapura - Pelmadulla** R/ Gankanda Central College, Pelmadulla Tel: :   045-2274164, 071-4431334
+
+**ITDLH - Nivithigala** Zonal ICT Education Centre, Dela Tel: :   045-2279315, 071-1242776
+
+**ITDLH - Kegalle** KG/ Dudley Senanayaka Central College, Tholangamuwa Tel: :   035-2268472, 071-8002048
+
+**ITDLH - Ratnapura - Kuruwita** R/ Kuruwita National School, Kuruwita Tel: :   045-2263438, 071-3068876
 
 <!-- PDF page 169 -->
 
@@ -7279,7 +7180,15 @@ The special categories of candidates who qualify for special admission to univer
 
 ### 6.1 Blind and Differently Abled Candidates
 
-The UGC may, at the request of the universities concerned, decide to admit a limited number of blind students [who sat the G.C.E. (Advanced Level) Examination, 2024  using the Braille system] to the course of study in Arts and differently abled students (who are medically certified as disabled) to courses of study in Arts, Commerce, Biological Science and Physical Science.
+The UGC, at the request of the universities concerned, decided to admit blind students [who sat the G.C.E. (Advanced Level) Examination, 2025 using the Braille system] and differently abled students (who are medically certified as disabled) for the following courses of study.
+
+<!-- Table intentionally left empty; see original PDF page 171 -->
+
+<!-- PDF page 172 -->
+
+<!-- Table intentionally left empty; see original PDF page 172 -->
+
+<!-- PDF page 173 -->
 
 It is important to note that, only candidates who satisfy the minimum requirements for university admission (set out in Section 1.2 of this Handbook) and the appropriate subject pre-requisites (set out in Section 2.2 of this handbook) for the relevant course of study will be considered under this special provision.
 
@@ -7293,9 +7202,7 @@ Applicants are required to submit medical certificates acceptable to the UGC in 
 
 ### 6.2 Students who have Excelled in Extra Curricular Activities
 
-Up to 0.5% of the places from the proposed intake in each course of study other than courses offered by the University of the Visual and Performing Arts have been reserved for candidates who have obtained 1<sup>st</sup> ,  2<sup>nd</sup> or 3<sup>rd</sup> places at national level and / or achievements at international levels in such fields as sports, cultural activities (E.g. dancing, painting, music and literature), scouting and cadetting, social work and other extra curricular activities between 01.12.2021 to 30.11.2024 but have failed to gain admission under the normal intake because of the shortfall of a few Z - scores.
-
-<!-- PDF page 172 -->
+Up to 0.5% of the places from the proposed intake in each course of study other than courses offered by the University of the Visual and Performing Arts have been reserved for candidates who have obtained 1<sup>st</sup> ,  2<sup>nd</sup> or 3<sup>rd</sup> places at national level and / or achievements at international levels in such fields as sports, cultural activities (E.g. dancing, painting, music and literature), scouting and cadetting, social work and other extra curricular activities between 01.01.2023 to 31.12.2025 but have failed to gain admission under the normal intake because of the shortfall of a few Z - scores.
 
 In the case of the University of the Visual and Performing Arts up to 4% of the places from the proposed intake in each course of study have been reserved for the admission of students under this category.
 
@@ -7309,21 +7216,19 @@ Marks will be awarded for their achievements at the interview in accordance with
 
 For selection of candidates, marks scored at this evaluation will not be added to the Z-score marks obtained by applicants at the G.C.E. (Advanced Level) Examination.
 
+<!-- PDF page 174 -->
+
 **Applications for admission under the category of students who have excelled in extra curricular activities specified above should be made in the prescribed form appearing at the Annex-II of this handbook, by indicating the courses of study to which you wish to be considered for admission according to your order of preference. Please refer Annex (a) for the mapping table of courses of study. Applications which do not indicate the course codes given in Annex (a) will be rejected without any notice.**
 
-**The duly perfected application form given in Annex - II with the signature and the official frank of the principal of your school and the certified copies of the certificates relevant to your achievements during the period from 01.12.2021 to 30.11.2024, should be sent along with the printed application for university admission to reach the Deputy Secretary/ University Admissions,University Grants Commission, No.20, Ward Place, Colombo 07 on or before the closing date for applications as specified in the press notice.**
+**The duly perfected application form given in Annex - II with the signature and the official frank of the principal of your school and the certified copies of the certificates relevant to your achievements during the period from 01.01.2023 to 31.12.2025, should be sent along with the printed application for university admission to reach the Deputy Secretary/ University Admissions,University Grants Commission, No.20, Ward Place, Colombo 07 on or before the closing date for applications as specified in the press notice.**
 
 **If the student is unable to attend the interview for the above provision, the parent or guardian of that student could attend the interview on behalf of the student in the relevant day with a letter from the student, due to a reason acceptable by the University Grants Commission. However, permission to the same should be obtained from the University Grants Commission in advance.**
 
-**Incomplete applications and applications received after the due date will be rejected.**
-
-**No press notices will be published calling for applications under this provision separately.**
+**Incomplete applications and applications received after the due date will be rejected. No press notices will be published calling for applications under this provision separately.**
 
 ### 6.3 Candidates with Exceptional Abilities / Skills in Sports
 
-A small number of places over and above the proposed intake for the course of study in Sports Science & Management conducted by the Sabaragamuwa University of Sri Lanka, University of Sri Jayewardenepura and University of Kelaniya and for the course of study in Physical Education conducted by the Sabaragamuwa University of Sri Lanka and University of Jaffna will be allocated to the candidates who have excelled in Sports.
-
-<!-- PDF page 173 -->
+A small number of places over and above the proposed intake for the course of study in Sports Science & Management conducted by the Sabaragamuwa University of Sri Lanka and University of Sri Jayewardenepura, for the course of study in Sports Science conducted by the University of Kelaniya and for the course of study in Physical Education conducted by the Sabaragamuwa University of Sri Lanka and University of Jaffna will be allocated to the candidates who have excelled in Sports.
 
 The requirements to be fulfilled for this special admission are as follows.
 
@@ -7333,9 +7238,11 @@ The requirements to be fulfilled for this special admission are as follows.
 
 - Member of a national team representing Sri Lanka at Commonwealth Games, Asian Games,  SAARC Games or in a recognized World Cup in a sport such as Cricket, Football, Rugby, Volleyball, Netball or any other sport as decided by the University Grants Commission.
 
-- The candidates selected for admission under this special category should follow a suitable foundation course organized by the Open University of Sri Lanka before commencing of the academic programme.
+The candidates selected for admission under this special category should follow a suitable foundation course organized by the Open University of Sri Lanka before commencing of the academic programme.
 
-##### A  press notice will be published calling for applications under this special provision separately.
+- **A  press notice will be published calling for applications under this special provision separately.**
+
+<!-- PDF page 175 -->
 
 ### 6.4 Enlisted Personnel of Armed Forces, Police Service & Special Task Force
 
@@ -7355,8 +7262,6 @@ Candidates who wish to apply under this provision should have satisfied the mini
 
 - (i) Up to 0.5% of the places from the proposed intake in each course of study have been allocated to foreign students and Sri Lankan students who have obtained qualifications abroad. Accordingly, candidates with results at a foreign examination held outside Sri Lanka deemed equivalent to G.C.E. (Advanced Level) Examination of Sri Lanka are eligible to apply for admission to universities in Sri Lanka.
 
-<!-- PDF page 174 -->
-
 Selections are based on the following order of priority:
 
 - (a) Children of Sri Lankan diplomatic personnel who are/have been stationed in other countries provided they have received education abroad for at least three academic years in the six-year period immediately preceding the qualifying examination.
@@ -7371,7 +7276,9 @@ Selections are based on the following order of priority:
 
 The parents of the Sri Lankan candidates of categories (a) & (d) above should also have worked in the same country during the three academic year period considered for admission under this provision.
 
-**All selected candidates will be admitted on fee levying basis except for the candidates under category (a) above.**
+<!-- PDF page 176 -->
+
+##### All selected candidates will be admitted on fee levying basis except for the candidates under category (a) above.
 
 - (ii)      In addition, up to 4.5% of the places over and above the proposed intake in each course of study will be allocated on fee levying basis to foreign students and Sri Lankan students who have obtained qualifications abroad.
 
@@ -7383,9 +7290,9 @@ All prospective candidates should download the relevant applications from the of
 
 The University Grants Commission may admit a limited number of teachers to courses of study in Arts, Biological Science, Physical Science and Applied Sciences each year belonging to the following categories:
 
-- (a) Teachers who have passed the General Arts Qualifying (External) Examination/ First Examination in Bachelor of Arts (External) in or after 2020 having offered English as one of the subjects for a course of study in Arts.
+- (a) Teachers who have passed the General Arts Qualifying (External) Examination/ First Examination in Bachelor of Arts (External) in or after 2021 having offered English as one of the subjects for a course of study in Arts.
 
-- (b) Teachers who have passed the First Examination in Bachelor of Science (External) Degree Programme in or after 2020 for courses of study in Biological Science, Physical Science or Applied Sciences.
+- (b) Teachers who have passed the First Examination in Bachelor of Science (External) Degree Programme in or after 2021 for courses of study in Biological Science, Physical Science or Applied Sciences.
 
 In order to be eligible for admission, a teacher belonging to either of the above categories should:
 
@@ -7393,11 +7300,11 @@ In order to be eligible for admission, a teacher belonging to either of the abov
 
 - (2) Not be enrolled as a student in any Teacher Training College/ College of  Education at the time of selection and
 
-<!-- PDF page 175 -->
-
 - (3) In the case of  Biological Science or Physical Science or Applied Sciences a candidate should have obtained passes in the relevant subjects at the G.C.E. (Advanced Level) Examination or the First Examination in Bachelor of Science (External) Degree Programme as a pre-requisite to be selected for a course of study available in a University.
 
 The Secretary of the Ministry of Education, Higher Education and Vocational Education through a Government Gazette Notification will entertain applications for admission of teachers under this special provision. Selections will be made by the UGC based on the performance (Aggregate and/ or marks obtained for the relevant subjects) of candidates at the General  Arts Qualifying (External) Examination/ First Examination in Bachelor of Arts (External) or the First Examination in Bachelor of Science (External) Degree Programme & based on the performance at the interview held by the UGC. Candidates should not send applications directly to the UGC.
+
+<!-- PDF page 177 -->
 
 **Teachers selected for admission under this special provision should be prepared to follow the courses of study which are offered to them.**
 
@@ -7415,61 +7322,49 @@ Students under this provision will be selected based on the All Island Merit. Ho
 
 Successful candidates should study this subject area throughout the duration of his/ her university education. If the candidate intends to obtain a specialized degree he/ she should select the same subject to which he/ she was selected under this special provision.
 
-<!-- PDF page 176 -->
+<!-- PDF page 178 -->
 
-## Section 7 — Weblink for the introduction to State universities and higher educational institutes functioning under the University Grants Commission and the courses of study conducted by them
-
-**AN INTRODUCTION TO STATE UNIVERSITIES AND HIGHER EDUCATIONAL INSTITUTES FUNCTIONING UNDER THE UNIVERSITY GRANTS COMMISSION AND THE COURSES OF STUDY CONDUCTED BY THEM**
+## Section 7 — AN INTRODUCTION TO STATE UNIVERSITIES AND HIGHER EDUCATIONAL INSTITUTES FUNCTIONING UNDER THE UNIVERSITY GRANTS COMMISSION AND THE COURSES OF STUDY CONDUCTED BY THEM
 
 University of Colombo University of Peradeniya University of Sri Jayewardenepura University of Kelaniya University of Moratuwa University of Jaffna University of Ruhuna Eastern University, Sri Lanka South Eastern University of Sri Lanka Rajarata University of Sri Lanka Sabaragamuwa University of Sri Lanka Wayamba University of Sri Lanka Uva Wellassa University of Sri Lanka University of the Visual & Performing Arts Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka University of Vavuniya, Sri Lanka Sripalee Campus, University of Colombo Trincomalee Campus, Eastern University, Sri Lanka University of Colombo School of Computing Swamy Vipulananda Institute of Aesthetic Studies, Eastern University, Sri Lanka
 
 **For more Information - https://ugc.ac.lk/handbook**
 
-## Section 8 — Weblink for Frequently Asked Questions by the students (FAQs)
-
-**Frequently Asked Questions by the students (FAQs) - (https://ugc.ac.lk/handbook)**
-
-<!-- PDF page 177 -->
-
-## Section 9 — ‘Cut-off’ marks of the previous year, to be used as a guide for the students to understand the patterns of demand for courses of study
-
-<!-- PDF page 178 -->
-
-**This section provides the ‘cut-off ’ marks of the previous academic year (i.e. academic year 2023/2024) and this has been given to you only as a guidance to give you an idea of the pattern of demand for different courses of study.**
-
-**Please do not depend only on this in making decisions. Cut-off marks may vary between years.**
+## Section 8 — Frequently Asked Questions by the students (FAQs) - (https://ugc.ac.lk/handbook)
 
 <!-- PDF page 179 -->
 
-<!-- Figure or screenshot in PDF page 179; original image not embedded -->
-
 <!-- PDF page 180 -->
 
-<!-- Figure or screenshot in PDF page 180; original image not embedded -->
+## Section 9 — ‘Cut-off’ marks of the previous year, to be used as a guide for the students to understand the patterns of demand for courses of study
+
+**This section provides the ‘cut-off ’ marks of the previous academic year (i.e. academic year 2024/2025) and this has been given to you only as a guidance to give you an idea of the pattern of demand for different courses of study.**
+
+**Please do not depend only on this in making decisions. Cut-off marks may vary between years.**
 
 <!-- PDF page 181 -->
 
-<!-- Figure or screenshot in PDF page 181; original image not embedded -->
+<!-- Table intentionally left empty; see original PDF page 181 -->
 
 <!-- PDF page 182 -->
 
-<!-- Figure or screenshot in PDF page 182; original image not embedded -->
+<!-- Table intentionally left empty; see original PDF page 182 -->
 
 <!-- PDF page 183 -->
 
-<!-- Figure or screenshot in PDF page 183; original image not embedded -->
+<!-- Table intentionally left empty; see original PDF page 183 -->
 
 <!-- PDF page 184 -->
 
-<!-- Figure or screenshot in PDF page 184; original image not embedded -->
+<!-- Table intentionally left empty; see original PDF page 184 -->
 
 <!-- PDF page 185 -->
 
-<!-- Figure or screenshot in PDF page 185; original image not embedded -->
+<!-- Table intentionally left empty; see original PDF page 185 -->
 
 <!-- PDF page 186 -->
 
-<!-- Figure or screenshot in PDF page 186; original image not embedded -->
+<!-- Table intentionally left empty; see original PDF page 186 -->
 
 <!-- PDF page 187 -->
 
@@ -7477,13 +7372,13 @@ University of Colombo University of Peradeniya University of Sri Jayewardenepura
 
 <!-- PDF page 188 -->
 
-<!-- Figure or screenshot in PDF page 188; original image not embedded -->
+<!-- Table intentionally left empty; see original PDF page 188 -->
 
 <!-- PDF page 189 -->
 
-<!-- PDF page 190 -->
+<!-- Table intentionally left empty; see original PDF page 189 -->
 
-## Section 10 — Specimen application forms
+<!-- PDF page 190 -->
 
 <!-- Table intentionally left empty; see original PDF page 190 -->
 
@@ -7491,144 +7386,127 @@ University of Colombo University of Peradeniya University of Sri Jayewardenepura
 
 <!-- PDF page 192 -->
 
-### Annex - I — Specimen Application Form for Appeals
+## Section 10 — Specimen application Forms
 
-**Academic Year:** 2024/2025
-
-**For Office Use only**
-
-**Please do not use this specimen form to change the order of preferences of uni-codes.**
-
-1. Full Name of the applicant: Rev. / Mr. / Mrs. / Miss
-2. (a) Contact Address; (b) Telephone No. — Fixed / Mobile
-3. NIC No.
-4. G.C.E. (A/L) Examination 2024 — Index Number; Subjects offered; Z-Score; District from which the applicant was considered for university admission
-5. If selected for University Admission: Course of Study; University
-6. Reason for Appeal
-
-<!-- Non-English-script text is not transcribed because its embedded PDF font encoding is unreadable. See original PDF page 192. -->
+<!-- Table intentionally left empty; see original PDF page 192 -->
 
 <!-- PDF page 193 -->
 
-If the appeal is to change the selected course of study of the university to another course of study of a university to which the candidate has given a lower preference or to apply for courses of study of universities for which the candidate has not indicated preferences in the original application, clearly indicate the order of preference of courses of study of universities for which the candidate wishes to be considered.
-
-#### Order of Preferences
-
-<!-- Blank form table; see original PDF page 193. -->
-
-**Date:**
-
-**Signature of Applicant:**
-
-**Paste the pay-in-voucher here.**
-
-<!-- Non-English-script text is not transcribed; see original PDF page 193. -->
-
 <!-- PDF page 194 -->
 
-### Annex - II — Application for Admission of Candidates Who Have Excelled in Extra Curricular Activities
+**Annex - I**
 
-**Academic Year:** 2024/2025
+For Office Use only
 
-**For Office Use only**
+##### Specimen Application Form for Appeals
 
-Please refer Annex (a) for the mapping table to fill in the Course Codes of this application.
+**Please do not use this specimen form to change the order of preferences of uni-codes.**
 
-1. Full Name of the applicant: Rev. / Mr. / Mrs. / Miss
-2. (a) Contact Address; (b) Telephone No. — Fixed / Mobile
-3. NIC No.
-4. G.C.E. (A/L) Examination 2024 — Index Number; Subjects offered; Grades; Z-Score; District considered for university admission
-5. Course Codes and preferences
+- Full Name of the applicant: Rev./ Mr.
 
-<!-- Blank form table; see original PDF page 194. -->
+Contact Address:
 
-**N.B.:** Candidates who have excelled in extra curricular activities should complete the Report of Achievements given in the next page, get it certified by the Principal of your school and submit along with the certified copies of certificates.
+NIC No :
 
-**Did you register at any time as an internal student of any University in Sri Lanka? If so, give below the particulars.**
+G.C.E. (A/L) Examination 2025
 
-**Date:**
+<!-- Figure or screenshot in PDF page 194; original image not embedded -->
 
-**Signature of Applicant:**
+University :
+
+- Attach relevant documents)
 
 <!-- Non-English-script text is not transcribed; see original PDF page 194. -->
 
 <!-- PDF page 195 -->
 
-#### Report of Achievements 2024/2025
+If the appeal is to  change the selected course of study of the university to another course of study  of a university to which the candidate has given a lower preference **<u>or</u>** to apply for courses of study of universities for which the candidate has not indicated preferences in the original application, clearly indicate  the order of preference of courses of study of universities for which the candidate wishes to be considered.
 
-*Only for candidates who have excelled in extra curricular activities.*
+##### Order of Preferences
 
-**Name:**
+<!-- Figure or screenshot in PDF page 195; original image not embedded -->
 
-**Index Number:**
-
-##### Instructions for the Principal
-
-State here in brief, the achievements of the student during the period from 01.12.2021 to 30.11.2024 at International / National and School Level. Please also instruct the student to attach into this form the certified copies of the certificates with regard to the achievements indicated herein. The achievements without the relevant copies of the certificates will not be considered.
-
-##### 1. International Level Achievements
-
-<!-- Blank achievement table; see original PDF page 195. -->
-
-##### 2. National Level Achievements
-
-<!-- Blank achievement table; see original PDF page 195. -->
-
-##### 3. School Level Achievements
-
-<!-- Blank achievement table; see original PDF page 195. -->
-
-**Date:**
-
-**Principal's Signature & Official Frank:**
+Signature of Applicant
 
 <!-- Non-English-script text is not transcribed; see original PDF page 195. -->
 
 <!-- PDF page 196 -->
 
-### Annex - III — Application for Admission of Blind / Differently Abled Candidates
+**Annex - II**
 
-**Academic Year:** 2024/2025
+<!-- Figure or screenshot in PDF page 196; original image not embedded -->
 
-**For Office Use only**
-
-1. Full Name of the applicant: Rev. / Mr. / Mrs. / Miss
-2. (a) Contact Address; (b) Telephone Number — Fixed / Mobile
-3. National Identity Card Number
-4. G.C.E. (A/L) Examination 2024 — Index Number; Subjects offered
-5. Any special reason/s in respect of your application (Indicate mark ‘X’ in the relevant box/cage)
-
-<!-- Blank application table and choice boxes; see original PDF page 196. -->
-
-**N.B.:** Differently abled candidates should attach certified copies of medical certificates with the certified copy of the diagnosis.
-
-**Did you register at any time as an internal student of any University in Sri Lanka? If so, give below the particulars.**
-
-**Date:**
-
-**Signature of Applicant:**
+<!-- Figure or screenshot in PDF page 196; original image not embedded -->
 
 <!-- Non-English-script text is not transcribed; see original PDF page 196. -->
 
 <!-- PDF page 197 -->
 
+Name :  .......................................................................................................................................
+
+Index Number  :  ......................................................
+
+##### Instructions for the Principal:
+
+National and School Level. Please also instruct the student to attach into this form the certified copies of the certificates with regard to the achievements indicated herein. The achievements without the relevant copies of the certificates will not be considered. If the space provided in this report is not sufficient to indicate all the  achievements, you may use another sheet of paper, prepared according to the same structure. **You should place your signature and official frank in each such paper, as well.**
+
+<!-- Table intentionally left empty; see original PDF page 197 -->
+
+<!-- Table intentionally left empty; see original PDF page 197 -->
+
+<!-- Non-English-script text is not transcribed; see original PDF page 197. -->
+
 <!-- PDF page 198 -->
+
+**Annex - III**
+
+**For Office Use only**
+
+##### APPLICATION FOR ADMISSION OF BLIND / DIFFERENTLY ABLED CANDIDATES
+
+##### Academic Year
+
+##### <mark>2025/2026</mark>
+
+- Contact Address ................................................................................................................................................................................................. ................................................................................................................................................................................................
+
+<!-- Figure or screenshot in PDF page 198; original image not embedded -->
+
+<!-- Figure or screenshot in PDF page 198; original image not embedded -->
+
+<!-- Figure or screenshot in PDF page 198; original image not embedded -->
+
+<!-- Figure or screenshot in PDF page 198; original image not embedded -->
+
+Any special reason/s in respect of your application (Indicate mark ‘ **X** ’ in the relevant box/cage)
+
+<!-- Figure or screenshot in PDF page 198; original image not embedded -->
+
+- Differently Abled Candidates
+
+- Blind Candidates [who sat the G.C.E. (A/L) Examination using Braille System]
+
+<!-- Figure or screenshot in PDF page 198; original image not embedded -->
+
+Did you register at any time as an internal student of any University in Sri Lanka? If so, give below the particulars :
+
+Signature of Applicant
+
+Date
+
+<!-- Non-English-script text is not transcribed; see original PDF page 198. -->
+
+<!-- PDF page 199 -->
+
+<!-- PDF page 200 -->
 
 ## Annexes
 
 ### Annex (a)
 
-##### PLACES  AVAILABLE  FOR  ADMISSION
+##### PLACES AVAILABLE FOR ADMISSION
 
-The following approximate numbers are proposed for admission to each course of study for the Academic Year 2024/2025.
-
-<!-- Table intentionally left empty; see original PDF page 198 -->
-
-<!-- PDF page 199 -->
-
-<!-- Table intentionally left empty; see original PDF page 199 -->
-
-<!-- PDF page 200 -->
+The following approximate numbers are proposed for admission to each course of study for the Academic Year 2025/2026.
 
 <!-- Table intentionally left empty; see original PDF page 200 -->
 
@@ -7638,10 +7516,6 @@ The following approximate numbers are proposed for admission to each course of s
 
 <!-- PDF page 202 -->
 
-### Annex (b)
-
-##### Distribution of the total number of places proposed for university admission for the Academic Year 2024/2025
-
 <!-- Table intentionally left empty; see original PDF page 202 -->
 
 <!-- PDF page 203 -->
@@ -7650,84 +7524,100 @@ The following approximate numbers are proposed for admission to each course of s
 
 <!-- PDF page 204 -->
 
+### Annex (b)
+
+##### Distribution of the total number of places proposed for university admission for the Academic Year 2025/2026
+
 <!-- Table intentionally left empty; see original PDF page 204 -->
 
 <!-- PDF page 205 -->
 
 <!-- Table intentionally left empty; see original PDF page 205 -->
 
+<!-- Table intentionally left empty; see original PDF page 205 -->
+
+<!-- Table intentionally left empty; see original PDF page 205 -->
+
+<!-- Table intentionally left empty; see original PDF page 205 -->
+
 <!-- PDF page 206 -->
+
+<!-- Table intentionally left empty; see original PDF page 206 -->
+
+<!-- PDF page 207 -->
+
+<!-- Table intentionally left empty; see original PDF page 207 -->
+
+<!-- Table intentionally left empty; see original PDF page 207 -->
+
+<!-- PDF page 208 -->
 
 ### Annex (c)
 
 ##### ADDRESSES OF UNIVERSITIES AND INSTITUTES OFFERING UNDERGRADUATE COURSES
 
-University of Colombo, “College House”, 94,  Cumaratunga  Munidasa  Mawatha, Colombo 03. Tel: 011 - 2581835, 2584695, 2585509
+University of Colombo, “College House”, 94,  Cumaratunga  Munidasa  Mawatha, Colombo 03. Tel: : 011 - 2581835, 2584695, 2585509
 
-Faculty of Engineering, University of Ruhuna, Hapugala, Galle. Tel: 091 - 2245765, 2245766
+Faculty of Engineering, University of Ruhuna, Hapugala, Galle. Tel: : 091 - 2245765, 2245766
 
-Sripalee Campus, University of Colombo Wewala, Horana. Tel: 034-2263616
+Sripalee Campus, University of Colombo Wewala, Horana. Tel: : 034-2263616
 
-Eastern University, Sri Lanka, Vantharamoolai, Chenkalady. Tel: 065 - 2240490, 2240590, 2240580, 2240730
+Eastern University, Sri Lanka, Vantharamoolai, Chenkalady. Tel: : 065 - 2240490, 2240590, 2240580, 2240730
 
-Faculty of Medicine, University of Colombo, No.25, P.O. Box 271, Kynsey Road, Colombo 08. Tel: 011 - 2695300, 2696243, 2688748, 2688749
+Faculty of Medicine, University of Colombo, No.25, P.O. Box 271, Kynsey Road, Colombo 08. Tel: : 011 - 2695300, 2696243, 2688748, 2688749
 
-University of Colombo School of Computing, No 35, Reid Avenue, Colombo 07. Tel:  011 - 2581245, 2581247
+University of Colombo School of Computing, No 35, Reid Avenue, Colombo 07. Tel: :  011 - 2581245, 2581247
 
-Trincomalee Campus, Eastern University, Sri Lanka, Konesapuri, Nilavely, Trincomalee. Tel: 026 - 2227410
+Trincomalee Campus, Eastern University, Sri Lanka, Konesapuri, Nilavely, Trincomalee. Tel: : 026 - 2227410
 
-Swamy Vipulananda Institute of Aesthetic Studies, Eastern University, Sri Lanka, Kallady, Batticaloa. Tel: 065 - 2225689
+Swamy Vipulananda Institute of Aesthetic Studies, Eastern University, Sri Lanka, Kallady, Batticaloa. Tel: : 065 - 2225689
 
-University of Peradeniya, Peradeniya. Tel: 081 - 2388301, 2388302, 2388303, 2388304, 2388305, 2392000
+University of Peradeniya, Peradeniya. Tel: : 081 - 2388301, 2388302, 2388303, 2388304, 2388305, 2392000
 
-University of Sri Jayewardenepura, Gangodawila, Nugegoda. Tel: 011 - 2802022,  2801024, 2758000, 2801025
+University of Sri Jayewardenepura, Gangodawila, Nugegoda. Tel: : 011 - 2802022,  2801024, 2758000, 2801025
 
-University of  Kelaniya, Kandy Road, Dalugama, Kelaniya. Tel: 011 - 2903903
+University of  Kelaniya, Kandy Road, Dalugama, Kelaniya. Tel: : 011 - 2903903
 
-Rajarata University of Sri Lanka, Mihintale. Tel: 025 - 2266643
+Rajarata University of Sri Lanka, Mihintale. Tel: : 025 - 2266643
 
-Wayamba University of Sri Lanka, Lionel Jayathilake Mawatha, Kanadulla, Kuliyapitiya. Tel: 037 - 2281414, 2281412, 2283614
+Wayamba University of Sri Lanka, Lionel Jayathilake Mawatha, Kanadulla, Kuliyapitiya. Tel: : 037 - 2281414, 2281412, 2283614
 
-Faculty of Agriculture & Plantation Management, Wayamba University of Sri Lanka, Makandura, Gonawila. Tel: 031 - 2299704
+Faculty of Agriculture & Plantation Management, Wayamba University of Sri Lanka, Makandura, Gonawila. Tel: : 031 - 2299704
 
-Faculty of Medicine, University of Kelaniya, Talagolla Road, Ragama. Tel: 011 - 2961000
+Faculty of Medicine, University of Kelaniya, Talagolla Road, Ragama. Tel: : 011 - 2961000
 
-University of Moratuwa, Bandaranayake Mawatha, Moratuwa. Tel: 011 - 2650301, 2640051
+University of Moratuwa, Bandaranayake Mawatha, Moratuwa. Tel: : 011 - 2650301, 2640051
 
-University of Jaffna, P.O. Box 57, Thirunelvely, Jaffna. Tel: 021 - 2222294, 2218101
+University of Jaffna, P.O. Box 57, Thirunelvely, Jaffna. Tel: : 021 - 2222294, 2218101
 
-University of Vavuniya, Sri Lanka, Pampaaimadu, Vavuniya. Tel: 024 - 2222265, 2222264
+University of Vavuniya, Sri Lanka, Pampaaimadu, Vavuniya. Tel: : 024 - 2222265, 2222264
 
-University of Ruhuna, Wellamadama, Matara. Tel: 041 - 2222681, 2222682, 2227001-4
+University of Ruhuna, Wellamadama, Matara. Tel: : 041 - 2222681, 2222682, 2227001-4
 
-Faculty of  Medicine, University of Ruhuna, Karapitiya, Galle. Tel: 091 - 2234801, 2234803
+Faculty of  Medicine, University of Ruhuna, Karapitiya, Galle. Tel: : 091 - 2234801, 2234803
 
-Faculty of Agriculture, University of Ruhuna, Mapalana, Kamburupitiya. Tel: 041 - 2292200, 2292382
+Faculty of Agriculture, University of Ruhuna, Mapalana, Kamburupitiya. Tel: : 041 - 2292200, 2292382
 
-Sabaragamuwa  University of  Sri Lanka, P.O. Box  02, Pambahinna, Belihuloya. Tel: 045 - 2280014, 2280087
+Sabaragamuwa  University of  Sri Lanka, P.O. Box  02, Pambahinna, Belihuloya. Tel: : 045 - 2280014, 2280087
 
-South Eastern University of Sri Lanka, University Park, Oluvil. Tel: 067 - 2255062, 2255063, 2255064
+South Eastern University of Sri Lanka, University Park, Oluvil. Tel: : 067 - 2255062, 2255063, 2255064
 
-Uva Wellassa University of Sri Lanka 2<sup>nd</sup> Milepost, Passara Road, Badulla. Tel: 055 - 2226622
+Uva Wellassa University of Sri Lanka 2<sup>nd</sup> Milepost, Passara Road, Badulla. Tel: : 055 - 2226622
 
-University of the Visual and Performing Arts, 21, Albert Crescent, Colombo 07. Tel: 011 - 2033710
+University of the Visual and Performing Arts, 21, Albert Crescent, Colombo 07. Tel: : 011 - 2033710
 
-The Open University of Sri Lanka, Nawala, Nugegoda. Tel: 011 - 2853777,  2881000
+The Open University of Sri Lanka, Nawala, Nugegoda. Tel: : 011 - 2853777,  2881000
 
-Institute of Human Resource Advancement, University of  Colombo, P.O.Box  1557, 275, Bauddhaloka Mawatha, Colombo 07. Tel: 011 - 2503393, 2554724
+Institute of Human Resource Advancement, University of  Colombo, P.O.Box  1557, 275, Bauddhaloka Mawatha, Colombo 07. Tel: : 011 - 2503393, 2554724
 
-Gampaha Wickramaarachchi University of Indigenous Medicine, Sri Lanka Yakkala. Tel: 033 - 2222748
+Gampaha Wickramaarachchi University of Indigenous Medicine, Sri Lanka Yakkala. Tel: : 033 - 2222748
 
-<!-- PDF page 207 -->
+<!-- PDF page 209 -->
 
-<!-- PDF page 208 -->
+<!-- PDF page 210 -->
 
-<!-- Figure or screenshot in PDF page 208; original image not embedded -->
+<!-- Figure or screenshot in PDF page 210; original image not embedded -->
 
-Admissions Department University Grants Commission No.20,Ward Place, Colombo 07, Sri Lanka www.ugc.ac.lk
+Admissions Department University Grants Commission No.20,Ward Place, Colombo 07, Sri Lanka www.ugc.ac.Ik Tel: 011-2123481, 011-2695301, 011-2695302 Fax : 011-2691678
 
-Tel : 011-2123481, 011-2695301, 011-2695302
-
-Fax : 011-2691678
-
-Rs. 1000/=
+Rs. 1000/ ~~=~~

@@ -23,6 +23,8 @@ class WebSearchCrawler(Protocol):
         limit: int,
     ) -> list[WebDocument]: ...
 
+    def read_pages(self, urls: list[str]) -> list[WebDocument]: ...
+
 
 class FirecrawlClient:
     """Call Firecrawl directly without adding a large SDK dependency."""
@@ -75,6 +77,25 @@ class FirecrawlClient:
             document = _web_document(item, query, result_type)
             if document:
                 documents.append(document)
+        return documents
+
+    def read_pages(self, urls: list[str]) -> list[WebDocument]:
+        """The content of known pages, one scrape each; raises only when none can be read."""
+
+        query = SearchQuery(category="known_page", text="known page")
+        documents, error = [], None
+        for url in urls:
+            try:
+                response = self._post_json("/scrape", {"url": url, "formats": ["markdown"], "onlyMainContent": True})
+            except RuntimeError as exc:
+                error = exc
+                continue
+            data = response.get("data")
+            document = _web_document({"url": url, **data}, query, "web") if isinstance(data, dict) else None
+            if document:
+                documents.append(document)
+        if error and not documents:
+            raise error
         return documents
 
     def _post_json(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:

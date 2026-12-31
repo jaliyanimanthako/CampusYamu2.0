@@ -8,6 +8,7 @@ export const BAND_LABEL_KEYS: Record<BandKey, TranslationKey> = {
   competitive: "band.competitive",
   reach: "band.reach",
   unlikely: "band.unlikely",
+  rarely_selected: "band.rarely_selected",
   no_history: "band.no_history",
 };
 
@@ -16,6 +17,7 @@ export const BAND_DESC_KEYS: Record<BandKey, TranslationKey> = {
   competitive: "band.desc.competitive",
   reach: "band.desc.reach",
   unlikely: "band.desc.unlikely",
+  rarely_selected: "band.desc.rarely_selected",
   no_history: "band.desc.no_history",
 };
 

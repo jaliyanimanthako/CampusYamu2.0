@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
+import math
 import os
 import re
 import sys
@@ -30,6 +32,21 @@ from campusyamu.core.paths import CACHE_DIR
 
 DEFAULT_DIR = CACHE_DIR / "career_outlooks"
 REGION = settings.get("career.region", "Sri Lanka")
+INTERRUPTED_SECONDS = 24 * 3600            # how long a run stopped by a restart is reported
+INTERRUPTED = ("The research was stopped before it finished because the site restarted. "
+               "It did not use up a daily try: ask for it again.")
+log = logging.getLogger(__name__)
+PART_ENDED = re.compile(r"^(done|cached|failed|skipped) \(")      # course_research's last message for a sub-agent
+
+
+def progress(job: dict[str, Any]) -> int:
+    """How full to draw the running job, 0-95 (100 = done). How long the web takes is not known, so this is an
+    estimate: it rises with time, slower and slower, and jumps when one of the three sub-agents ends."""
+
+    if job["state"] == "done":
+        return 100
+    elapsed = max(0.0, time.time() - float(job.get("started") or time.time()))
+    return min(95, max(round(95 * (1 - math.exp(-elapsed / 90))), 30 * len(job.get("ended") or [])))
 
 
 def slug(course: str) -> str:
@@ -129,37 +146,99 @@ class CareerResearchJobs:
         self.websites = websites                    # UniversityPages; None = career research only
         self.jobs: dict[str, dict[str, Any]] = {}
         self.lock = threading.Lock()
+        # one small file per running job, removed when it ends: one left behind means the server stopped mid-run
+        self.running_dir = Path(store.directory) / ".running"
+
+    def _marker(self, course: str) -> Path:
+        return self.running_dir / f"{slug(course)}.json"
+
+    def _mark(self, job: dict[str, Any]) -> None:
+        try:
+            self.running_dir.mkdir(parents=True, exist_ok=True)
+            self._marker(job["course"]).write_text(
+                json.dumps({k: job.get(k) for k in ("course", "uni_code", "scope", "started")}), encoding="utf-8")
+        except OSError as exc:                          # the research still runs
+            log.warning("research marker not written: %s", exc)
+
+    def _interrupted(self, course: str) -> dict[str, Any] | None:
+        """The run a restart stopped, for a day; None when there is none."""
+
+        try:
+            job = json.loads(self._marker(course).read_text(encoding="utf-8"))
+            if time.time() - float(job["started"]) > INTERRUPTED_SECONDS:
+                return None
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+        return {**job, "course": course, "state": "failed", "interrupted": True, "message": INTERRUPTED}
 
     def status(self, course: str) -> dict[str, Any] | None:
-        return self.jobs.get(slug(course))
+        job = self.jobs.get(slug(course))
+        return {**job, "progress": progress(job)} if job else self._interrupted(course)
 
-    def start(self, course: str, offering: dict[str, Any] | None = None,
-              user_id: str | None = None) -> tuple[bool, str]:
+    def for_chat(self, course: str, uni_code: str) -> dict[str, Any]:
+        """What the course chat may say about the research: {"state": not_started | running | stopped | failed |
+        finished | busy}. busy = another course (or this one at another university) is being researched."""
+
+        now = time.time()
+        with self.lock:
+            busy = next((j for j in self.jobs.values() if j["state"] == "running"), None)
+        job = self.status(course)
+        mine = job if job and job.get("uni_code") in (None, uni_code) else None
+        if busy is not None:
+            if mine is None or mine["state"] != "running":
+                return {"state": "busy"}
+            return {"state": "running", "minutes_so_far": round((now - busy["started"]) / 60, 1)}
+        if mine is None:
+            return {"state": "not_started"}
+        if mine.get("interrupted"):
+            return {"state": "stopped"}
+        if mine["state"] == "done":
+            return {"state": "finished", **({"parts": mine["parts"]} if mine.get("parts") else {})}
+        return {"state": mine["state"]}
+
+    def start(self, course: str, offering: dict[str, Any] | None = None, user_id: str | None = None,
+              on_done: Callable[[], Any] | None = None) -> tuple[bool, str]:
+        """on_done() is called when the run succeeds, before the job reads "done": the API counts the run (a stopped
+        or failed one is free) and writes the student's answer, which is then there when the page sees "done"."""
+
         full = bool(offering and offering.get("uni_code") and self.websites is not None and self.websites.enabled)
         with self.lock:
             busy = [j for j in self.jobs.values() if j["state"] == "running"]
             if busy:
                 return False, f"Already researching {busy[0]['course']}; try again when it finishes"
             job = {"course": course, "state": "running", "started": time.time(), "message": "starting…",
-                   "scope": "course" if full else "career"}
+                   "scope": "course" if full else "career",
+                   "uni_code": str(offering["uni_code"]) if full else None}
             self.jobs[slug(course)] = job
+            self._mark(job)
         target, args = (self._run_full, (dict(offering), job)) if full else (self._run, (course, job))
 
         def traced() -> None:                           # one "career research" trace per job
             with tracing.observe("career research", as_type="agent", user_id=user_id,
                                  input={"course": course, **({"offering": offering} if full else {})}) as trace:
-                target(*args)
+                end = target(*args)
+                if end["state"] == "done" and on_done is not None:
+                    try:
+                        on_done()
+                    except Exception as exc:
+                        log.warning("after a finished research run: %s", exc)
+                self._marker(course).unlink(missing_ok=True)
+                job.update(end, finished=time.time())
                 trace.update(output={k: job.get(k) for k in ("state", "message", "parts") if job.get(k)},
                              level="ERROR" if job.get("state") == "failed" else None)
 
         threading.Thread(target=traced, daemon=True).start()
         return True, "started"
 
-    def _run_full(self, offering: dict[str, Any], job: dict[str, Any]) -> None:
+    def _run_full(self, offering: dict[str, Any], job: dict[str, Any]) -> dict[str, Any]:
+        """Returns how the job ended: {state, message, parts}."""
+
         from .course_research import CourseResearch
 
         def event(agent: str, message: str) -> None:
             job["message"] = f"{agent}: {message}"[:160]
+            if PART_ENDED.match(message):
+                job["ended"] = [*(job.get("ended") or []), agent]
 
         try:
             out = CourseResearch(self.websites, self.store, career_runner=self.runner, on_event=event).run(offering)
@@ -167,12 +246,12 @@ class CareerResearchJobs:
             if all(s in ("failed", "skipped") for s in states.values()) and "failed" in states.values():
                 raise RuntimeError("; ".join(f"{n}: {r.get('error') or r.get('reason')}"
                                              for n, r in out["results"].items()))
-            job.update(state="done", finished=time.time(), parts=states,
-                       message="research ready: " + ", ".join(f"{n} {s}" for n, s in states.items()))
+            return {"state": "done", "parts": states,
+                    "message": "research ready: " + ", ".join(f"{n} {s}" for n, s in states.items())}
         except Exception as exc:                        # report to the page, keep the server up
-            job.update(state="failed", message=str(exc)[:200], finished=time.time())
+            return {"state": "failed", "message": str(exc)[:200]}
 
-    def _run(self, course: str, job: dict[str, Any]) -> None:
+    def _run(self, course: str, job: dict[str, Any]) -> dict[str, Any]:
         def progress(event: dict[str, Any]) -> None:
             kind = event.get("event", "")
             detail = event.get("query") or event.get("category") or event.get("status") or ""
@@ -183,9 +262,9 @@ class CareerResearchJobs:
             if result.get("status") == "failed":
                 raise RuntimeError("the career pipeline failed (see server log)")
             self.store.save(compact(result, course))
-            job.update(state="done", message="career research ready", finished=time.time())
+            return {"state": "done", "message": "career research ready"}
         except Exception as exc:                        # report to the page, keep the server up
-            job.update(state="failed", message=str(exc)[:200], finished=time.time())
+            return {"state": "failed", "message": str(exc)[:200]}
 
 
 def main(argv: Sequence[str] | None = None) -> int:

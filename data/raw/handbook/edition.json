@@ -1,0 +1,82 @@
+{
+  "academic_year": "2025/2026",
+  "pdf_pages": 210,
+  "datasets": {
+    "handbook-narrative": {
+      "pages": [
+        1,
+        210
+      ]
+    },
+    "course-offerings": {
+      "pages": [
+        149,
+        161
+      ],
+      "records": 255
+    },
+    "ol-requirements": {
+      "pages": [
+        156,
+        157
+      ],
+      "records": 31
+    },
+    "aptitude-test-requirements": {
+      "pages": [
+        158,
+        158
+      ],
+      "records": 24
+    },
+    "course-intake": {
+      "pages": [
+        200,
+        203
+      ],
+      "records": 121
+    },
+    "offering-intake": {
+      "pages": [
+        204,
+        207
+      ],
+      "records": 255
+    },
+    "additional-intake": {
+      "pages": [
+        207,
+        207
+      ],
+      "records": 1
+    }
+  },
+  "new_courses": [
+    "141",
+    "142",
+    "143"
+  ],
+  "checks": {
+    "graph_counts": {
+      "academic_years": 1,
+      "institutions": 20,
+      "courses": 121,
+      "course_offerings": 255,
+      "uni_codes": 255,
+      "subjects": 5,
+      "ol_requirements": 77,
+      "aptitude_tests": 24,
+      "intake_records": 377
+    },
+    "intake_totals": {
+      "course_total": 42937,
+      "offering_total": 42037,
+      "additional_total": 900
+    },
+    "reference_student": {
+      "eligible": 54,
+      "not_eligible": 67
+    },
+    "physical_science_courses": 54
+  }
+}

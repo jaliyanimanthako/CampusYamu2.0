@@ -19,7 +19,8 @@ from typing import Any, Callable
 
 from campusyamu.agents.course_finder.finder import AL_GRADES, OL_GRADES, CourseFinder
 from campusyamu.agents.preference import engine_available, preference_engine
-from campusyamu.core import chat_stream, llm, settings, tracing
+from campusyamu.agents.course_details import HandbookCourseIndex
+from campusyamu.core import chat_stream, edition, llm, settings, tracing
 from campusyamu.knowledge_graph.al_clause_parsers import canonical_subject
 from campusyamu.knowledge_graph.handbook_prose import OWNER_INTERPRETATIONS
 from campusyamu.memory import ChatMemory
@@ -36,6 +37,8 @@ from .limits import DailyLimits
 from .site import SiteState
 
 log = logging.getLogger(__name__)
+
+BOOK_CHANGING = "We're adding the new handbook right now. Please try again in a few minutes."
 
 OL_FORM_SUBJECTS = ["Science", "English", "Mathematics"]
 # Form help only (defaults when the stream changes, and a soft warning when the
@@ -154,7 +157,10 @@ class AdvisorService:
     account pages on their own threads."""
 
     def __init__(self) -> None:
+        self._book = edition.fingerprint()                    # before reading the files: a later change is noticed
+        self.book_year = edition.academic_year()
         self.finder = CourseFinder()
+        self._book_ok = self._book_matches()
         self.outlooks = CareerOutlookStore()
         self.websites = UniversityPages()                 # chat.website.enabled decides if the chat uses it
         self.career_jobs = CareerResearchJobs(self.outlooks, websites=self.websites)
@@ -170,6 +176,64 @@ class AdvisorService:
         self.warm: dict[str, float | None] = {}               # what warm_up() opened (seconds), None = failed
         self.options = self._options()
         self.course_names = {a["name"] for _, a in self.finder.graph.nodes(data=True) if a["type"] == "Course"}
+
+    # --- the handbook in use ------------------------------------------------------------------
+    def _book_matches(self) -> bool:
+        wrong = self.finder.mismatched()
+        if wrong:
+            log.warning("the course list and the travel data are from different handbooks (%d courses, e.g. %s): "
+                        "searches wait until they match", len(wrong), ", ".join(wrong[:3]))
+        return not wrong
+
+    def _current_book(self) -> bool:
+        """Use the handbook whose files are in place now, without a restart: when they were replaced (a new book, a
+        switch in the admin panel), load them again. False while they are half replaced; the next search tries again.
+        On the search lane only (the course finder belongs to that thread)."""
+
+        now = edition.fingerprint()
+        if now == self._book:
+            return self._book_ok
+        try:
+            year, finder, handbook = edition.academic_year(), CourseFinder(), HandbookCourseIndex()
+        except Exception as exc:                                # a file being written
+            log.warning("the new handbook can't be read yet: %s", exc)
+            return False
+        old, self.finder = self.finder, finder
+        self._pipelines = {}                                    # built again from the new files when needed
+        old.close()
+        self._book_ok = self._book_matches()
+        if not self._book_ok or edition.fingerprint() != now:   # still changing: not kept as the book in use
+            self._book = None
+            return False
+        self.options = self._options()
+        self.course_names = {a["name"] for _, a in finder.graph.nodes(data=True) if a["type"] == "Course"}
+        self.chat.use_handbook(handbook, year)
+        self.book_year, self._book = year, now
+        log.info("the %s handbook is in use now", year)
+        return True
+
+    @staticmethod
+    def handbook_year() -> str:
+        """The live handbook's academic year, e.g. "2025/2026". Saved results from another year are out of date."""
+
+        return edition.academic_year()
+
+    def _out_of_date(self, report: dict[str, Any]) -> bool:
+        return report.get("handbook_year") != self.handbook_year()   # none: saved before the year was kept
+
+    def _owed_a_search(self, user_id: str | None) -> bool:
+        """True when the student's saved results are from an older handbook: the search that replaces them is not
+        counted, as the book changed, not the student. It saves new results, so this holds once per book."""
+
+        if not user_id:
+            return False
+        try:
+            self._settled(user_id)
+            saved = self.memory.store.results(user_id)
+            return bool(saved) and self._out_of_date(saved["report"])
+        except Exception as exc:                                # the usual limit applies
+            log.warning("could not read the saved results: %s", exc)
+            return False
 
     def pipeline(self, use_llm: bool, suggestions: int = 20):
         key = (use_llm, suggestions)
@@ -240,10 +304,31 @@ class AdvisorService:
             return 400, {"errors": ["Career research needs " + ", ".join(missing) + " in .env"]}
         if over := self.limits.check(user_id, "research"):
             return 429, {"errors": [over]}
-        started, message = self.career_jobs.start(course, user_id=user_id)
-        if started:
-            self.limits.record(user_id, "research")
+        started, message = self.career_jobs.start(course, user_id=user_id, on_done=self._count_research(user_id))
         return (202 if started else 409), {"message": message, **self.career(course)}
+
+    def _count_research(self, user_id: str | None) -> Callable[[], Any]:
+        """Counts one research run, called when it succeeds: a run that failed or was stopped is not counted."""
+
+        return lambda: self.limits.record(user_id, "research")
+
+    def _finish_research(self, user_id: str | None, course: dict[str, Any], student: dict[str, Any],
+                         asked: list[str]) -> Callable[[], Any]:
+        """Called when research started from the chat succeeds: counts it, then adds the answer to the student's chat
+        (one model call of ours: not one of their daily questions). Without sign-in there is no chat to add it to."""
+
+        def finish() -> None:
+            try:
+                self.limits.record(user_id, "research")
+            except Exception as exc:
+                log.warning("a finished research run was not counted: %s", exc)
+            if user_id and getattr(self.chat, "memory", None) is not None and not self._paused("chat"):
+                try:
+                    self.chat.research_answer(course, student, asked, user_id)
+                except Exception as exc:                # the results are saved: the next question uses them
+                    log.warning("no answer written after the research: %s", str(exc)[:200])
+
+        return finish
 
     def ask(self, body: dict[str, Any], user_id: str | None = None,
             on_token: Callable[[str], None] | None = None) -> tuple[int, dict[str, Any]]:
@@ -284,7 +369,10 @@ class AdvisorService:
             return 429, {"errors": [over]}
         history = [t for t in body.get("history") or [] if isinstance(t, dict)]
         try:
-            extra = {"recall_future": recall} if recall is not None else {}
+            extra: dict[str, Any] = {"recall_future": recall} if recall is not None else {}
+            research = self.career_jobs.for_chat(str(course.get("course_name") or ""), uni_code)
+            if research["state"] != "not_started":
+                extra["research"] = research
             result = self.chat.ask(body["question"], course, student, history, user_id=user_id, on_token=on_token,
                                    **extra)
         except (RuntimeError, ValueError) as exc:
@@ -292,19 +380,25 @@ class AdvisorService:
         name = str(course.get("course_name") or "")
         if result.pop("start_career_research", False) and name in self.course_names:
             # only when the student asked for it in the chat
+            problem = None
             if missing := missing_keys():
                 result["notes"].append("career research is not configured (" + ", ".join(missing) + ")")
+                problem = "Web research is not available right now."
             elif paused := self._paused("research"):
-                result["notes"].append(paused)
+                problem = paused
             elif over := self.limits.check(user_id, "research"):
-                result["notes"].append(over)
+                problem = over
             else:                                       # careers + the university website + specialisations
+                turns = recall.result().turns if recall is not None and recall.exception() is None else []
+                asked = [t["content"] for t in turns if t["role"] == "user"][-2:] + [str(body["question"]).strip()]
                 offering = {k: course.get(k) for k in ("uni_code", "course_code", "course_name", "university")}
-                started, message = self.career_jobs.start(name, offering, user_id=user_id)
-                if started:
-                    self.limits.record(user_id, "research")
-                else:
-                    result["notes"].append(message)
+                started, message = self.career_jobs.start(name, offering, user_id=user_id,
+                                                          on_done=self._finish_research(user_id, course, student, asked))
+                problem = None if started else message
+            if problem:                                 # the answer has just said that it started: put it right
+                if not missing:
+                    result["notes"].append(problem)
+                result["answer"] += f"\n\nSorry, the research did not start: {problem}"
         result["career"] = self.career(name) if name else None
         result["usage"] = self.limits.record(user_id, "chat")
         return 200, result
@@ -437,7 +531,7 @@ class AdvisorService:
         saved = self.memory.store.results(user_id)
         if saved is None:
             return 404, {"errors": ["No saved results yet: run a search first"]}
-        return 200, saved
+        return 200, {**saved, "handbook_year": self.handbook_year(), "out_of_date": self._out_of_date(saved["report"])}
 
     # --- the student's saved list of courses (GET/PUT/DELETE /v1/me/list) ---------------------
     def course_list(self, user_id: str) -> dict[str, Any]:
@@ -614,6 +708,8 @@ class AdvisorService:
             return 400, {"errors": ["Choose three different A/L subjects"]}
         if missing:
             return 400, {"errors": ["Please fill in: " + ", ".join(missing)]}
+        if not self._current_book():
+            return 503, {"errors": [BOOK_CHANGING]}
         use_llm = bool(form.get("use_llm")) and (self.options["llm_available"]
                                                  or self.options["preference_ai_available"])
         try:
@@ -623,7 +719,8 @@ class AdvisorService:
         ai_paused = self._paused("ai_recommendations") if use_llm else None
         if ai_paused:                                       # still search, without the AI reading of interests
             use_llm = False
-        if use_llm and (over := self.limits.check(user_id, "ai_recommendations")):
+        free = use_llm and self._owed_a_search(user_id)
+        if use_llm and not free and (over := self.limits.check(user_id, "ai_recommendations")):
             return 429, {"errors": [over + " Untick \"Use AI\" to search without it."]}
         with tracing.observe("recommendations", as_type="chain", user_id=user_id,
                              input={k: v for k, v in inputs.items() if k != "preferences"} | {
@@ -634,9 +731,9 @@ class AdvisorService:
                          level="WARNING" if state.get("errors") else None)
         if state.get("errors"):
             return 400, {"errors": state["errors"]}
-        if use_llm:
+        if use_llm and not free:
             self.limits.record(user_id, "ai_recommendations")
-        report = state["report"]
+        report = {**state["report"], "handbook_year": self.book_year}
         if user_id:                                             # shown again after a reload / on another device
             self._save_later(user_id, form, report, use_llm)
         if ai_paused:                                           # a new dict: the one being saved is never changed

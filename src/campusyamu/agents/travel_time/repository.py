@@ -88,6 +88,11 @@ class TravelRepository:
     def _all(self, sql: str, *params: Any) -> list[dict[str, Any]]:
         return [dict(r) for r in self.connection.execute(sql, params)]
 
+    def uni_codes(self) -> set[str]:
+        """Every offering these travel times cover."""
+
+        return {r["uni_code"] for r in self._all("SELECT uni_code FROM offering_sites")}
+
     # --- lookups ----------------------------------------------------------------
     def districts(self) -> list[dict[str, Any]]:
         return self._all(

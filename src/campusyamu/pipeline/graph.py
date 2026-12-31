@@ -17,7 +17,7 @@
   a 1-10 mark per interest: one LLM call, or the reviewed category marks in
   data/reference/course_categories.json without an API key (agents.preference).
 * ``assemble`` merges the branches into bands (strong / competitive / reach /
-  unlikely / no history), nearest teaching site first within each band, and
+  unlikely / rarely selected / no history), nearest teaching site first within each band, and
   groups the same rows by the student's interests, highest mark first.
 
 * ``course_details`` attaches each course's handbook facts for the course cards:
@@ -66,7 +66,9 @@ BANDS = {
     "medium_low": "reach",
     "low": "unlikely",
 }
-BAND_ORDER = ["strong", "competitive", "reach", "unlikely", "no_history"]
+BAND_ORDER = ["strong", "competitive", "reach", "unlikely", "rarely_selected", "no_history"]
+NEW_NOTE = "This is a new course with no past cut-offs yet, so we can't estimate your chance. You can still apply."
+RARE_YEARS = 5      # NQC in this many latest published years = "rarely_selected", whatever the older cut-offs say
 INSTITUTION_NOISE = {"university", "of", "the", "sri", "lanka", "and", "&"}
 SPELLING = {"swamy": "swami", "wickramaarachchi": "wickramarachchi"}
 
@@ -126,6 +128,40 @@ def match_reports(offering_institution: str, reports: list[dict[str, Any]]) -> t
     return variants[0], "name_variant"
 
 
+def published_years(offering_institution: str, matches: list[dict[str, Any]]) -> dict[str, str]:
+    """{academic year: cut-off or "NQC"} for one university, from the published ``matches`` (``fetch_history``)."""
+
+    wanted = normalized_text(canonical_institution(offering_institution or ""))
+    words = _tokens(offering_institution)
+    exact, variant = {}, {}
+    for m in matches:
+        if normalized_text(m["institution"] or "") == wanted:
+            found = exact
+        elif words and words <= _tokens(m["institution"] or ""):
+            found = variant
+        else:
+            continue
+        if found.get(m["academic_year"], "nqc").casefold() == "nqc":      # two lists in one year: a number wins
+            found[m["academic_year"]] = m["z_score"]
+    return {**variant, **exact}                 # a year printed under the exact name wins over a name variant
+
+
+def rarely_selected(offering_institution: str, matches: list[dict[str, Any]], latest_year: str) -> dict[str, Any] | None:
+    """The NQC years when nobody from the district was selected in the latest ``RARE_YEARS`` published years.
+
+    NQC (no qualified candidates) does not mean the course is closed to the district: about 1 in 12 such courses
+    had a cut-off again the next year. But it says more than one old cut-off does, so it decides the band.
+    """
+
+    values = published_years(offering_institution, matches)
+    years = sorted(values)
+    recent = years[-RARE_YEARS:]
+    if len(recent) < RARE_YEARS or recent[-1] != latest_year or any(values[y].casefold() != "nqc" for y in recent):
+        return None
+    older = [y for y in years if values[y].casefold() != "nqc"]
+    return {"years": recent, "last_selected": (older[-1], values[older[-1]]) if older else None}
+
+
 def build_pipeline(finder: CourseFinder | None = None, zscore: ZScoreAgent | None = None,
                    interpreter=None, use_llm: bool = True, min_mark: int = DEFAULT_MIN_MARK,
                    suggestions: int | None = DEFAULT_LIMIT, feedback_writer=None):
@@ -138,16 +174,26 @@ def build_pipeline(finder: CourseFinder | None = None, zscore: ZScoreAgent | Non
     lookups = {a["uni_code"]: a.get("zscore_lookup") or {}
                for _, a in finder.graph.nodes(data=True) if a["type"] == "Offering"}
 
-    def nqc_note(task: CourseTask, offering: dict[str, Any]) -> str | None:
+    def published(offering: dict[str, Any], district: str, stream: str) -> list[dict[str, Any]]:
+        """Every published cut-off and NQC for the offering's course in this district; the Z-score plays no part."""
+
+        return zscore.store.fetch_history(ZScoreRequest(
+            district=district, course=offering["zscore_course"], z_score=0.0, stream=stream)).get("matches", [])
+
+    def new_course(offering: dict[str, Any], matches: list[dict[str, Any]]) -> dict[str, Any]:
+        """Marks a course with nothing published, not even NQC: it is new, not hard to get into."""
+
+        if published_years(offering["zscore_institution"], matches):
+            return {}
+        return {"new_course": True, "zscore_note": NEW_NOTE}
+
+    def nqc_note(task: CourseTask, offering: dict[str, Any], matches: list[dict[str, Any]]) -> str | None:
         """'NQC in every published year' when the series exists but has no numeric cut-off."""
 
-        history = zscore.store.fetch_history(ZScoreRequest(
-            district=task["admission_district"], course=task["zscore_course"],
-            z_score=task["z_score"], stream=task["stream"]))
         wanted = normalized_text(canonical_institution(offering["zscore_institution"] or ""))
-        years = sorted({m["academic_year"].replace("_", "/") for m in history.get("matches", [])
+        years = sorted({m["academic_year"].replace("_", "/") for m in matches
                         if normalized_text(m["institution"]) == wanted})
-        values = {m["z_score"].casefold() for m in history.get("matches", [])
+        values = {m["z_score"].casefold() for m in matches
                   if normalized_text(m["institution"]) == wanted}
         if years and values == {"nqc"}:
             return (f"NQC (no qualified candidates selected) from {task['admission_district']} district "
@@ -192,13 +238,29 @@ def build_pipeline(finder: CourseFinder | None = None, zscore: ZScoreAgent | Non
         analysis = zscore.analyze(district=task["admission_district"], course=task["zscore_course"],
                                   z_score=task["z_score"], limit=200, stream=task["stream"])
         reports = analysis.get("reports", [])
+        matches = published(task["offerings"][0], task["admission_district"], task["stream"])
+        latest_year = max(zscore.store.academic_years, default="")
         out = []
         for offering in task["offerings"]:
+            rare = rarely_selected(offering["zscore_institution"], matches, latest_year)
+            if rare:
+                years = [y.replace("_", "/") for y in rare["years"]]
+                note = (f"No one from {task['admission_district']} was selected in the last {len(years)} published "
+                        f"years ({years[0]} to {years[-1]}).")
+                if rare["last_selected"]:
+                    year, cutoff = rare["last_selected"]
+                    note += f" The last cut-off was {cutoff} in {year.replace('_', '/')}."
+                # no cut-off numbers on the row: an old one must not look like a chance today
+                out.append({**offering, "band": "rarely_selected", "matched_by": "none",
+                            "zscore_status": analysis["status"], "nqc_years": years,
+                            "zscore_note": note + " You can still apply, but don't rely on it."})
+                continue
             report, matched_by = match_reports(offering["zscore_institution"], reports)
             if report is None:
                 out.append({**offering, "band": "no_history", "matched_by": "none",
                             "zscore_status": analysis["status"],
-                            "zscore_note": nqc_note(task, offering) or analysis.get("message")})
+                            "zscore_note": nqc_note(task, offering, matches) or analysis.get("message"),
+                            **new_course(offering, matches)})
                 continue
             summary, comparison = report["historical_summary"], report["comparison"]
             out.append({
@@ -226,7 +288,9 @@ def build_pipeline(finder: CourseFinder | None = None, zscore: ZScoreAgent | Non
         analysed = {r["uni_code"] for r in results}
         skipped = [{**c, "band": "no_history", "matched_by": "none",
                     "zscore_note": "no Z-score given" if profile.get("z_score") is None
-                    else "no cut-off table name for this offering"}
+                    else "no cut-off table name for this offering",
+                    **(new_course(c, published(c, profile["admission_district"], profile["student_stream"]))
+                       if c.get("zscore_course") else {})}
                    for c in state.get("candidates", []) if c["uni_code"] not in analysed]
         rows = results + skipped
 
@@ -249,7 +313,8 @@ def build_pipeline(finder: CourseFinder | None = None, zscore: ZScoreAgent | Non
                 f"Z-score comparison uses the {profile['admission_district']} district cut-offs "
                 "(admission district, handbook §1.5).",
                 "Bands come from the Z-score agent's historical alignment: strong = high/medium-high, "
-                "competitive = medium, reach = medium-low, unlikely = low. They are not admission "
+                "competitive = medium, reach = medium-low, unlikely = low. Rarely selected = no one from the "
+                f"district was selected in the last {RARE_YEARS} published years. They are not admission "
                 "probabilities or guarantees.",
             ],
         }}

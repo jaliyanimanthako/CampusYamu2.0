@@ -684,7 +684,7 @@ def stage_load(state: dict[str, Any], opts: dict[str, Any]) -> None:
 
 
 def stage_done(state: dict[str, Any], opts: dict[str, Any]) -> None:
-    todo = ["restart the API (make api) and try a sample student",
+    todo = ["try a sample student (the student API uses the new book from its next search)",
             f"commit when happy; keep {state.get('backup')} until the new year has run a while"]
     todo += publish._travel_todo(paths.PROJECT_ROOT)
     data = publish.load_stage(state["year"])

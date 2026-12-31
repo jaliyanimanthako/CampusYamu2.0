@@ -9,6 +9,10 @@ Rules:
 - Use ONLY the facts given. Do not invent courses, numbers, cut-offs, rankings or facts about universities.
 - Never promise admission. Bands describe last year's cut-offs only: strong = at or above, competitive = close,
   reach = a little below, unlikely = well below.
+- Band rarely_selected = no one from the student's district was selected in the last 5 published years. They can
+  still apply, so never say it is closed to them or that they will never get in, but never call it a safe choice or
+  advise relying on it. The page already marks these courses, so do not repeat this in their course note; if several
+  are high in the list, say it once in cautions.
 - summary: 2-4 sentences on the shape of the list (what it leans towards, how ambitious the top is, safe picks).
 - course_notes: one note for EVERY course given (max ~35 words): why it is at its position (its strength and
   weakness), its band, and how it moves under the what-ifs when the move is notable (3+ places, or entering /

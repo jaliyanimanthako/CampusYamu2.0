@@ -1,17 +1,17 @@
 # Annexes (a) and (b): Proposed Intake and Distribution
 
-_Source: UGC Admission to Undergraduate Courses of the Universities in Sri Lanka, Academic Year 2024/2025._
+_Source: UGC Admission to Undergraduate Courses of the Universities in Sri Lanka, Academic Year 2025/2026._
 
 ## Annex (a) — Places Available for Admission
 
-The following approximate numbers are proposed for admission to each course of study for the Academic Year 2024/2025.
+The following approximate numbers are proposed for admission to each course of study for the Academic Year 2025/2026.
 
 | Course Code | Course of Study | Intake |
 |---|---|---:|
 | 001 | Medicine | 2095 |
 | 002 | Dental Surgery | 130 |
 | 003 | Veterinary Science | 110 |
-| 004 | Agriculture | 845 |
+| 004 | Agriculture | 820 |
 | 005 | Food Science & Nutrition | 165 |
 | 006 | Biological Science | 1683 |
 | 007 | Applied Sciences (Biological Science) | 425 |
@@ -19,17 +19,17 @@ The following approximate numbers are proposed for admission to each course of s
 | 009 | Engineering (EM) | 80 |
 | 010 | Engineering (TM) | 98 |
 | 011 | Quantity Surveying | 152 |
-| 012 | Computer Science | 686 |
-| 013 | Physical Science | 2262 |
+| 012 | Computer Science | 716 |
+| 013 | Physical Science | 2312 |
 | 014 | Surveying Science | 165 |
 | 015 | Applied Sciences (Physical Science) | 778 |
-| 016 | Management | 5424 |
+| 016 | Management | 5474 |
 | 017 | Real Estate Management and Valuation | 70 |
 | 018 | Commerce | 884 |
 | 019 | Arts (including Additional Intake) | 6983 |
 | 020 | Arts (SP) - Mass Media | 110 |
 | 021 | Arts (SAB) | 350 |
-| 022 | Management Studies (TV) | 458 |
+| 022 | Management Studies (TV) | 462 |
 | 023 | Architecture | 100 |
 | 024 | Design | 87 |
 | 025 | Law | 495 |
@@ -76,7 +76,7 @@ The following approximate numbers are proposed for admission to each course of s
 | 077 | Business Information Systems (Honours) (BIS) | 80 |
 | 079 | Management and Information Technology (SEUSL) | 170 |
 | 081 | Physical Education | 150 |
-| 082 | Sports Science & Management | 228 |
+| 082 | Sports Science & Management | 178 |
 | 083 | Speech and Hearing Sciences | 75 |
 | 084 | Arabic Language | 225 |
 | 085 | Visual Arts | 120 |
@@ -91,13 +91,13 @@ The following approximate numbers are proposed for admission to each course of s
 | 095 | Green Technology | 72 |
 | 096 | Information Systems | 350 |
 | 097 | Landscape Architecture | 81 |
-| 098 | Translation Studies | 158 |
+| 098 | Translation Studies | 155 |
 | 099 | Software Engineering | 186 |
-| 100 | Film & Television Studies | 60 |
+| 100 | Film & Television Studies | 50 |
 | 101 | Project Management | 101 |
-| 102 | Engineering Technology (ET) | 1336 |
-| 103 | Biosystems Technology (BST) | 1324 |
-| 104 | Information Communication Technology | 1020 |
+| 102 | Engineering Technology (ET) | 1331 |
+| 103 | Biosystems Technology (BST) | 1320 |
+| 104 | Information Communication Technology | 1023 |
 | 105 | Teaching English as a Second Language (TESL) | 150 |
 | 106 | Marine and Fresh Water Sciences | 100 |
 | 107 | Food Business Management | 135 |
@@ -113,13 +113,6 @@ The following approximate numbers are proposed for admission to each course of s
 | 117 | Artificial Intelligence | 50 |
 | 118 | Applied Chemistry | 60 |
 | 119 | Electronics and Computer Science | 80 |
-| 120 | Indigenous Medicinal Resources | 70 |
-| 121 | Health Information and Communication Technology | 70 |
-| 122 | Health Tourism and Hospitality Management | 70 |
-| 123 | Biomedical Technology | 70 |
-| 124 | Indigenous Pharmaceutical Technology | 70 |
-| 125 | Yoga and Parapsychology | 70 |
-| 126 | Social Studies in Indigenous Knowledge | 70 |
 | 127 | Accounting Information Systems | 50 |
 | 128 | Arts-Information Technology | 50 |
 | 129 | Aquatic Bioresources | 50 |
@@ -130,12 +123,14 @@ The following approximate numbers are proposed for admission to each course of s
 | 134 | Creative Music Technology and Production | 50 |
 | 135 | Plantation Management and Technology | 216 |
 | 136 | Data Science | 65 |
-| 137 | Primary Education | 75 |
+| 137 | Primary Education | 125 |
 | 138 | Medical Imaging Technology | 50 |
 | 139 | Polymer Science and Industrial Management | 50 |
-| 140 | Service Management (New) | 50 |
+| 141 | Sports Science | 50 |
+| 142 | Geographical Information Systems (New) | 50 |
+| 143 | Electronic and Intelligent Systems Engineering (New) | 50 |
 
-**Total proposed intake for the A/L Examination 2024: 43,237**
+**Total proposed intake for the A/L Examination 2025: 42,937**
 
 ---
 
@@ -160,9 +155,9 @@ The following approximate numbers are proposed for admission to each course of s
 | Information Communication Tech. | 69 |
 | Ayurveda Medicine and Surgery | 207 |
 | Unani Medicine and Surgery | 89 |
-| Primary Education | 75 |
+| Primary Education | 125 |
 | Medical Imaging Technology | 50 |
-| **Total** | **3504** |
+| **Total** | **3554** |
 
 ### University of Peradeniya
 
@@ -188,7 +183,8 @@ The following approximate numbers are proposed for admission to each course of s
 | Physiotherapy | 51 |
 | Geographical Information Science | 75 |
 | Social Work | 51 |
-| **Total** | **3293** |
+| Electronic and Intelligent Systems Engineering (New) | 50 |
+| **Total** | **3343** |
 
 ### University of Sri Jayewardenepura
 
@@ -247,59 +243,28 @@ The following approximate numbers are proposed for admission to each course of s
 | Biological Science | 221 |
 | Physical Science | 362 |
 | Management and Information Technology (MIT) | 119 |
-| Management | 600 |
+| Management | 650 |
 | Commerce | 300 |
 | Arts | 1200 |
 | Peace and Conflict Resolution | 33 |
 | Environmental Conservation & Management | 109 |
 | Speech and Hearing Sciences | 75 |
-| Translation Studies | 28 |
+| Translation Studies | 25 |
 | Software Engineering | 63 |
-| Film & Television Studies | 60 |
+| Film & Television Studies | 50 |
 | Engineering Technology (ET) | 100 |
-| Information Communication Technology | 91 |
+| Information Communication Technology | 100 |
 | Teaching English as a Second Language (TESL) | 50 |
 | Physical Science - ICT | 76 |
-| Computer Science | 70 |
+| Computer Science | 100 |
 | Financial Engineering | 80 |
-| Sports Science & Management | 50 |
+| Sports Science | 50 |
 | Occupational Therapy | 50 |
 | Applied Chemistry | 60 |
 | Electronics and Computer Science | 80 |
 | Accounting Information Systems | 50 |
-| Biosystems Technology (BST) (New) | 75 |
-| **Total** | **4201** |
-
-**Notes**
-1. Physical Science - ICT degree programme is offered as B.Sc. in Physics and Electronics.
-2. Sports Science & Management degree programme is offered as B.Sc. Honours in Sports Science.
-
-### University of Jaffna
-
-| Course of Study | No. |
-|---|---:|
-| Medicine | 200 |
-| Engineering | 195 |
-| Agriculture | 175 |
-| Biological Science | 177 |
-| Physical Science | 320 |
-| Management | 431 |
-| Commerce | 127 |
-| Arts | 580 |
-| Law | 101 |
-| Siddha Medicine and Surgery | 123 |
-| Computer Science | 111 |
-| Nursing | 78 |
-| Pharmacy | 73 |
-| Medical Laboratory Sciences | 72 |
-| Translation Studies | 50 |
-| Engineering Technology (ET) | 175 |
-| Biosystems Technology (BST) | 175 |
-| Physical Education | 50 |
-| Music | 117 |
-| Dance | 101 |
-| Art & Design | 50 |
-| **Total** | **3481** |
+| Biosystems Technology (BST) | 75 |
+| **Total** | **4277** |
 
 ### Rajarata University of Sri Lanka
 
@@ -318,6 +283,33 @@ The following approximate numbers are proposed for admission to each course of s
 | Biosystems Technology (BST) | 100 |
 | Information Communication Tech. | 125 |
 | **Total** | **2327** |
+
+### University of Jaffna
+
+| Course of Study | No. |
+|---|---:|
+| Medicine | 200 |
+| Engineering | 195 |
+| Agriculture | 150 |
+| Biological Science | 177 |
+| Physical Science | 320 |
+| Management | 431 |
+| Commerce | 127 |
+| Arts | 580 |
+| Law | 101 |
+| Siddha Medicine and Surgery | 123 |
+| Computer Science | 111 |
+| Nursing | 78 |
+| Pharmacy | 73 |
+| Medical Laboratory Sciences | 72 |
+| Translation Studies | 50 |
+| Engineering Technology (ET) | 175 |
+| Biosystems Technology (BST) | 175 |
+| Physical Education | 50 |
+| Music | 117 |
+| Dance | 101 |
+| Art & Design | 50 |
+| **Total** | **3456** |
 
 ### Sabaragamuwa University of Sri Lanka
 
@@ -341,7 +333,7 @@ The following approximate numbers are proposed for admission to each course of s
 | Software Engineering | 73 |
 | Information Systems | 180 |
 | Data Science | 65 |
-| Teaching English as a Second Language (TESL) (New) | 50 |
+| Teaching English as a Second Language (TESL) | 50 |
 | **Total** | **2575** |
 
 ### University of Moratuwa
@@ -385,11 +377,12 @@ The following approximate numbers are proposed for admission to each course of s
 | Agribusiness Management | 78 |
 | Green Technology | 72 |
 | Marine and Fresh Water Sciences | 100 |
-| Engineering Technology (ET) | 165 |
-| Information Communication Tech. | 86 |
-| Biosystems Technology (BST) | 104 |
+| Engineering Technology (ET) | 160 |
+| Information Communication Tech. | 80 |
+| Biosystems Technology (BST) | 100 |
 | Financial Mathematics and Industrial Statistics | 50 |
-| **Total** | **3993** |
+| Geographical Information Systems (New) | 50 |
+| **Total** | **4028** |
 
 ### Uva Wellassa University of Sri Lanka
 
@@ -413,21 +406,6 @@ The following approximate numbers are proposed for admission to each course of s
 | Plantation Management and Technology | 216 |
 | **Total** | **1689** |
 
-### Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka
-
-| Course of Study | No. |
-|---|---:|
-| Ayurveda Medicine and Surgery | 176 |
-| Indigenous Medicinal Resources | 70 |
-| Health Information and Communication Technology | 70 |
-| Health Tourism and Hospitality Management | 70 |
-| Biomedical Technology | 70 |
-| Indigenous Pharmaceutical Technology | 70 |
-| Yoga and Parapsychology | 70 |
-| Social Studies in Indigenous Knowledge | 70 |
-| Service Management (New) | 50 |
-| **Total** | **716** |
-
 ### Wayamba University of Sri Lanka
 
 | Course of Study | No. |
@@ -441,6 +419,23 @@ The following approximate numbers are proposed for admission to each course of s
 | Engineering Technology (ET) | 241 |
 | Biosystems Technology (BST) | 123 |
 | **Total** | **1929** |
+
+### Eastern University, Sri Lanka
+
+| Course of Study | No. |
+|---|---:|
+| Medicine | 120 |
+| Agriculture | 140 |
+| Biological Science | 125 |
+| Physical Science | 200 |
+| Management | 180 |
+| Commerce | 180 |
+| Arts | 656 |
+| Nursing | 60 |
+| Biosystems Technology (BST) | 123 |
+| Translation Studies | 30 |
+| Information Communication Tech. | 100 |
+| **Total** | **1914** |
 
 ### South Eastern University of Sri Lanka
 
@@ -459,35 +454,25 @@ The following approximate numbers are proposed for admission to each course of s
 | Information Communication Technology | 120 |
 | **Total** | **2148** |
 
-### Eastern University, Sri Lanka
+### Gampaha Wickramarachchi University of Indigenous Medicine, Sri Lanka
 
 | Course of Study | No. |
 |---|---:|
-| Medicine | 120 |
-| Agriculture | 140 |
-| Biological Science | 125 |
-| Physical Science | 150 |
-| Management | 180 |
-| Commerce | 180 |
-| Arts | 656 |
-| Nursing | 60 |
-| Biosystems Technology (BST) | 123 |
-| Translation Studies | 30 |
-| Information Communication Tech. (New) | 100 |
-| **Total** | **1864** |
+| Ayurveda Medicine and Surgery | 176 |
+| **Total** | **176** |
 
 ### University of Vavuniya, Sri Lanka
 
 | Course of Study | No. |
 |---|---:|
-| Management Studies (TV) | 216 |
+| Management Studies (TV) | 220 |
 | Applied Sciences (Bio. Sc.) | 121 |
 | Applied Sciences (Phy. Sc.) | 117 |
 | Information and Communication Technology (ICT) | 143 |
 | Project Management | 101 |
 | Information Communication Technology | 175 |
 | Banking and Insurance | 50 |
-| **Total** | **923** |
+| **Total** | **927** |
 
 ### Sripalee Campus, University of Colombo
 
