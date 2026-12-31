@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   adminApi,
@@ -10,6 +10,26 @@ import {
   type AdminUserSummary,
 } from "../../api/adminClient";
 import { AdminSharingCard } from "./AdminSharingCard";
+import {
+  Action,
+  Check,
+  Dialog,
+  Empty,
+  Face,
+  FEATURE_NAMES,
+  FEATURES,
+  Field,
+  Loading,
+  REASON_SHORT,
+  Reason,
+  Status,
+  Table,
+  Tabs,
+  Who,
+  c,
+  fmtDate,
+  fmtDateTime,
+} from "./parts.tsx";
 
 interface AdminUsersTabProps {
   sb: SupabaseClient | null;
@@ -32,25 +52,29 @@ type ModalAction =
   | { kind: "cancel_sub"; subId: string }
   | { kind: "notify" };
 
-const ACTION_LABELS: Record<string, string> = {
-  chat: "Course chat",
-  ai_recommendations: "AI recommendations",
-  research: "Career research",
+const TITLES: Record<ModalAction["kind"], (m: ModalAction) => string> = {
+  role: (m) => (m.kind === "role" && m.role === "admin" ? "Make this user an admin?" : "Remove admin?"),
+  suspend: () => "Suspend this user?",
+  reactivate: () => "Reactivate this user?",
+  sign_out: () => "Sign out everywhere?",
+  reset_usage: (m) => `Reset ${(m.kind === "reset_usage" && (FEATURE_NAMES[m.action] || m.action)) || ""} for today?`,
+  grant_quota: () => "Give extra use",
+  revoke_quota: () => "Take back extra use?",
+  grant_sub: () => "Give a plan",
+  extend_sub: () => "Extend the plan",
+  cancel_sub: () => "Cancel the plan?",
+  notify: () => "Send a notification",
+};
+const OK: Partial<Record<ModalAction["kind"], string>> = {
+  suspend: "Suspend",
+  sign_out: "Sign out",
+  reset_usage: "Reset",
+  revoke_quota: "Take back",
+  cancel_sub: "Cancel plan",
+  notify: "Send",
 };
 
-function fmtDate(iso?: string | null): string {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
-  return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
-}
-
-function fmtDateTime(iso?: string | null): string {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-}
+const SUB_LIVE = ["active", "trialing", "past_due"];
 
 export function AdminUsersTab({
   sb,
@@ -59,6 +83,7 @@ export function AdminUsersTab({
   onAuthFailure,
   onToast,
 }: AdminUsersTabProps) {
+  const [tab, setTab] = useState<"all" | "shared">("all");
   const [q, setQ] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("");
@@ -171,7 +196,7 @@ export function AdminUsersTab({
     e.preventDefault();
     if (!modal || !detail) return;
     if (reason.trim().length < 3) {
-      setModalError("Please enter a reason (at least 3 characters).");
+      setModalError(REASON_SHORT);
       return;
     }
     setSubmitting(true);
@@ -288,617 +313,404 @@ export function AdminUsersTab({
   };
 
   if (selectedUserId) {
+    const suspended = detail?.status === "suspended";
     return (
       <>
-        <section className="card">
-          <div className="adm-row-between">
-            <button type="button" className="btn outline sm" onClick={() => onSelectUser(null)}>
-              ← Back to users
-            </button>
-            {detail && (
-              <button type="button" className="btn outline sm" onClick={() => void loadDetail(detail.id)}>
-                Refresh
-              </button>
+        <p style={{ marginBottom: 16 }}>
+          <button type="button" className={c("asA sm")} onClick={() => onSelectUser(null)}>← All users</button>
+        </p>
+        {detailLoading && !detail ? (
+          <Loading>Loading user…</Loading>
+        ) : detailError ? (
+          <p className={c("err")} role="alert">{detailError}</p>
+        ) : detail ? (
+          <>
+            <div className={c("head")}>
+              <Face person={detail} size={68} photo />
+              <div style={{ minWidth: 0 }}>
+                <h1 className={c("wrapx")}>{detail.name || detail.email || detail.id}</h1>
+                <span className={c("muted wrapx")}>{detail.email || detail.id}</span>
+              </div>
+              <span className={c("row push")}>
+                {detail.role === "admin" && <span className={c("tag")}>Admin</span>}
+                <Status tone={suspended ? "bad" : ""}>{suspended ? "Suspended" : "Active"}</Status>
+              </span>
+            </div>
+
+            {suspended && (
+              <div className={c("alert")}>
+                Suspended{detail.status_reason ? `: ${detail.status_reason}` : ""}
+                {detail.suspended_until ? ` (until ${fmtDateTime(detail.suspended_until)})` : " (until reactivated)"}
+              </div>
             )}
-          </div>
 
-          {detailLoading && !detail ? (
-            <div className="empty">Loading user…</div>
-          ) : detailError ? (
-            <p className="warn-text" style={{ marginTop: 14 }}>{detailError}</p>
-          ) : detail ? (
-            <div className="adm-user-detail">
-              <div className="adm-user-head">
-                <div className="adm-user-id">
-                  {detail.avatar_url ? (
-                    <img className="adm-avatar-img" src={detail.avatar_url} alt="" />
-                  ) : (
-                    <div className="adm-avatar-fallback">{(detail.name || detail.email || "?")[0].toUpperCase()}</div>
-                  )}
-                  <div>
-                    <span className="label">User account</span>
-                    <h2>{detail.name || detail.email || detail.id}</h2>
-                    <p className="muted" style={{ margin: "4px 0 0" }}>
-                      {detail.email || detail.id} · Providers: {detail.providers.join(", ") || "—"}
-                    </p>
+            <div className={c("act")} style={{ marginBottom: 20 }}>
+              <button type="button" className={c("btn")} onClick={() => openModal({ kind: "grant_sub" })}>Give plan</button>
+              <button
+                type="button"
+                className={c("btn line")}
+                onClick={() => {
+                  setNotifTitleEn("");
+                  setNotifBodyEn("");
+                  setNotifTitleSi("");
+                  setNotifBodySi("");
+                  setNotifTitleTa("");
+                  setNotifBodyTa("");
+                  setNotifLevel("info");
+                  openModal({ kind: "notify" });
+                }}
+              >
+                Send notification
+              </button>
+              <button type="button" className={c("btn line")} onClick={() => openModal({ kind: "grant_quota" })}>Give extra use</button>
+              <button type="button" className={c("btn line")} onClick={() => openModal({ kind: "sign_out" })}>Sign out everywhere</button>
+              <button
+                type="button"
+                className={c("btn line")}
+                onClick={() => openModal({ kind: "role", role: detail.role === "student" ? "admin" : "student" })}
+              >
+                {detail.role === "student" ? "Make admin" : "Remove admin"}
+              </button>
+              <button
+                type="button"
+                className={c("btn line")}
+                onClick={() => openModal({ kind: suspended ? "reactivate" : "suspend" })}
+              >
+                {suspended ? "Reactivate" : "Suspend"}
+              </button>
+              <button type="button" className={c("asA sm push")} onClick={() => void loadDetail(detail.id)}>Refresh</button>
+            </div>
+
+            <div className={c("g2")}>
+              <section className={c("box")}>
+                <div className={c("bh")}><h2>Used today</h2></div>
+                {Object.entries(detail.usage?.today ?? {}).map(([act, u]) => (
+                  <div key={act} className={c("sw")}>
+                    <div>
+                      <div className={c("row")}>
+                        <b>{FEATURE_NAMES[act] || act}</b>
+                        <span className={c("muted sm push num")}>
+                          {u.used} {u.limit ? `of ${u.limit}` : "used, no limit"}
+                          {u.bonus ? ` (+${u.bonus} extra)` : ""}
+                          {u.month_limit ? ` · month ${u.month_used ?? 0} of ${u.month_limit}` : ""}
+                        </span>
+                      </div>
+                      <div className={c("meter")}>
+                        <i style={{ width: `${u.limit > 0 ? Math.min(100, (u.used / u.limit) * 100) : 0}%` }} />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className={c("btn line small")}
+                      aria-label={`Reset ${FEATURE_NAMES[act] || act}`}
+                      disabled={!u.used}
+                      onClick={() => openModal({ kind: "reset_usage", action: act })}
+                    >
+                      Reset
+                    </button>
                   </div>
-                </div>
-                <div className="adm-chips">
-                  <span className={`chip ${detail.role === "admin" ? "ink" : "plain"}`}>{detail.role}</span>
-                  <span className={`chip ${detail.status === "suspended" ? "no" : "ok"}`}>{detail.status}</span>
-                  <span className="chip plain">Plan: {detail.plan?.name || "Free"}</span>
-                </div>
-              </div>
+                ))}
+              </section>
 
-              {detail.status === "suspended" && detail.status_reason && (
-                <div className="issue blocking" style={{ marginTop: 12 }}>
-                  Suspended: {detail.status_reason}
-                  {detail.suspended_until ? ` (until ${fmtDateTime(detail.suspended_until)})` : " (until reactivated)"}
-                </div>
-              )}
+              <section className={c("box")}>
+                <div className={c("bh")}><h2>About</h2></div>
+                <dl className={c("kv")}>
+                  <dt>Joined</dt>
+                  <dd>{fmtDateTime(detail.created_at)}</dd>
+                  <dt>Signs in with</dt>
+                  <dd>{detail.providers.join(", ") || "—"}</dd>
+                  <dt>Last sign-in</dt>
+                  <dd>{fmtDateTime(detail.last_sign_in_at)}</dd>
+                  <dt>Last active</dt>
+                  <dd>{fmtDate(detail.last_active)}</dd>
+                  <dt>Course chats</dt>
+                  <dd>
+                    {detail.chats?.count ?? 0}
+                    {detail.chats?.last_at ? ` (last ${fmtDate(detail.chats.last_at)})` : ""}
+                  </dd>
+                  <dt>Saved search</dt>
+                  <dd>
+                    {detail.saved_search
+                      ? `${String(detail.saved_search.stream || "—")}, Z-score ${String(detail.saved_search.z_score ?? "—")}`
+                      : "None"}
+                  </dd>
+                </dl>
+              </section>
 
-              <div className="actions" style={{ marginTop: 16 }}>
-                {detail.role === "student" ? (
-                  <button type="button" className="btn outline sm" onClick={() => openModal({ kind: "role", role: "admin" })}>
-                    Make admin
-                  </button>
+              <section className={c("box")}>
+                <div className={c("bh")}>
+                  <h2>Plan</h2>
+                  <span className={c("tag push")}>Now: {detail.plan?.name || "Free"}</span>
+                </div>
+                {detail.subscriptions.length === 0 ? (
+                  <p className={c("muted")}>On the default plan.</p>
                 ) : (
-                  <button type="button" className="btn outline sm" onClick={() => openModal({ kind: "role", role: "student" })}>
-                    Remove admin
-                  </button>
-                )}
-                {detail.status === "active" ? (
-                  <button type="button" className="btn outline sm" onClick={() => openModal({ kind: "suspend" })}>
-                    Suspend
-                  </button>
-                ) : (
-                  <button type="button" className="btn good sm" onClick={() => openModal({ kind: "reactivate" })}>
-                    Reactivate
-                  </button>
-                )}
-                <button type="button" className="btn outline sm" onClick={() => openModal({ kind: "sign_out" })}>
-                  Sign out everywhere
-                </button>
-                <button type="button" className="btn outline sm" onClick={() => openModal({ kind: "grant_quota" })}>
-                  Give extra quota
-                </button>
-                <button
-                  type="button"
-                  className="btn outline sm"
-                  onClick={() => {
-                    setNotifTitleEn("");
-                    setNotifBodyEn("");
-                    setNotifTitleSi("");
-                    setNotifBodySi("");
-                    setNotifTitleTa("");
-                    setNotifBodyTa("");
-                    setNotifLevel("info");
-                    openModal({ kind: "notify" });
-                  }}
-                >
-                  Send notification
-                </button>
-                <button type="button" className="btn sm" onClick={() => openModal({ kind: "grant_sub" })}>
-                  Give plan
-                </button>
-              </div>
-
-              <div className="two" style={{ marginTop: 18 }}>
-                <div className="box">
-                  <span className="label">Today&apos;s usage</span>
-                  <div className="adm-usage-list">
-                    {Object.entries(detail.usage?.today ?? {}).map(([act, u]) => {
-                      const pct = u.limit > 0 ? Math.min(100, (u.used / u.limit) * 100) : 0;
+                  <ul className={c("plain")}>
+                    {detail.subscriptions.map((sub) => {
+                      const isLive = SUB_LIVE.includes(sub.status);
                       return (
-                        <div key={act} className="adm-usage-row">
-                          <div className="adm-row-between">
-                            <strong>{ACTION_LABELS[act] || act}</strong>
-                            <span className="muted">
-                              {u.used} / {u.limit || "∞"}
-                              {u.bonus ? ` (+${u.bonus} bonus)` : ""}
-                              {u.month_limit ? ` · ${u.month_used ?? 0}/${u.month_limit} mo` : ""}
+                        <li key={sub.id}>
+                          <span>
+                            <b>{sub.plan_name || sub.plan_id}</b>{" "}
+                            <Status tone={isLive ? "" : "off"}>{sub.status.replace(/_/g, " ")}</Status>
+                            <br />
+                            <span className={c("muted sm")}>
+                              {isLive ? "Ends" : "Ended"} {fmtDate(sub.ends_at)}
+                              {sub.reason ? ` · ${sub.reason}` : ""}
                             </span>
-                          </div>
-                          <div className="adm-bar-track">
-                            <i style={{ width: `${pct}%` }} />
-                          </div>
-                          <button
-                            type="button"
-                            className="adm-link-btn"
-                            onClick={() => openModal({ kind: "reset_usage", action: act })}
-                          >
-                            Reset today
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="box">
-                  <span className="label">Profile &amp; activity</span>
-                  <dl className="adm-kv">
-                    <dt>Created</dt>
-                    <dd>{fmtDateTime(detail.created_at)}</dd>
-                    <dt>Last sign-in</dt>
-                    <dd>{fmtDateTime(detail.last_sign_in_at)}</dd>
-                    <dt>Last active</dt>
-                    <dd>{detail.last_active || "—"}</dd>
-                    <dt>Chats</dt>
-                    <dd>
-                      {detail.chats?.count ?? 0}
-                      {detail.chats?.last_at ? ` (last ${fmtDate(detail.chats.last_at)})` : ""}
-                    </dd>
-                    <dt>Saved search</dt>
-                    <dd>
-                      {detail.saved_search
-                        ? `${String(detail.saved_search.stream || "—")} · Z ${String(detail.saved_search.z_score ?? "—")}`
-                        : "None"}
-                    </dd>
-                  </dl>
-                </div>
-              </div>
-
-              <div className="two" style={{ marginTop: 14 }}>
-                <div className="box">
-                  <span className="label">Subscriptions</span>
-                  {detail.subscriptions.length === 0 ? (
-                    <p className="muted" style={{ margin: 0 }}>On default plan ({detail.plan?.name || "Free"}).</p>
-                  ) : (
-                    <div className="adm-sub-list">
-                      {detail.subscriptions.map((sub) => (
-                        <div key={sub.id} className="adm-sub-item">
-                          <div className="adm-row-between">
-                            <strong>{sub.plan_name || sub.plan_id}</strong>
-                            <span className="chip plain">{sub.status}</span>
-                          </div>
-                          <p className="muted" style={{ margin: "4px 0" }}>
-                            Ends: {fmtDate(sub.ends_at)} {sub.reason ? `· ${sub.reason}` : ""}
-                          </p>
-                          {(sub.status === "active" || sub.status === "trialing" || sub.status === "past_due") && (
-                            <div className="adm-inline-actions">
-                              <button
-                                type="button"
-                                className="adm-link-btn"
-                                onClick={() => openModal({ kind: "extend_sub", subId: sub.id })}
-                              >
+                          </span>
+                          {isLive && (
+                            <span className={c("row push")}>
+                              <button type="button" className={c("btn line small")} onClick={() => openModal({ kind: "extend_sub", subId: sub.id })}>
                                 Extend
                               </button>
-                              <button
-                                type="button"
-                                className="adm-link-btn danger"
-                                onClick={() => openModal({ kind: "cancel_sub", subId: sub.id })}
-                              >
-                                Cancel
+                              <button type="button" className={c("btn line small")} onClick={() => openModal({ kind: "cancel_sub", subId: sub.id })}>
+                                Cancel plan
                               </button>
-                            </div>
+                            </span>
                           )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div className="box">
-                  <span className="label">Extra quota grants</span>
-                  {detail.quota_grants.length === 0 ? (
-                    <p className="muted" style={{ margin: 0 }}>No quota grants.</p>
-                  ) : (
-                    <div className="adm-sub-list">
-                      {detail.quota_grants.map((g) => (
-                        <div key={g.id} className="adm-sub-item">
-                          <div className="adm-row-between">
-                            <strong>
-                              +{g.extra}/day {ACTION_LABELS[g.action] || g.action}
-                            </strong>
-                            <span className="chip plain">{g.revoked_at ? "revoked" : `until ${fmtDate(g.ends_at)}`}</span>
-                          </div>
-                          {g.reason && <p className="muted" style={{ margin: "4px 0" }}>{g.reason}</p>}
-                          {!g.revoked_at && (
-                            <button
-                              type="button"
-                              className="adm-link-btn danger"
-                              onClick={() => openModal({ kind: "revoke_quota", grantId: g.id })}
-                            >
-                              Revoke
-                            </button>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="box" style={{ marginTop: 14 }}>
-                <span className="label">Admin audit history ({detail.audit.length})</span>
-                {detail.audit.length === 0 ? (
-                  <p className="muted" style={{ margin: 0 }}>No admin actions recorded for this user.</p>
-                ) : (
-                  <div className="tbl-wrap">
-                    <table className="tbl">
-                      <thead>
-                        <tr>
-                          <th>When</th>
-                          <th>Action</th>
-                          <th>Admin</th>
-                          <th>Reason</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {detail.audit.map((a, idx) => (
-                          <tr key={`${a.at}-${idx}`}>
-                            <td>{fmtDateTime(a.at)}</td>
-                            <td><code>{a.action}</code></td>
-                            <td>{a.email || a.admin}</td>
-                            <td>{a.reason || "—"}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 )}
-              </div>
+              </section>
+
+              <section className={c("box")}>
+                <div className={c("bh")}><h2>Extra use given</h2></div>
+                {detail.quota_grants.length === 0 ? (
+                  <p className={c("muted")}>None.</p>
+                ) : (
+                  <ul className={c("plain")}>
+                    {detail.quota_grants.map((g) => (
+                      <li key={g.id}>
+                        <span>
+                          <b>+{g.extra} a day, {FEATURE_NAMES[g.action] || g.action}</b>
+                          <br />
+                          <span className={c("muted sm")}>
+                            {g.revoked_at ? "Taken back" : `Until ${fmtDate(g.ends_at)}`}
+                            {g.reason ? ` · ${g.reason}` : ""}
+                          </span>
+                        </span>
+                        {!g.revoked_at && (
+                          <button type="button" className={c("btn line small push")} onClick={() => openModal({ kind: "revoke_quota", grantId: g.id })}>
+                            Take back
+                          </button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             </div>
-          ) : null}
-        </section>
+
+            <section className={c("box")}>
+              <div className={c("bh")}><h2>What admins did here</h2></div>
+              {detail.audit.length === 0 ? (
+                <p className={c("muted")}>Nothing yet.</p>
+              ) : (
+                <Table heads={[["When"], ["What"], ["Admin", "hp"], ["Reason"]]}>
+                  {detail.audit.map((a, idx) => (
+                    <tr key={`${a.at}-${idx}`}>
+                      <td>{fmtDateTime(a.at)}</td>
+                      <td><Action name={a.action} /></td>
+                      <td className={c("hp wrapx")}>{a.email || a.admin}</td>
+                      <td className={c("muted wrapx")}>{a.reason || "—"}</td>
+                    </tr>
+                  ))}
+                </Table>
+              )}
+            </section>
+          </>
+        ) : null}
 
         {modal && (
-          <div className="adm-modal-backdrop" role="presentation" onClick={() => !submitting && setModal(null)}>
-            <form
-              className="card adm-modal"
-              onClick={(e) => e.stopPropagation()}
-              onSubmit={handleActionSubmit}
-            >
-              <h3>
-                {modal.kind === "role" && (modal.role === "admin" ? "Make admin" : "Remove admin")}
-                {modal.kind === "suspend" && "Suspend user"}
-                {modal.kind === "reactivate" && "Reactivate user"}
-                {modal.kind === "sign_out" && "Sign out everywhere"}
-                {modal.kind === "reset_usage" && `Reset today's ${ACTION_LABELS[modal.action] || modal.action}`}
-                {modal.kind === "grant_quota" && "Give extra daily quota"}
-                {modal.kind === "revoke_quota" && "Revoke quota grant"}
-                {modal.kind === "grant_sub" && "Assign subscription plan"}
-                {modal.kind === "extend_sub" && "Extend subscription"}
-                {modal.kind === "cancel_sub" && "Cancel subscription"}
-              </h3>
+          <Dialog
+            title={TITLES[modal.kind](modal)}
+            text={
+              modal.kind === "sign_out"
+                ? "They must sign in again on every device."
+                : modal.kind === "role" && modal.role === "admin"
+                  ? "They will be able to open this panel."
+                  : undefined
+            }
+            ok={OK[modal.kind]}
+            busy={submitting}
+            error={modalError}
+            onClose={() => setModal(null)}
+            onSubmit={(e) => void handleActionSubmit(e)}
+          >
+            {modal.kind === "suspend" && (
+              <Field id="susp-days" label="Days (empty means until you reactivate)">
+                <input id="susp-days" className={c("input")} type="number" min={1} max={3650} placeholder="e.g. 7" value={suspendDays} onChange={(e) => setSuspendDays(e.target.value)} />
+              </Field>
+            )}
 
-              {modal.kind === "suspend" && (
-                <div className="field">
-                  <label htmlFor="susp-days">Days (leave blank until reactivated)</label>
-                  <input
-                    id="susp-days"
-                    className="input"
-                    type="number"
-                    min={1}
-                    max={3650}
-                    placeholder="e.g. 7"
-                    value={suspendDays}
-                    onChange={(e) => setSuspendDays(e.target.value)}
-                  />
-                </div>
-              )}
+            {modal.kind === "grant_quota" && (
+              <>
+                <Field id="q-action" label="Feature">
+                  <select id="q-action" className={c("input")} value={quotaAction} onChange={(e) => setQuotaAction(e.target.value)}>
+                    {FEATURES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                  </select>
+                </Field>
+                <Field id="q-extra" label="Extra each day" size="h">
+                  <input id="q-extra" className={c("input")} type="number" required min={1} max={1000} value={quotaExtra} onChange={(e) => setQuotaExtra(e.target.value)} />
+                </Field>
+                <Field id="q-days" label="For how many days (up to 90)" size="h">
+                  <input id="q-days" className={c("input")} type="number" required min={1} max={90} value={quotaDays} onChange={(e) => setQuotaDays(e.target.value)} />
+                </Field>
+              </>
+            )}
 
-              {modal.kind === "grant_quota" && (
-                <>
-                  <div className="field">
-                    <label htmlFor="q-action">Feature</label>
-                    <select id="q-action" className="select" value={quotaAction} onChange={(e) => setQuotaAction(e.target.value)}>
-                      <option value="chat">Course chat</option>
-                      <option value="ai_recommendations">AI recommendations</option>
-                      <option value="research">Career research</option>
-                    </select>
-                  </div>
-                  <div className="two">
-                    <div className="field">
-                      <label htmlFor="q-extra">Extra calls / day</label>
-                      <input id="q-extra" className="input" type="number" min={1} max={1000} value={quotaExtra} onChange={(e) => setQuotaExtra(e.target.value)} />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="q-days">For days (max 90)</label>
-                      <input id="q-days" className="input" type="number" min={1} max={90} value={quotaDays} onChange={(e) => setQuotaDays(e.target.value)} />
-                    </div>
-                  </div>
-                </>
-              )}
+            {modal.kind === "grant_sub" && (
+              <>
+                <Field id="sub-plan" label="Plan">
+                  <select id="sub-plan" className={c("input")} value={subPlanId} onChange={(e) => setSubPlanId(e.target.value)}>
+                    {plans.filter((p) => p.active).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                  </select>
+                </Field>
+                <Field id="sub-days" label="For how many days" size="h">
+                  <input id="sub-days" className={c("input")} type="number" required min={1} max={3650} value={subDays} onChange={(e) => setSubDays(e.target.value)} />
+                </Field>
+                <Check className="field h ck" checked={subTrial} onChange={setSubTrial}>Mark as a trial</Check>
+              </>
+            )}
 
-              {modal.kind === "grant_sub" && (
-                <>
-                  <div className="field">
-                    <label htmlFor="sub-plan">Plan</label>
-                    <select id="sub-plan" className="select" value={subPlanId} onChange={(e) => setSubPlanId(e.target.value)}>
-                      {plans.filter((p) => p.active).map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name} ({p.id})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="two">
-                    <div className="field">
-                      <label htmlFor="sub-days">Duration (days)</label>
-                      <input id="sub-days" className="input" type="number" min={1} max={3650} value={subDays} onChange={(e) => setSubDays(e.target.value)} />
-                    </div>
-                    <label className="check" style={{ alignSelf: "end", paddingBottom: 12 }}>
-                      <input type="checkbox" checked={subTrial} onChange={(e) => setSubTrial(e.target.checked)} />
-                      Mark as trial
-                    </label>
-                  </div>
-                </>
-              )}
+            {modal.kind === "extend_sub" && (
+              <Field id="ext-days" label="Extra days">
+                <input id="ext-days" className={c("input")} type="number" required min={1} max={3650} value={extendDays} onChange={(e) => setExtendDays(e.target.value)} />
+              </Field>
+            )}
 
-              {modal.kind === "extend_sub" && (
-                <div className="field">
-                  <label htmlFor="ext-days">Extra days</label>
-                  <input id="ext-days" className="input" type="number" min={1} max={3650} value={extendDays} onChange={(e) => setExtendDays(e.target.value)} />
-                </div>
-              )}
+            {modal.kind === "notify" && (
+              <>
+                <Field id="notif-level" label="Type">
+                  <select id="notif-level" className={c("input")} value={notifLevel} onChange={(e) => setNotifLevel(e.target.value === "warning" ? "warning" : "info")}>
+                    <option value="info">Info</option>
+                    <option value="warning">Warning</option>
+                  </select>
+                </Field>
+                <Field id="notif-title-en" label="Title in English">
+                  <input id="notif-title-en" className={c("input")} required maxLength={120} value={notifTitleEn} onChange={(e) => setNotifTitleEn(e.target.value)} />
+                </Field>
+                <Field id="notif-body-en" label="Message in English">
+                  <textarea id="notif-body-en" className={c("input")} required maxLength={1000} rows={3} value={notifBodyEn} onChange={(e) => setNotifBodyEn(e.target.value)} />
+                </Field>
+                <Field id="notif-title-si" label="Title in Sinhala (optional)" size="h">
+                  <input id="notif-title-si" className={c("input")} maxLength={120} value={notifTitleSi} onChange={(e) => setNotifTitleSi(e.target.value)} />
+                </Field>
+                <Field id="notif-title-ta" label="Title in Tamil (optional)" size="h">
+                  <input id="notif-title-ta" className={c("input")} maxLength={120} value={notifTitleTa} onChange={(e) => setNotifTitleTa(e.target.value)} />
+                </Field>
+                <Field id="notif-body-si" label="Message in Sinhala (optional)" size="h">
+                  <textarea id="notif-body-si" className={c("input")} maxLength={1000} rows={2} value={notifBodySi} onChange={(e) => setNotifBodySi(e.target.value)} />
+                </Field>
+                <Field id="notif-body-ta" label="Message in Tamil (optional)" size="h">
+                  <textarea id="notif-body-ta" className={c("input")} maxLength={1000} rows={2} value={notifBodyTa} onChange={(e) => setNotifBodyTa(e.target.value)} />
+                </Field>
+              </>
+            )}
 
-              {modal.kind === "notify" && (
-                <>
-                  <div className="field">
-                    <label htmlFor="notif-level">Level</label>
-                    <select
-                      id="notif-level"
-                      className="input"
-                      value={notifLevel}
-                      onChange={(e) => setNotifLevel(e.target.value === "warning" ? "warning" : "info")}
-                    >
-                      <option value="info">Info</option>
-                      <option value="warning">Warning</option>
-                    </select>
-                  </div>
-                  <div className="field">
-                    <label htmlFor="notif-title-en">Title (English, required)</label>
-                    <input
-                      id="notif-title-en"
-                      className="input"
-                      type="text"
-                      required
-                      maxLength={120}
-                      value={notifTitleEn}
-                      onChange={(e) => setNotifTitleEn(e.target.value)}
-                    />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="notif-body-en">Message (English, required)</label>
-                    <textarea
-                      id="notif-body-en"
-                      className="input"
-                      required
-                      maxLength={1000}
-                      rows={3}
-                      value={notifBodyEn}
-                      onChange={(e) => setNotifBodyEn(e.target.value)}
-                    />
-                  </div>
-                  <div className="two">
-                    <div className="field">
-                      <label htmlFor="notif-title-si">Title (Sinhala, optional)</label>
-                      <input
-                        id="notif-title-si"
-                        className="input"
-                        type="text"
-                        maxLength={120}
-                        value={notifTitleSi}
-                        onChange={(e) => setNotifTitleSi(e.target.value)}
-                      />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="notif-title-ta">Title (Tamil, optional)</label>
-                      <input
-                        id="notif-title-ta"
-                        className="input"
-                        type="text"
-                        maxLength={120}
-                        value={notifTitleTa}
-                        onChange={(e) => setNotifTitleTa(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                  <div className="two">
-                    <div className="field">
-                      <label htmlFor="notif-body-si">Message (Sinhala, optional)</label>
-                      <textarea
-                        id="notif-body-si"
-                        className="input"
-                        maxLength={1000}
-                        rows={2}
-                        value={notifBodySi}
-                        onChange={(e) => setNotifBodySi(e.target.value)}
-                      />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="notif-body-ta">Message (Tamil, optional)</label>
-                      <textarea
-                        id="notif-body-ta"
-                        className="input"
-                        maxLength={1000}
-                        rows={2}
-                        value={notifBodyTa}
-                        onChange={(e) => setNotifBodyTa(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                </>
-              )}
-
-              <div className="field">
-                <label htmlFor="act-reason">Reason (recorded in audit log)</label>
-                <input
-                  id="act-reason"
-                  className="input"
-                  type="text"
-                  required
-                  minLength={3}
-                  placeholder="e.g. Support ticket #12"
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                />
-              </div>
-
-              {modalError && <p className="warn-text">{modalError}</p>}
-
-              <div className="actions" style={{ justifyContent: "flex-end" }}>
-                <button type="button" className="btn outline sm" disabled={submitting} onClick={() => setModal(null)}>
-                  Cancel
-                </button>
-                <button type="submit" className="btn sm" disabled={submitting}>
-                  {submitting ? "Saving…" : "Confirm"}
-                </button>
-              </div>
-            </form>
-          </div>
+            <Reason value={reason} onChange={setReason} />
+          </Dialog>
         )}
       </>
     );
   }
 
   const totalPages = list ? Math.max(1, Math.ceil(list.total / list.per_page)) : 1;
+  const pick = (set: (v: string) => void) => (e: ChangeEvent<HTMLSelectElement>) => {
+    set(e.target.value);
+    setPage(1);
+  };
 
   return (
     <>
-    <section className="card">
-      <div className="adm-row-between">
-        <div>
-          <span className="label">User directory</span>
-          <h2>Users {list ? `(${list.total})` : ""}</h2>
-        </div>
-        <button type="button" className="btn outline sm" onClick={() => void loadList()}>
-          Refresh
-        </button>
+      <div className={c("head")}>
+        <h1>Users</h1>
+        {tab === "all" && list && <span className={c("tag")}>{list.total}</span>}
       </div>
+      <Tabs label="Users" value={tab} onChange={setTab} items={[["all", "All users"], ["shared", "Shared accounts"]]} />
 
-      <form
-        className="adm-filters"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setPage(1);
-          setQ(searchInput.trim());
-        }}
-      >
-        <input
-          className="input"
-          type="search"
-          placeholder="Search email or name…"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-        />
-        <select
-          className="select"
-          value={roleFilter}
-          onChange={(e) => {
-            setRoleFilter(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="">All roles</option>
-          <option value="student">Students</option>
-          <option value="admin">Admins</option>
-        </select>
-        <select
-          className="select"
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="">All statuses</option>
-          <option value="active">Active</option>
-          <option value="suspended">Suspended</option>
-        </select>
-        <select
-          className="select"
-          value={planFilter}
-          onChange={(e) => {
-            setPlanFilter(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="">All plans</option>
-          {plans.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-        <button type="submit" className="btn sm">
-          Search
-        </button>
-      </form>
-
-      {error ? (
-        <p className="warn-text" style={{ marginTop: 14 }}>{error}</p>
-      ) : loading && !list ? (
-        <div className="empty">Loading users…</div>
-      ) : !list || list.users.length === 0 ? (
-        <div className="empty">No matching users found.</div>
+      {tab === "shared" ? (
+        <AdminSharingCard sb={sb} onSelectUser={onSelectUser} onAuthFailure={onAuthFailure} />
       ) : (
-        <>
-          <div className="tbl-wrap">
-            <table className="tbl adm-click-rows">
-              <thead>
-                <tr>
-                  <th>User</th>
-                  <th>Role</th>
-                  <th>Status</th>
-                  <th>Plan</th>
-                  <th>Last active</th>
-                  <th>Joined</th>
-                </tr>
-              </thead>
-              <tbody>
+        <section className={c("box")}>
+          <form
+            className={c("fil")}
+            onSubmit={(e) => {
+              e.preventDefault();
+              setPage(1);
+              setQ(searchInput.trim());
+            }}
+          >
+            <input
+              className={c("input")}
+              type="search"
+              aria-label="Search users"
+              placeholder="Search by email or name, then press Enter"
+              value={searchInput}
+              onChange={(e) => {
+                setSearchInput(e.target.value);
+                if (!e.target.value) {                     // cleared: everybody again
+                  setPage(1);
+                  setQ("");
+                }
+              }}
+            />
+            <select className={c("input")} aria-label="Role" value={roleFilter} onChange={pick(setRoleFilter)}>
+              <option value="">All roles</option>
+              <option value="student">Students</option>
+              <option value="admin">Admins</option>
+            </select>
+            <select className={c("input")} aria-label="Status" value={statusFilter} onChange={pick(setStatusFilter)}>
+              <option value="">Any status</option>
+              <option value="active">Active</option>
+              <option value="suspended">Suspended</option>
+            </select>
+            <select className={c("input")} aria-label="Plan" value={planFilter} onChange={pick(setPlanFilter)}>
+              <option value="">All plans</option>
+              {plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+            <button type="submit" className={c("btn line small")}>Search</button>
+          </form>
+
+          {error ? (
+            <p className={c("err")} role="alert">{error}</p>
+          ) : loading && !list ? (
+            <Loading>Loading users…</Loading>
+          ) : !list || list.users.length === 0 ? (
+            <Empty whale>Nobody matches. Try another word or filter.</Empty>
+          ) : (
+            <>
+              <Table heads={[["User"], ["Plan", "hp"], ["Status"], ["Last active", "hp"], ["Joined", "hp"]]}>
                 {list.users.map((u: AdminUserSummary) => (
-                  <tr key={u.id} onClick={() => onSelectUser(u.id)}>
+                  <tr key={u.id} data-go="" onClick={() => onSelectUser(u.id)}>
+                    <td><Who person={u} onOpen={() => onSelectUser(u.id)} /></td>
+                    <td className={c("hp")}>{u.role === "admin" ? "Admin" : plans.find((p) => p.id === u.plan)?.name || u.plan || "Free"}</td>
                     <td>
-                      <div className="adm-user-cell">
-                        <strong>{u.name || u.email || u.id}</strong>
-                        {u.name && u.email && <span className="muted">{u.email}</span>}
-                      </div>
+                      <Status tone={u.status === "suspended" ? "bad" : ""}>{u.status === "suspended" ? "Suspended" : "Active"}</Status>
                     </td>
-                    <td>
-                      <span className={`chip ${u.role === "admin" ? "ink" : "plain"}`}>{u.role}</span>
-                    </td>
-                    <td>
-                      <span className={`chip ${u.status === "suspended" ? "no" : "ok"}`}>{u.status}</span>
-                    </td>
-                    <td>{u.plan || "free"}</td>
-                    <td>{u.last_active || "—"}</td>
-                    <td>{fmtDate(u.created_at)}</td>
+                    <td className={c("hp")}>{fmtDate(u.last_active)}</td>
+                    <td className={c("hp")}>{fmtDate(u.created_at)}</td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="adm-pager">
-            <span className="muted">
-              Page {list.page} of {totalPages}
-            </span>
-            <div className="adm-inline-actions">
-              <button
-                type="button"
-                className="btn outline sm"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                className="btn outline sm"
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        </>
+              </Table>
+              {totalPages > 1 && (
+                <div className={c("pager")}>
+                  <span className={c("muted sm")}>Page {list.page} of {totalPages}</span>
+                  <button type="button" className={c("btn line small push")} disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+                    Previous
+                  </button>
+                  <button type="button" className={c("btn line small")} disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
+                    Next
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </section>
       )}
-    </section>
-    <AdminSharingCard sb={sb} onSelectUser={onSelectUser} onAuthFailure={onAuthFailure} />
     </>
   );
 }

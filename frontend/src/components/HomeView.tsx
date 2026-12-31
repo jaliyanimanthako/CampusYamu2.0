@@ -274,7 +274,7 @@ export function HomeView({ onNavigate }: HomeViewProps) {
               <span className={c("vl")} style={{ right: "7%" }} />
               <span className={c("hl")} style={{ top: "12%" }} />
               <span className={c("hl")} style={{ bottom: "12%" }} />
-              <h2 className={c("q1")}>So many questions<br />before results day</h2>
+              <h2 className={c("q1")}>So many questions <br />before results day</h2>
               <div className={c("qmid")}>
                 <span className={c("paren")} data-m="pl" aria-hidden="true">(</span>
                 <span className={c("paren")} data-m="pr" aria-hidden="true">)</span>
@@ -289,7 +289,7 @@ export function HomeView({ onNavigate }: HomeViewProps) {
                   {asked != null ? QUESTIONS[asked][1] : hint ? "Tap a question to see how PodiGuide answers it." : ""}
                 </p>
               </div>
-              <h2 className={c("q2")}>and only one<br />application form.</h2>
+              <h2 className={c("q2")}>and only one <br />application form.</h2>
             </div>
           </div>
         </section>

@@ -469,7 +469,7 @@ function AppShell() {
   if (activeRoute === "ctrl") {
     return (
       <>
-        <Suspense fallback={<div className="card empty" style={{ margin: 32 }}>Loading admin…</div>}>
+        <Suspense fallback={<div className={c("pg")} />}>
           <AdminView
             onExitAdmin={() => {
               if (window.location.pathname.startsWith("/ctrl")) {
@@ -483,9 +483,7 @@ function AppShell() {
             onToast={showToast}
           />
         </Suspense>
-        <div id="toast" className={toastMsg ? "show" : ""} role="status">
-          {toastMsg ?? ""}
-        </div>
+        <Toast msg={toastMsg} />
       </>
     );
   }
