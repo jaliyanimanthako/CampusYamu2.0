@@ -368,7 +368,7 @@ export function AdminHandbookTab(props: AdminHandbookTabProps) {
       {switchTo && (
         <Dialog
           title={`Switch to ${switchTo.academic_year}?`}
-          text={`This puts back the edition saved on ${fmtDateTime(switchTo.created)}: handbook, rules, travel data and cut-offs. The live ${live} is saved first, so you can come back. Restart the API afterwards.`}
+          text={`This puts back the edition saved on ${fmtDateTime(switchTo.created)}: handbook, rules, travel data and cut-offs. The live ${live} is saved first, so you can come back. Students get it from their next search.`}
           ok="Switch"
           onClose={() => setSwitchTo(null)}
           onSubmit={() => { setSwitchTo(null); props.onSwitch(switchTo.name, reloadMap); }}

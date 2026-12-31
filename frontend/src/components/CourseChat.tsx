@@ -201,7 +201,7 @@ export function CourseChat({
           <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-[13px] text-[#64748B]">
             {t("chat.emptyPrompt", {
               course: course.course_name,
-              university: course.university,
+              university: course.university ?? "",
             })}
           </div>
         ) : (

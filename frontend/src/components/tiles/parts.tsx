@@ -96,14 +96,14 @@ const CRESTS: Record<string, string> = {
 };
 
 /** The university's logo, or its two letters when we have none. */
-export function Crest({ university }: { university: string }) {
-  const file = CRESTS[university];
+export function Crest({ university }: { university: string | null }) {
+  const file = university ? CRESTS[university] : undefined;
   return (
     <span className={c("crest")} aria-hidden="true">
       {file ? (
         <img src={`/crests/${file}.webp`} alt="" />
       ) : (
-        university.replace(/University|Univ\.|of/g, "").trim().slice(0, 2).toUpperCase()
+        (university ?? "").replace(/University|Univ\.|of/g, "").trim().slice(0, 2).toUpperCase()
       )}
     </span>
   );
@@ -119,10 +119,35 @@ export function Toast({ msg }: { msg: string | null }) {
   );
 }
 
-/** What the tinted course cards mean. */
-export const TintNote = () => (
-  <p className={c("tint-note")}>
-    <i aria-hidden="true" />
-    Tinted cards are courses outside your stream that you can still apply for.
-  </p>
+/** The speech bubble on "Ask AI". */
+export const AskIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.6A7.5 7.5 0 1 1 20 11.5Z" />
+  </svg>
+);
+
+/** What the tinted course cards mean: `outside` the student's stream, rarely selected (`rare` is why), or new (`fresh`). */
+export const TintNote = ({ outside, rare, fresh }: { outside: boolean; rare?: string | null; fresh: boolean }) => (
+  <>
+    {outside && (
+      <p className={c("tint-note")}>
+        <i aria-hidden="true" />
+        {rare || fresh ? "Blue" : "Tinted"} cards are courses outside your stream that you can still apply for.
+      </p>
+    )}
+    {fresh && (
+      <p className={c("tint-note")}>
+        <i className={c("fresh")} aria-hidden="true" />
+        Green marks new courses with no past cut-offs yet.
+      </p>
+    )}
+    {rare && (
+      <p className={c("tint-note")}>
+        <i className={c("rare")} aria-hidden="true" />
+        <span>
+          Orange marks rarely selected courses: {rare}. You can still apply, but don’t rely on them.
+        </span>
+      </p>
+    )}
+  </>
 );

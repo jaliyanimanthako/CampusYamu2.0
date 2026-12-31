@@ -219,6 +219,13 @@ class CourseFinder:
     def close(self) -> None:
         self.travel.close()
 
+    def mismatched(self) -> list[str]:
+        """UNI codes that only one of the graph and the travel data has. They are built from the same book, so any
+        code here means their files come from two books (a book being replaced right now)."""
+
+        offered = {a["uni_code"] for _, a in self.graph.nodes(data=True) if a["type"] == "Offering"}
+        return sorted(offered ^ self.travel.uni_codes())
+
     # --- profile resolution -------------------------------------------------------
     def resolve_admission_district(self, name: str) -> str:
         """One of the 25 districts (typos fixed); not compared with the home town."""

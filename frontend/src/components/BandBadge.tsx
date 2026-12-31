@@ -32,6 +32,12 @@ const BAND_STYLES: Record<BandKey, { bg: string; text: string; border: string; d
     border: "var(--band-unlikely-border)",
     dot: "var(--band-unlikely-text)",
   },
+  rarely_selected: {
+    bg: "var(--band-reach-bg)",
+    text: "var(--band-reach-text)",
+    border: "var(--band-reach-border)",
+    dot: "var(--band-reach-text)",
+  },
   no_history: {
     bg: "var(--band-unlikely-bg)",
     text: "var(--band-unlikely-text)",

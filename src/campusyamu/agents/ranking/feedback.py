@@ -20,13 +20,15 @@ from campusyamu.core import settings
 
 from campusyamu.core import llm
 
+from .ranking import RARE
 from .sensitivity import PROFILE_LABELS
 from campusyamu.prompts.feedback import FEEDBACK_SYSTEM as SYSTEM_PROMPT
 
 MAX_NOTE_CHARS = 320
 MAX_POINTS = 4
 ORDER_MEANING = {
-    "zscore": "By chance: hardest courses first (unlikely, reach, competitive, strong), highest cut-off first in each",
+    "zscore": "By chance: hardest courses first (unlikely, reach, competitive, strong), highest cut-off first in each, "
+              "then the rarely selected ones",
     "stream": "My stream: only courses listed under the student's own stream, highest cut-off first",
     "preference": "By interest: the courses closest to what the student wrote come first",
 }
@@ -76,13 +78,14 @@ class TemplateFeedback:
         bits = []
         if c["in_list"]:
             bits.append(f"here mainly because {STRENGTH_TEXT[c['strength']]}")
-            if c["weakness"]:
+            # a rarely selected course is held back by that, not by "a lower cut-off"; the page marks it itself
+            if c["weakness"] and not (c.get("band") == RARE and c["weakness"] == "cutoff"):
                 bits[-1] += f"; held back by {WEAKNESS_LABELS[c['weakness']]}"
         else:
             bits.append(f"not in your balanced top {t['list_size']} (#{c['balanced_rank']})")
         if c.get("band") in BAND_TEXT:
             bits.append(BAND_TEXT[c["band"]])
-        if c["in_list"] and c["worst_rank"] <= t["safe_top"]:
+        if c["in_list"] and c["worst_rank"] <= t["safe_top"] and c.get("band") != RARE:
             bits.append(f"stays in your top {t['safe_top']} whatever you prioritise")
         for profile, move in c["moves"].items():
             rank = c["profile_ranks"][profile]
@@ -106,8 +109,10 @@ class TemplateFeedback:
         top3 = listed[:3]
         ambitious = [c for c in top3 if c["band"] in ("reach", "unlikely")]
         strong = sum(c["band"] == "strong" for c in listed)
+        rare = sum(c["band"] == RARE for c in listed)
         summary = (f"Your balanced list has {len(listed)} options: {strong} strong by last year's cut-offs, "
-                   f"{len(listed) - strong} competitive or ambitious. ")
+                   f"{len(listed) - strong - rare} competitive or ambitious"
+                   + (f", {rare} rarely selected from your district. " if rare else ". "))
         if ambitious:
             summary += (f"{len(ambitious)} of your top 3 are ambitious ({', '.join(c['band'] for c in ambitious)}), "
                         "so keep strong options further down. ")
@@ -138,7 +143,7 @@ class TemplateFeedback:
                                 + f" (within {cc['spread']:.2f} points); order them by what you prefer."}
                  for cc in analysis["close_calls"]]
         cautions = []
-        if listed and all(c["band"] in ("reach", "unlikely") for c in listed[:10]):
+        if listed and all(c["band"] in ("reach", "unlikely", RARE) for c in listed[:10]):
             cautions.append("None of your top 10 is a strong option by last year's cut-offs.")
         return {"method": self.method, "summary": summary.strip(),
                 "course_notes": {c["uni_code"]: {"note": self.course_note(c, analysis), "source": "template"}

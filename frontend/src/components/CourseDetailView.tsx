@@ -20,8 +20,9 @@ import type {
 import { hasLocalAccountToken, isAuthEnabled } from "../auth/supabase.ts";
 import { cx } from "../styles/tiles/cx.ts";
 import page from "../styles/tiles/course.module.css";
-import { bandLabel, fmtMargin, fmtMinutes, sanitizeDisplayText } from "../utils/course.ts";
+import { chanceClass, chanceLabel, fmtMargin, fmtMinutes, NEW_COURSE_NOTE, rareNote, sanitizeDisplayText } from "../utils/course.ts";
 import { Crest } from "./tiles/parts.tsx";
+import { ResearchRing } from "./tiles/ResearchRing.tsx";
 
 const c = cx(page);
 
@@ -235,6 +236,11 @@ export function CourseDetailView({
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [career, setCareer] = useState<CareerStatus | null>(null);
+  const [sawRunning, setSawRunning] = useState("");
+  /** The research just finished: its answer, written by the server, still has to be read into the chat. */
+  const [fetchAnswer, setFetchAnswer] = useState(false);
+  /** It finished, but no answer was added to the chat: only then does the circle say that it is ready. */
+  const [unanswered, setUnanswered] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const chatRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -273,6 +279,9 @@ export function CourseDetailView({
     let active = true;
     prevJobStateRef.current = undefined;
     setLocalMessages([]);
+    setCareer(null);
+    setFetchAnswer(false);
+    setUnanswered(false);
     getCareerOutlook(course.course_name)
       .then((res) => {
         if (active) setCareer(res);
@@ -302,11 +311,46 @@ export function CourseDetailView({
 
   useEffect(() => {
     const nextState = career?.job?.state;
+    if (nextState === "running") {
+      setSawRunning(course.uni_code);
+      setUnanswered(false);
+    }
     if (prevJobStateRef.current === "running" && nextState === "done") {
-      onToast("Career research ready");
+      if (authOn) setFetchAnswer(true);
+      else setUnanswered(true);
     }
     prevJobStateRef.current = nextState;
-  }, [career?.job?.state, onToast]);
+  }, [career?.job?.state, course.uni_code, authOn]);
+
+  // the server adds the answer to the saved chat by itself; not while another answer is being written
+  useEffect(() => {
+    if (!fetchAnswer || busy || !authOn) return;
+    let active = true;
+    getMyChatHistory(course.uni_code)
+      .then(({ messages: saved }) => {
+        if (!active) return;
+        setFetchAnswer(false);
+        // it is the only kind of answer that follows an answer, with no question between them
+        const found = saved.filter((m, i) => m.role === "assistant" && saved[i - 1]?.role === "assistant").at(-1);
+        if (!found) {
+          setUnanswered(true);
+          return;
+        }
+        queryClient.setQueryData<UiMessage[]>(["chatHistory", course.uni_code], (prev = []) =>
+          prev.some((m) => m.role === "assistant" && m.content === found.content)
+            ? prev
+            : [...prev, { role: "assistant", content: found.content, sources: found.sources }],
+        );
+      })
+      .catch(() => {
+        if (!active) return;
+        setFetchAnswer(false);
+        setUnanswered(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchAnswer, busy, authOn, course.uni_code, queryClient]);
 
   useEffect(() => {
     const el = bodyRef.current;
@@ -335,6 +379,10 @@ export function CourseDetailView({
   const askQuestion = async (questionText: string) => {
     const q = questionText.trim();
     if (!q || busy) return;
+    if (career?.job?.state !== "running") {
+      setSawRunning("");                      // how the last research ended has been read
+      setUnanswered(false);
+    }
     setBusy(true);
     setInput("");
 
@@ -420,8 +468,13 @@ export function CourseDetailView({
   };
 
   const job = career?.job;
-  const jobStep = typeof job?.step === "number" ? job.step : 0;
-  const jobSteps = typeof job?.steps === "number" && job.steps > 0 ? job.steps : 6;
+  const rare = rareNote(report, course);
+  // the same course at another university can be the one being researched. When it ends the circle goes, as the answer
+  // is in the chat; it stays, until the next question, only when there is no answer or the research failed
+  const mine = !job?.uni_code || job.uni_code === course.uni_code;
+  const ring = job && mine && (job.state === "running" || (sawRunning === course.uni_code && (job.state === "failed" || unanswered)))
+      ? job.state
+      : null;
 
   return (
     <div className={c("page")}>
@@ -436,13 +489,13 @@ export function CourseDetailView({
       >
         ← Back
       </a>
-      <section className={c("hero", `b-${course.band}`)}>
+      <section className={c("hero", chanceClass(course))}>
         <div className={c("l")}>
           <div className={c("row")}>
             <Crest university={course.university} />
             <span className={c("tag")}>
-              {bandLabel(course.band)}
-              {course.band === "no_history" ? "" : " chance"}
+              {chanceLabel(course)}
+              {course.band === "no_history" || course.band === "rarely_selected" ? "" : " chance"}
             </span>
             <span className={c("tag o")}>{course.uni_code}</span>
             {course.group === "with_conditions" && <span className={c("tag o")}>Conditions</span>}
@@ -451,7 +504,7 @@ export function CourseDetailView({
           </div>
           <h1>{course.course_name}</h1>
           <p className={c("where")}>
-            {course.university}
+            {course.university ?? "University not available"}
             {course.site ? `, ${course.site}` : ""}
           </p>
           <div className={c("f num")}>
@@ -496,7 +549,11 @@ export function CourseDetailView({
             </div>
           ) : (
             <p>
-              {isNumber(z)
+              {rare
+                ? `${rare[0].toUpperCase()}${rare.slice(1)}. You can still apply, but don’t rely on it.`
+                : course.new_course
+                ? NEW_COURSE_NOTE
+                : isNumber(z)
                 ? "No past cut-offs to compare for this course."
                 : "Add your Z-score to see how close you are to the cut-off."}
             </p>
@@ -579,18 +636,7 @@ export function CourseDetailView({
             )}
           </div>
 
-          {job?.state === "running" && (
-            <div className={c("job")} role="status">
-              <span>
-                <b>Researching careers.</b> {job.message}…
-              </span>
-              <u aria-hidden="true">
-                {Array.from({ length: jobSteps }, (_, i) => (
-                  <i key={i} className={c(i <= jobStep && "f")} />
-                ))}
-              </u>
-            </div>
-          )}
+          {ring && <ResearchRing state={ring} progress={job?.progress ?? 0} />}
 
           {messages.length === 0 && !busy && !showHistoryLoading && (
             <div className={c("ask chips")}>

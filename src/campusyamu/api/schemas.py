@@ -87,6 +87,7 @@ class CareerJob(BaseModel):
     message: str = ""
     started: float | None = None
     finished: float | None = None
+    progress: int | None = Field(None, description="0-100, an estimate for the progress circle; 100 = done")
 
 
 class CareerStatus(BaseModel):
@@ -267,6 +268,9 @@ class SavedResults(BaseModel):
     report: dict[str, Any] = Field(description="The report it returned (show it again)")
     used_llm: bool
     saved_at: str
+    handbook_year: str | None = Field(None, description="The handbook in use now, e.g. 2025/2026")
+    out_of_date: bool = Field(False, description="The report is from an older handbook: don't show it, offer to search "
+                                                 "again with `form` (that search isn't counted in the AI limit)")
 
 
 class CourseList(BaseModel):
@@ -314,6 +318,8 @@ class Options(BaseModel):
     llm_provider: str = Field("openai", description="Language model behind the chat and feedback: openai | gemini | openrouter | groq")
     preference_engine: str = Field("llm", description="AI that reads interests: llm (the llm.provider model) | gemini_decision")
     preference_ai_available: bool = Field(False, description="That engine has its key: `use_llm` works")
+    handbook_year: str | None = Field(None, description="The handbook in use now, e.g. 2025/2026. A report whose own "
+                                                        "`handbook_year` differs is out of date")
 
 
 class Health(BaseModel):

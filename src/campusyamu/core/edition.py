@@ -102,6 +102,26 @@ def new_courses(root: str | Path | None = None) -> list[str]:
     return [str(code) for code in load(root).get("new_courses", [])]
 
 
+# What a course search reads. A new book (or a switch to a saved one) replaces these files.
+BOOK_FILES = (EDITION_FILE, Path("data/raw/handbook/student_handbook_english_structured.md"),
+              Path("data/raw/zscores/z_scores.db"), Path("data/processed/knowledge_graph/knowledge_graph.json"),
+              Path("data/processed/knowledge_graph/handbook_chunks.json"),
+              Path("data/processed/travel/travel_times.db"))
+
+
+def fingerprint(root: str | Path | None = None) -> tuple:
+    """Changes when any of the book's files is replaced: how a running server sees that a new book is in place."""
+
+    out = []
+    for name in BOOK_FILES:
+        try:
+            stat = (Path(root or PROJECT_ROOT) / name).stat()
+            out.append((stat.st_ino, stat.st_mtime_ns, stat.st_size))
+        except FileNotFoundError:                 # edition.json: the first edition has none
+            out.append(None)
+    return tuple(out)
+
+
 def write(data: dict[str, Any], root: str | Path | None = None) -> Path:
     path = Path(root or PROJECT_ROOT) / EDITION_FILE
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -109,4 +129,5 @@ def write(data: dict[str, Any], root: str | Path | None = None) -> Path:
     return path
 
 
-__all__ = ["DEFAULT", "EDITION_FILE", "academic_year", "checks", "dataset", "new_courses", "file_key", "load", "pdf_pages", "records", "write"]
+__all__ = ["BOOK_FILES", "DEFAULT", "EDITION_FILE", "academic_year", "checks", "dataset", "file_key", "fingerprint", "load",
+           "new_courses", "pdf_pages", "records", "write"]

@@ -7,9 +7,10 @@ import {
 } from "../state/useCourseList.ts";
 import { cx } from "../styles/tiles/cx.ts";
 import page from "../styles/tiles/order.module.css";
-import { bandLabel, fmtMinutes, outsideStream, ownStreamOrder, RANKING_MODES, type RankingMode } from "../utils/course.ts";
+import { cardTint, chanceClass, chanceLabel, fmtMinutes, outsideStream, ownStreamOrder, RANKING_MODES, rareNote, type RankingMode } from "../utils/course.ts";
 import { orderAdvice } from "../utils/orderAdvice.ts";
 import { keepTabInView } from "../utils/tabs.ts";
+import { NewCourses } from "./tiles/NewCourses.tsx";
 import { linkTo, TintNote } from "./tiles/parts.tsx";
 
 const c = cx(page);
@@ -31,6 +32,7 @@ interface RankingsViewProps {
   onReplaceList: (codes: string[]) => void;
   onClearList: () => Promise<void>;
   onOpenCourse: (uniCode: string) => void;
+  onNavigate: (hash: string) => void;
   onToast: (msg: string) => void;
 }
 
@@ -76,6 +78,7 @@ export function RankingsView({
   onReplaceList,
   onClearList,
   onOpenCourse,
+  onNavigate,
   onToast,
 }: RankingsViewProps) {
   const orders = useMemo<Record<RankingMode, RankingSuggestion[]>>(
@@ -110,9 +113,7 @@ export function RankingsView({
   const feedback = mode === "distance" ? report.rankings.distance?.feedback : undefined;
   const suggestions = isMyList ? [] : orders[mode];
   const advice = orderAdvice(report, mode, orders[mode], courseByCode);
-  const hasTinted = (isMyList ? courseList.map((code) => courseByCode.get(code)) : suggestions).some(
-    (r) => r && outsideStream(report, r),
-  );
+  const shown = isMyList ? courseList.flatMap((code) => courseByCode.get(code) ?? []) : suggestions;
   const notInResultsSet = new Set(notInResults);
 
   const handleCopyList = async () => {
@@ -138,14 +139,17 @@ export function RankingsView({
   const useSuggested = (from: RankingMode) => {
     const codes = orders[from].map((s) => s.uni_code);
     if (codes.length === 0) return;
-    onReplaceList(codes);
+    // no order can hold a new course, so one the student added stays, at the top
+    const added = courseList.filter((code) => courseByCode.get(code)?.new_course);
+    onReplaceList([...added, ...codes].slice(0, MAX_COURSE_LIST));
     onShowList(true);
     onToast("Loaded into your list.");
   };
 
   const course = (code: string) => linkTo(`#/course/${encodeURIComponent(code)}`, () => onOpenCourse(code));
-  const about = (r: { university: string; car_min?: number | null; band: CourseRow["band"] }) =>
-    [r.university, fmtMinutes(r.car_min), bandLabel(r.band)].filter(Boolean).join(" · ");
+  const about = (r: { university: string | null; car_min?: number | null; band: CourseRow["band"]; new_course?: unknown }) =>
+    // the orange line under it already says "Rarely selected"
+    [r.university, fmtMinutes(r.car_min), r.band !== "rarely_selected" && chanceLabel(r)].filter(Boolean).join(" · ");
 
   return (
     <div className={c("page")}>
@@ -267,15 +271,23 @@ export function RankingsView({
             )}
           </div>
 
-          {hasTinted && <TintNote />}
+          <TintNote
+            outside={shown.some((r) => cardTint(r, outsideStream(report, r)) === "other")}
+            fresh={shown.some((r) => r.new_course)}
+            rare={shown.map((r) => rareNote(report, r)).find(Boolean)}
+          />
+          {suggestions.length > 0 && (
+            <NewCourses report={report} courseList={courseList} onToggleCourse={onToggleCourse} onNavigate={onNavigate} />
+          )}
           <div>
             {suggestions.map((s, i) => {
               const at = courseList.indexOf(s.uni_code);
               const outside = outsideStream(report, s);
+              const rare = rareNote(report, s);
               // the card already shows the place; results saved before 2026-12-31 repeat it as "#1 mainly because"
               const note = feedback?.course_notes?.[s.uni_code]?.note?.replace(/^#\d+ mainly because/, "Here mainly because");
               return (
-                <article key={s.uni_code} className={c("r", `b-${s.band}`, outside && "other")}>
+                <article key={s.uni_code} className={c("r", chanceClass(s), cardTint(s, outside))}>
                   <div className={c("pos num")}>{s.position ?? i + 1}</div>
                   <div>
                     <h3>
@@ -285,6 +297,7 @@ export function RankingsView({
                       {outside && <b>{outside} · </b>}
                       {about(s)} · {s.uni_code}
                     </p>
+                    {rare && <RareLine note={rare} />}
                     {note && <p className={c("nt")}>{note}</p>}
                   </div>
                   <div className={c("end")}>
@@ -328,6 +341,7 @@ export function RankingsView({
                 const row = courseByCode.get(code);
                 const name = row?.course_name ?? `Course ${code}`;
                 const outside = row ? outsideStream(report, row) : null;
+                const rare = row ? rareNote(report, row) : null;
                 const moves: [string, string, boolean, () => void][] = [
                   ["⤒", "Move to top", i === 0, () => onMoveToTop(i)],
                   ["↑", "Move up", i === 0, () => onMoveCourse(i, -1)],
@@ -335,7 +349,7 @@ export function RankingsView({
                   ["✕", "Remove", false, () => onToggleCourse(code)],
                 ];
                 return (
-                  <article key={code} className={c("r", `b-${row?.band ?? "no_history"}`, !row && "gone", outside && "other")}>
+                  <article key={code} className={c("r", row ? chanceClass(row) : "b-no_history gone", row && cardTint(row, outside))}>
                     <div className={c("pos num")}>{i + 1}</div>
                     <div>
                       <h3>{row ? <a {...course(code)}>{name}</a> : name}</h3>
@@ -345,6 +359,7 @@ export function RankingsView({
                         {code}
                         {notInResultsSet.has(code) && " · Not in your latest search"}
                       </p>
+                      {rare && <RareLine note={rare} />}
                     </div>
                     <div className={c("end")}>
                       <div className={c("mv")} data-tip={i === 0 ? "move" : undefined}>
@@ -455,7 +470,7 @@ export function RankingsView({
                     <td>{i + 1}</td>
                     <td className={c("uc num")}>{code}</td>
                     <td>{row?.course_name ?? `Course ${code}`}</td>
-                    <td>{row?.university.replace("Univ.", "University") ?? "—"}</td>
+                    <td>{row?.university?.replace("Univ.", "University") ?? "—"}</td>
                   </tr>
                 );
               })}
@@ -466,6 +481,13 @@ export function RankingsView({
     </div>
   );
 }
+
+/** The warning on an orange card. */
+const RareLine = ({ note }: { note: string }) => (
+  <p className={c("nt")}>
+    <b className={c("mark")}>Rarely selected:</b> {note}.
+  </p>
+);
 
 /** How much interest, demand and distance each count in the balanced order. */
 function Parts({ parts }: { parts: RankingParts }) {

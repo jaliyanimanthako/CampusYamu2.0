@@ -39,12 +39,40 @@ export const BANDS: readonly BandMeta[] = [
     color: "color-mix(in srgb, var(--ink) 22%, var(--bg))",
   },
   {
+    id: "rarely_selected",
+    label: "Rarely selected",
+    desc: "No one from your district was selected in the last 5 published years",
+    color: "var(--rare)",
+  },
+  {
     id: "no_history",
     label: "No history",
     desc: "No past cut-offs to compare",
     color: "var(--line)",
   },
 ] as const;
+
+/** The bands to show: "Rarely selected" only for a student who has such courses. */
+export const bandsIn = (report: RecommendationReport): BandMeta[] =>
+  BANDS.filter((b) => b.id !== "rarely_selected" || (report.bands[b.id]?.length ?? 0) > 0);
+
+type Chance = { band: BandKey; new_course?: unknown };
+
+/** What the card's tag says and its colour: the band, or "New course" for one without any published year. */
+export const chanceLabel = (r: Chance): string => (r.new_course ? "New course" : bandLabel(r.band));
+export const chanceClass = (r: Chance): string => (r.new_course ? "b-new" : `b-${r.band}`);
+
+/** The card's tint: rarely selected, new, or from outside the student's stream. */
+export const cardTint = (r: Chance, outside: string | null): string | null =>
+  r.band === "rarely_selected" ? "rare" : r.new_course ? "fresh" : outside && "other";
+
+export const NEW_COURSE_NOTE = "New course: no past cut-offs yet, so we can’t estimate your chance.";
+
+/** "no one from Mannar was selected in the last 5 published years" for a rarely selected course, else null. */
+export function rareNote(report: RecommendationReport, course: { band: BandKey }): string | null {
+  if (course.band !== "rarely_selected") return null;
+  return `no one from ${report.profile.admission_district || "your district"} was selected in the last 5 published years`;
+}
 
 export const FORM_STEPS = ["Subjects", "Scores", "Home", "Interests"] as const;
 
@@ -168,17 +196,33 @@ function listedUnder(
 
 /**
  * The student's courses that the handbook lists under their own stream, highest last cut-off first. Those without a
- * cut-off come last; empty when none has one (a search without a Z-score), as there is nothing to order by.
+ * cut-off come later, the rarely selected ones last; new courses have their own box above the orders. Empty when none has one (a search without a Z-score), as there is nothing to order by.
  */
 export function ownStreamOrder(report: RecommendationReport): RankingSuggestion[] {
   const cutoff = (r: CourseRow) => r.latest_cutoff ?? -1e9;
+  const rare = (r: CourseRow) => Number(r.band === "rarely_selected");
   const rows = BAND_ORDER.flatMap((b) => report.bands[b] ?? []).filter(
-    (r) => listedUnder(report, r) === report.profile.stream,
+    (r) => !r.new_course && listedUnder(report, r) === report.profile.stream,
   );
   if (!rows.some((r) => r.latest_cutoff != null)) return [];
   return rows
-    .sort((a, b) => cutoff(b) - cutoff(a) || (a.car_min ?? 1e9) - (b.car_min ?? 1e9))
+    .sort((a, b) => rare(a) - rare(b) || cutoff(b) - cutoff(a) || (a.car_min ?? 1e9) - (b.car_min ?? 1e9))
     .map((r, i) => ({ ...r, position: i + 1 }));
+}
+
+/** An interest mark from here up counts as a close match when the report does not say (its `min_mark`). */
+const CLOSE_MATCH = 5;
+export const closeMatch = (report: RecommendationReport): number => Number(report.preferences?.min_mark ?? CLOSE_MATCH);
+
+/** New courses can't be ranked (no cut-off yet): the ones close to the student's interests, best first, and the others. */
+export function newCourses(report: RecommendationReport): { close: CourseRow[]; others: CourseRow[] } {
+  const rows = (report.bands.no_history ?? []).filter((r) => r.new_course);
+  const mark = (r: CourseRow) => r.preference_score ?? -1e9;
+  const isClose = (r: CourseRow) => mark(r) >= closeMatch(report);
+  return {
+    close: rows.filter(isClose).sort((a, b) => mark(b) - mark(a) || (a.car_min ?? 1e9) - (b.car_min ?? 1e9)),
+    others: rows.filter((r) => !isClose(r)),
+  };
 }
 
 /** "Common course" or "Arts course" when the handbook lists the course outside the student's own stream, else null. */

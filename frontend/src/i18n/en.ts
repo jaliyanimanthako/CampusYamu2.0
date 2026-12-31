@@ -112,6 +112,7 @@ export const en = {
   "band.competitive": "Competitive",
   "band.reach": "Reach",
   "band.unlikely": "Unlikely",
+  "band.rarely_selected": "Rarely Selected",
   "band.no_history": "No History",
   "band.desc.strong":
     "Your Z-score has cleared this course's cut-off in past years.",
@@ -119,6 +120,7 @@ export const en = {
     "Close to recent cut-offs; admission could go either way.",
   "band.desc.reach": "Somewhat below recent cut-offs.",
   "band.desc.unlikely": "Well below recent cut-offs.",
+  "band.desc.rarely_selected": "No one from your district was selected in the last 5 published years.",
   "band.desc.no_history":
     "Eligible, with no cut-off history to compare (or no Z-score given).",
 

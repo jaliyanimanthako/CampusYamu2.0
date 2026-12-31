@@ -20,6 +20,8 @@ export type ChatResponse = Omit<components["schemas"]["ChatResponse"], "status">
 };
 export type StreamHint = components["schemas"]["StreamHint"];
 export type Options = components["schemas"]["Options"] & {
+  /** The handbook in use now; a report from another one is out of date. */
+  handbook_year?: string | null;
   llm_provider?: string;
   preference_engine?: string;
   preference_ai_available?: boolean;
@@ -27,13 +29,14 @@ export type Options = components["schemas"]["Options"] & {
 export type Health = components["schemas"]["Health"];
 export type ErrorResponse = components["schemas"]["ErrorResponse"];
 
-export type BandKey = "strong" | "competitive" | "reach" | "unlikely" | "no_history";
+export type BandKey = "strong" | "competitive" | "reach" | "unlikely" | "rarely_selected" | "no_history";
 
 export const BAND_ORDER: readonly BandKey[] = [
   "strong",
   "competitive",
   "reach",
   "unlikely",
+  "rarely_selected",
   "no_history",
 ] as const;
 
@@ -47,7 +50,7 @@ export interface CourseRow {
   uni_code: string;
   course_code: string;
   course_name: string;
-  university: string;
+  university: string | null;
   band: BandKey;
   site?: string | null;
   site_district?: string | null;
@@ -66,6 +69,10 @@ export interface CourseRow {
   years_compared?: number | null;
   reason?: string | null;
   zscore_note?: string | null;
+  /** The years nobody from the district was selected (band `rarely_selected` only). */
+  nqc_years?: string[] | null;
+  /** Nothing was ever published for it, not even NQC (band `no_history` only). */
+  new_course?: boolean;
   car_min?: number | null;
   bus_min_est?: number | null;
   road_km?: number | null;
@@ -89,7 +96,7 @@ export interface RankingSuggestion {
   uni_code: string;
   course_code: string;
   course_name: string;
-  university: string;
+  university: string | null;
   band: BandKey;
   latest_cutoff?: number | null;
   car_min?: number | null;
@@ -174,6 +181,7 @@ export interface ReportCounts {
   band_competitive?: number;
   band_reach?: number;
   band_unlikely?: number;
+  band_rarely_selected?: number;
   band_no_history?: number;
   [key: string]: number | undefined;
 }
@@ -185,10 +193,13 @@ export interface ReportPreferences {
 }
 
 export interface RecommendationReport {
+  /** The handbook these results come from, e.g. "2025/2026"; missing in results saved before it was kept. */
+  handbook_year?: string;
   profile: ReportProfile;
   origin: ReportOrigin;
   counts: ReportCounts;
-  bands: Record<BandKey, CourseRow[]>;
+  /** A report saved before a band existed has no list for it. */
+  bands: Partial<Record<BandKey, CourseRow[]>>;
   rankings: {
     zscore?: RankingList;
     preference?: RankingList;
@@ -338,6 +349,8 @@ export interface SavedResults {
   report: RecommendationReport;
   used_llm: boolean;
   saved_at: string;
+  handbook_year?: string | null;
+  out_of_date?: boolean;
 }
 
 export interface Deleted {
