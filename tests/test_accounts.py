@@ -91,12 +91,17 @@ class FakeJobs:
     def __init__(self) -> None:
         self.started: list[str] = []
 
-    def start(self, course, offering=None, user_id=None):
+    def start(self, course, offering=None, user_id=None, on_done=None):
         self.started.append(course)
+        if on_done:
+            on_done()                                                          # finished at once
         return True, "started"
 
     def status(self, course):
         return None
+
+    def for_chat(self, course, uni_code):
+        return {"state": "not_started"}
 
 
 class ServiceAccountTests(unittest.TestCase):
@@ -114,6 +119,8 @@ class ServiceAccountTests(unittest.TestCase):
         svc.chat = FakeChat()
         svc.memory = ChatMemory(self.store, model="m", caller=lambda p: {}, background=False)
         svc.limits = DailyLimits(lambda: self.store, {"chat": 2, "ai_recommendations": 1, "research": 1})
+        svc._current_book = lambda: True                                       # no handbook files loaded here
+        svc.book_year = AdvisorService.handbook_year()
         self.svc = svc
         import campusyamu.api.service as service
         from unittest import mock
@@ -141,8 +148,9 @@ class ServiceAccountTests(unittest.TestCase):
         self.svc.chat.research = True
         self.assertEqual(self.ask()[1]["notes"], [])
         self.assertEqual(self.svc.career_jobs.started, ["Architecture"])
-        notes = self.ask()[1]["notes"]                                          # second research today
-        self.assertIn("Daily limit reached: 1 web research runs a day", notes[0])
+        data = self.ask()[1]                                                    # second research today
+        self.assertIn("Daily limit reached: 1 web research runs a day", data["notes"][0])
+        self.assertIn("the research did not start: Daily limit reached", data["answer"])
         self.assertEqual(self.svc.career_jobs.started, ["Architecture"])
         status, data = self.svc.start_career({"course": "Architecture"}, "u")
         self.assertEqual(status, 429)
