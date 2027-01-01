@@ -14,6 +14,10 @@ a standalone search question for the UGC handbook.
 - Name the course or university when the message depends on it.
 - If the message already stands alone, return it unchanged (translated into English when it is in Sinhala,
   Tamil or another language; keep course and university names as they are).
+- Students often type Sinhala or Tamil in English letters ("mata me course eka karanna puluwanda" = "Can I do this
+  course?", "enakku intha course padikka mudiyuma" = the same in Tamil): translate that into English too.
+- When the message asks to search the web or the internet, or to research the course, or says yes to the advisor's
+  offer to do so, keep that in the question ("Search the web for ...").
 - One sentence, in English, at most 30 words."""
 
 CONVERSATION_SUMMARY = """You keep the running summary of a chat between a Sri Lankan A/L student and CampusYamu, an

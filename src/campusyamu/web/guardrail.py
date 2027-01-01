@@ -27,7 +27,7 @@ import time
 from dataclasses import dataclass
 from typing import Any, Callable
 
-from campusyamu.core import settings
+from campusyamu.core import language, settings
 from campusyamu.prompts import guardrail as prompts
 
 log = logging.getLogger(__name__)
@@ -87,7 +87,9 @@ class ScopeGuard:
                    f"at {course.get('university') or 'a Sri Lankan state university'}.\n"
                    f"Earlier conversation (most recent last):\n{earlier or '(none)'}\n\n"
                    f"Latest student message: {json.dumps(question, ensure_ascii=False)}")
-        return {"model": self.model, "input": prompts.SCOPE_GUIDE + context,
+        name = language.NAMES.get(language.language(question))
+        note = prompts.SCOPE_LANGUAGE_NOTE.format(language=name) if name else ""
+        return {"model": self.model, "input": prompts.SCOPE_GUIDE + note + context,
                 "questions": {"scope": {"type": "choice", "instructions": prompts.SCOPE_QUESTION,
                                         "criteria": prompts.SCOPE_CHOICES}}}
 

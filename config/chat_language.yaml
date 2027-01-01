@@ -1,0 +1,92 @@
+# How the course chat talks in Sinhala and Tamil, for the fluent readers to correct. Restart the API after a change.
+# English questions do not use this file. Course and university names, grades, codes and numbers always stay in English.
+#
+#   keep_in_english   words written in English letters inside a Sinhala or Tamil answer, as students say them
+#   style             how to speak; sent to the AI with each Sinhala / Tamil question
+#   refusal           the fixed reply to an off-topic question ({course}, {university} are filled in)
+#   typed_words       how we notice Sinhala / Tamil typed in English letters. `clear` words are never English words;
+#                     `weak` ones can be (or are names), so they only count next to another word of the list
+#   yes_words         a short "yes" to the chat's offer to research the course on the web
+#   interest_words    interests the course search knows without AI: English word -> how students write it
+
+keep_in_english: [course, degree, subject, subjects, campus, university, faculty, department, Z-score, cut-off, district,
+  merit, stream, A/L, O/L, aptitude test, handbook, module, modules, semester, training, job, jobs, career, web, research,
+  link, apply, select, Maths, Combined Maths, Higher Maths, Physics, Chemistry, Biology, ICT, Commerce, Arts, UGC]
+
+style:
+  si: |
+    - Talk like a friendly older student who is helping: everyday spoken Sinhala, the way people talk, not written or
+      official Sinhala. Use only "ඔයා / ඔයාට / ඔයාගේ" for the student, never "ඔබ", "උඹ" or "උඹේ". Polite and clear, no slang such as "මචං".
+    - Spoken endings: "තියෙන්න ඕන" not "තිබිය යුතුය"; "පුළුවන්" not "හැකිය"; "නෑ" not "නොමැත"; "තියෙනවා" not "පවතී";
+      "ගන්න ඕන" not "ලබා ගත යුතුය"; "ගැන" not "පිළිබඳව"; "අඩුම ගානේ" for "at least".
+    - The handbook is official English. Do not translate it word by word: say what it means for the student.
+    - "or" is "හරි" (A හරි B හරි) or "නැත්නම්"; "and" is "යි" (A යි B යි) or "සහ". Never mix them up.
+    Examples of the tone only (A, B, C and the grades are placeholders, never facts about this course):
+      Handbook: "At least 'S' grades in A or B, and C."
+      Say: "මේ course එකට යන්න නම් A හරි B හරි, ඒ එක්කම C වලටත් අඩුම ගානේ S එකක්වත් තියෙන්න ඕන."
+      Handbook: "Candidates should pass the aptitude test conducted by the university."
+      Say: "University එකෙන් තියන aptitude test එකක් තියෙනවා. ඒක pass වෙන්නත් ඕන."
+      Chances (X, Y, Z, year and district are placeholders): "ඔයාගේ Z-score එක X. [district] එකේ අන්තිම cut-off එක Y ([year]). ඒ
+      කියන්නේ ඔයා ඊට වඩා Z කින් ඉහළින් ඉන්නවා. හැබැයි cut-off එක හැම අවුරුද්දෙම වෙනස් වෙනවා, ඒ නිසා මේක sure එකක් නෙවෙයි."
+      Not in the sources: "ඒක ගැන handbook එකේ නෑ. University එකෙන්ම අහලා බලන එක හොඳයි."
+  ta: |
+    - Talk like a friendly older student who is helping: everyday, simple Sri Lankan Tamil, not official or literary
+      Tamil, and not Indian film slang. Say "நீங்கள்". Polite and clear.
+    - Short sentences and common words: "வேணும்" not "இருத்தல் வேண்டும்"; "முடியும்" not "இயலும்"; "இல்லை" not
+      "காணப்படவில்லை"; "குறைந்தது" for "at least".
+    - The handbook is official English. Do not translate it word by word: say what it means for the student.
+    - "or" is "அல்லது"; "and" is "-உம் ... -உம்" or "மற்றும்". Never mix them up.
+    Examples of the tone only (A, B, C and the grades are placeholders, never facts about this course):
+      Handbook: "At least 'S' grades in A or B, and C."
+      Say: "இந்த course-க்கு போக, A அல்லது B, அதோட C-யிலும் குறைந்தது S எடுத்திருக்க வேணும்."
+      Handbook: "Candidates should pass the aptitude test conducted by the university."
+      Say: "University நடத்துற aptitude test ஒன்று இருக்கு. அதிலும் pass ஆக வேணும்."
+      Chances (X, Y, Z, year and district are placeholders): "உங்கட Z-score X. [district] கடைசி cut-off Y ([year]). அதாவது
+      நீங்கள் அதைவிட Z கூட எடுத்திருக்கிறீங்கள். ஆனா cut-off ஒவ்வொரு வருஷமும் மாறும், அதனால இது உறுதி இல்லை."
+      Not in the sources: "அது பற்றி handbook-ல இல்லை. University-ட்ட நேரடியா கேட்டுப் பாருங்கள்."
+
+refusal:
+  si: "සමාවෙන්න, ඒකට නම් මට උදව් කරන්න බෑ. මට කියන්න පුළුවන් {course} ({university}) ගැනයි, campus එකට select වෙන විදිහ ගැනයි විතරයි. උදාහරණයක් විදිහට entry requirements, Z-score, cut-off, aptitude test, modules, නැත්නම් course එකෙන් පස්සේ කරන්න පුළුවන් jobs ගැන අහන්න."
+  ta: "மன்னிக்கவும், அதற்கு என்னால் உதவ முடியாது. {course} ({university}) பற்றியும், campus-க்கு select ஆகும் முறை பற்றியும் மட்டும்தான் என்னால் சொல்ல முடியும். உதாரணமாக entry requirements, Z-score, cut-off, aptitude test, modules, அல்லது course முடித்த பிறகு கிடைக்கும் jobs பற்றி கேளுங்கள்."
+
+typed_words:
+  si:
+    clear: [mata, mage, matath, oya, oyage, oyata, puluwan, puluwanda, puluvan, puluvanda, puluwn, plwn, plwnda, eka, ekata,
+      ekath, ekak, ekakata, ekaka, eken, ekema, kiyada, keeyada, kiyala, kiyanna, kiyanne, kiyapan, kohomada, kohomda, kohomd,
+      mokakda, mokadda, mokada, monawada, monada, monwada, kawadda, kawadada, koheda, kohenda, kohe, kohada, karanna, karanne,
+      karala, denna, hoyala, hoyanna, hoyapan, balanna, balala, thiyenawada, tiyenawada, thiyenawa, tiyenawa, thiyenne,
+      tiyenne, thiyenna, tiyenna, thiyanawada, nadda, nedda, nehe, naha, naa, wenna, wenne, venna, wenawa, wenawada, yanna,
+      yanne, ganna, ganne, widiyata, widihata, godak, hodada, hondada, hondai, hodai, witarai, witharak, amarui, amaruda,
+      lesida, asai, kemathi, kamathi, kemati, kamati, hadanna, igena, igenaganna, aithe, ayeth, ayet, apahu, nathnam, natnam,
+      owu, walata, walin, gana, gena, meka, mekata, meke, eeta, ehema, mehema, onada, oneda, oninda, onda, avurudu, awurudu]
+    weak: [ow, ona, oni, hari, nam, mama, api, ape, eke, me, dan, saha, da, ta, passe, kalin, salli]
+  ta:
+    clear: [enakku, ennaku, enaku, ennakku, mudiyuma, mudiyum, mudiyathu, mudiyadhu, mudiuma, eppadi, epadi, epdi, ennada,
+      evlo, evlavu, evvalavu, evalavu, entha, endha, intha, indha, padikka, padikkalam, padikalam, padikkanum, padikanum,
+      venum, vendum, venuma, venduma, irukka, iruka, irukku, iruku, irukkuma, illai, illaya, yenga, engay, engaya, sollunga,
+      sollu, theriyuma, theriyum, pannalam, pannanum, pannunga, thedi, thedunga, ithu, idhu, kidaikkuma, kidaikkum,
+      kidaikuma, thevai, thevaiya, eppo, eppothu, seiya, seyya, mattum, romba, vanakkam, nandri, naan, ungal, patri, pathi,
+      aandugal, varusham, varudam, viruppam, pidikkum, pogalam, poganum, mudincha, kurippitta]
+    weak: [enna, nan, illa, panna, enga, unga, athu, adhu, aama, ama, sari, nalla, la, ku, ah]
+
+yes_words:
+  si: [ඔව්, ඔව්ව, ඔවු, හරි, හා, කරන්න, පටන්ගන්න, හොයන්න, හොයලා, දෙන්න, ow, owu, ou, hari, ha, karanna, hoyanna, hoyala, denna, patanganna]
+  ta: [ஆம், ஆமா, ஆமாம், ஓம், சரி, செய்யுங்கள், தேடுங்கள், aam, aama, ama, om, oom, sari, seiyunga, thedunga, pannunga]
+
+interest_words:
+  engineering: [ඉංජිනේරු, ඉංජිනේරුවිද්‍යාව, பொறியியல், எந்திரவியல், injineru, poriyiyal]
+  medicine: [වෛද්‍ය, දොස්තර, ඩොක්ටර්, மருத்துவம், மருத்துவர், வைத்தியர், vaidya, waidya, dosthara, maruthuvam, vaithiyar]
+  computing: [පරිගණක, මෘදුකාංග, කොම්පියුටර්, කම්පියුටර්, கணினி, மென்பொருள், pariganaka, kanini, kanani, menporul]
+  law: [නීතිය, නීති, නීතිඥ, சட்டம், சட்டத்தரணி, neethi, neethiya, sattam]
+  management: [කළමනාකරණය, කළමනාකරණ, ව්‍යාපාර, முகாமைத்துவம், வணிகம், kalamanakarana, wyapara, mugamaithuvam, vanigam]
+  accounting: [ගිණුම්කරණය, ගිණුම්, கணக்கியல், கணக்கீடு, ginumkarana, kanakkiyal]
+  agriculture: [කෘෂිකර්මය, කෘෂි, ගොවිතැන, விவசாயம், krushi, govithana, vivasayam]
+  teaching: [ගුරුවරයෙක්, ගුරු, ඉගැන්වීම, ஆசிரியர், கற்பித்தல், guruwarayek, guruwaraya, asiriyar]
+  architecture: [ගෘහ නිර්මාණ, ගෘහනිර්මාණ, கட்டிடக்கலை, gruha nirmana, kattidakkalai]
+  music: [සංගීතය, සංගීත, இசை, sangeetha, sangeethaya, isai]
+  dance: [නැටුම්, நடனம், natum, nadanam]
+  nursing: [හෙද, தாதியியல், heda, thathiyiyal]
+  biology: [ජීව විද්‍යාව, உயிரியல், jeewa vidyawa, uyiriyal]
+  mathematics: [ගණිතය, ගණිත, கணிதம், ganithaya, ganitha, kanitham]
+  languages: [භාෂා, භාෂාව, மொழி, மொழிகள், bhasha, moligal]
+  design: [නිර්මාණකරණය, வடிவமைப்பு, nirmanakarana, vadivamaippu]

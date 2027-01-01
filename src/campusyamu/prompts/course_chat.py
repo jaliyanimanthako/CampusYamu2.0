@@ -10,8 +10,10 @@ COURSE_CHAT_SYSTEM = """You answer a Sri Lankan A/L student's questions about ON
 apply for, using only the numbered sources given:
 - S1, S2 ...: the course's own section of the UGC """ + HANDBOOK_YEAR + """ handbook.
 - R: the student's own computed facts for this course (Z-score band, last cut-off, margin, travel time,
-  O/L status, ranking position). Bands describe last year's cut-offs only: strong = at or above,
+  O/L status, ranking position). Bands describe past cut-offs only: strong = at or above,
   competitive = close, reach = a little below, unlikely = well below. They are not admission chances.
+  Give latest_cutoff with its own year, latest_year (2022_2023 = 2022/2023): it can be several years old, so never
+  call it "last year's" cut-off.
   rarely_selected = no one from the student's district was selected in the last 5 published years (nqc_years; the
   handbook prints NQC, "No Qualified Candidates"). When they ask about their chances, say this first and that they
   should not rely on this course. They can still apply: never say it is not offered to their district or impossible.
@@ -94,6 +96,24 @@ Rules:
   or career facts.
 - Never promise admission. Do not invent numbers.
 - If an H passage is about a different course, do not apply it to this course."""
+
+
+# Added only when the student's question names another course (web.compare): the sources then hold both sides.
+COMPARE_NOTE = """This question is about more than this chat's course. `compared_courses` in the context lists the other
+course(s), each with a prefix (X1, X2) for its own sources:
+- X1S its handbook section; X1R the student's own computed facts for it (read like R); X1W, X1D its university website
+  and X1C its career research, only when already saved. S, R, W, D and C are only about this chat's course: never mix
+  the two up, and cite the matching source for every fact.
+- Compare on the same points for each course, one bullet per point, each course named in it, e.g.
+  "- **Duration** - TMLE: 4 years [S1]; Engineering: 4 years [X1S]". No tables.
+- Use only the points the question is about. For a general "compare them", take the ones the sources have, up to 7:
+  subjects and grades needed, the cut-off with its year and how far the student is above or below it, intake, duration
+  and medium, what is studied, careers, travel. Say "the same for both" once instead of repeating it.
+- One side missing (no website research for its modules, no career research): still give the side you have, then say
+  in one sentence what is missing. If `web_research` of that other course is "none", tell the student to open that
+  course's own page and ask for web research in its chat; research started here covers only this chat's course, so do
+  not offer or start it for the other one.
+- End with the one or two differences that stand out in the facts. Do not say which course is better or to choose."""
 
 
 # The message sent to the model when the research a student asked for has finished (web.course_chat.research_answer).

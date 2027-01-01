@@ -194,7 +194,10 @@ const Typing = () => (
 );
 
 function AnswerWithCitations({ text }: { text: string }) {
-  const withCiteLinks = text.replace(/\[([A-Z]\d*)\]/g, "[$1](#cite-$1)");
+  // "[S1]" and "[W, D]"; X1S is the handbook section of a course this one is compared with
+  const withCiteLinks = text.replace(/\[((?:X\d[A-Z]|[A-Z])\d*(?:\s*[,;]\s*(?:X\d[A-Z]|[A-Z])\d*)*)\]/g, (_, ids: string) =>
+    ids.split(/\s*[,;]\s*/).map((id) => `[${id}](#cite-${id})`).join(" "),
+  );
   return (
     <div className={c("md")}>
       <ReactMarkdown
