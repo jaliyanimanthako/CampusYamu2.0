@@ -144,13 +144,18 @@ def main(argv: list[str] | None = None) -> int:
         print(f"No key for the {llm.label()} provider ({llm.key_name()} in .env): nothing to run.")
         return 2
 
+    from campusyamu.agents.course_finder.finder import CourseFinder
     from campusyamu.web.career_outlook import CareerOutlookStore
+    from campusyamu.web.compare import offerings_from_graph
     from campusyamu.web.course_chat import CourseChat
     from campusyamu.web.guardrail import ScopeGuard
 
     guard = ScopeGuard()
     with tempfile.TemporaryDirectory() as empty:      # no cached career research: the same inputs every run
         chat = CourseChat(use_search=not args.no_search, outlooks=CareerOutlookStore(Path(empty)), guard=guard)
+        finder = CourseFinder()
+        chat.offerings = offerings_from_graph(finder.graph)              # comparisons, as in the app
+        finder.close()
         search_at_start, why = search_state(chat)
         with llm.thinking(settings.get("chat.thinking")):
             thinking = llm.gemini_thinking() if llm.provider() == "gemini" else None

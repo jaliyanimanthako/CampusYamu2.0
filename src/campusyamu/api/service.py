@@ -25,9 +25,12 @@ from campusyamu.knowledge_graph.al_clause_parsers import canonical_subject
 from campusyamu.knowledge_graph.handbook_prose import OWNER_INTERPRETATIONS
 from campusyamu.memory import ChatMemory
 from campusyamu.memory.store import report_codes
+from campusyamu.agents.zscore import ZScoreAgent
+from campusyamu.pipeline.cutoff_history import add_cutoff_history
 from campusyamu.pipeline.graph import build_pipeline, run_pipeline
 
 from campusyamu.web.career_outlook import CareerOutlookStore, CareerResearchJobs, missing_keys
+from campusyamu.web.compare import offerings_from_graph
 from campusyamu.web.course_chat import CourseChat
 from campusyamu.web.guardrail import ScopeGuard
 from campusyamu.web.university_pages import UniversityPages
@@ -167,6 +170,8 @@ class AdvisorService:
         self.memory = ChatMemory()                         # opens its store on first use
         self.chat = CourseChat(outlooks=self.outlooks, websites=self.websites, memory=self.memory,
                                guard=ScopeGuard())        # scope check: Gemini Decision (GEMINI_API_KEY)
+        self.chat.offerings = offerings_from_graph(self.finder.graph)      # to compare courses in the chat
+        self.chat.saved_rows = self._saved_rows
         self.limits = DailyLimits(lambda: self.memory.store,   # each student's plan kept 30 s: fewer database trips
                                   plan_cache_seconds=float(settings.get("limits.plan_cache_seconds", 30)))
         self.site = SiteState(lambda: self.memory.store)      # admin panel switches: maintenance, paused features
@@ -208,6 +213,7 @@ class AdvisorService:
         self.options = self._options()
         self.course_names = {a["name"] for _, a in finder.graph.nodes(data=True) if a["type"] == "Course"}
         self.chat.use_handbook(handbook, year)
+        self.chat.offerings = offerings_from_graph(finder.graph)
         self.book_year, self._book = year, now
         log.info("the %s handbook is in use now", year)
         return True
@@ -524,6 +530,13 @@ class AdvisorService:
         keep = ("id", "name", "description", "price_lkr", "price_usd", "billing_interval", "limits", "is_default")
         return [{k: p.get(k) for k in keep} for p in rows]
 
+    def _saved_rows(self, user_id: str) -> list[dict[str, Any]]:
+        """Every course in the student's saved results, for a comparison in the chat."""
+
+        self._settled(user_id)
+        saved = self.memory.store.results(user_id)
+        return [row for band in (saved["report"].get("bands") or {}).values() for row in band] if saved else []
+
     def results(self, user_id: str) -> tuple[int, dict[str, Any]]:
         """The student's latest search: the form they sent and the report."""
 
@@ -531,6 +544,10 @@ class AdvisorService:
         saved = self.memory.store.results(user_id)
         if saved is None:
             return 404, {"errors": ["No saved results yet: run a search first"]}
+        try:
+            add_cutoff_history(saved["report"], ZScoreAgent())
+        except Exception as exc:                                # the results still open, without the past years
+            log.warning("past cut-offs not added to the saved results: %s", exc)
         return 200, {**saved, "handbook_year": self.handbook_year(), "out_of_date": self._out_of_date(saved["report"])}
 
     # --- the student's saved list of courses (GET/PUT/DELETE /v1/me/list) ---------------------

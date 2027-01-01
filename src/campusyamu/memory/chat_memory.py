@@ -29,6 +29,7 @@ from typing import Any, Callable
 from campusyamu.core import tracing
 from campusyamu.core import settings
 from campusyamu.core import llm
+from campusyamu.core.language import language
 from campusyamu.prompts import memory as prompts
 
 from .store import MemoryStore, open_store
@@ -59,9 +60,11 @@ NON_LATIN_LETTER = re.compile(r"[^\W\d_a-zA-Z\u00C0-\u024F]")      # a letter ou
 
 
 def not_english(text: str) -> bool:
-    """True when most letters are not Latin (Sinhala, Tamil ...): the English handbook search needs a rewrite.
-    Sinhala or Tamil typed in Latin letters ("Singlish") is not detected."""
+    """True for Sinhala or Tamil, also typed in English letters ("dental eka kiyada?", core.language), and for any
+    other text that is mostly not in Latin letters: the English handbook search needs a rewrite."""
 
+    if language(text) != "en":
+        return True
     letters = [c for c in str(text or "") if c.isalpha()]
     return bool(letters) and sum(1 for c in letters if NON_LATIN_LETTER.match(c)) / len(letters) > 0.3
 

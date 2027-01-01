@@ -223,7 +223,7 @@ class LanguageTests(unittest.TestCase):
         self.assertTrue(not_english("Dental Surgery பட்டப்படிப்பு எத்தனை ஆண்டுகள்?"))     # names in English too
         self.assertFalse(not_english("How many years is the Medicine degree?"))
         self.assertFalse(not_english("Is Café Médecine at Peradeniya?"))                  # accented Latin
-        self.assertFalse(not_english("dental eka kiyada?"))                               # Singlish: not detected
+        self.assertTrue(not_english("dental eka kiyada?"))                                # Sinhala in English letters
         self.assertFalse(not_english("1.73"))
 
     def test_the_reply_script_check(self) -> None:
