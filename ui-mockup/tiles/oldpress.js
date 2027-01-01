@@ -45,7 +45,7 @@
     });
   };
   // converts everything in root now, and any text the page adds later
-  window.oldpressApply = (root) => new FontFace('Oldpress', 'local("CC_OldPress")').load().then(() => {
+  window.oldpressApply = (root) => new FontFace('Oldpress', 'url("fonts/cc-oldpress.ttf")').load().then(() => {
     convert(root);
     new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach(convert))).observe(root, { childList: true, subtree: true });
   }, () => {});

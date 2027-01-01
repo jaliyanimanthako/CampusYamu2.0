@@ -409,8 +409,8 @@ footer .legal{margin:10px 0 0;max-width:460px;font-size:13px;line-height:1.5}
 
 /* ---------- Sinhala ----------
    CC Oldpress (the flyer headline font) for all Sinhala text: oldpress.js turns the letters into its key codes.
-   Noto Sans Sinhala shows only where CC Oldpress is missing. */
-@font-face{font-family:Oldpress;src:local("CC_OldPress");size-adjust:118%;ascent-override:90%;descent-override:28%;line-gap-override:0%}
+   Noto Sans Sinhala shows only if the font file does not load. */
+@font-face{font-family:Oldpress;src:url("fonts/cc-oldpress.ttf") format("truetype");size-adjust:118%;ascent-override:90%;descent-override:28%;line-gap-override:0%}
 k-w{font-family:Oldpress;font-weight:400;letter-spacing:0;text-transform:none;white-space:nowrap;-webkit-user-select:none;user-select:none}
 .k-t{font-family:Oldpress;font-weight:400}
 p k-w,.answer k-w{font-size:1.06em}button{word-spacing:.14em}
@@ -1008,7 +1008,7 @@ $('mode').addEventListener('click', () => {
   modeLabel();
 });
 </script>
-<script src="oldpress.js?v=2"></script>
+<script src="oldpress.js?v=3"></script>
 <script>
 oldpressApply(document.body).then(layout);
 </script>
