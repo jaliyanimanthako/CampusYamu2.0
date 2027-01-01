@@ -46,10 +46,10 @@ document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: li
 </main>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Delete your account?</h2><p class="muted" style="margin:14px 0 20px">This permanently deletes your sign-in, saved results, list, course chats and usage history. It can’t be undone.</p>
 <form method="dialog"><div class="field"><label for="dc">Type DELETE to confirm</label><input class="input" id="dc" autocomplete="off" placeholder="DELETE"></div><div class="row" style="justify-content:flex-end;margin-top:20px"><button class="btn line small" value="no">Keep my account</button><button type="button" class="btn line small bad" id="dy" disabled>Delete permanently</button></div></form></dialog>
-<script src="data.js?v=1"></script>
-<script src="app.js?v=4"></script>
+<script src="data.js?v=2"></script>
+<script src="app.js?v=5"></script>
 <script>
-$('av').innerHTML = avatar(store.get('avatar', 'fox'), 104);
+$('av').innerHTML = avatar(store.get('avatar', 'curly'), 104);
 const half = { system: ['#FAF9FF', '#0B0E2B'], light: ['#FAF9FF', '#DCD0FA'], dark: ['#0B0E2B', '#262E88'] };
 const cur = () => { try { return localStorage.getItem('podi-mockup-theme') || 'system'; } catch (e) { return 'system'; } };
 const drawT = () => { $('opt').innerHTML = Object.entries(half).map(([k, c]) => `<button type="button" data-t="${k}" aria-pressed="${k === cur()}"><i aria-hidden="true"><span style="background:${c[0]}"><img src="logo-whales.svg" alt=""></span><span style="background:${c[1]}"></span></i>${k[0].toUpperCase() + k.slice(1)}</button>`).join(''); };
