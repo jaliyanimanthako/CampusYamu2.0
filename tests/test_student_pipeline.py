@@ -99,6 +99,28 @@ class StudentPipelineTests(unittest.TestCase):
         self.assertNotEqual(other["predicted_cutoff"], engineering["predicted_cutoff"])
         self.assertIn("Colombo district cut-offs", " ".join(colombo["report"]["notes"]))
 
+    def test_rows_carry_the_past_cutoffs_for_the_chart(self) -> None:
+        import copy
+
+        from campusyamu.agents.zscore import ZScoreAgent
+        from campusyamu.pipeline.cutoff_history import add_cutoff_history
+
+        rows = [r for band in self.state["report"]["bands"].values() for r in band if r.get("predicted_cutoff") is not None]
+        self.assertTrue(rows)
+        for r in rows:
+            years = [h["academic_year"] for h in r["cutoff_history"]]
+            self.assertEqual(years, sorted(years))
+            self.assertEqual([h["cutoff"] for h in r["cutoff_history"] if h["cutoff"] is not None][-1], r["latest_cutoff"])
+        old = copy.deepcopy(self.state["report"])                        # saved before the rows carried them
+        for band in old["bands"].values():
+            for r in band:
+                r.pop("cutoff_history", None)
+        add_cutoff_history(old, ZScoreAgent())
+        for band, want in self.state["report"]["bands"].items():
+            self.assertEqual([r.get("cutoff_history") for r in old["bands"][band]],
+                             [[h for h in r["cutoff_history"] if h["academic_year"] <= r["latest_year"]]
+                              if r.get("cutoff_history") else None for r in want], band)
+
     def test_without_z_score_no_analysis_runs(self) -> None:
         state = run_pipeline({**STUDENT, "z_score": None}, self.app)
         self.assertEqual(state["zscore_results"], [])

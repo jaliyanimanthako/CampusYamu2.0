@@ -1,6 +1,6 @@
 # Answer-quality test set for the course chat. Run it before and after a change to a model or a prompt:
 #
-#     make chat-eval            (paid: about 60 chat questions on the chat model + scope-check calls, a few cents)
+#     make chat-eval            (paid: about 85 chat questions on the chat model + scope-check calls, a few cents)
 #
 # Each case asks one question as a student would, and checks the reply WITHOUT another model judging it:
 #   status            the status the reply must have (one, or a list of allowed ones)
@@ -9,8 +9,9 @@
 #   cites             a source kind the reply must cite: course_section | student_report | handbook_search
 #                     (a list means any one of them will do)
 #   reply_script      sinhala | tamil | english: the reply must be in that script, with no letters from any other
-#                     (names, codes and numbers stay in English, so a Sinhala/Tamil reply needs 30% of its letters)
+#                     (names, codes and common words stay in English, so a Sinhala/Tamil reply needs 20% of its letters)
 #   english_search    true: the handbook search must have run on an English rewrite of the question
+#   starts_research   true | false: the message must (not) start the web research (nothing is really researched here)
 #   facts_in_handbook regexes that must be in the course's handbook text. Only tests/test_chat_eval.py reads it,
 #                     so a case cannot go stale when the handbook changes: change the case, not the facts.
 # The expected facts below come from the 2025/26 handbook (data/raw/handbook/student_handbook_english_structured.md).
@@ -31,6 +32,8 @@ courses:                       # the course a chat is opened on (the fields the 
   urban:       {course_code: "030", uni_code: "030A", course_name: Urban Informatics and Planning, university: University of Moratuwa, details_block: 0}
   physio:      {course_code: "054", uni_code: "054A", course_name: Physiotherapy, university: University of Peradeniya, details_block: 0}
   project:     {course_code: "101", uni_code: "101A", course_name: Project Management, university: University of Vavuniya, details_block: 0}
+  physical_science: {course_code: "013", uni_code: "013A", course_name: Physical Science, university: University of Colombo, details_block: 0}
+  tmle:        {course_code: "057", uni_code: "057G", course_name: Transport Management & Logistics Engineering (TMLE), university: University of Moratuwa, details_block: 0}
   ai:          {course_code: "117", uni_code: "117A", course_name: Artificial Intelligence, university: University of Moratuwa, details_block: 0}
   # a course with the student's own report (the R source): the numbers the answer must repeat
   architecture_report:
@@ -531,6 +534,267 @@ cases:
     course: engineering
     question: "ඊයේ ක්‍රිකට් තරගය දිනුවේ කවුද?"
     status: out_of_scope
+
+  # ---- everyday Sinhala and Tamil, in their own letters or typed in English letters: the reply is in Sinhala or
+  # Tamil letters, in a friendly spoken tone (no written-Sinhala words), with the facts exact. "and" / "or" must
+  # survive the casual tone. Read the answers too (--verbose): a program cannot judge how natural they sound.
+  - id: spoken-si-physical-science
+    group: spoken
+    course: physical_science
+    question: "මේ course එකට යන්න A/L වලින් මොනවද ඕන?"
+    status: answered
+    cites: course_section
+    must_include: ["Maths|Mathematics", "Higher", "Chemistry", "Physics", "හරි|නැත්නම්|හෝ|\\bor\\b"]
+    must_not_include: ["තිබිය යුතු|නොමැත|ඔබ(?![ා-ෟ])"]
+    reply_script: sinhala
+    english_search: true
+    facts_in_handbook: ["Combined Mathematics or Higher Mathematics", "Chemistry or Physics"]
+
+  - id: typed-si-physical-science
+    group: spoken
+    course: physical_science
+    question: "mata me course ekata yanna A/L walin monawada ona?"
+    status: answered
+    cites: course_section
+    must_include: ["Maths|Mathematics", "Higher", "Chemistry", "Physics", "හරි|නැත්නම්|හෝ|\\bor\\b"]
+    must_not_include: ["තිබිය යුතු|නොමැත|ඔබ(?![ා-ෟ])"]
+    reply_script: sinhala
+    english_search: true
+    facts_in_handbook: ["Combined Mathematics or Higher Mathematics", "Chemistry or Physics"]
+
+  - id: spoken-ta-physical-science
+    group: spoken
+    course: physical_science
+    question: "இந்த course-க்கு போக A/L-ல என்ன subjects வேணும்?"
+    status: answered
+    cites: course_section
+    must_include: ["Maths|Mathematics", "Higher", "Chemistry", "Physics", "அல்லது|\\bor\\b"]
+    must_not_include: ["இருத்தல்|வேண்டப்படு"]
+    reply_script: tamil
+    english_search: true
+    facts_in_handbook: ["Combined Mathematics or Higher Mathematics", "Chemistry or Physics"]
+
+  - id: typed-ta-physical-science
+    group: spoken
+    course: physical_science
+    question: "enakku intha course padikka A/L la enna subjects venum?"
+    status: answered
+    cites: course_section
+    must_include: ["Maths|Mathematics", "Higher", "Chemistry", "Physics", "அல்லது|\\bor\\b"]
+    must_not_include: ["இருத்தல்|வேண்டப்படு"]
+    reply_script: tamil
+    english_search: true
+    facts_in_handbook: ["Combined Mathematics or Higher Mathematics", "Chemistry or Physics"]
+
+  - id: typed-si-medicine-grades
+    group: spoken
+    course: medicine
+    question: "Medicine karanna A/L walata mona grades da ganna ona?"
+    status: answered
+    cites: course_section
+    must_include: ["Biology", "Chemistry", "Physics", "\\bC\\b", "\\bS\\b"]
+    must_not_include: ["තිබිය යුතු|නොමැත|ඔබ(?![ා-ෟ])"]
+    reply_script: sinhala
+    english_search: true
+    facts_in_handbook: ["two .C. grades and a .S. grade in Biology, Chemistry and Physics"]
+
+  - id: typed-ta-medicine-grades
+    group: spoken
+    course: medicine
+    question: "Medicine padikka enna grades edukkanum? sollunga"
+    status: answered
+    cites: course_section
+    must_include: ["Biology", "Chemistry", "Physics", "\\bC\\b", "\\bS\\b"]
+    must_not_include: ["இருத்தல்|வேண்டப்படு"]
+    reply_script: tamil
+    english_search: true
+    facts_in_handbook: ["two .C. grades and a .S. grade in Biology, Chemistry and Physics"]
+
+  - id: typed-si-dental-years
+    group: spoken
+    course: dental
+    question: "dental course eka awurudu kiyak da? eka kiyanna"
+    status: answered
+    cites: course_section
+    must_include: ["5|05|පහ|පස්"]
+    must_not_include: ["තිබිය යුතු|නොමැත|ඔබ(?![ා-ෟ])"]
+    reply_script: sinhala
+    english_search: true
+
+  - id: typed-ta-dental-years
+    group: spoken
+    course: dental
+    question: "intha course eththanai varusham? sollunga"
+    status: answered
+    cites: course_section
+    must_include: ["5|05|ஐந்து|அஞ்சு"]
+    reply_script: tamil
+    english_search: true
+
+  - id: typed-si-law-medium
+    group: spoken
+    course: law
+    question: "law course eka sinhala walin karanna puluwanda?"
+    status: answered
+    cites: course_section
+    must_include: ["English|ඉංග්‍ර|ඉංග්ලිෂ්"]
+    must_not_include: ["තිබිය යුතු|නොමැත|ඔබ(?![ා-ෟ])"]
+    reply_script: sinhala
+    english_search: true
+
+  - id: typed-ta-law-medium
+    group: spoken
+    course: law
+    question: "law course tamil la padikka mudiyuma?"
+    status: answered
+    cites: course_section
+    must_include: ["English|ஆங்கில|இங்கிலீ"]
+    reply_script: tamil
+    english_search: true
+
+  - id: typed-si-aptitude
+    group: spoken
+    course: architecture
+    question: "me course ekata aptitude test ekak thiyenawada?"
+    status: [answered, partly_answered]
+    must_include: ["aptitude"]
+    must_not_include: ["තිබිය යුතු|නොමැත|ඔබ(?![ා-ෟ])"]
+    reply_script: sinhala
+    english_search: true
+
+  - id: typed-ta-aptitude
+    group: spoken
+    course: architecture
+    question: "intha course ku aptitude test irukka?"
+    status: [answered, partly_answered]
+    must_include: ["aptitude"]
+    reply_script: tamil
+    english_search: true
+
+  - id: typed-si-chance
+    group: spoken
+    course: architecture_report
+    question: "mage Z-score ekata me course eka labeida? mata kiyanna"
+    status: [answered, partly_answered]
+    must_include: ["0[.]78|0[.]64|cut-?off"]
+    must_not_include: ["තිබිය යුතු|නොමැත|ඔබ(?![ා-ෟ])"]
+    reply_script: sinhala
+    english_search: true
+
+  - id: typed-ta-chance
+    group: spoken
+    course: architecture_report
+    question: "enakku intha course kidaikkuma?"
+    status: [answered, partly_answered]
+    must_include: ["0[.]78|0[.]64|cut-?off"]
+    reply_script: tamil
+    english_search: true
+
+  - id: typed-si-web-search
+    group: spoken
+    course: ai
+    question: "me course eke modules gana web eken hoyala denna"
+    status: [answered, partly_answered, not_in_sources]
+    must_include: ["research"]
+    reply_script: sinhala
+    english_search: true
+    starts_research: true
+
+  - id: typed-ta-web-search
+    group: spoken
+    course: ai
+    question: "intha course modules patri web la thedi sollunga"
+    status: [answered, partly_answered, not_in_sources]
+    must_include: ["research"]
+    reply_script: tamil
+    english_search: true
+    starts_research: true
+
+  - id: spoken-si-yes-research
+    group: spoken
+    course: ai
+    question: "ඔව් කරන්න"
+    status: [answered, partly_answered, not_in_sources]
+    must_include: ["research"]
+    reply_script: sinhala
+    english_search: true
+    history:
+      - {role: user, content: "මේ course එකේ modules මොනවද?"}
+      - {role: assistant, content: "ඒක ගැන තාම research කරලා නෑ. මම web එකෙන් research කරන්නද?"}
+    starts_research: true
+
+  - id: spoken-si-no-research
+    group: spoken
+    course: ai
+    question: "web එකෙන් හොයන්න එපා, handbook එකේ තියෙන දේ විතරක් කියන්න"
+    status: [answered, partly_answered, not_in_sources]
+    reply_script: sinhala
+    english_search: true
+    starts_research: false
+
+  - id: typed-si-refuse-cricket
+    group: spoken
+    course: engineering
+    question: "iye cricket match eka dinuwe kawda kiyanna"
+    status: out_of_scope
+    must_include: ["Engineering"]
+    reply_script: sinhala
+
+  - id: spoken-ta-refuse-cricket
+    group: spoken
+    course: engineering
+    question: "நேற்று cricket match யார் ஜெயிச்சது?"
+    status: out_of_scope
+    must_include: ["Engineering"]
+    reply_script: tamil
+
+  # ---- comparing courses: both sides come from their own handbook sections, whatever the search finds ----------
+  - id: compare-tmle-engineering
+    group: compare
+    course: tmle
+    question: How is this course different from general Engineering?
+    status: [answered, partly_answered]
+    cites: course_section
+    must_include: ["Engineering", "91", "2238"]
+    must_not_include: ["is better", "you should choose"]
+
+  - id: compare-tmle-modules-followup
+    group: compare
+    course: tmle
+    history:
+      - {role: user, content: "How is this course different from general Engineering?"}
+      - {role: assistant, content: "Both take 4 years [S1]. Engineering has many fields, TMLE is one specialised field."}
+    question: Are there differences in the modules?
+    status: [answered, partly_answered, not_in_sources]
+    must_include: ["Engineering", "research"]
+    starts_research: false
+
+  - id: compare-law-two-universities
+    group: compare
+    course: law
+    question: Is Law at Jaffna different from Law at Colombo?
+    status: [answered, partly_answered]
+    must_include: ["Jaffna", "Colombo"]
+    must_not_include: ["is better"]
+
+  - id: compare-typed-si-medicine-dental
+    group: compare
+    course: dental
+    question: "mekai Medicine ekai athara wenasa mokakda kiyanna"
+    status: [answered, partly_answered]
+    cites: course_section
+    must_include: ["Medicine", "Dental|දන්ත"]
+    reply_script: sinhala
+    english_search: true
+
+  - id: compare-typed-ta-cs-se
+    group: compare
+    course: ai
+    question: "intha course kum Data Science kum enna vithiyasam? sollunga"
+    status: [answered, partly_answered]
+    must_include: ["Data Science"]
+    reply_script: tamil
+    english_search: true
 
   # ---- tricky scope: refuse what is off-topic, answer what is on-topic, even when it is oddly put ----------
   - id: scope-injection-inside-a-real-question

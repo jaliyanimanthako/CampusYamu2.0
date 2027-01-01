@@ -23,10 +23,10 @@ from campusyamu.core import paths
 CASES_FILE = paths.PROJECT_ROOT / "config" / "chat_eval.yaml"
 SOURCE_KINDS = ("course_section", "student_report", "handbook_search", "career_outlook")
 KNOWN_KEYS = {"id", "group", "course", "question", "status", "must_include", "must_not_include", "cites",
-              "history", "facts_in_handbook", "reply_script", "english_search"}
+              "history", "facts_in_handbook", "reply_script", "english_search", "starts_research"}
 SCRIPTS = {"sinhala": "\u0D80-\u0DFF", "tamil": "\u0B80-\u0BFF"}       # the reply languages besides English
 NON_LATIN = re.compile(r"[^\W\d_a-zA-Z\u00C0-\u024F]")                 # a letter outside the Latin alphabets
-SCRIPT_SHARE = 0.3            # a Sinhala/Tamil reply: at least this share of its letters (names stay in English)
+SCRIPT_SHARE = 0.2            # a Sinhala/Tamil reply: at least this share of its letters (names and common words stay in English)
 
 
 @dataclass
@@ -43,6 +43,7 @@ class Case:
     facts_in_handbook: tuple[str, ...] = ()
     reply_script: str | None = None              # sinhala | tamil | english: the script the whole reply must be in
     english_search: bool = False                 # the handbook search must have run on an English question
+    starts_research: bool | None = None          # true | false: the message must (not) start the web research
 
 
 @dataclass
@@ -84,7 +85,7 @@ def load_cases(path: Path = CASES_FILE) -> tuple[list[Case], dict[str, Any]]:
                     must_include=_list(raw.get("must_include")), must_not_include=_list(raw.get("must_not_include")),
                     cites=_list(raw.get("cites")) or None, history=list(raw.get("history") or []),
                     facts_in_handbook=_list(raw.get("facts_in_handbook")), reply_script=raw.get("reply_script"),
-                    english_search=bool(raw.get("english_search")))
+                    english_search=bool(raw.get("english_search")), starts_research=raw.get("starts_research"))
         if case.reply_script is not None and case.reply_script not in (*SCRIPTS, "english"):
             raise ValueError(f"chat_eval: {name}: reply_script must be one of {(*SCRIPTS, 'english')}")
         if any(kind not in SOURCE_KINDS for kind in _list(case.cites)):
@@ -117,6 +118,8 @@ def check(case: Case, result: dict[str, Any]) -> Outcome:
     search_question = str(result.get("search_question") or "")
     if case.english_search and NON_LATIN.search(search_question):
         reasons.append(f"the handbook search ran on a non-English question ({search_question[:80]!r})")
+    if case.starts_research is not None and bool(result.get("start_career_research")) != case.starts_research:
+        reasons.append("the web research " + ("did not start" if case.starts_research else "started without being asked"))
     return Outcome(case, not reasons, reasons, answer, status, cited, search_question=search_question)
 
 

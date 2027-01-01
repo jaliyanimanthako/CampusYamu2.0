@@ -278,6 +278,7 @@ def build_pipeline(finder: CourseFinder | None = None, zscore: ZScoreAgent | Non
                 "latest_cutoff": summary["latest_cutoff"],
                 "latest_year": summary["latest_academic_year"],
                 "forecast_year": comparison["forecast_academic_year"],
+                "cutoff_history": report["history"],        # per year: the cut-off, or none for NQC (the chart)
                 "reason": report["reason"],
             })
         return {"zscore_results": out}

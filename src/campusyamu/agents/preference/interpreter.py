@@ -19,16 +19,20 @@ from __future__ import annotations
 
 import difflib
 import json
+import logging
 import os
 import re
 from dataclasses import asdict, dataclass, field
-from typing import Any, Protocol
+from typing import Any, Callable, Protocol
 
 from campusyamu.core import settings
 
 from .categories import CATEGORIES, CATEGORY_BY_ID, CourseTags, relatedness
-from campusyamu.core import llm
+from campusyamu.core import language, llm
 from campusyamu.prompts.preference import INTERESTS_SYSTEM as SYSTEM_PROMPT
+from campusyamu.prompts.preference import INTERESTS_TO_ENGLISH
+
+log = logging.getLogger(__name__)
 
 NO_PREFERENCE = {"anything", "any", "everything", "no preference", "none", "not sure", "dont know",
                  "don't know", "any course", "all"}
@@ -301,6 +305,18 @@ def engine_available(engine: str | None = None) -> bool:
     return bool(os.getenv("GEMINI_API_KEY")) if engine == "gemini_decision" else False
 
 
+def translate_interests(text: str) -> str:
+    """Interests written in Sinhala or Tamil, in English (one small call to the llm.provider model)."""
+
+    payload = {"model": settings.model("preference"), "store": False, "max_output_tokens": 300,
+               "input": [{"role": "system", "content": INTERESTS_TO_ENGLISH}, {"role": "user", "content": text}],
+               "text": {"format": {"type": "json_schema", "name": "interests_in_english", "strict": True, "schema": {
+                   "type": "object", "additionalProperties": False, "required": ["interests"],
+                   "properties": {"interests": {"type": "string"}}}}}}
+    raw = llm.call_structured(payload, llm.require_key(), 20, "CampusYamu-InterestTranslation/0.1")
+    return " ".join(str(raw.get("interests") or "").split())[:500]
+
+
 class PreferenceInterpreter:
     """The chosen AI engine when available, keywords otherwise (or when the call fails).
 
@@ -309,7 +325,9 @@ class PreferenceInterpreter:
     """
 
     def __init__(self, tags: dict[str, CourseTags], use_llm: bool = True, model: str | None = None,
-                 engine: str | None = None) -> None:
+                 engine: str | None = None,
+                 translate: Callable[[str], str] = translate_interests) -> None:
+        self.translate = translate
         self.keywords = KeywordInterpreter(tags)
         self.llm: Any = None
         self.engine = ENGINE_ALIASES.get(engine or "", engine) or preference_engine()
@@ -330,6 +348,32 @@ class PreferenceInterpreter:
     def interpret(self, text: str, courses: list[str] | None = None) -> Interpretation:
         if not (text or "").strip():
             return Interpretation(text="", method="none")
+        english = self._english(text)
+        if english == text:
+            return self._read(text, courses)
+        result = self._read(english, courses)
+        result.text = text                                  # the student keeps seeing their own words
+        result.notes.append(f"read in English as: {english}")
+        return result
+
+    def _english(self, text: str) -> str:
+        """Interests in Sinhala or Tamil (also typed in English letters) put into English: both engines and the
+        keywords work in English. By the AI when it is on, else by the word list in config/chat_language.yaml."""
+
+        known = language.interests_in_english(text)
+        if language.language(text) == "en" and not known:
+            return text
+        if self.llm is not None:
+            try:
+                if english := self.translate(text):
+                    return english
+            except (RuntimeError, ValueError, KeyError, OSError) as exc:
+                log.warning("interests not translated, using the word list: %s", exc)
+        for word, english in known:
+            text = re.sub(re.escape(word), f", {english}, ", text, flags=re.I)
+        return re.sub(r"\s*(?:,\s*)+", ", ", text).strip(" ,")
+
+    def _read(self, text: str, courses: list[str] | None) -> Interpretation:
         if self.llm is not None:
             try:
                 return self.llm.interpret(text, courses)
