@@ -9,7 +9,7 @@ const mins = (m) => m == null ? '—' : m < 60 ? Math.round(m) + ' min' : Math.f
 const plus = (m) => (m >= 0 ? '+' : '\u2212') + Math.abs(m).toFixed(3);
 const CREST = { 'University of Colombo': 'cmb', 'Eastern University': 'esn', 'University of Jaffna': 'jfn', 'University of Peradeniya': 'pdn', 'Rajarata University': 'rjt', 'Sabaragamuwa University': 'sab', 'South Eastern University': 'seu', 'University of Sri Jayewardenepura': 'sjp', 'University of Moratuwa': 'uom', 'University of Vavuniya': 'vau', 'Wayamba University': 'wyb', 'University of Kelaniya': 'kln', 'University of Ruhuna': 'ruh', 'Uva Wellassa University': 'uwu', 'Gampaha Wickramarachchi Univ. of Indigenous Medicine': 'gwu' };
 const crest = (u) => `<span class="crest" aria-hidden="true">${CREST[u] ? `<img src="crests/${CREST[u]}.png" alt="">` : u.replace(/University|Univ\.|of/g, '').trim().slice(0, 2).toUpperCase()}</span>`;
-const avatar = (id, s = 40) => `<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${AVATARS[id][1]}"/>${AVATARS[id][2]}</svg>`;
+const avatar = (id, s = 40) => { const a = AVATARS[id] || AVATARS.curly; return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${a[1]}"/>${a[2]}</svg>`; };
 
 /* the big whale from logo-whales.svg */
 const WP = 'M41.0 560.0C129.0 541.0 191.0 568.3 242.0 639.0C238.0 547.0 280.3 494.3 369.0 469.0C380.3 548.3 358.2 626.0 301.0 678.0C520.0 764.0 470.0 389.0 719.9 343.3C851.5 320.0 1000.0 390.5 968.3 559.7C927.5 799.0 688.5 970.0 440.2 912.3C335.0 889.5 254.0 821.0 210.0 728.0C120.3 726.7 64.0 668.7 41.0 560.0Z';
@@ -44,7 +44,7 @@ document.body.insertAdjacentHTML('afterbegin', `<header class="top wrap"><div cl
 if (!isPublic) document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar" aria-label="Sections">${links(true)}</nav>`);
 const setNav = (id) => document.querySelectorAll('[data-nav]').forEach((a) => a.dataset.nav === id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 setNav(here);
-const drawMe = () => { if ($('me')) $('me').innerHTML = avatar(store.get('avatar', 'fox')); };
+const drawMe = () => { if ($('me')) $('me').innerHTML = avatar(store.get('avatar', 'curly')); };
 drawMe(); list.save(list.all());
 
 const root = document.documentElement;

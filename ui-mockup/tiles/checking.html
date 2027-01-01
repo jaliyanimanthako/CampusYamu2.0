@@ -53,8 +53,8 @@ ol li.done i{background:var(--c)}
     <div class="row" id="end" hidden><a class="btn" href="courses.html">See my courses <i>→</i></a></div></section>
   <div class="pic" id="pic" aria-hidden="true"></div>
 </div></main>
-<script src="data.js?v=1"></script>
-<script src="app.js?v=4"></script>
+<script src="data.js?v=2"></script>
+<script src="app.js?v=5"></script>
 <script>
 const A = [['Eligibility', 'subject rules', 'Checking your subjects against every course’s rules', L1], ['Travel', 'from home', 'Measuring the road from your home to each campus', BI], ['Z-score', 'past cut-offs', 'Comparing your Z-score with six years of cut-offs', MU], ['Interests', 'what you like', 'Matching courses to what you want to study', PA], ['Ranking', 'best order', 'Balancing chances, interests and distance', BL]];
 $('ol').innerHTML = A.map((a) => `<li style="--c:${a[3] === PA ? 'var(--lav-2)' : a[3]}"><i></i><b>${a[0]}</b><small>${a[1]}</small></li>`).join('');

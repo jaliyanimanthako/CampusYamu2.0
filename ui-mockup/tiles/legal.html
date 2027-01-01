@@ -119,8 +119,8 @@ info@podiguide.lk
 </p>
 </section>
 </div></article></main>
-<script src="data.js?v=1"></script>
-<script src="app.js?v=4"></script>
+<script src="data.js?v=2"></script>
+<script src="app.js?v=5"></script>
 <script>
 function show() { const t = location.hash === '#terms' ? 'terms' : 'privacy'; $('privacy').hidden = t !== 'privacy'; $('terms').hidden = t !== 'terms'; $('h').innerHTML = t === 'terms' ? 'Terms of <em>Service</em>' : 'Privacy <em>Policy</em>'; [...$('tabs').children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === t)); scrollTo(0, 0); }
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { history.replaceState(null, '', '#' + b.dataset.t); show(); } });
